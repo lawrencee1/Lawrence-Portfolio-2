@@ -59,7 +59,10 @@ try {
   modules = await Promise.all([
     import('../vendor/three/three.bundle.min.js'), import('./pose.js'), import('./track/solver.js'), import('./track/tracker.js'), import('./track/overlay.js'), import('./track/virtual.js'),
     import('./robots/rig.js'), import('./robots/designs.js'), import('./stage/stage.js'), import('./stage/arena.js'), import('./stage/fx.js'), import('./stage/camera.js'), import('./fight/combat.js'), import('./fight/roster.js'), import('./track/moves.js'), import('./fight/defence.js')]);
-} catch (e) { failed('Some files did not load. Check your connection, then load the page again.', e); }
+} catch (e) {
+  if (!(e instanceof SyntaxError) && window.tryAgain?.()) await new Promise(() => {});      // the page is about to load again
+  failed('Some files did not load. Check your connection, then load the page again.', e);
+}
 const [THREE, { makePose }, { PoseSolver }, { Tracker }, { drawOverlay }, { VirtualSource, ScriptedSource, ATTRACT_SCRIPT }, { Robot }, { DESIGNS }, { Stage }, { Arena }, { Fx }, { CameraRig }, { Fight }, { ROSTER }, { Moves }, { Defence }] = modules;
 function failed(message, e) { ui.show('error', { title: 'The game could not start', message, fatal: true }); throw e; }
 
@@ -464,6 +467,7 @@ alone('title', 0.4);
 await breathe();
 await stage.warm();
 document.body.classList.add('ready'); ui.sceneReady();
+try { sessionStorage.removeItem('iron-echo-tries'); } catch { /* no storage: nothing was counted */ }
 ready = true; requestAnimationFrame(frame);
 wanted?.();
 if (!navigator.connection?.saveData) tracker.preload(ui.settings.model);   // the tracker's 23 MB, while the player reads the title

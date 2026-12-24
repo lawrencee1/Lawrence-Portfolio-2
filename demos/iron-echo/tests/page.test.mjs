@@ -32,7 +32,7 @@ test('sharing: absolute picture of the size the page promises, still hidden from
 test('the header in vercel.json lets this page run and lets nothing be sent elsewhere', () => {
   const rules = JSON.parse(readFileSync(new URL('../../../vercel.json', import.meta.url), 'utf8')).headers.find((h) => h.source === '/demos/iron-echo(.*)').headers;
   const csp = rules.find((h) => h.key === 'Content-Security-Policy').value;
-  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g), ...html.matchAll(/ onerror="([^"]+)"/g)].map((m) => m[1]);
+  const inline = [...new Set([...html.matchAll(/<script>([\s\S]*?)<\/script>/g), ...html.matchAll(/ onerror="([^"]+)"/g)].map((m) => m[1]))];
   assert.equal(inline.length, 3);
   for (const code of inline) { const hash = `'sha256-${createHash('sha256').update(code).digest('base64')}'`; assert.ok(csp.includes(hash), `index.html changed: put ${hash} into vercel.json`); }
   assert.match(csp, /default-src 'none'/); assert.match(csp, /connect-src 'self';/);
