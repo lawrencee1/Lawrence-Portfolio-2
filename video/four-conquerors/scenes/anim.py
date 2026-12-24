@@ -330,7 +330,7 @@ def run(n,fns):
             def one(i,p,bx,sm_):
                 c.samples=sm_;s.render.use_border=bool(bx);s.render.use_crop_to_border=bool(bx)
                 if bx:s.render.border_min_x,s.render.border_min_y,s.render.border_max_x,s.render.border_max_y=bx
-                fn((i+.5*half)/FPS,D,sh['T']);s.render.filepath=p+'.tmp.png';bpy.ops.render.render(write_still=True);os.replace(p+'.tmp.png',p)
+                fn((i+.5*half)/FPS,D,sh['T']);s.camera.data.clip_start=float(os.environ.get('CLIP','.1'));s.render.filepath=p+'.tmp.png';bpy.ops.render.render(write_still=True);os.replace(p+'.tmp.png',p)
             if box and not prev:
                 json.dump(dict(box=box),open(d+'/box.json','w'))
                 if not os.path.exists(d+'/plate.png'):one(0,d+'/plate.png',None,8)
