@@ -25,6 +25,8 @@ function tops(r, out, lift) {
   } M.setAux();
 }
 // ---------------------------------------------------------------- bunds (pematang), earth and grass banks between steps
+/** Grass colour of a bank at a corner: it changes slowly over the field, so neighbouring pieces match. */
+const grassAt = (x, z) => { const t = Math.max(0, Math.min(2.99, (noise2(x / 13, z / 13) * 1.5 - .25) * 3)), i = t | 0, f = t - i, a = GRASS[i], b = GRASS[i + 1]; let o = 0; for (const q of [16, 8, 0]) o |= Math.round((a >> q & 255) * (1 - f) + (b >> q & 255) * f) << q; return o; };
 function edges(r, out, near, W) {
   const { n, m, w, P, lab, top, deg, keep, plots } = r, v = w + 1, M = out.mesh('bund').at(), K = near ? out.mesh('fieldGrass').at() : null, lift = near ? 0 : .1;
   // direction of the edge at a corner: along both neighbours when it is a plain corner, so pieces join without a gap
@@ -32,12 +34,12 @@ function edges(r, out, near, W) {
   const piece = (a, b, sa, sb) => { // corners a to b; sa,sb = a real lattice edge that tells which plots lie left and right
     let [L, Rt] = sides(r, sa, sb), hl = lab[L] ? top[L] : -1e9, hr = lab[Rt] ? top[Rt] : -1e9; if (hl > hr || (hl === hr && lab[L] > lab[Rt])) { [a, b] = [b, a];[L, Rt] = [Rt, L];[hl, hr] = [hr, hl]; } // now the higher plot is on the right
     const up = hr + lift, da = dir(a, a, b), db = dir(b, a, b), ax = P[a * 2] - (deg[a] > 2 ? da[0] * .15 : 0), az = P[a * 2 + 1] - (deg[a] > 2 ? da[1] * .15 : 0), bx = P[b * 2] + (deg[b] > 2 ? db[0] * .15 : 0), bz = P[b * 2 + 1] + (deg[b] > 2 ? db[1] * .15 : 0), len = Math.hypot(bx - ax, bz - az); if (len < .05) return;
-    const flat = hl > -1e8 && hr - hl < .06, h = hash2(P[a * 2], P[a * 2 + 1]), g0 = GRASS[h * 4 | 0], g1 = shade(g0, .82), prof = (x, z, [dx, dz]) => { // offsets to the right (over the higher plot) are positive; right = (-dz, dx)
+    const flat = hl > -1e8 && hr - hl < .06, h = hash2(P[a * 2], P[a * 2 + 1]), g0 = grassAt(P[a * 2], P[a * 2 + 1]), prof = (x, z, [dx, dz]) => { // offsets to the right (over the higher plot) are positive; right = (-dz, dx)
       const at = (o, y, nx, ny) => [x - dz * o, y, z + dx * o, -dz * nx, ny, dx * nx]; let lo = hl + lift, o = -.4; if (!flat) { if (hl < -1e8) { const e = bankOut(up - W.heightAt(x + dz * .5, z - dx * .5)); o = -Math.max(.35, e); lo = Math.min(W.heightAt(x - dz * o, z + dx * o), up) - .08; } else { o = -bankOut(up - lo); lo -= .03; } } else lo -= .02;
       return near ? [at(.42, up - .02, .5, .86), at(.18, up + .18, .25, .97), at(-.1, up + .17, -.45, .9), at(o, lo, flat ? -.5 : -.9, flat ? .86 : .42)] : [at(.45, up + .02, .1, 1), at(-.12, up + .14, -.3, .95), at(o, lo, -.9, .42)]; };
     const A = prof(ax, az, da), B = prof(bx, bz, db), rows = A.length, drop = Math.max(0, A[rows - 2][1] - A[rows - 1][1]); let pa = 0, pb = 0; const u0 = ax * da[0] + az * da[1];
-    const pd = [0]; for (let i = 1; i < rows; i++) pd.push(pd[i - 1] + Math.hypot(A[i][0] - A[i - 1][0], A[i][1] - A[i - 1][1], A[i][2] - A[i - 1][2])); const cols = near ? [shade(g1, .8), g0, g0, flat ? shade(g1, .8) : drop > .5 ? shade(SOIL, .8 + .4 * h) : shade(HANG, .9)] : [g1, g0, shade(HANG, .85)];
-    for (let i = 0; i + 1 < rows; i++) { if (!near && flat && i === 1) break; const q = [[A[i], cols[i], u0], [B[i], cols[i], u0 + len], [B[i + 1], cols[i + 1], u0 + len], [A[i + 1], cols[i + 1], u0]].map(([p, col, u], k) => { M.setAux(k > 1 && i === rows - 2 ? 255 : 0, 0, h * 255, flat ? 0 : Math.min(255, drop * 200)); return M.v(...p, u, pd[k > 1 ? i + 1 : i], col); }); M.face(q[0], q[1], q[3]); M.face(q[1], q[2], q[3]); }
+    const pd = [0]; for (let i = 1; i < rows; i++) pd.push(pd[i - 1] + Math.hypot(A[i][0] - A[i - 1][0], A[i][1] - A[i - 1][1], A[i][2] - A[i - 1][2])); const tone = g => near ? [shade(g, .66), g, g, flat ? shade(g, .66) : drop > .5 ? SOIL : shade(HANG, .9)] : [shade(g, .82), g, shade(HANG, .85)], ca = tone(g0), cb = tone(grassAt(P[b * 2], P[b * 2 + 1]));
+    for (let i = 0; i + 1 < rows; i++) { if (!near && flat && i === 1) break; const q = [[A[i], ca[i], u0], [B[i], cb[i], u0 + len], [B[i + 1], cb[i + 1], u0 + len], [A[i + 1], ca[i + 1], u0]].map(([p, col, u], k) => { M.setAux(k > 1 && i === rows - 2 ? 255 : 0, 0, h * 255, flat ? 0 : Math.min(255, drop * 200)); return M.v(...p, u, pd[k > 1 ? i + 1 : i], col); }); M.face(q[0], q[1], q[3]); M.face(q[1], q[2], q[3]); }
     if (!K) return; // short grass along the crest and at the foot of the bank, only where it can be seen from a path before it fades
     const rd = W.roadDist((ax + bx) / 2, (az + bz) / 2, 74), tuft = (...q) => { if (rd < q[9] - 4) card(K, ...q); };
     const mid = A[2], mb = B[2], fh = .26 + h * .2; tuft(mid[0], up + .1, mid[2], mb[0], up + .1, mb[2], fh, 7, shade(g0, 1.05), 78, h); if (h > .35) tuft(A[1][0], up + .1, A[1][2], B[1][0], up + .1, B[1][2], fh * .8, 7, g0, 46, h + .45);
@@ -109,18 +111,21 @@ function line(out, r, x, z, p, R) {
 // ---------------------------------------------------------------- subak channels beside the lanes, with a small weir now and then
 function channels(t, W, out, r) {
   const S = out.mesh('stone').at(), F = out.mesh('flow').at(), g = .3;
+  const cap = p => { if (p.x < t.x0 || p.x >= t.x1 || p.z < t.z0 || p.z >= t.z1) return; S.at(p.x, p.y, p.z, p.rot).box(0, -.02, 0, 1.04, .72, .26, 0x8a867b); S.at(); }; // a small headwall closes each end
   for (const e of W.edgesIn(t.x0, t.z0, t.x1, t.z1)) {
     if (e.flags & 3 || e.len < 12) continue; const sd = channelSide(e), n = Math.max(1, Math.round(e.len / 2.6)), o = e.w / 2 + .95; let pr = null, d = 0;
     for (let i = 0; i <= n; i++) { const s = e.len * i / n, a = W.along(e, s), a0 = W.along(e, Math.max(0, s - 1.5)), a1 = W.along(e, Math.min(e.len, s + 1.5)); let dx = a1.x - a0.x, dz = a1.z - a0.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const nx = -dz * sd, nz = dx * sd, x = a.x + nx * o, z = a.z + nz * o; // right of travel = (-dz, dx)
-      let ok = s > 2.5 && s < e.len - 2.5 && (cellAt(r, x + nx * 2.4, z + nz * 2.4) || cellAt(r, x + nx * 4, z + nz * 4)); if (ok && W.roadDist(x, z, 1) < .38) ok = false; if (ok && W.buildingAt(x, z, .6) >= 0) ok = false; if (!ok) { pr = null; d = 0; continue; }
-      const y = W.heightAt(x, z), q = { x, z, y: Math.max(y, W.heightAt(x + nx * g, z + nz * g), W.heightAt(x - nx * g, z - nz * g)), nx, nz };
+      let ok = s > 2.5 && s < e.len - 2.5 && (cellAt(r, x + nx * 2.4, z + nz * 2.4) || cellAt(r, x + nx * 4, z + nz * 4)); if (ok && W.roadDist(x, z, 1) < .38) ok = false; if (ok && W.buildingAt(x, z, .6) >= 0) ok = false; if (!ok) { if (pr && d) cap(pr); pr = null; d = 0; continue; }
+      const y = W.heightAt(x, z), q = { x, z, y: Math.max(y, W.heightAt(x + nx * g, z + nz * g), W.heightAt(x - nx * g, z - nz * g)), nx, nz, rot: Math.atan2(dx, dz) };
       if (pr) { const mx = (pr.x + x) / 2, mz = (pr.z + z) / 2, L = Math.hypot(x - pr.x, z - pr.z), P = (p, a, b) => [p.x + p.nx * a, p.y + b, p.z + p.nz * a], T = .26, col = shade(0x8b877c, .85 + .25 * hash2(mx, mz)), quad = (M, a, b, c, f, col) => sd > 0 ? M.quad(b, a, f, c, col) : M.quad(a, b, c, f, col);
+        if (!d) cap(pr);
         if (mx >= t.x0 && mx < t.x1 && mz >= t.z0 && mz < t.z1) { // lane-side wall, its top, inner faces, field-side wall
           quad(S, P(pr, -g - .1, -.25), P(q, -g - .1, -.25), P(q, -g - .1, T), P(pr, -g - .1, T), col); quad(S, P(pr, -g - .1, T), P(q, -g - .1, T), P(q, -g, T), P(pr, -g, T), shade(col, 1.1)); quad(S, P(pr, -g, T), P(q, -g, T), P(q, -g, .02), P(pr, -g, .02), shade(col, .6));
           quad(S, P(pr, g, .02), P(q, g, .02), P(q, g, T), P(pr, g, T), shade(col, .6)); quad(S, P(pr, g, T), P(q, g, T), P(q, g + .1, T), P(pr, g + .1, T), shade(col, 1.1)); quad(S, P(pr, g + .1, T), P(q, g + .1, T), P(q, g + .1, -.25), P(pr, g + .1, -.25), col);
           const down = pr.y >= q.y, v0 = down ? d : -d, v1 = down ? d + L : -d - L; F.setAux(Math.min(90, Math.abs(pr.y - q.y) / L * 500), 0, 128, 0); const A = P(pr, -g, .15), B = P(q, -g, .15), C = P(q, g, .15), D = P(pr, g, .15), ids = [F.v(...A, 0, 1, 0, 0, v0, 0xffffff), F.v(...B, 0, 1, 0, 0, v1, 0xffffff), F.v(...C, 0, 1, 0, 1, v1, 0xffffff), F.v(...D, 0, 1, 0, 1, v0, 0xffffff)]; if (sd > 0) { F.face(ids[0], ids[2], ids[1]); F.face(ids[0], ids[3], ids[2]); } else { F.face(ids[0], ids[1], ids[2]); F.face(ids[0], ids[2], ids[3]); }
           if (i % 15 === 7) out.inst('weir', x, q.y, z, Math.atan2(dx, dz)); } d += L; }
       pr = q; }
+    if (pr && d) cap(pr);
   } F.setAux();
 }
 // ---------------------------------------------------------------- rough grass between lanes and fields

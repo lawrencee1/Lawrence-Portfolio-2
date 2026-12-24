@@ -7,11 +7,14 @@ export const FULL = S.door, LAYERS = 20;
 export const METRES = [3, .96, .9, 1, 1.7, .96, .8, 1, 4, 2, 1.5, 1.2, 1.2, .8, 1, 1, 1, 1, 1, 1];
 const LIN = new Uint8Array(256); for (let i = 0; i < 256; i++) { const c = i / 255; LIN[i] = Math.round((c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4) * 255); }
 export class Pen {
-  constructor(mesh) { this.m = mesh; this.at(0, 0, 0, 0); this.rnd = 0; this.moss = 0; this.on(0, 0xffffff); }
+  constructor(mesh) { this.m = mesh; this.at(0, 0, 0, 0); this.rnd = 0; this.moss = 0; this.W = null; this.on(0, 0xffffff); }
   /** Local frame: origin and heading, local +z = (sin rot, cos rot). */
   at(x, y, z, rot) { this.bx = x; this.by = y; this.bz = z; this.brot = rot; return this.turn(0, 0, 0); }
   /** Sub-frame inside at(): origin moved to local (x, z), then turned by k quarter turns. Used to draw all four sides of a box as if each were the front. */
   turn(k, x = 0, z = 0) { const c = Math.cos(this.brot), s = Math.sin(this.brot); this.ox = this.bx + x * c + z * s; this.oy = this.by; this.oz = this.bz - x * s + z * c; const r = this.brot + k * Math.PI / 2; this.c = Math.cos(r); this.s = Math.sin(r); return this; }
+  /** How near a rider can get to a local point: 0 = within 9 m (roads, lanes and paths all count), 1 = within 20 m, 2 = further off. High up counts as further.
+      Small parts use it to leave out faces that would only be a pixel or two. Without a world (the sample sheet) everything is near. */
+  reach(x = 0, z = 0, y = 0) { if (!this.W) return 0; const d = Math.max((y - 2) * 2, this.W.roadDist(this.ox + x * this.c + z * this.s, this.oz - x * this.s + z * this.c, 20)); return d < 9 ? 0 : d < 20 ? 1 : 2; }
   /** Choose surface and colour for what follows. */
   on(layer, color, glow = 0, moss = this.moss) { this.r = LIN[color >> 16 & 255]; this.g = LIN[color >> 8 & 255]; this.b = LIN[color & 255]; this.a0 = glow; this.a1 = moss; this.a3 = layer; return this; }
   v(x, y, z, nx, ny, nz, u, v) {

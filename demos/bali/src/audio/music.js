@@ -5,7 +5,7 @@
 import { rng, mod, clamp, lerp, calm } from './dsp.js';
 import { pitch, KEYS } from './voices.js';
 // name: [level, place left -1 .. right 1, share sent to the reverb]
-const LINES = { jegogan: [.23, 0, .3], jublag: [.21, .12, .3], ugal: [.24, -.18, .28], polos: [.19, -.5, .26], sangsih: [.19, .5, .26], kpolos: [.105, -.7, .3], ksangsih: [.105, .7, .3], reyongL: [.14, -.35, .3], reyongR: [.14, .35, .3], trompong: [.25, .05, .4], gong: [.42, 0, .35], kempur: [.26, .25, .35], kemong: [.15, -.3, .45], kajar: [.065, .1, .2], kendang: [.2, -.05, .22], ricik: [.03, .3, .3], gentorag: [.035, -.2, .5] };
+const LINES = { jegogan: [.23, 0, .3], jublag: [.21, .12, .3], ugal: [.24, -.18, .28], polos: [.19, -.5, .26], sangsih: [.19, .5, .26], kpolos: [.105, -.7, .3], ksangsih: [.105, .7, .3], reyongL: [.14, -.35, .3], reyongR: [.14, .35, .3], trompong: [.25, .05, .4], gong: [.42, 0, .35], kempur: [.26, .25, .35], kemong: [.15, -.3, .45], kajar: [.065, .1, .2], kendang: [.2, -.05, .22], ricik: [.03, .3, .3], cengL: [.075, -.4, .25], cengR: [.075, .4, .25], gentorag: [.035, -.2, .5] };
 const SOUND = { polos: 'pemade', sangsih: 'pemade', kpolos: 'kantil', ksangsih: 'kantil', reyongL: 'reyong', reyongR: 'reyong' }, SOFTENED = ['polos', 'sangsih', 'kpolos', 'ksangsih', 'reyongL', 'reyongR'];
 export const MOODS = {
   morning: { gain: 1.35, bpm: [56, 64], beats: 16, rest: [14, 30], lead: 'trompong', plan: r => [['i', 'solo', 1, .4], ['A', 'lead', 2, .45, 'g'], ['A', 'norot', 2, .42, 'g'], ['B', 'lead', 2, .5, 's'], ['B', 'telu', 2, .46, 'a'], ['A', 'lead', 2, .42, 'sg'], ...(r() < .5 ? [['B', 'norot', 2, .4, 's']] : []), ['A', 'lead', 1, .36, 'e']] },
@@ -13,6 +13,7 @@ export const MOODS = {
   golden: { gain: 1.25, bpm: [44, 50], beats: 16, rest: [12, 26], lead: 'suling', plan: r => [['A', 'core', 1, .36, 's'], ['A', 'core', 2, .4, 's'], ['B', 'lead', 2, .42, 's'], ...(r() < .6 ? [['B', 'norot', 1, .3, 's']] : []), ['A', 'core', 2, .4, 's'], ['B', 'core', 1, .34, 'se']] },
   night: { gain: 1.3, bpm: [38, 43], beats: 8, rest: [16, 40], lead: 'ugal', plan: r => [['A', 'bare', 2, .3], ['A', 'solo', 2, .34], ['B', 'bare', 1, .3, r() < .6 ? 's' : ''], ['B', 'solo', 2, .34, r() < .4 ? 's' : ''], ['A', 'bare', 2, .28], ['A', 'solo', 1, .3, 'e']] },
   rehearsal: { gain: 1, bpm: [96, 116], beats: 16, rest: [9, 20], lead: 'ugal', plan: r => { const t = r() < .5 ? 'telu' : 'empat', k = r(); return k < .35 ? [['A', 'solo', 1, .5], ['A', t, 1, .7, 'x']] : k < .7 ? [['B', 'norot', 1, .6], ['B', t, 2, .75, 'a'], ['A', 'reyong', 1, .6, 'x']] : [['A', t, 2, .7, 'a'], ['B', 'nyog', 2, .75, 'a'], ['B', t, 1, .7, 'e']]; } },
+  march: { gain: 1, bpm: [92, 100], beats: 8, rest: [1, 2], plan: r => [['A', 'march', 3, .6], ['A', 'march', 1, .42], ['A', 'march', 2, .55], ['B', 'march', 3, .62], ['B', 'march', 1, .4], ['A', 'march', 4, .6]] }, // beleganjur, the walking gamelan of a procession: gongs carried on poles, hand cymbals, drums, a few reyong pots
 };
 const pick = (r, a) => a[Math.floor(r() * a.length)], wrap = (a, [lo, hi]) => { while (a > hi) a -= 5; while (a < lo) a += 5; return a; };
 /** Key with this scale degree that lies closest to `near`, inside the instrument's range. */
@@ -46,7 +47,7 @@ export class Gamelan {
   hush(t) { this.evs = null; this.sec = null; this.t = 0; for (const n in this.last) this.damp(n, t, .25); this.suling.end(t); }
   damp(line, t, tc = .022) { const v = this.last[line]; if (v && v.end > t) { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, tc); try { v.s.stop(t + tc * 9); } catch { } v.end = t; } }
   hit(line, a, t, vel, ring) {
-    const b = this.bank(typeof a === 'string' ? a : (SOUND[line] || line) + a); if (!b || this.voices > 44) return; const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; g.gain.value = vel; s.connect(g); g.connect(this.lines[line]);
+    const b = this.bank(typeof a === 'string' ? a : (SOUND[line] || line) + a); if (!b || this.voices > 72) return; const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; g.gain.value = vel; s.connect(g); g.connect(this.lines[line]);
     if (!ring) this.damp(line, t); s.start(t); this.voices++; s.onended = () => { this.voices--; g.disconnect(); }; if (!ring) this.last[line] = { s, g, end: t + b.duration };
   }
   // ---------------------------------------------------------------- form
@@ -74,6 +75,11 @@ export class Gamelan {
   // ---------------------------------------------------------------- one gong cycle
   cycle(sec) {
     const r = this.r, len = this.beats * 4, T = this.tunes[sec.k], next = this.tunes[this.plan[0]?.k || sec.k][0], sp = len / 8, ev = Array.from({ length: len }, () => []), put = (s, ...e) => { ev[s]?.push(e); }, tone = j => j < 8 ? T[j] : next, has = c => sec.o.includes(c), { tex } = sec, bare = tex === 'bare', solo = tex === 'solo', core = tex === 'core', night = this.mood === 'night', intro = sec.k === 'i';
+    if (tex === 'march') { // gong - - - gong kempur - kempur, over interlocking hand cymbals; the quiet round leaves the cymbals out
+      const loud = sec.dyn > .5, B = this.braids[sec.k === 'A' ? 0 : 1], pots = sec.k === 'A' ? [1, 2, 3] : [2, 3, 4]; for (const [b, n, v] of [[0, 'gong', .95], [4, 'gong', .6], [5, 'kempur', .7], [7, 'kempur', .75]]) put(b * 4, n, n, v, { ring: 1 }); for (let b = 0; b < 8; b++) put(b * 4, 'kajar', 'kajar', .8);
+      for (let s = 0; s < len; s++) { const i = s % 8; if (loud) { if ('10110110'[i] === '1') put(s, 'cengL', 'ricik', i ? .5 : .8, { ring: 1 }); if ('01101101'[i] === '1') put(s, 'cengR', 'ricik', i === 3 ? .7 : .48, { ring: 1 }); } const c = B[s % 16]; if (c < 2) put(s, 'reyongL', pots[c], s % 4 ? .62 : .85); if (c > 0) put(s, 'reyongR', pots[c], .62); }
+      for (const [s, k, v] of pick(r, [[[0, 'dag', .8], [3, 'tut', .5], [6, 'dug', .6], [8, 'dag', .6], [11, 'tut', .5], [14, 'pak', .4], [16, 'dag', .7], [20, 'dug', .6], [23, 'tut', .5], [26, 'dug', .6], [28, 'dag', .7], [30, 'dag', .75]], [[0, 'dag', .8], [2, 'tut', .4], [4, 'dug', .6], [7, 'tut', .5], [10, 'dag', .6], [13, 'pak', .4], [16, 'dag', .75], [19, 'tut', .5], [22, 'dug', .6], [24, 'dag', .6], [27, 'tut', .5], [30, 'dag', .75]]])) put(s, 'kendang', k, v, { ring: 1 }); return ev;
+    }
     // the cycle: gong, kempur, kemong
     if (!intro) { put(0, 'gong', 'gong', sec.first ? .95 : .8, { ring: 1 }); put(len / 4, 'kempur', 'kempur', .7, { ring: 1 }); put(len * 3 / 4, 'kempur', 'kempur', .75, { ring: 1 }); put(len / 2, 'kemong', 'kemong', .8, { ring: 1 }); }
     // the core tune

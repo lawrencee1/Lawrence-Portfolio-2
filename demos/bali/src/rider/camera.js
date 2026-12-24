@@ -8,7 +8,7 @@ export class Cam {
   snap() { this.fresh = true; this.blend = 1; }
   /** Glide from wherever the camera is now (after the intro, the map or a photo). */
   glide() { const c = this.ctx.camera; this.from.p.copy(c.position); this.from.q.copy(c.quaternion); this.from.fov = c.fov; this.blend = 0; this.fresh = true; }
-  cycle() { const c = this.ctx.camera; this.view = VIEWS[(VIEWS.indexOf(this.view) + 1) % VIEWS.length]; this.oy = this.op = 0; this.from.p.copy(c.position); this.from.q.copy(c.quaternion); this.from.fov = c.fov; this.blend = this.view === 'first' ? .45 : .2; this.fresh = true; this.ctx.emit('view', this.view); }
+  cycle() { const c = this.ctx.camera; this.view = VIEWS[(VIEWS.indexOf(this.view) + 1) % VIEWS.length]; this.oy = this.op = 0; this.from.p.copy(c.position); this.from.q.copy(c.quaternion); this.from.fov = c.fov; const p = this.ctx.player.pos; this.blend = c.position.distanceTo(p) > 25 ? 1 : this.view === 'first' ? .45 : .2; this.fresh = true; this.ctx.emit('view', this.view); }
   update(dt, ride, rig, look) {
     const c = this.ctx.camera, calm = this.still.matches, v = Math.abs(ride.v), W = this.ctx.world, wide = this.view === 'wide', first = this.view === 'first', tall = c.aspect < .8; this.t += dt;
     if (look.dx || look.dy) { this.oy += look.dx; this.op = clamp(this.op + look.dy, first ? -.9 : -.42, first ? .9 : 1.1); look.dx = look.dy = 0; this.idle = 0; } else this.idle += dt; if (look.held) this.idle = 0; if (look.zoom) { this.zoom = clamp(this.zoom * Math.exp(look.zoom), .55, 2.2); look.zoom = 0; }
@@ -28,7 +28,7 @@ export class Cam {
     }
     p.up.set(0, 1, 0); c.up.set(0, 1, 0); const m = this._m ||= new THREE.Matrix4(); m.lookAt(p.position, this.look, p.up); p.quaternion.setFromRotationMatrix(m); if (roll) p.quaternion.multiply((this._q ||= new THREE.Quaternion()).setFromAxisAngle(this._z ||= new THREE.Vector3(0, 0, 1), -roll));
     if (this.fresh) this.fov = fov; this.fov += (fov - this.fov) * ease(dt, 3); this.fresh = false;
-    if (this.blend < 1) { this.blend = Math.min(1, this.blend + dt / (calm ? .01 : 1.15)); const k = ss(0, 1, this.blend); c.position.lerpVectors(this.from.p, p.position, k); c.quaternion.slerpQuaternions(this.from.q, p.quaternion, k); this._fov(this.from.fov + (this.fov - this.from.fov) * k); } else { c.position.copy(p.position); c.quaternion.copy(p.quaternion); this._fov(this.fov); }
+    if (this.blend < 1) { this.blend = Math.min(1, this.blend + dt / (calm ? .01 : 1.15)); const k = ss(0, 1, this.blend); c.position.lerpVectors(this.from.p, p.position, k); c.position.y = Math.max(c.position.y, W.heightAt(c.position.x, c.position.z) + .35); c.quaternion.slerpQuaternions(this.from.q, p.quaternion, k); this._fov(this.from.fov + (this.fov - this.from.fov) * k); } else { c.position.copy(p.position); c.quaternion.copy(p.quaternion); this._fov(this.fov); }
   }
   _fov(f) { const c = this.ctx.camera; if (Math.abs(c.fov - f) > .02) { c.fov = f; c.updateProjectionMatrix(); } }
 }

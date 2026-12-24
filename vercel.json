@@ -1,5 +1,6 @@
 {
   "cleanUrls": true,
+  "redirects": [{ "source": "/bali", "destination": "/demos/bali/", "permanent": false }],
   "headers": [
     {
       "source": "/assets/(.*)",

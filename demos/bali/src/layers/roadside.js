@@ -125,9 +125,13 @@ export function culverts(t, W, out) {
 }
 function culvert(t, W, out, e, s, w, k, f, x, z) {
   const m = out.mesh('concrete').at(), len = Math.max(2.4, w.w / 2 + 1.6), off = e.flags & FLAG.sidewalk ? WALK + .12 : .22, motor = e.cls <= 6 || e.cls === 12, H = motor ? .82 : .5;
-  for (const side of [-1, 1]) { // low parapets on both sides of the street
-    const s0 = Math.max(0, s - len), s1 = Math.min(e.len, s + len); if (s1 - s0 < 1.5) continue; const A = beside(W, e, s0, side, off), B = beside(W, e, s1, side, off), M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], L = Math.hypot(B[0] - A[0], B[1] - A[1]);
-    if (W.buildingAt(M[0], M[1], .3) >= 0 || W.siteAt(M[0], M[1], 1)) continue; const o = crossed(W, e, M[0], M[1], 1); if (o && o.edge < .4) continue; const rot = Math.atan2(B[0] - A[0], B[1] - A[1]) - Math.PI / 2, y = Math.min(W.heightAt(...A), W.heightAt(...B), W.heightAt(...M)), yh = Math.max(W.heightAt(...A), W.heightAt(...B), W.heightAt(...M));
+  const walls = []; // low parapets on both sides of the street; a path gets either two or none
+  for (const side of [-1, 1]) {
+    const s0 = Math.max(0, s - len), s1 = Math.min(e.len, s + len); if (s1 - s0 < 1.5) continue; const A = beside(W, e, s0, side, off), B = beside(W, e, s1, side, off), M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+    if (W.buildingAt(M[0], M[1], .3) >= 0 || W.siteAt(M[0], M[1], 1)) continue; const o = crossed(W, e, M[0], M[1], 1); if (o && o.edge < .4) continue; walls.push([A, B, M]);
+  }
+  if (motor || walls.length > 1) for (const [A, B, M] of walls) {
+    const L = Math.hypot(B[0] - A[0], B[1] - A[1]), rot = Math.atan2(B[0] - A[0], B[1] - A[1]) - Math.PI / 2, g = [A, B, M].map(q => W.heightAt(...q)), y = Math.min(...g), yh = Math.max(...g);
     m.at(M[0], 0, M[1], rot); m.setAux(110, 0, 0, 90); m.box(0, (y - .6 + yh + H) / 2, 0, L, yh + H - y + .6, .2, 0xbab4a6); m.setAux(60, 0, 0, 90); m.box(0, yh + H + .05, 0, L + .1, .1, .32, 0xd2ccbe);
     for (const q of [-1, 1]) { m.box(q * L / 2, (y - .6 + yh + H + .12) / 2, 0, .34, yh + H - y + .72, .34, 0xc9c3b5); for (let b = 0; b < 3; b++) m.box(q * L / 2, yh + .16 + b * .26, 0, .36, .13, .36, 0x26262a, 'bt'); } out.collide(M[0], M[1], L + .3, .34, rot, y - 1, yh + H + .1);
   }

@@ -6,9 +6,10 @@ import { wallRuns, yardShrines, shopUnits, SHOP_SET, SHOP_H } from '../lib/arch.
 import { house, hotel, hall, bale, roof } from '../lib/archHouse.js';
 import { shop } from '../lib/archShop.js';
 import { compoundWall, sanggah } from '../lib/archWall.js';
+import { farTown } from '../lib/archFar.js';
 import { shade, BRICK } from '../lib/archParts.js';
 export function build(t, W, out) {
-  const P = new Pen(out.mesh('arch')), inside = (x, z) => x >= t.x0 && x < t.x1 && z >= t.z0 && z < t.z1;
+  const P = new Pen(out.mesh('arch')); if (t.lod > 1) return farTown(P, t, W); if (!t.lod) P.W = W; const inside = (x, z) => x >= t.x0 && x < t.x1 && z >= t.z0 && z < t.z1;
   for (const i of W.buildingsIn(t.x0, t.z0, t.x1, t.z1)) {
     const b = W.building(i), p = plan(b, W, t.lod); if (t.lod < 2 && b.kind !== BKIND.shop && b.kind !== BKIND.hotel && b.kind !== BKIND.hall) face(p, W);
     P.rnd = p.rnd; P.moss = p.moss; P.at(b.x, p.y, b.z, p.rot); if (t.lod) { far(P, p, t.lod); continue; }

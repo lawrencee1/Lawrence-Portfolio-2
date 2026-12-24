@@ -88,8 +88,8 @@ function ground(ctx, node, T) {
       float mot=far>0.?vn(P/7.3)*.55+vn(TURN*P/3.4)*.3+vn(P/19.)*.15:.5;vec3 canopy=mix(${lin('#1c3817')},${lin('#4f7834')},smoothstep(.22,.8,mot))*mix(.75,1.2,N0.r);jc=mix(jc,canopy,far*.9)*mix(vec3(1.),tint,.7);col=mix(col,jc,w);gH=mix(gH,g.a*.03,w);}
     if(wp>.003){vec3 pc=mix(s.rgb*vec3(.62,.6,.55),mix(${lin('#55752f')},${lin('#7d9a45')},N1.r)*(.7+.35*N1.g+.25*vn(P/9.)),.35+.5*far);col=mix(col,pc,wp);gRough=mix(gRough,.7,wp);}
     // gorge walls: paras stone under moss
-    float rk=smoothstep(.2,.36,slope+k*.08+(1.-smoothstep(0.,2.5,wat))*.1);vec2 side=normalize(vec2(-gN.z,gN.x)+1e-4),ruv=vec2(dot(P,side),vWorld.y*1.15);vec2 rx=dFdx(ruv),ry=dFdy(ruv);
-    if(rk>.003){vec4 r=textureGrad(uTx,vec3(ruv/${fl(M.rock * 1.9)},${L.rock.slice(0, -1)}),rx/${fl(M.rock * 1.9)},ry/${fl(M.rock * 1.9)});float gr=smoothstep(.32,.58,N1.a*.5+N2.r*.5);vec3 rc=mix(r.rgb*mix(vec3(.8),vec3(1.15,1.08,.95),N1.r),${lin('#3f5a26')}*(.5+r.a),gr*.75);rc=mix(rc,mix(${lin('#243f1c')},${lin('#4a6a30')},vn(P/5.+vWorld.y*.2)),far*.8);col=mix(col,rc,rk);gH=mix(gH,r.a*.06,rk);}
+    float rk=smoothstep(.2,.36,slope+k*.08+(1.-smoothstep(0.,2.5,wat))*.1);vec3 rp=vec3(P.x,vWorld.y*1.15,P.y)/${fl(M.rock * 1.9)},rx=dFdx(rp),ry=dFdy(rp);float rs=smoothstep(.4,.6,abs(gN.x)/(abs(gN.x)+abs(gN.z)+1e-4)); // painted on from the south and from the east, whichever the wall faces
+    if(rk>.003){vec4 r=vec4(0.);if(rs<.999)r+=textureGrad(uTx,vec3(rp.xy,${L.rock.slice(0, -1)}),rx.xy,ry.xy)*(1.-rs);if(rs>.001)r+=textureGrad(uTx,vec3(rp.zy,${L.rock.slice(0, -1)}),rx.zy,ry.zy)*rs;float gr=smoothstep(.32,.58,N1.a*.5+N2.r*.5);vec3 rc=mix(r.rgb*mix(vec3(.8),vec3(1.15,1.08,.95),N1.r),${lin('#3f5a26')}*(.5+r.a),gr*.75);rc=mix(rc,mix(${lin('#243f1c')},${lin('#4a6a30')},vn(P/5.+vWorld.y*.2)),far*.8);col=mix(col,rc,rk);gH=mix(gH,r.a*.06,rk);}
     float bank=1.-smoothstep(-.2,2.2,wat+(N2.r-.5));col=mix(col,col*vec3(.5,.52,.45),bank*.8);gRough=mix(gRough,.82,bank);
     // foot of walls, verges, dirt paths
     col=mix(col,col*vec3(.55,.58,.48),ao*ao*.7);

@@ -145,11 +145,16 @@ base = samp(H0, V[:, 0], V[:, 1]); y = base.copy(); deg = np.bincount(I, minleng
 for _ in range(900): y = (lam * base + np.bincount(I, y[J], k) + np.bincount(J, y[I], k)) / (lam + np.maximum(deg, 1e-9) )
 for e, ix in zip(edges, off): e['y'] = y[ix]
 log('road heights; max grade', max(np.abs(np.diff(e['y'])).max() / 4 for e in edges if len(e['y']) > 1))
-P = []; 
+P = []
+GAP = next(q['span'] for q in json.load(open(f'{sys.path[0]}/sites.json')) if 'span' in q)   # x, z, radius
+stream_t = cKDTree(np.vstack([r['p'] for r in rivers if r['k'] in ('river', 'stream')])); wt_near = lambda a: stream_t.query(a[:, :2])[0]
 for e in edges:
     if e['f'] & 3: continue
     q = np.c_[e['p'], e['y']]; mid = (q[:-1] + q[1:]) / 2
-    a = np.vstack([q, mid]); P.append(np.c_[a, np.full(len(a), e['w'] / 2 + (1.6 if e['f'] & 8 else .5)), np.full(len(a), 3 if e['c'] < 5 else 1.5 if e['c'] < 9 else .7)])
+    a = np.vstack([q, mid])
+    if e['c'] >= 9: a = a[(np.hypot(a[:, 0] - GAP[0], a[:, 1] - GAP[1]) > GAP[2]) | (wt_near(a) > 5)]   # the dragon bridge spans its stream: no path dam under it
+    if not len(a): continue
+    P.append(np.c_[a, np.full(len(a), e['w'] / 2 + (1.6 if e['f'] & 8 else .5)), np.full(len(a), 3 if e['c'] < 5 else 1.5 if e['c'] < 9 else .7)])
 P = np.vstack(P); dist, i = cKDTree(P[:, :2]).query(np.c_[gx.ravel(), gz.ravel()], k=5, distance_upper_bound=26)
 ok = np.isfinite(dist); i2 = np.where(ok, i, 0)
 edge = np.where(ok, np.maximum(dist - P[i2, 3], 0), 1e3); blend = np.where(P[i2, 4] > 1, 11, 5)

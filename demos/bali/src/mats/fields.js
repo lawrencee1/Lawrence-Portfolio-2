@@ -64,7 +64,7 @@ function paddy() {
       vec2 ce=fract(q)-.5+(vec2(fh(floor(q)),fh(floor(q)+7.))-.5)*.35;float hill=length(ce),c0=cr<.5?.028:cr<1.5?.42:cr<3.5?.93:cr<4.5?.34:cr<5.5?.0:cr<6.5?.6:.0;
       float rad=cr<.5?.17:cr<1.5?.34:cr<3.5?.62:.22,cov=mix(1.-pow(1.-c0,1./max(V.y,.06)),1.-smoothstep(rad*.6,rad*1.25,hill+(n3-.5)*.12),dt);
       vec3 can=diffuseColor.rgb*(1.+.16*gw)*(.86+.28*n1);can*=mix(1.,.8+.3*n3,dt);
-      float nearK=dt*(1.-smoothstep(10.,45.,length((uCam-vWorld)*vec3(1.,2.4,1.))))*(1.-smoothstep(8.,17.,uCam.y-vWorld.y));if(cr>.5&&cr<3.5)can*=1.-.45*nearK;
+      float nearK=dt*(1.-smoothstep(10.,45.,length((uCam-vWorld)*vec3(1.,2.4,1.))))*(1.-smoothstep(8.,17.,uCam.y-vWorld.y));if(cr>.5&&cr<3.5)can*=1.-.45*nearK;if(cr<.5)cov*=1.-nearK;if(c0<.01)cov=0.;
       vec3 wetE=mix(vec3(.052,.043,.024),vec3(.085,.068,.038),n2),dryE=mix(vec3(.17,.115,.06),vec3(.26,.18,.095),n2)*(.8+.35*n3);
       vec3 base=cr<1.5||cr>6.5?wetE:cr<2.5?wetE*1.3:dryE;
       if(cr>3.5&&cr<4.5){base=mix(dryE*1.15,vec3(.46,.34,.15),.35+.5*smoothstep(.35,.75,n2+.4*(n3-.5)));can=diffuseColor.rgb*(.75+.5*n3);}
@@ -89,10 +89,10 @@ function bund() { // grass drawn from the atlas in overlapping rows down the ban
 }
 function flow() {
   const m = std({ roughness: .12 }); patch(m, 'flow', { fragmentPars: `varying vec2 vF;${NOISE}${SKY}float fF;`, vertexPars: 'varying vec2 vF;', vertex: 'vF=uv;',
-    color: `vec3 V=normalize(uCam-vWorld);fF=vAux.x;float sp=1.1+fF*2.4,a=fn(vec2(vF.x*5.,vF.y*3.-uTime*sp*2.)),b=fn(vec2(vF.x*13.,vF.y*2.2-uTime*sp*3.1));float foam=smoothstep(.62-.42*fF,.95-.4*fF,a*.55+b*.55);
-      diffuseColor.rgb=mix(vec3(.055,.062,.035),vec3(.70,.74,.72),foam*(.25+.75*fF));`,
+    color: `vec3 V=normalize(uCam-vWorld);fF=vAux.x;float sp=1.1+fF*2.4,a=fn(vec2(vF.x*5.,vF.y*3.-uTime*sp*2.)),b=fn(vec2(vF.x*13.,vF.y*2.2-uTime*sp*3.1));float foam=smoothstep(.62-.26*fF,.95-.2*fF,a*.55+b*.55);
+      diffuseColor.rgb=mix(vec3(.055,.062,.035),mix(vec3(.70,.74,.72),vec3(.27,.32,.31),fF),foam*(.25+.75*fF));`,
     normal: `{vec3 nn=normalize(vec3((a-.5)*.35,1.,(b-.5)*.35));normal=normalize(mix(normal,(viewMatrix*vec4(nn,0.)).xyz,1.-fF*.6));}`,
-    emissive: `totalEmissiveRadiance+=skyR(reflect(-V,vec3(0.,1.,0.)))*(.04+.6*pow(1.-max(V.y,0.),4.))*(1.-foam);` }, { uHor: HOR }); m.userData.cast = false; return m;
+    emissive: `totalEmissiveRadiance+=skyR(reflect(-V,vec3(0.,1.,0.)))*(.04+.46*pow(1.-max(V.y,0.),4.))*(1.-foam)*(1.-.6*fF);` }, { uHor: HOR }); m.userData.cast = false; return m;
 }
 function fieldFar(ctx, node, T) {
   CTX = ctx; const f = T.fieldC, x = new THREE.DataTexture(f.data, f.w, f.h, THREE.RGBAFormat); x.colorSpace = THREE.SRGBColorSpace; x.magFilter = THREE.LinearFilter; x.minFilter = THREE.LinearMipmapLinearFilter; x.generateMipmaps = true; x.anisotropy = 8; x.needsUpdate = true;

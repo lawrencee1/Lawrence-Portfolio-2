@@ -12,13 +12,13 @@ export function cells(r, max = 14) {
 export function roof(P, p, r, lod = 0, y = p.E) {
   if (p.roof === 'flat') return flat(P, p, r, lod);
   for (const c of cells(r)) {
-    const [hw, hd] = along(P, c), t = Math.min(p.t, 3.7 / hd + .06), sof = lod === 1 ? Math.min(p.ov, .8) : lod ? 0 : Math.min(hd, p.ov + .12);
+    const [hw, hd] = along(P, c), t = Math.min(p.t, 3.7 / hd + .06), far = lod ? 2 : P.reach(0, 0, 0), sof = lod > 1 ? 0 : lod || far && p.drop < 2.6 ? -1 : Math.min(hd, p.ov + .12);
     if (p.roof === 'thatch') thatch(P, hw, hd, y, t, { col: p.col, moss: p.moss, sof: lod > 1 ? 0 : sof, wood: 0x8a6a44, orn: lod ? 0 : 1 });
     else if (p.roof === 'sheet') { if (lod > 1) { P.on(S.metal, p.sheet); P.quad(-hw, y, hd, hw, y, hd, hw, y + hd * p.t, 0, -hw, y + hd * p.t, 0); P.quad(hw, y, -hd, -hw, y, -hd, -hw, y + hd * p.t, 0, hw, y + hd * p.t, 0); } else sheet(P, hw, hd, y, p.t, { col: p.sheet, gable: true });
       const x = hw - p.ov, b = hd - p.ov, g = y + p.ov * p.t - .04, Y = y + hd * p.t - .04; P.on(...p.wall); P.tri(x, g, b, x, g, -b, x, Y, 0); P.tri(-x, g, -b, -x, g, b, -x, Y, 0); }
     else if (p.roof === 'tier') { // two-storey pavilion roof (wantilan): skirt, clerestory, top
       const k = Math.min(hd * .42, 4), t2 = .42; hip(P, hw, hd, y, t2, { col: p.col, cap: p.cap, sof: lod > 1 ? 0 : k, orn: lod ? 0 : 2, th: lod > 1 ? 0 : .1 }); const y2 = y + k * t2 + 1; P.on(S.wood, 0x4a3020); const a = hw - k - .1, b = hd - k - .1; P.F(-a, a, y2 - 1.4, y2 + .5, b); P.B(-a, a, y2 - 1.4, y2 + .5, -b); P.R(-b, b, y2 - 1.4, y2 + .5, a); P.L(-b, b, y2 - 1.4, y2 + .5, -a); hip(P, a + .9, b + .9, y2, .62, { col: p.col, cap: p.cap, sof: lod > 1 ? 0 : .9, orn: lod ? 0 : 3, th: lod > 1 ? 0 : .1 });
-    } else hip(P, hw, hd, lod ? y + .1 : y, t, { col: p.col, cap: p.cap, moss: p.moss, th: lod ? 0 : .1, sof: lod > 1 ? 0 : sof, orn: lod ? 0 : hd < 1.3 ? 1 : p.orn, wood: p.roofWood || 0x7a5a40 });
+    } else hip(P, hw, hd, far > 1 ? y + .1 : y, t, { col: p.col, cap: p.cap, moss: p.moss, th: far > 1 ? 0 : .1, sof: lod > 1 ? 0 : sof, orn: lod ? 0 : hd < 1.3 ? 1 : p.orn, wood: p.roofWood || 0x7a5a40 });
   }
 }
 /** Flat concrete roof with a parapet, and the things people keep up there. */
@@ -41,7 +41,7 @@ export function base(P, p, r, lod, lay = [S.paras, PARAS], lip = .06) {
   P.turn(0); const { x0, x1, z0, z1 } = r, b = p.lo - p.y; if (p.drop > 2.6 && !lod && (p.K === BKIND.villa || p.K === BKIND.house || p.K === BKIND.hotel)) {
     P.on(S.concrete, 0x9a958a); P.box(x0, x1, -.32, 0, z0, z1, ''); const nx = Math.max(1, Math.round((x1 - x0) / 3.6)), nz = Math.max(1, Math.round((z1 - z0) / 3.6)); P.on(S.concrete, 0xa09b90); for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { const x = x0 + .25 + (x1 - x0 - .5) * i / nx, z = z0 + .25 + (z1 - z0 - .5) * j / nz, g = p.g(x, z) - p.y; if (g < -.4) P.box(x - .16, x + .16, g - .4, -.3, z - .16, z + .16, 'UD'); }
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; P.on(S.river, 0x8a8780); P.box(cx - (x1 - x0) * .3, cx + (x1 - x0) * .3, b, -.3, cz - (z1 - z0) * .3, cz + (z1 - z0) * .3, 'UD'); return; }
-  P.on(...lay); P.F(x0, x1, b, 0, z1); P.B(x0, x1, b, 0, z0); P.R(z0, z1, b, 0, x1); P.L(z0, z1, b, 0, x0); if (!lod && lip) { P.on(S.paras, p.trim); P.box(x0 - lip, x1 + lip, -.13, 0, z0 - lip, z1 + lip, 'D'); }
+  P.on(...lay); P.F(x0, x1, b, 0, z1); P.B(x0, x1, b, 0, z0); P.R(z0, z1, b, 0, x1); P.L(z0, z1, b, 0, x0); if (!lod && lip) { P.on(S.paras, p.trim); if (P.reach((x0 + x1) / 2, (z0 + z1) / 2)) P.U(x0, x1, z0, z1, 0); else P.box(x0 - lip, x1 + lip, -.13, 0, z0 - lip, z1 + lip, 'D'); }
 }
 /** Walls of a rectangle w seen from side k (0 front, 1 right, 2 back, 3 left): moves the pen there and returns {h: half width, z: face, a, b: extent}. */
 function side(P, w, k) { const cx = (w.x0 + w.x1) / 2, cz = (w.z0 + w.z1) / 2, hx = (w.x1 - w.x0) / 2, hz = (w.z1 - w.z0) / 2; P.turn(k, cx, cz); return k & 1 ? { h: hz, z: hx } : { h: hx, z: hz }; }

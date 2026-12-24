@@ -13,7 +13,7 @@ function signs(ctx, node, T) {
   const S = T.signs, k = scale(ctx), c = canvas(Math.round(S.w * k), Math.round(S.h * k)), g = c.getContext('2d'), t = picture(c, 8), m = new THREE.MeshStandardMaterial({ map: t, roughness: .62, alphaTest: .4 });
   const one = it => { g.save(); g.setTransform(k, 0, 0, k, it.x * k, it.y * k); g.beginPath(); g.rect(0, 0, it.w, it.h); g.clip(); try { paintSign(g, it); } finally { g.restore(); } };
   let i = 0, dead = false; const run = until => { while (i < S.items.length && performance.now() < until) one(S.items[i++]); t.needsUpdate = true; if (i < S.items.length && !dead) (self.requestIdleCallback || (f => setTimeout(f, 30)))(() => run(performance.now() + 6), { timeout: 200 }); };
-  run(ctx.shot ? Infinity : performance.now() + 5); patch(m, 'signs', { color: cut, emissive: 'totalEmissiveRadiance+=diffuseColor.rgb*vAux.x*(.04+uNight*1.5);' }); m.userData.cast = false; m.userData.dispose = () => { dead = true; t.dispose(); }; return m;
+  run(ctx.shot ? Infinity : performance.now() + 5); patch(m, 'signs', { color: cut, emissive: 'totalEmissiveRadiance+=diffuseColor.rgb*vAux.x*(.04+uNight*1.15);' }); m.userData.cast = false; m.userData.dispose = () => { dead = true; t.dispose(); }; return m;
 }
 signs.perTile = true;
 /** Pattern numbers for aux.w on the "street" material. Add NOTINT on props to keep a part out of the instance tint (tyres, lamps, seats). */

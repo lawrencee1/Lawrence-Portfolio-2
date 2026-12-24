@@ -19,7 +19,7 @@ export function lump(g, x, y, z, rx, ry, rz, col, seed, { seg = 8, rings = 5, sw
 }
 const BARK = 0x837464;
 /** Strangler fig (beringin). h = height, r = crown radius, trunk = trunk radius. ground(x,z) = height of the ground.
- *  hollow: {x, z, rot, w, h} leaves a walk-through opening in the roots. noroot(x,z) = true keeps hanging roots away from a spot (a path). */
+ *  noroot(x,z) = true keeps hanging roots away from a spot (a path). */
 export function banyan(out, x, y, z, { h = 18, r = 11, trunk = 1.3, seed = 1, lod = 0, ground = () => y, roots = 1, noroot = () => false, green = 0xffffff, lift = .42, lean = [0, 0], dense = 1, collide = true } = {}) {
   const R = rng(seed * 131 + 7), P = (a, b) => a + R() * (b - a), g = out.mesh('oLeaf').at(), topY = y + h * lift, cx = x + lean[0], cz = z + lean[1], oc = [cx, y + h * .5, cz], tint = () => mix(mix(green, 0xffffff, .3), R() < .5 ? 0xb9c98a : 0x9fb59a, R() * .55);
   if (lod === 2) { const m = out.mesh('oStone').at(); surf(m, KIND.bark, .2); m.cyl(x, y - 1, z, trunk, topY, trunk * .5, BARK, 4, false); lump(g, cx, y + h * .74, cz, r, h * .3, r, 0xffffff, seed, { seg: 7, rings: 4, sway: 0 }); return; }

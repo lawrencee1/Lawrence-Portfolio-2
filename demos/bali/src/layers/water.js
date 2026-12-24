@@ -1,5 +1,5 @@
 // Rivers and streams in their gorges, small channels, swimming pools and ponds.
-// 'river' mesh: uv = metres across, metres along the flow; aux.x = rapids, aux.y = depth (255 = 1.5 m), aux.z = 255 where it fades out into another river. 'pool' mesh: aux.x = pond (1) or tiled pool (0), aux.y = closeness of the rim.
+// 'river' mesh: uv = metres across, metres along the flow; aux.x = rapids, aux.y = depth (255 = 1.5 m), aux.z = 255 where the sheet fades out: into another river, or over a wide shallow. 'pool' mesh: aux.x = pond (1) or tiled pool (0), aux.y = closeness of the rim.
 import { hash2, rng, LAND } from '../world.js';
 import { area, Mesh } from '../mesh.js';
 import { inside, rock } from './roadside.js';
@@ -8,19 +8,19 @@ export function build(t, W, out) { if (t.lod < 2) { flow(t, W, out); channels(t,
 /** Cross-sections of a river: at every map point how far the water reaches to both sides before it meets the bank. */
 const cache = new Map();
 function section(W, w, k) {
-  const id = w.id * 4096 + k; let c = cache.get(id); if (c) return c; const P = w.P, i = k * 3, a = Math.max(0, k - 1) * 3, b = Math.min(w.n - 1, k + 1) * 3; let dx = P[b] - P[a], dz = P[b + 2] - P[a + 2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const y = P[i + 1] - DROP, reach = o => { const m = w.w / 2 + 6.5; let d = .5; while (d < m && W.heightAt(P[i] - dz * d * o, P[i + 2] + dx * d * o) < y + .06) d += .5; return d + .25; };
-  c = { x: P[i], z: P[i + 2], y, dx, dz, L: reach(-1), R: reach(1), g: W.heightAt(P[i], P[i + 2]) }; cache.set(id, c); return c;
+  const id = w.id * 4096 + k; let c = cache.get(id); if (c) return c; const P = w.P, i = k * 3, a = Math.max(0, k - 1) * 3, b = Math.min(w.n - 1, k + 1) * 3; let dx = P[b] - P[a], dz = P[b + 2] - P[a + 2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const g = W.heightAt(P[i], P[i + 2]), y = Math.min(P[i + 1] - DROP, g + .95), reach = o => { const m = w.w / 2 + 6.5; let d = .5; while (d < m && W.heightAt(P[i] - dz * d * o, P[i + 2] + dx * d * o) < y + .06) d += .5; return d + .25; };
+  c = { x: P[i], z: P[i + 2], y, dx, dz, L: reach(-1), R: reach(1), g }; cache.set(id, c); return c;
 }
 function flow(t, W, out) {
-  const m = out.mesh('river').at(), U = t.lod ? [-1, 0, 1] : [-1, -.72, -.36, 0, .36, .72, 1];
+  const m = out.mesh('river').at(), U = t.lod ? [-1, -.62, 0, .62, 1] : [-1, -.72, -.36, 0, .36, .72, 1];
   for (const w of W.waters) {
     if (w.kind !== 'river' && w.kind !== 'stream') continue; const P = w.P, down = P[1] >= P[w.n * 3 - 2]; let s = 0;
     for (let k = 0; k + 1 < w.n; k++) {
       const i = k * 3, l = Math.hypot(P[i + 3] - P[i], P[i + 5] - P[i + 2]), s0 = s; s += l; if (!inside(t, (P[i] + P[i + 3]) / 2, (P[i + 2] + P[i + 5]) / 2)) continue; const A = section(W, w, k), B = section(W, w, k + 1);
       if (A.g > A.y + 1.2 && B.g > B.y + 1.2) continue;                      // under a street
-      const fall = q => { const a = Math.max(0, q - 1), b = Math.min(w.n - 1, q + 1); return Math.max(0, Math.min(1, (Math.abs(P[a * 3 + 1] - P[b * 3 + 1]) / 10 - .025) / .12)); }, lift = w.id % 7 * .006;
-      const row = (C, d, q) => U.map(u => { const o = u < 0 ? u * C.L : u * C.R, x = C.x - C.dz * o, z = C.z + C.dx * o, dep = Math.max(0, Math.min(1, (C.y - W.heightAt(x, z)) / 1.5)); m.setAux(fall(Math.min(w.n - 1, Math.max(0, q))) * 255, dep * 255, q < 0 || q >= w.n ? 255 : 0, hash2(w.id, 1) * 255); return m.v(x, C.y + lift, z, 0, 1, 0, down ? o : -o, down ? d : -d, 0xffffff); });
-      const R = [row(A, s0, k), row(B, s, k + 1)], on = (C, d) => ({ ...C, x: C.x + C.dx * d, z: C.z + C.dz * d }); if (k === 0) R.unshift(row(on(A, -5), s0 - 5, -1)); if (k === w.n - 2) R.push(row(on(B, 5), s + 5, w.n)); // run on a little under the river it joins
+      const fall = q => { const a = Math.max(0, q - 1), b = Math.min(w.n - 1, q + 1); return Math.max(0, Math.min(1, (Math.abs(section(W, w, a).y - section(W, w, b).y) / 10 - .025) / .12)); }, lift = w.id % 7 * .006;
+      const row = (C, d, q) => U.map(u => { const o = u < 0 ? u * C.L : u * C.R, x = C.x - C.dz * o, z = C.z + C.dx * o, dep = Math.max(0, Math.min(1, (C.y - W.heightAt(x, z)) / 1.5)); m.setAux(fall(Math.min(w.n - 1, Math.max(0, q))) * 255, dep * 255, q < 0 || q >= w.n || Math.abs(u) === 1 && dep > .08 ? 255 : 0, hash2(w.id, 1) * 255); return m.v(x, C.y + lift, z, 0, 1, 0, down ? o : -o, down ? d : -d, 0xffffff); });
+      const R = [row(A, s0, k), row(B, s, k + 1)], on = (C, d) => { const x = C.x + C.dx * d, z = C.z + C.dz * d; return { ...C, x, z, y: Math.min(C.y, W.heightAt(x, z) + .5) }; }; if (k === 0) R.unshift(row(on(A, -5), s0 - 5, -1)); if (k === w.n - 2) R.push(row(on(B, 5), s + 5, w.n)); // run on a little under the river it joins
       for (let v = 0; v + 1 < R.length; v++) { const a = R[v], b = R[v + 1]; for (let q = 0; q + 1 < U.length; q++) { m.face(a[q], a[q + 1], b[q + 1]); m.face(a[q], b[q + 1], b[q]); } }
       if (t.lod === 0) rocks(W, out, A, B, k + w.id * 1000, fall(k), l); else if (k % 3 === 0) boulder(W, out, A, B, k + w.id * 1000, .5, rng(k + w.id * 77), 0);
     }

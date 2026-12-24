@@ -15,7 +15,8 @@ const rgb = (r, g, b) => Math.min(255, r * 255) << 16 | Math.min(255, g * 255) <
 const tint = (x, z, a, b, dark = 0) => { const w = noise2(x / 46, z / 46) * .6 + b * .4, l = .84 + .16 * a - dark; return rgb(l * (.84 + .2 * w), l * (.93 + .06 * w), l * (.98 - .26 * w)); };
 let onMain = false;   // was the last road found by room() a bigger one? Those have their own row of street trees.
 /** Distance to the nearest road edge (up to 8 m) if a plant fits here, otherwise -1. */
-function room(W, x, z, pad) { if (!W.inWorld(x, z, 1)) return -1; const R = Math.max(8, pad + .1), q = W.nearestRoad(x, z, R), d = q ? q.edge : R; onMain = !!q && q.e.cls <= 3; return d <= pad || W.buildingAt(x, z, Math.min(pad, 1.6)) >= 0 || W.siteAt(x, z, Math.max(1, pad)) || inPool(W, x, z) ? -1 : d; }
+function room(W, x, z, pad) { if (!W.inWorld(x, z, 1) || (x > -872 && x < -860 && z > -300 && z < -286)) return -1;   // the box is the entrance steps of Pura Gunung Lebah, just outside its site
+  const R = Math.max(8, pad + .1), q = W.nearestRoad(x, z, R), d = q ? q.edge : R; onMain = !!q && q.e.cls <= 3; return d <= pad || W.buildingAt(x, z, Math.min(pad, 1.6)) >= 0 || W.siteAt(x, z, Math.max(1, pad)) || inPool(W, x, z) ? -1 : d; }
 const pools = new WeakMap();
 function inPool(W, x, z) { let b = pools.get(W); if (!b) pools.set(W, b = W.pools.map(p => { let a = 1e9, c = 1e9, d = -1e9, e = -1e9; for (let i = 0; i < p.length; i += 2) { a = Math.min(a, p[i]); d = Math.max(d, p[i]); c = Math.min(c, p[i + 1]); e = Math.max(e, p[i + 1]); } return [a - 1, c - 1, d + 1, e + 1]; })); return b.some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3]); }
 const near = (W, x, z, d, f) => f(W.landAt(x + d, z)) || f(W.landAt(x - d, z)) || f(W.landAt(x, z + d)) || f(W.landAt(x, z - d));

@@ -40,6 +40,7 @@ export function signBand(b, W) { if (b.kind !== BKIND.shop) return null; const r
 const LIVED = new Set([LAND.yard, LAND.garden]);
 /** Distance from the road's edge to the middle of the wall. */
 export const wallSet = e => (e.flags & FLAG.sidewalk ? 1.9 : e.cls === ROAD.living_street ? .3 : .45) + .2;
+const OPEN = [-12, 2, 14]; // no compound walls this close to the statue at the palace crossroads (x, z, radius)
 /** Compound walls along one road: [{pts: [[x,z],...], gates: [{x, z, rot, w, car}], h, style, seed, side}], one item per family compound.
  *  pts = middle line of the wall. Leave gate.w metres open at each gate (car = a wide metal car gate). gate.rot faces the road. style: 'brick' | 'plaster' | 'stone' | 'paras'. Cached. */
 export function wallRuns(e, W) {
@@ -49,6 +50,7 @@ export function wallRuns(e, W) {
   for (const side of [-1, 1]) {
     const at = s => { const p = W.along(e, s), nx = -p.dz * side, nz = p.dx * side; return { x: p.x + nx * off, z: p.z + nz * off, nx, nz, s }; };
     const clear = (p, pad) => {
+      if (Math.hypot(p.x - OPEN[0], p.z - OPEN[1]) < OPEN[2]) return false;
       if (!W.inWorld(p.x, p.z, 4) || W.buildingAt(p.x, p.z, pad) >= 0 || W.siteAt(p.x, p.z, 1)) return false;
       const r = W.nearestRoad(p.x, p.z, 3, skip); if (r && r.edge < (r.e.cls >= 7 && r.e.cls !== 12 ? .75 : wallSet(r.e) - .08)) return false;
       const own = W.nearestRoad(p.x, p.z, 3, { skip: o => o !== e }); if (own && own.edge < off - e.w / 2 - .25) return false;   // inside of a sharp bend
