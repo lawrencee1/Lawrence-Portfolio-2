@@ -27,7 +27,7 @@ export function focus(app) {
   const q = s.quests.find(q => q.id === f.questId), time = h('div', { class: 'time', role: 'timer', 'aria-label': 'Time left' }, clock(focusLeft(f, Date.now())));
   app.timeEl = time;
   return [
-    h('div', { class: 'running' }, h('p', { class: 'on' }, q ? q.title : 'One thing'), time, h('p', { class: 'fine' }, f.pausedAt ? 'Paused. The fog waits.' : 'The fog lifts as you go.'),
+    h('div', { class: 'running' }, h('h1', { class: 'on' }, q ? q.title : 'One thing'), time, h('p', { class: 'fine' }, f.pausedAt ? 'Paused. The fog waits.' : 'The fog lifts as you go.'),
       h('div', { class: 'row' }, btn(f.pausedAt ? 'Carry on' : 'Pause', () => app.pauseFocus(), 'btn soft', { 'data-key': 'pause' }), btn('Stop here', () => app.stopFocus(), 'btn quiet', { 'data-key': 'stop' }),
         s.sound && btn(icon('wind'), e => { sound.wind(!sound.windOn); e.currentTarget.setAttribute('aria-pressed', String(sound.windOn)); }, 'round', { 'aria-label': 'Wind sound', 'aria-pressed': String(sound.windOn), title: 'Wind sound' }))),
   ];

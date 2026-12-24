@@ -30,7 +30,7 @@ const app = {
   draw(fresh = false) {
     this.day = G.dayKey(Date.now(), this.save.startHour);
     if (this.view !== 'app') { this.view = 'app'; this.build(); fresh = true; }
-    const was = document.activeElement, key = was?.dataset?.key, inside = fresh || this.panel.contains(was), byKeys = !!was?.matches?.(':focus-visible'), top = this.panel.scrollTop, open = { today, focus, climb, shell, log }[this.tab];
+    const was = document.activeElement, key = was?.dataset?.key, inside = fresh || was === document.body || this.panel.contains(was), byKeys = !!was?.matches?.(':focus-visible'), top = this.panel.scrollTop, open = { today, focus, climb, shell, log }[this.tab];
     this.timeEl = null;
     this.body.replaceChildren(...open(this).flat().filter(Boolean)); this.hud.replaceChildren(...hud(this));
     root.dataset.tab = this.tab; root.dataset.running = String(!!this.save.focus && this.tab === 'focus');

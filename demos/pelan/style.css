@@ -121,7 +121,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .ideas summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
 
 /* ---- focus ---- */
-.running { display: grid; justify-items: center; gap: 8px; text-align: center; } .running .on { font-weight: 700; } .time { font: 400 84px/.95 var(--show); font-variant-numeric: tabular-nums; } .running .row { margin-top: 8px; }
+.running { display: grid; justify-items: center; gap: 8px; text-align: center; } .running .on { font: 700 19px/1.25 'Atkinson Next', sans-serif; letter-spacing: 0; } .time { font: 400 84px/.95 var(--show); font-variant-numeric: tabular-nums; } .running .row { margin-top: 8px; }
 
 /* ---- climb ---- */
 .regions { display: grid; gap: 4px; } .regions li { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px 10px 24px; color: var(--soft); font-size: 15px; border-radius: 18px 22px 17px 23px; } .regions b { font-size: 17px; color: var(--ink); white-space: nowrap; } .regions span { text-align: right; }
