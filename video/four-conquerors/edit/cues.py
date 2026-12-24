@@ -1,8 +1,8 @@
 """what is heard and shown, and when. times come from the recorded voices."""
-import sys,json,re
+import os,sys,json,re
 sys.path.insert(0,'WORKDIR/blend');import plan
 B='WORKDIR/'
-W=json.load(open(B+'audio/words.json'));ST={int(k):v for k,v in json.load(open(B+'edit/state.json')).items()}
+W=json.load(open(B+'audio/words.json'));NARR=os.environ.get('NARR')=='local';LOC=json.load(open(B+'audio/words_local.json')) if NARR else {};W.update(LOC);ST={int(k):v for k,v in json.load(open(B+'edit/state.json')).items()}
 SC={s:plan.scene(s) for s in plan.P};OFF={};t=0
 for s in plan.P:OFF[s]=t;t+=SC[s]['dur']
 BODY=t;END=6.0;TOTAL=BODY+END

@@ -19,6 +19,7 @@ This folder is not part of the portfolio site.
 - `scenes/anim.py`: the animation engine (king rigs, lip sync from the voice timing, crowds, horses, cannon, snow).
 - `scenes/plan.py`: every shot, tied to a moment in the recorded voices. `setA.py` (scenes 1 to 6),
   `setB.py` (7 to 12) and `setC.py` (13 to 17) hold the movement.
-- `edit/`: `cut.py` finishes the shots, `text.py` writes subtitles, scores and standings, `mix.py` mixes the sound.
+- `edit/`: `cut.py` finishes the shots, `text.py` writes subtitles, scores and standings, `mix.py` mixes the sound, and
+  `fit.py` fits outside narration recordings (n01.wav to n17.wav) to the picture.
 - `WORKDIR` in these files stands for the working folder that holds the sound files and rendered frames.
   Those are too large for the repository.

@@ -22,19 +22,18 @@ def load(sid,frames):
             m=m[:,:,None]
         o=pl.copy();o[y:y+h,x:x+w]=o[y:y+h,x:x+w]*(1-m)+a*m;yield (o+.5).clip(0,255).astype('u1')
 def smooth(fr,loop):
-    """12 to 24 fps with motion-compensated in-between frames"""
+    """12 to 24 fps. every output frame is taken a quarter step away from a rendered one, so all are equally sharp"""
     n=len(fr);src=(fr[-2:]+fr+fr[:3]) if loop else ([fr[0]]*2+fr+[fr[-1]]*3)
-    p=subprocess.Popen(['ffmpeg','-v','error','-threads','1','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W0}x{H0}','-r','12','-i','-','-vf','format=yuv444p,minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none,format=rgb24','-f','rawvideo','-'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+    p=subprocess.Popen(['ffmpeg','-v','error','-threads','1','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W0}x{H0}','-r','12','-i','-','-vf',"format=yuv444p,minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none,select='mod(n,2)',format=rgb24",'-fps_mode','passthrough','-f','rawvideo','-'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
     import threading
     def feed():
         for f in src:p.stdin.write(f.tobytes())
         p.stdin.close()
-    threading.Thread(target=feed).start();raw=p.stdout.read();a=np.frombuffer(raw,'u1').reshape(-1,H0,W0,3)
-    # find where the first real frame landed
-    e=[np.abs(a[k][::8,::8].astype('i2')-fr[1][::8,::8]).mean() for k in range(min(len(a),12))];k1=int(np.argmin(e));o=k1-2
-    out=[a[min(len(a)-1,max(0,o+i))] for i in range(2*n)]
-    for i in range(n):out[2*i]=fr[i]
-    return out,o,min(e)
+    threading.Thread(target=feed).start();raw=p.stdout.read();a=np.frombuffer(raw,'u1').reshape(-1,H0,W0,3);o=4
+    out=[a[min(len(a)-1,o+i)] for i in range(2*n)];k=n//2
+    # check the timing: the two frames around rendered frame k must average to it better than their neighbours do
+    q=lambda x:x[::8,::8].astype('f4');e=[float(np.abs((q(a[min(len(a)-1,o+2*k+j-1)])+q(a[min(len(a)-1,o+2*k+j)]))/2-q(fr[k])).mean()) for j in(-2,-1,0,1,2)]
+    return out,int(np.argmin(e))-2,min(e)
 def spy(t):
     s=2;m=Image.new('L',(960,540),0);r=240;cx,cy=480+6*math.sin(1.7*t),262+5*math.sin(2.3*t);ImageDraw.Draw(m).ellipse((cx-r,cy-r,cx+r,cy+r),fill=255);m=m.filter(ImageFilter.GaussianBlur(3)).resize((1920,1080));k=np.asarray(m).astype('f4')[:,:,None]/255
     yy,xx=np.mgrid[0:1080,0:1920];d=np.sqrt((xx-cx*2)**2+(yy-cy*2)**2);ring=np.exp(-((d-r*2-9)/7)**2)[:,:,None]*np.array([150,108,48],'f4');return k*(1-.35*np.clip((d/(r*2))**4,0,1)[:,:,None]),ring
@@ -43,7 +42,7 @@ def make(sid):
     fr=list(load(sid,x['frames']));sm,o,e=smooth(fr,bool(x['loop']));z=ZOOM.get(x['fn'],0);first=x is SC[s]['shots'][0];last=x is SC[s]['shots'][-1]
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-threads','2','-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r','24','-i','-','-c:v','libx264','-preset','veryfast','-crf','13','-pix_fmt','yuv420p','-g','48','-video_track_timescale','24000',out],stdin=subprocess.PIPE)
     for i in range(N):
-        im=Image.fromarray(sm[i%len(sm)] if x['loop'] else sm[min(i,len(sm)-1)]);k=i/max(1,N-1);sc=1/(1+z*k)/1.5;w,h=1920*sc,1080*sc;cx=W0/2;cy=H0*.46*(1-1/(1+z*k))+h/2;im=im.transform((1920,1080),Image.AFFINE,(sc,0,cx-w/2,0,sc,cy-h/2),Image.BICUBIC).filter(ImageFilter.UnsharpMask(1.6,55,2));g=1
+        im=Image.fromarray(sm[i%len(sm)] if x['loop'] else sm[min(i,len(sm)-1)]);k=i/max(1,N-1);sc=1/(1+z*k)/1.5;w,h=1920*sc,1080*sc;cx=W0/2;cy=H0*.46*(1-1/(1+z*k))+h/2;im=im.transform((1920,1080),Image.AFFINE,(sc,0,cx-w/2,0,sc,cy-h/2),Image.BICUBIC).filter(ImageFilter.UnsharpMask(1.6,85,2));g=1
         if first and s!='s01':g*=min(1,(i+1)/6)
         if last and s!='s13':g*=min(1,(N-i)/6)
         if s=='s01' and first:g*=min(1,(i+1)/16)

@@ -7,6 +7,9 @@ for j in range(i+2,len(src)):
     d+=(src[j]=='[')-(src[j]==']')
     if d==0:break
 S=eval(src[i+2:j+1])
+def LT(h):
+    """a paler version of a king's colour, readable on his own coat"""
+    v=h.strip('&H#');return h.replace(v,''.join(f'{round(int(v[-6:][k:k+2],16)*.5+255*.5):02X}' for k in(0,2,4)))
 NM=dict(suntzu='Sun Tzu',genghis='Genghis Khan',alexander='Alexander',napoleon='Napoleon');HX=dict(suntzu='#4fdca6',genghis='#6cc0ff',alexander='#c79bff',napoleon='#ff8a7d',gold='#ffc94a',paper='#f6efe0',ink='#0c0e13')
 C=lambda h:'&H'+h[5:7]+h[3:5]+h[1:3]+'&'
 def T(t):t=max(0,t);return f'{int(t//3600)}:{int(t//60%60):02d}:{t%60:05.2f}'
@@ -41,7 +44,7 @@ for s in plan.P:
     for c,st in SC[s]['clips'].items():
         o=OFF[s]+st;quote=c[0]=='q'
         if quote:
-            who,lab,_=Q[qi];qi+=1;wd=W[c]['dur'];txt(o-.1,o+wd+.15,960,898,f'{NM[who].upper()}  ·  {lab.replace("Same diary","Diary, year 3").upper()}',BS,38,HX[who],8,'\\fad(180,150)','\\fsp2',bord=3)
+            who,lab,_=Q[qi];qi+=1;wd=W[c]['dur'];txt(o-.1,o+wd+.15,960,898,f'{NM[who].upper()}  ·  {lab.replace("Same diary","Diary, year 3").upper()}',BS,40,LT(HX[who]),8,'\\fad(180,150)','\\fsp2',bord=3)
         ch=chunks(words(c))
         for k,q in enumerate(ch):
             a=o+q[0][1]-.05;b=o+q[-1][2]+.35

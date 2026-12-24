@@ -10,7 +10,7 @@ def act(a):
 voice=np.zeros((N,2),'f4')
 for s in plan.P:
     for c,st in SC[s]['clips'].items():
-        a=rd(A+f'raw/{c}.mp3');a=a*db(-19.0-act(a));a=np.tanh(a*1.15)/1.15;i=int((OFF[s]+st)*SR);n=min(len(a),N-i);f=int(.01*SR);a[:f]*=np.linspace(0,1,f)[:,None];a[-f:]*=np.linspace(1,0,f)[:,None];voice[i:i+n]+=a[:n]
+        a=rd(A+(f'local/{c}.wav' if c in LOC else f'raw/{c}.mp3'));a=a*db(-19.0-act(a));a=np.tanh(a*1.15)/1.15;i=int((OFF[s]+st)*SR);n=min(len(a),N-i);f=int(.01*SR);a[:f]*=np.linspace(0,1,f)[:,None];a[-f:]*=np.linspace(1,0,f)[:,None];voice[i:i+n]+=a[:n]
 # duck envelope from the voice
 h=480;k=N//h;e=np.sqrt((voice[:k*h,0].reshape(k,h)**2).mean(1));on=(e>.012).astype('f4');d=np.zeros(k);v=0
 for i in range(k):
