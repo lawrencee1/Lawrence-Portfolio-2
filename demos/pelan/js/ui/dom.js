@@ -46,12 +46,12 @@ export const plural = (n, one, many = one + 's') => `${n.toLocaleString('en')} $
 export function ask(build, { cls = '', dismiss = true } = {}) {
   return new Promise(done => {
     const back = document.activeElement, d = h('dialog', { class: 'card ' + cls }); let value;
-    const close = v => { value = v; d.classList.add('out'); setTimeout(() => d.close(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160); };
+    const close = v => { if (d.classList.contains('out')) return false; value = v; d.classList.add('out'); setTimeout(() => d.close(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160); return true; };
     add(d, [build(close)].flat());
     const title = d.querySelector('h2'); if (title) { title.tabIndex = -1; if (!d.querySelector('[autofocus]')) title.setAttribute('autofocus', ''); title.id = 'dlg' + Math.random().toString(36).slice(2, 7); d.setAttribute('aria-labelledby', title.id); }
     d.addEventListener('cancel', e => { e.preventDefault(); if (dismiss) close(); });
     d.addEventListener('click', e => { if (dismiss && e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } });
-    d.addEventListener('close', () => { d.remove(); if (back?.isConnected) back.focus({ preventScroll: true }); done(value); });
+    d.addEventListener('close', () => { d.remove(); if (back?.isConnected) back.focus({ preventScroll: true }); done(value); document.dispatchEvent(new Event('windowclosed')); });
     document.body.append(d); d.showModal();
   });
 }

@@ -208,6 +208,41 @@ test('a gift moves the snail and opens stops', () => {
   assert.equal(s.steps, 40); assert.ok(ev.some(e => e.type === 'stop'));
 });
 
+test('damaged saves never get through', () => {
+  const good = () => { const s = fresh(); G.complete(s, 'q1', 'full', at(1), never); return JSON.parse(JSON.stringify(s)); };
+  const use = s => { for (const d of ['2026-01-01', '2026-01-02']) { G.questsOn(s, d); G.napDays(s, d); G.reviewReport(s, d); s.quests.forEach(q => G.strength(s, q, d)); } G.reviewDue(s, '2026-01-20'); G.rings(s.total); G.totals(s); G.areaSteps(s); G.pathHere(s); G.undo(s, 'q1', at(1)); G.complete(s, 'q2', 'full', at(1), never); G.endFocus(s, at(2)); for (const k of ['steps', 'total', 'dew', 'owe']) assert.ok(Number.isFinite(s[k]) && s[k] >= 0, k); assert.ok(s.steps <= MOUNTAIN); };
+  const harm = [s => { s.log['2026-01-02'] = {}; }, s => { s.log['2026-01-02'] = null; }, s => { s.log.x = { q: {} }; }, s => { s.lastReview = 5; }, s => { s.lastReview = {}; }, s => { s.total = 1e300; }, s => { s.steps = 99999; }, s => { s.reviews = [null]; }, s => { s.paths = { caps: 'nope' }; }, s => { s.focus = {}; }, s => { s.focus = 'x'; }, s => { s.focus = { start: at(1), minutes: 25 }; }, s => { s.log['2026-01-01'].q.q1 = 1; }, s => { s.quests[0].size = 'constructor'; }, s => { s.quests[0].days = ['1']; }, s => { delete s.quests[0].from; }, s => { s.quests.push(s.quests[0]); }, s => { s.seq = 1e16; }, s => { s.name = {}; }, s => { s.own = { a: 1 }; }, s => { s.wear = null; }, s => { s.quests[0].was = [{}]; }];
+  harm.forEach((h, i) => { const s = good(); h(s); const r = G.readSave(JSON.stringify(s), at(3)); assert.ok(r, 'case ' + i); const again = JSON.stringify(r); assert.equal(JSON.stringify(G.readSave(again, at(3))), again, 'case ' + i); use(r); assert.notEqual(G.addQuest(r, { title: 'a' }, at(3)).id, G.addQuest(r, { title: 'b' }, at(3)).id); });
+  assert.equal(G.readSave({ ...good(), log: [] }, at(1)), null);
+});
+
+test('changing the days of a quest leaves the past alone', () => {
+  const s = G.newSave(at(5)); G.addQuest(s, { title: 'Mondays', days: [1] }, at(5)); G.complete(s, 'q1', 'full', at(5), never); // Monday
+  const before = G.strength(s, s.quests[0], '2026-01-09');
+  G.editQuest(s, 'q1', { days: all }, at(9)); // Friday
+  assert.equal(G.strength(s, s.quests[0], '2026-01-09'), before); assert.equal(G.napDays(s, '2026-01-09'), 0); assert.ok(G.planned(s.quests[0], '2026-01-10'));
+  G.editQuest(s, 'q1', { days: [1] }, at(9)); assert.ok(!G.planned(s.quests[0], '2026-01-10')); assert.ok(!G.planned(s.quests[0], '2026-01-07'));
+});
+
+test('a later start of the day keeps a quest made today', () => {
+  const s = G.newSave(at(5, 5)); G.addQuest(s, { title: 'Early' }, at(5, 5)); G.setStartHour(s, 6, at(5, 5));
+  assert.equal(G.questsOn(s, G.dayKey(at(5, 5), 6)).length, 1);
+});
+
+test('undoing can not make dew or steps', () => {
+  const s = fresh(3, 'l'); for (const q of ['q1', 'q2', 'q3']) G.complete(s, q, 'full', at(1), never);
+  s.dew = 80; const total = s.total; assert.ok(G.buy(s, 'hat:flower'));
+  for (const q of ['q1', 'q2', 'q3']) G.undo(s, q, at(1)); assert.equal(s.dew, 0);
+  for (const q of ['q1', 'q2', 'q3']) G.complete(s, q, 'full', at(1), never); assert.equal(s.dew, 0); assert.equal(s.owe, 0); assert.equal(s.total, total);
+  s.steps = MOUNTAIN; G.nextMountain(s); for (const q of ['q1', 'q2', 'q3']) G.undo(s, q, at(1)); assert.equal(s.steps, 0);
+  for (const q of ['q1', 'q2', 'q3']) G.complete(s, q, 'full', at(1), never); assert.equal(s.steps, 0);
+});
+
+test('the welcome back survives an undo', () => {
+  const s = fresh(); G.complete(s, 'q1', 'full', at(1), never); G.complete(s, 'q1', 'full', at(5), never); G.complete(s, 'q2', 'full', at(5), never);
+  const n = s.steps; G.undo(s, 'q1', at(5)); G.complete(s, 'q1', 'full', at(5), never); assert.equal(s.steps, n);
+});
+
 test('the content fits together', () => {
   let last = 0;
   for (const x of STOPS) {

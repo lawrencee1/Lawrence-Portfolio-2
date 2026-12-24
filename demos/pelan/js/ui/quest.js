@@ -29,7 +29,7 @@ export function editQuestDialog(app, quest, heading) {
     const f = questForm(quest || {});
     return [
       h('header', { class: 'cardtop' }, h('h2', null, heading || (quest?.id ? 'Change this quest' : 'A new quest')), btn(icon('close'), () => close(), 'round', { 'aria-label': 'Close' })),
-      !quest && h('details', { class: 'ideas' }, h('summary', null, 'Show me ideas'), h('div', { class: 'chips' }, IDEAS.map(i => btn(i.title, () => { close(); setTimeout(() => editQuestDialog(app, i).then(app.afterEdit), 200); }, 'chip')))),
+      !quest && h('details', { class: 'ideas' }, h('summary', null, 'Show me ideas'), h('div', { class: 'chips' }, IDEAS.map(i => btn(i.title, () => { if (close()) setTimeout(() => editQuestDialog(app, i).then(app.afterEdit), 200); }, 'chip')))),
       f.el,
       h('footer', { class: 'row' },
         quest?.id && btn('Stop this quest', () => close({ stop: true, id: quest.id }), 'btn quiet'),

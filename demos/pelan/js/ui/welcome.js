@@ -48,7 +48,7 @@ export function welcome(app) {
     const list = h('ul', { class: 'picks' }), next = btn('Next', () => three(0), 'btn main wide');
     const draw = () => {
       const full = pick.quests.length >= 3;
-      list.replaceChildren(...IDEAS.map(i => { const on = pick.quests.some(q => q.title === i.title); return h('li', null, btn([icon(i.area), h('span', null, i.title), on && icon('tick')], () => { pick.quests = on ? pick.quests.filter(q => q.title !== i.title) : [...pick.quests, { ...i }]; draw(); }, `pick a-${i.area}${on ? ' on' : ''}`, { 'aria-pressed': String(on), disabled: full && !on, 'data-title': i.title })); }),
+      list.replaceChildren(...IDEAS.map(i => { const on = pick.quests.some(q => q.idea === i.title); return h('li', null, btn([icon(i.area), h('span', null, i.title), on && icon('tick')], () => { pick.quests = on ? pick.quests.filter(q => q.idea !== i.title) : [...pick.quests, { ...i, idea: i.title }]; draw(); }, `pick a-${i.area}${on ? ' on' : ''}`, { 'aria-pressed': String(on), disabled: full && !on, 'data-title': i.title })); }),
         ...pick.quests.filter(q => q.own).map(q => h('li', null, btn([icon(q.area), h('span', null, q.title || 'My own'), icon('tick')], () => { pick.quests = pick.quests.filter(x => x !== q); draw(); }, `pick a-${q.area} on`, { 'aria-pressed': 'true' }))),
         h('li', null, btn([icon('plus'), h('span', null, 'My own')], () => { pick.quests.push({ own: true, title: '', area: 'mind', size: 's' }); draw(); }, 'pick own', { disabled: full })));
       next.disabled = !pick.quests.length; next.textContent = pick.quests.length ? `Next (${pick.quests.length} picked)` : 'Pick at least one';
@@ -60,7 +60,7 @@ export function welcome(app) {
   const three = i => {
     const q = pick.quests[i], f = questForm(q), last = i === pick.quests.length - 1;
     show(3, h('h1', null, q.title || 'Your own quest'), h('p', null, pick.quests.length > 1 ? `Quest ${i + 1} of ${pick.quests.length}. When does it happen, and what is the tiny version?` : 'When does it happen, and what is the tiny version?'), f.el,
-      btn(last ? 'Start the climb' : 'Next quest', () => { const v = f.value(); if (!v) return; pick.quests[i] = { ...v, own: q.own }; last ? app.finishWelcome(pick) : three(i + 1); }, 'btn main wide'), btn('Back', () => { pick.quests[i] = { ...q, ...(f.value() || {}) }; i ? three(i - 1) : two(); }, 'link'));
+      btn(last ? 'Start the climb' : 'Next quest', () => { const v = f.value(); if (!v) return; pick.quests[i] = { ...v, own: q.own, idea: q.idea }; last ? app.finishWelcome(pick) : three(i + 1); }, 'btn main wide'), btn('Back', () => { pick.quests[i] = { ...q, ...(f.value() || {}) }; i ? three(i - 1) : two(); }, 'link'));
   };
   setTimeout(one);
   return box;
