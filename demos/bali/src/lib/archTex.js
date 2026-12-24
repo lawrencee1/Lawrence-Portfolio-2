@@ -89,6 +89,14 @@ const PIC = {
   [S.mart](g, h, r, glow) { // little supermarket: packets on steel shelves, a drinks fridge
     back(g, glow, '#d3d8d5', '#8d9693'); const C = ['#c0392f', '#d9b23c', '#2f659c', '#418a4b', '#ebebe2', '#cf7638', '#6a477f', '#3a9a9f', '#2a2a2a', '#d98aa0'];
     for (let b = 0; b < 3; b++) { const X = .012 + b * .33; rect(g, b === 2 ? '#141c20' : '#aab1ae', X, .02, .312, .87); for (let q = 0; q < 7; q++) { const y = .035 + q * .121; shelf(g, X, y, .312, .11, '#8b9391'); let x = X + .006; while (x < X + .3) { const w = .009 + r() * .012, k = .045 + r() * .045, c = C[r() * C.length | 0], n = 2 + r() * 4 | 0; for (let i = 0; i < n && x < X + .3; i++) { rect(g, c, x, y + .011, w * .9, k); rect(g, 'rgba(255,255,255,.4)', x + w * .1, y + .011 + k * .4, w * .65, k * .22); rect(g, 'rgba(0,0,0,.2)', x + w * .72, y + .011, w * .18, k); x += w; } x += .003; } } if (b === 2) { rect(g, 'rgba(190,220,230,.16)', X, .02, .15, .87); rect(g, '#d9dedc', X + .15, .02, .008, .87); } } rect(g, '#b8382e', 0, .905, 1, .03); lamps(g, 6, .97, '#ffffff'); vignette(g, .2); },
+  // small things on side walls, two by two: front of a cooling unit, vent blocks, bathroom window with bars
+  [S.bits](g, h, r, glow) {
+    const R = (c, k, x, y, w, t) => { rect(g, c, x, y, w, t); rect(h, `rgb(${k},${k},${k})`, x, y, w, t); };
+    R('#d3d2ca', 150, 0, 0, .5, .5); R('#bdbcb4', 120, .012, .012, .476, .476); R('#d6d5cd', 160, .02, .02, .46, .46); g.fillStyle = '#23272a'; g.beginPath(); g.arc(.2, .25, .165, 0, 7); g.fill(); h.fillStyle = '#303030'; h.beginPath(); h.arc(.2, .25, .165, 0, 7); h.fill(); for (let i = 0; i < 5; i++) stroke(g, .034, '#3d4346', q => { const a = i * 1.257; q.moveTo(.2, .25); q.lineTo(.2 + Math.cos(a) * .13, .25 + Math.sin(a) * .13); });
+    for (let i = 1; i < 6; i++) for (const [z, c] of [[g, '#a9aaa4'], [h, '#d0d0d0']]) stroke(z, .0045, c, q => q.arc(.2, .25, .165 * i / 5, 0, 7)); for (let i = 0; i < 6; i++) stroke(g, .0045, '#a9aaa4', q => { const a = i * .5236; q.moveTo(.2 - Math.cos(a) * .165, .25 - Math.sin(a) * .165); q.lineTo(.2 + Math.cos(a) * .165, .25 + Math.sin(a) * .165); }); for (let i = 0; i < 9; i++) R('#8f908a', 70, .395, .06 + i * .043, .07, .014); for (let i = 0; i < 16; i++) rect(g, `rgba(112,66,34,${.1 + r() * .22})`, .02 + r() * .45, .02, .006 + r() * .01, .02 + r() * .12);
+    R('#b9b3a6', 200, .5, 0, .5, .5); for (let j = 0; j < 2; j++) for (let i = 0; i < 5; i++) { const x = .508 + i * .0985, y = .012 + j * .243, w = .09, k = .232; R('#a39d90', 150, x, y, w, k); for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = x + w * (.27 + a * .46), d = y + k * (.27 + b * .46); for (const [z, col] of [[g, '#26221d'], [h, '#101010']]) { z.fillStyle = col; z.beginPath(); z.moveTo(c - w * .18, d); z.lineTo(c, d + k * .18); z.lineTo(c + w * .18, d); z.lineTo(c, d - k * .18); z.fill(); } } }
+    R('#cfc9ba', 180, 0, .5, .5, .5); R('#7e8f90', 40, .045, .545, .41, .41); rect(glow, '#fff', .045, .545, .41, .41); for (let i = 0; i < 7; i++) { R('#a3b3b2', 90, .045, .555 + i * .058, .41, .03); } for (let i = 0; i < 5; i++) R('#4a4a46', 220, .1 + i * .07, .535, .012, .43);
+  },
 };
 function back(g, glow, a, b) { const q = g.createLinearGradient(0, 0, 0, 1); q.addColorStop(0, b); q.addColorStop(.7, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, 0, 1, 1); rect(glow, '#fff', 0, 0, 1, 1); }
 /** One shelf board with the shadowed space above it. */
@@ -114,4 +122,4 @@ export function archTextures(N = 512, aniso = 8) {
   }
   return [A, B].map((d, i) => { const t = new THREE.DataArrayTexture(d, N, N, LAYERS); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; if (!i) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; });
 }
-const STR = [1.2, 1.6, 2, 2.4, 3.4, 1.6, 3, 2.6, 1, 4.2, 2.2, 1.2, 2.6, 2, 2, 2, 0, 0, 0, 0];
+const STR = [1.2, 1.6, 2, 2.4, 3.4, 1.6, 3, 2.6, 1, 4.2, 2.2, 1.2, 2.6, 2, 2, 2, 0, 0, 0, 0, 2];

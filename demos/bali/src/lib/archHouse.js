@@ -25,7 +25,7 @@ export function roof(P, p, r, lod = 0, y = p.E) {
 function flat(P, p, r, lod) {
   P.turn(0); const { x0, x1, z0, z1 } = r, u = p.u, y = p.H, modern = p.style === 'modern' && p.K !== BKIND.shop, h = modern ? .3 : .55 + u[13] * .5, w = x1 - x0, d = z1 - z0, t = .16; P.on(S.concrete, 0x9a968d, 0, p.moss); P.U(x0, x1, z0, z1, y + .03); if (lod > 1) return;
   if (modern) { P.on(S.plaster, p.paint); P.box(x0, x1, y - .12, y + h, z0, z1, 'UD'); P.on(S.plaster, shade(p.paint, .8)); P.D(x0, x1, z0, z1, y - .12); }
-  P.on(...p.wall); const o = lod ? 'BD' : 'D'; if (!modern) { P.box(x0, x1, y, y + h, z1 - t, z1, lod ? 'D' : 'D'); P.box(x0, x1, y, y + h, z0, z0 + t, 'D'); P.box(x0, x0 + t, y, y + h, z0 + t, z1 - t, 'FBD'); P.box(x1 - t, x1, y, y + h, z0 + t, z1 - t, 'FBD'); } else { P.on(S.concrete, 0x9a968d, 0, p.moss); P.U(x0 + .2, x1 - .2, z0 + .2, z1 - .2, y + h + .01); } if (lod) return;
+  P.on(...p.wall); const o = lod ? 'BD' : 'D'; if (!modern) { P.box(x0, x1, y, y + h, z1 - t, z1, lod ? 'D' : 'D'); P.box(x0, x1, y, y + h, z0, z0 + t, 'D'); P.box(x0, x0 + t, y, y + h, z0 + t, z1 - t, 'FBD'); P.box(x1 - t, x1, y, y + h, z0 + t, z1 - t, 'FBD'); P.grad(255, 205, 16); } else { P.on(S.concrete, 0x9a968d, 0, p.moss); P.U(x0 + .2, x1 - .2, z0 + .2, z1 - .2, y + h + .01); } if (lod) return;
   if (!modern) { P.on(S.paras, p.trim); P.box(x0 - .05, x1 + .05, y + h, y + h + .07, z1 - t - .04, z1 + .06, ''); P.box(x0 - .05, x0 + t + .04, y + h, y + h + .07, z0, z1 - t, 'F'); P.box(x1 - t - .04, x1 + .05, y + h, y + h + .07, z0, z1 - t, 'F'); }
   const top = y + (modern ? h : .03), m = Math.min(w, d); if (m < 2.6) return;
   if (m > 12) { const n = Math.min(3, Math.round(w * d / 260)); for (let i = 0; i < n; i++) pavilion(P, p, x0 + w * (i + .5) / n, z0 + d * (.35 + .3 * ((i * 7 + p.rnd) % 3) / 2), Math.min(5.5, m * .36), Math.min(4.6, m * .32), top); }
@@ -58,7 +58,7 @@ export function house(P, p, out) {
     if (ver) { P.turn(0); P.on(S.floor, villa ? 0x9a7650 : [0xb7583c, 0xc9c0ae, 0x8c4a34][u[6] * 3 | 0]); P.U(o.x0 - .05, o.x1 + .05, w.z1, o.z1 + .1, .012); }
     // --- walls
     for (let k = 0; k < 4; k++) {
-      const f = side(P, w, k), h = f.h, z = f.z, glow = (u[k] * 97 % 1) < .62 ? 255 : 0; P.on(...(villa && k === 1 ? p.accent : p.wall)); P.F(-h, h, yb, top, z);
+      const f = side(P, w, k), h = f.h, z = f.z, glow = (u[k] * 97 % 1) < .62 ? 255 : 0; P.on(...(villa && k === 1 ? p.accent : p.wall)); P.F(-h, h, yb, top, z); if (p.roof === 'flat') P.grad(190, 20);
       if (r.wing && k !== 0 && h < 1.5) continue;
       if (!villa) { P.on(S.paras, p.trim); P.F(-h - .05, h + .05, yb, .42, z + .05); if (det > 1) P.box(-h - .05, h + .05, .42, .47, z, z + .05, 'FBLRD'); }
       if ((bata || mixd) && det) { P.on(mixd ? S.brick : S.paras, mixd ? A.BRICK : p.trim); for (const s of [-1, 1]) P.F(s > 0 ? h - .36 : -h - .05, s > 0 ? h + .05 : -h + .36, .42, top, z + .05); A.frieze(P, -h - .06, h + .06, p.H - .34 - (st > 1 ? 0 : 0), .28, z + .06, 0, p.trim); }

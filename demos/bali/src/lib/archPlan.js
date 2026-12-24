@@ -4,9 +4,9 @@ import { S } from './archPen.js';
 import { rectsOf, floorY, SHOP_H } from './arch.js';
 import { mix, shade } from './archParts.js';
 const pick = (r, list) => { let t = 0; for (const [w] of list) t += w; r *= t; for (const [w, v] of list) if ((r -= w) <= 0) return v; return list[list.length - 1][1]; };
-const TILES = [[.2, 0xa8603f], [.26, 0x985238], [.24, 0x854a35], [.13, 0x6f4738], [.07, 0x5a4a41], [.07, 0x7b766e], [.03, 0x4a4b4d]];
+const TILES = [[.2, 0xa8603f], [.26, 0x985238], [.24, 0x854a35], [.13, 0x6f4738], [.07, 0x5a4a41], [.07, 0x7b766e], [.03, 0x626466]];
 const PAINT = [[.26, 0xe6dcc6], [.2, 0xeeeae0], [.12, 0xd9bd86], [.1, 0xcfa07e], [.08, 0xb7b1a5], [.07, 0xb9c4a4], [.07, 0xe3c9a0], [.05, 0xc77f5c], [.05, 0xa9bcbf]];
-const MOD = [[.4, 0xefece4], [.2, 0xbab6ac], [.15, 0x8d8a83], [.15, 0xe2d6bf], [.1, 0x4c4a47]];
+const MOD = [[.4, 0xefece4], [.2, 0xbab6ac], [.15, 0x8d8a83], [.15, 0xe2d6bf], [.1, 0x7d786e]];
 const WOODS = [[.5, 0x5b3a22], [.25, 0x74492a], [.15, 0x3d2a1c], [.1, 0x8a6238]];
 const near = (c, r) => mix(c, r < .5 ? 0x3a2a1e : 0xfff2dc, Math.abs(r - .5) * .16);
 export const kindOf = p => p.b.place?.kind || '';
@@ -33,7 +33,7 @@ export function plan(b, W, lod) {
   } else {
     p.style = pick(u[6], [[.42, 'bata'], [.36, 'plain'], [.22, 'mix']]); p.roof = pick(u[7], [[.82, 'tile'], [big > 5 ? .1 : .02, 'flat'], [big < 6 ? .05 : .01, 'sheet'], [big < 9 ? .05 : 0, 'thatch']]); p.paint = pick(u[8], PAINT); p.wall = p.style === 'bata' ? [S.brick, near(0x9f6249, u[9])] : [S.plaster, p.paint]; p.H = 2.75 + u[9] * .3 + (p.st - 1) * 2.95; p.ov = Math.min(.95, Math.max(.4, big * .13)); p.sheet = [0x9b9a93, 0x8a5a48, 0x6f7f86][u[13] * 3 | 0];
   }
-  p.t = p.roof === 'thatch' ? .88 + u[11] * .15 : p.roof === 'sheet' ? .2 : (K === BKIND.house || K === BKIND.bale ? .66 : .56) + u[11] * .14; if (p.roof === 'thatch') p.col = mix(0x8a7448, 0x6b6250, old); if (p.style === 'modern' && p.roof === 'tile') p.col = shade(0x5b5652, .8 + u[2] * .4);
+  p.t = p.roof === 'thatch' ? .88 + u[11] * .15 : p.roof === 'sheet' ? .2 : (K === BKIND.house || K === BKIND.bale ? .66 : .56) + u[11] * .14; if (p.roof === 'thatch') p.col = mix(0x8a7448, 0x6b6250, old); if (p.style === 'modern' && p.roof === 'tile') p.col = shade(0x66615c, .92 + u[2] * .3);
   p.trim = p.style === 'modern' ? shade(p.paint, .8) : mix(PARAS_, 0xb5b0a4, u[13]); p.cap = u[13] < .3 ? mix(p.col, 0xb9b3a6, .75) : shade(p.col, .86); p.moss = p.age * 200 | 0;
   p.orn = p.style === 'modern' || p.style === 'hut' ? 1 : p.det > 1 ? 3 : 2; p.E = p.H - p.ov * p.t; return p;
 }

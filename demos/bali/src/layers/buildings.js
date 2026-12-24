@@ -6,6 +6,7 @@ import { wallRuns, yardShrines, shopUnits, SHOP_SET, SHOP_H } from '../lib/arch.
 import { house, hotel, hall, bale, roof } from '../lib/archHouse.js';
 import { shop } from '../lib/archShop.js';
 import { compoundWall, sanggah } from '../lib/archWall.js';
+import { sideLook } from '../lib/archSide.js';
 import { farTown } from '../lib/archFar.js';
 import { shade, BRICK } from '../lib/archParts.js';
 export function build(t, W, out) {
@@ -35,7 +36,7 @@ function far(P, p) {
     roof(P, { ...p, ov }, flat ? w : r, 1, shopK ? p.H - .1 : p.H - ov * (flat ? 0 : t)); P.turn(0); const lo = p.lo - p.y - .5, top = p.H + (shopK && !flat ? .06 : 0);
     if (small && p.style === 'bale') { P.on(S.brick, BRICK); P.box(w.x0, w.x1, lo, 0, w.z0, w.z1, 'D'); P.on(S.wood, p.wood); for (const x of [w.x0 + .1, w.x1 - .1]) P.box(x - .08, x + .08, 0, p.H, w.z1 - .2, w.z1 - .04, 'UDB'); P.B(w.x0, w.x1, 0, p.H, w.z0); P.F(w.x0, w.x1, 0, p.H, w.z0 + .1); continue; }
     if (open) { P.on(S.paras, p.trim); P.box(w.x0, w.x1, lo, 0, w.z0, w.z1, 'D'); P.on(S.wood, shade(p.wood, .8)); P.box(w.x0 + 1.5, w.x1 - 1.5, 0, p.H, w.z0 + 1, w.z1 - 1.5, 'UD'); for (const x of [w.x0 + .3, w.x1 - .3]) P.box(x - .15, x + .15, 0, p.H, w.z1 - .4, w.z1 - .1, 'UDB'); continue; }
-    P.on(...p.wall); P.R(w.z0, w.z1, lo, top, w.x1); P.L(w.z0, w.z1, lo, top, w.x0); P.B(w.x0, w.x1, lo, top, w.z0); if (!(shopK && !n)) P.F(w.x0, w.x1, lo, top, w.z1);
+    P.on(...(shopK ? sideLook(p) : p.wall)); P.R(w.z0, w.z1, lo, top, w.x1); P.L(w.z0, w.z1, lo, top, w.x0); P.B(w.x0, w.x1, lo, top, w.z0); if (flat) P.grad(200, 0, 3); if (!(shopK && !n)) P.F(w.x0, w.x1, lo, top, w.z1); P.on(...p.wall);
     // openings as single pictures
     if (shopK && !n) { const z = w.z1; P.F(w.x0, w.x1, 2.88, top, z); P.on(S.paras, p.trim); P.F(w.x0, w.x1, lo, .1, z); const U = shopUnits(b, r), pk = b.place?.kind; for (const [i, q] of U.entries()) { const v = (u[(i * 3 + 7) % 14] * (13 + i * 5)) % 1; P.on(v > .84 ? S.shutter : pk === 'cafe' || pk === 'food' || v < .2 ? S.cafe : pk === 'grocery' ? S.mart : v < .5 ? S.craft : S.cloth, v > .84 ? 0x9fa4a4 : 0xb4aca0, 230); P.pic(q.x - q.w / 2 + .15, q.x + q.w / 2 - .15, .1, 2.88, z, 0, 1, 0, 1); } P.on(...p.wall); P.F(w.x0, w.x1, .1, 2.88, z - .06); for (let s = 1; s < st; s++) { P.on(S.window, p.up === 'flush' ? 0xffffff : 0xa8a098, u[s] < .5 ? 255 : 0); const m2 = Math.max(1, Math.round((w.x1 - w.x0) / 3.4)); P.pic(w.x0 + .5, w.x1 - .5, SHOP_H + (s - 1) * 3.05 + .3, SHOP_H + (s - 1) * 3.05 + 2.4, z + .03, 0, m2 * .5, .5, 1); } continue; }
     if (small) { P.on(S.door, 0xffffff); P.pic(-.45, .45, 0, 1.9, w.z1 + .03, .5, 1); continue; }
