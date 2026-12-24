@@ -1,7 +1,7 @@
 // Where every tree and plant stands. Trees come from two jittered grids over the whole map plus rows along roads, fields and temples, always from the same seeds,
 // so all three detail levels show the same trees in the same places: real models up close (lod 0), pictures of them in one light mesh further away (lod 1 and 2).
 import { LAND, FLAG, noise2 } from '../world.js';
-import { TREES, farTree } from '../lib/flora_spec.js'; import { treeShade } from '../lib/flora_shapes.js';
+import { TREES, farTree } from '../lib/flora_spec.js'; import { treeShade } from '../lib/flora_shapes.js'; import { channelSide } from '../lib/fields.js';
 const { yard, paddy, jungle, grass, garden, water, cemetery, sanctuary, ridge } = LAND;
 /** Repeatable 0..1 from whole numbers. */
 const hash = (i, j, k) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 974634777) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); h = Math.imul(h ^ h >>> 15, 1103515245); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
@@ -19,6 +19,13 @@ function room(W, x, z, pad) { if (!W.inWorld(x, z, 1) || (x > -872 && x < -860 &
   const R = Math.max(8, pad + .1), q = W.nearestRoad(x, z, R), d = q ? q.edge : R; onMain = !!q && q.e.cls <= 3; return d <= pad || W.buildingAt(x, z, Math.min(pad, 1.6)) >= 0 || W.siteAt(x, z, Math.max(1, pad)) || inPool(W, x, z) ? -1 : d; }
 const pools = new WeakMap();
 function inPool(W, x, z) { let b = pools.get(W); if (!b) pools.set(W, b = W.pools.map(p => { let a = 1e9, c = 1e9, d = -1e9, e = -1e9; for (let i = 0; i < p.length; i += 2) { a = Math.min(a, p[i]); d = Math.max(d, p[i]); c = Math.min(c, p[i + 1]); e = Math.max(e, p[i + 1]); } return [a - 1, c - 1, d + 1, e + 1]; })); return b.some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3]); }
+// Gates of the places on the main street, in the axes of their site: no tree of ours may stand in front of them.
+const GATES = { market: [[0, 17.6]], puradesa: [[0, 18]], palace: [[12, 35.2], [-25, 30.2]], saraswati: [[0, 31.2]], wantilan: [[0, 13]] }, gates = new WeakMap();
+function hidesGate(W, x, z, r) { let g = gates.get(W); if (!g) gates.set(W, g = Object.entries(GATES).flatMap(([id, P]) => { const s = W.site(id), c = Math.cos(s?.rot), n = Math.sin(s?.rot); return s ? P.map(([u, v]) => [s.x + u * c + v * n, s.z - u * n + v * c]) : []; })); return g.some(q => Math.hypot(q[0] - x, q[1] - z) < r); }
+/** In or against the irrigation channel that runs along one side of a road through the fields. */
+function inChannel(W, x, z, pad) { if (W.landAt(x, z) !== paddy && !near(W, x, z, 4.5, l => l === paddy) && W.landAt(x + 3.2, z + 3.2) !== paddy && W.landAt(x - 3.2, z - 3.2) !== paddy && W.landAt(x + 3.2, z - 3.2) !== paddy && W.landAt(x - 3.2, z + 3.2) !== paddy) return false; const r = W.nearestRoad(x, z, 3.2, { skip: e => e.flags & 3 || e.len < 12 }); return !!r && r.edge < 1.35 + pad && r.side === channelSide(r.e); }
+/** Places where a tree would be in the way, whatever row or grid it came from: gates, streams, channels, the forest paths. */
+const inTheWay = (W, k, x, z) => { const T = TREES[k] || TREES.banyan; return hidesGate(W, x, z, Math.max(11.5, 5.5 + T.w * .8)) || !!W.nearestWater(x, z, .7 + T.r) || inChannel(W, x, z, .75 + T.r) || W.landAt(x, z) === sanctuary && W.roadDist(x, z, 4) < 1.6 + T.r * .5; };
 const near = (W, x, z, d, f) => f(W.landAt(x + d, z)) || f(W.landAt(x - d, z)) || f(W.landAt(x, z + d)) || f(W.landAt(x, z - d));
 /** All trees with their root inside the rectangle: put(kind, x, z, rot, s, sy, tint, distance to the road). lod 2 leaves out the knee-high ones. */
 function trees(W, x0, z0, x1, z1, lod, put) {
@@ -72,18 +79,18 @@ function trees(W, x0, z0, x1, z1, lod, put) {
 const WET = table({ taro: 34, fern: 34, heliconia: 16, alang: 16 }), STEEP = table({ fern: 46, vines: 26, shrubS: 28 }), DAMP = table({ fern: 34, shrubS: 20, taro: 12, heliconia: 12, alang: 13, cordylineGreen: 9 }), SHADE = table({ fern: 54, shrubS: 20, taro: 26 }), BED = table({ fern: 14, shrubS: 15, croton: 16, cordyline: 12, cordylineGreen: 8, heliconia: 13, taro: 8, potPalm: 5, potCordyline: 4, potFern: 4 }), VERGE = table({ alang: 30, fern: 17, croton: 11, cordyline: 9, potCordyline: 9, potFrangipani: 9, potFern: 9, hedge: 3, hedgeCroton: 2, hedgeRed: 1 });
 function understorey(t, W, out, q) {
   const G = 3.7, dens = q === 'low' ? .5 : 1; let count = 0; const max = 520 * dens;
-  const small = (k, x, z, rot, s, sy, col, o = 0, tx = 0, tz = 0) => { out.inst(k === 'shrubS' ? 'shrub' : k, x, W.heightAt(x, z) + o, z, rot, s, sy, col, tx, tz); count++; };
+  const small = (k, x, z, rot, s, sy, col, o = 0, tx = 0, tz = 0) => { if (inChannel(W, x, z, k === 'shrubS' ? .7 : .35)) return; out.inst(k === 'shrubS' ? 'shrub' : k, x, W.heightAt(x, z) + o, z, rot, s, sy, col, tx, tz); count++; };
   const flat = (k, x, z, rot, s, up) => { const n = W.normalAt(x, z, 1), c = Math.cos(rot), v = Math.sin(rot), a = n[0] * c - n[2] * v, b = n[0] * v + n[2] * c; small(k, x, z, rot, s, 1, 0xffffff, up, Math.atan2(b, n[1]), -Math.atan2(a, n[1])); };
   for (let j = Math.floor(t.z0 / G); j <= Math.floor(t.z1 / G); j++) for (let i = Math.floor(t.x0 / G); i <= Math.floor(t.x1 / G); i++) {
     const x = (i + hash(i, j, 300)) * G, z = (j + hash(i, j, 301)) * G; if (x < t.x0 || x >= t.x1 || z < t.z0 || z >= t.z1) continue; const p = hash(i, j, 302) / dens, L = W.landAt(x, z), u = hash(i, j, 303), a = hash(i, j, 304), b = hash(i, j, 305), rot = hash(i, j, 306) * 6.283;
     if (L === jungle || L === sanctuary) {
       if (p > .6) continue; const holy = L === sanctuary, r = W.nearestRoad(x, z, 13), d = r ? r.edge : 13; if (p > (d < 9 ? holy ? .54 : .6 : holy ? .2 : .17)) continue;
       if (holy && d < 1.5 && u < .7 && d > -1.2 && !(r.e.flags & FLAG.bridge)) { flat(u < .55 ? 'litter' : 'blossoms', x, z, rot, .8 + a * .7, .02); continue; } if (d < .45 + (holy ? .5 : 0) || count > max || W.buildingAt(x, z, .4) >= 0 || W.siteAt(x, z, .6)) continue;
-      const sl = W.slopeAt(x, z, 1.5), wd = L === water ? 0 : W.nearestWater(x, z, 5)?.dist ?? 9; if (wd < .3) continue; const k = sl > .62 ? STEEP(u) : wd < 4 ? WET(u) : holy ? SHADE(u) : DAMP(u), col = tint(x, z, a, b, holy ? .12 : .06);
+      const sl = W.slopeAt(x, z, 1.5), wd = L === water ? 0 : W.nearestWater(x, z, 5)?.dist ?? 9; if (wd < .4) continue; const k = sl > .62 ? STEEP(u) : wd < 4 ? WET(u) : holy ? SHADE(u) : DAMP(u); if (k === 'shrubS' && (holy && d < 1.7 || wd < .8)) continue; const col = tint(x, z, a, b, holy ? .12 : .06);
       if (k === 'vines') { const gx = W.heightAt(x + 1, z) - W.heightAt(x - 1, z), gz = W.heightAt(x, z + 1) - W.heightAt(x, z - 1); small(k, x, z, Math.atan2(-gx, -gz), .8 + a * .5, 1, col, .35, Math.atan(Math.hypot(gx, gz) / 2) - Math.PI / 2 + .12); } else small(k, x, z, rot, (k === 'fern' ? 1 : .85) + a * .55, 1, col, -.04); continue;
     }
     if (L === yard || L === grass || L === garden) {
-      if (p > .34) continue; const r = W.nearestRoad(x, z, 6), d = r ? r.edge : 6; if (d < .35 || p > (d < 1.7 ? .34 : .24) || count > max || r && d < 1.9 && r.e.flags & FLAG.sidewalk || W.buildingAt(x, z, .55) >= 0 || W.siteAt(x, z, .8) || inPool(W, x, z)) continue;
+      if (p > .34) continue; const r = W.nearestRoad(x, z, 6), d = r ? r.edge : 6; if (d < .35 || p > (d < 1.7 ? .34 : .24) || count > max || r && d < 1.9 && r.e.flags & FLAG.sidewalk || W.buildingAt(x, z, .55) >= 0 || W.siteAt(x, z, .8) || inPool(W, x, z) || W.nearestWater(x, z, .7)) continue;
       const k = d < 1.7 ? VERGE(u) : BED(u), hedge = k.startsWith('hedge'); if (d < .75 && !/alang|fern|pot/.test(k)) continue; small(k, x, z, hedge && r ? Math.atan2(r.dirx, r.dirz) + Math.PI / 2 : rot, k === 'shrubS' ? .6 + a * .5 : k === 'alang' ? .45 + a * .4 : .8 + a * .4, 1, /pot|croton/i.test(k) ? 0xffffff : tint(x, z, a, b), -.02); continue;
     }
     if (L === paddy) { if (p > .3 || count > max) continue; const r = W.nearestRoad(x, z, 2.2); if (r && r.edge > .25 && r.edge < 1.5) small(u < .7 ? 'alang' : u < .86 ? 'fern' : 'taro', x, z, rot, .45 + a * .45, 1, tint(x, z, a, b), -.04); }
@@ -98,6 +105,7 @@ export function build(t, W, out, opts) {
   adopt(t, out);
   const m = t.lod ? out.mesh('floraFar') : null, sh = t.lod ? null : out.mesh('floraShade');
   trees(W, t.x0, t.z0, t.x1, t.z1, t.lod, (k, x, z, rot, s, sy, col, edge) => {
+    if (inTheWay(W, k, x, z)) return;
     const y = W.heightAt(x, z) - .12; if (m) return farTree(m, k, x, y, z, rot, s, sy, col, hash(x * 10 | 0, z * 10 | 0, 5)); out.inst(k, x, y, z, rot, s, sy, col);
     treeShade(sh, TREES[k] ? k : 'banyan', x, y, z, rot, s, sy); const T = TREES[k] || TREES.banyan; if (edge < 6 && T.r) out.collide(x, z, T.r * s, 0, 0, y - 1, y + 6); if (/^frangi/.test(k) && W.slopeAt(x, z, 1.5) < .3 && hash(x * 10 | 0, z * 10 | 0, 6) < .55) out.inst('blossoms', x + Math.sin(rot) * 1.1, y + .16, z + Math.cos(rot) * 1.1, rot, 1.1);
   });

@@ -2,6 +2,7 @@
 // stalls spilling out to the street, a small morning-market hall and the parking court behind. And the wantilan, the community hall across Jl Suweta.
 // Market axes: z towards Jl Raya Ubud (north), x to the west. The public lane crosses at z = -2..3 and stays open.
 import * as kit from './kit.js';
+import { guardian } from './center_guardian.js';
 import { S, C, LOTUS, SCROLL, KEY, PARAS, NEW, BRICK, mul, sq, block, leaf, stairs, carvedWall, pillar, lantern, floor, apron, lit, hedge, print, sheet, tiles, post, plinth, beams, far, rng } from './center.js';
 import { stall, sign, canang, chair, table, bag } from './center_things.js';
 const Q = Math.PI / 2, KINDS = ['bags', 'cloth', 'fruit', 'hats', 'carving', 'cloth', 'silver'], AWN = [0, 0xd9b24a, 0, 0xa8402c, 0, 0x3f6f58, 0xe8dcc0];
@@ -37,7 +38,7 @@ export function market(f) {
   apron(f, -4.6, 4.6, 20.4); apron(f, -19, -15, 20.4); apron(f, 15, 19, 20.4);
   for (const [x, w] of WG) wing(f, x, w, x > 0 ? 5 : 9);
   // ---- split gate, wide stairs and the roofed landing between the wings
-  lit(f, 85, 10, () => f.kit(kit.candiBentar, 0, 17.6, 0, K({ gap: 3.4, h: 7.4 }))); for (const s of [-1, 1]) { f.col(s * 3.1, 17.6, 2.8, 2); f.kit(kit.guardian, s * 3, 19.4, 0, { h: 1.8, mirror: s > 0 }, f.g(s * 3, 19.4)); f.post(s * 3, 19.4, .5); f.kit(kit.tedung, s * 3.9, 19.2, 0, { h: 3.2, r: .66, color: s > 0 ? 0xe8c840 : 0xf2eee2 }, f.g(s * 3.9, 19.2)); lantern(f, s * 3.4, 15.2, 0, { h: 1, power: .7 }); f.inst('potFrangipani', s * 4.7, .05, 15.4, 0, 1); }
+  lit(f, 85, 10, () => f.kit(kit.candiBentar, 0, 17.6, 0, K({ gap: 3.4, h: 7.4 }))); for (const s of [-1, 1]) { f.col(s * 3.1, 17.6, 2.8, 2); f.kit(guardian, s * 3, 19.4, 0, { h: 1.8, mirror: s > 0 }, f.g(s * 3, 19.4)); f.post(s * 3, 19.4, .5); f.kit(kit.tedung, s * 3.9, 19.2, 0, { h: 3.2, r: .66, color: s > 0 ? 0xe8c840 : 0xf2eee2 }, f.g(s * 3.9, 19.2)); lantern(f, s * 3.4, 15.2, 0, { h: 1, power: .7 }); f.inst('potFrangipani', s * 4.7, .05, 15.4, 0, 1); }
   { const y = 4.12, n = 23, run = .28, z0 = 8.6, m = f.m(); stairs(m, 0, z0 + n * run, 5, y, { n, run, cheek: .5, c: NEW }); f.col(0, z0 + n * run / 2, 6.2, n * run); sq(f.m(), 0, 6.6, 12, 4, -.4, .1, [[.7, 0, S.paras], [.05, -.06], [y - 1, 0, S.brick, BRICK], [.05, .05], [.16, 0, SCROLL], [.06, .07], [.18, 0, S.slab]], { color: PARAS }); f.col(0, 6.6, 12, 4);
     const q = f.m(); for (const s of [-1, 1]) for (const X of [-5.4, -3, 3, 5.4]) post(q, X, 6.6 + s * 1.7, y, 3, .19); for (const s of [-1, 1]) block(q, s * 4.2, y, 8.4, 2.6, .8, .12, S.carved, PARAS, 'b'); block(q, 0, y, 4.8, 11.4, .8, .12, S.carved, PARAS, 'b'); const p = f.sub(0, 6.6); beams(p.m(), 11, 3.6, y + 2.95, .26); tiles(p, 0, 0, 13, 6.2, y + 3.1, 2.9, { deco: 1.3 }); f.lamp(0, y + 2.6, 6.8, 0xffd090, 1.2); f.lamp(0, 2.6, 13, 0xffc27a, .7);
     for (const s of [-1, 1]) { block(f.m(), s * 4.6, .5, 8.66, 1.7, 2.7, .1, S.relief, PARAS, 'n'); } sign(f, 'market', 0, y + 2.2, 8.62, 4.6, 1.1, 0, { posts: false, glow: 150, frame: 0x8f8a7e }); }
@@ -65,6 +66,6 @@ export function wantilan(f) {
   { const q = p.m('stone', 0, 0, 0, b); for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) if (i !== 4) chair(q, (i - 4) * .72, .6 + j * 1.05, Math.PI, 0x7a2a24); table(q, 6.3, 5.4, 0); chair(q, 5.5, 5.4, Q, 0x5c4630); chair(q, 7.1, 5.5, -Q, 0x5c4630); }
   // notice boards and name
   for (const [x, a, c] of [[-6.4, 'notice', 'legong'], [5.6, 'dress', 'museum']]) { const n = f.sub(x, 8.2, 0, f.g(x, 8.2)), q = n.m(); for (const s of [-1, 1]) block(q, s * 1.42, 0, 0, .1, 2.3, .1, S.wood, C.wood, 'b'); block(q, 0, .8, 0, 2.8, 1.36, .08, S.wood, 0x4a3324, ''); const l = n.m('lmPrint'); print(l, a, -.68, 1.48, .06, 1.24, 1.24, 0, { glow: 60 }); print(l, c, .68, 1.48, .06, 1.24, 1.24, 0, { glow: 60 }); tiles(n, 0, 0, 3.5, 1.1, 2.3, .5, { trim: false }); n.col(0, 0, 3, .4); }
-  sign(p, 'wantilan', 0, H - .98, d / 2 - .36, 3.6, .84, 0, { posts: false, glow: 130 }); for (const s of [-1, 1]) { f.kit(kit.guardian, s * 4.2, 6.6, 0, { h: 1.5, mirror: s > 0 }, f.g(s * 4.2, 6.6)); f.post(s * 4.2, 6.6, .45); f.inst('potCordyline', s * 8.2, .03, 6, 0, 1); }
+  sign(p, 'wantilan', 0, H - .98, d / 2 - .36, 3.6, .84, 0, { posts: false, glow: 130 }); for (const s of [-1, 1]) { f.kit(guardian, s * 4.2, 6.6, 0, { h: 1.5, mirror: s > 0 }, f.g(s * 4.2, 6.6)); f.post(s * 4.2, 6.6, .45); f.inst('potCordyline', s * 8.2, .03, 6, 0, 1); }
   for (const [x, z] of [[-5, -8], [5, -8], [0, -5], [-5, 2], [5, 2]]) f.lamp(x, 3.9, z, 0xffd8a0, .9); f.kit(kit.shrine, -8.9, -14.6 + 2.6, Q, { h: 2.4, lod }); canang(f, .6, 6.7, .1);
 }

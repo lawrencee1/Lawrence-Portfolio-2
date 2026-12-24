@@ -1,6 +1,7 @@
 // Shared pieces for the landmarks in the middle of Ubud: a local frame that knows the site's axes, hero gates, roofs, sunken lotus ponds, paving.
 // Runs in the tile worker: no three.js, no DOM. Uses the drawing helpers of the shared kit (kit_core.js).
 import { S, LOTUS, SCROLL, KEY, BEADS, C, mul, mix, surf, sq, block, leaf, corners, blob, tube, roof, curve } from './kit_core.js';
+import { padmasana } from './kit_figures.js';
 import { TREES, farTree } from './flora_spec.js';
 import { rng, hash2 } from '../world.js';
 import { uvOf } from './center_atlas.js';
@@ -27,7 +28,7 @@ export class Frame {
   tree(kind, x, z, s = 1, { y = 0, rot, sy = 1, tint = 0xffffff, hit = true } = {}) {
     const [a, b] = this.w(x, z), r = rot ?? hash2(a, b) * 6.28, t = TREES[kind]; if (!t) return;
     if (!this.lod) { this.out.inst(kind, a, this.y + y, b, r, s, sy, tint); if (hit && t.r) this.out.collide(a, b, t.r * s); }
-    else if (t.h * s > (this.lod > 1 ? 7 : 2)) farTree(this.out.mesh('floraFar'), kind, a, this.y + y, b, r, s, sy, tint, hash2(b, a));
+    else if (t.h * s > (this.lod > 1 ? 9 : 2)) farTree(this.out.mesh('floraFar'), kind, a, this.y + y, b, r, s, sy, tint, hash2(b, a));
   }
 }
 /** Point reader for a printed picture on an upright board: centre x,y,z, size w x h, facing local +z turned by rot. back = also draw the back. */
@@ -44,13 +45,13 @@ export function floor(f, x0, z0, x1, z1, y, { s = S.slab, c = PARAS, mat = 'ston
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + (x1 - x0) * i / nx, z = z0 + (z1 - z0) * j / nz; if (glow) m.a[0] = glow(x, z); id.push(m.v(x, y + (drape ? f.g(x, z) : 0), z, 0, 1, 0, x, -z, c)); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = id[j * (nx + 1) + i], b = a + 1, c2 = a + nx + 1, d = c2 + 1; m.face(a, c2, d); m.face(a, d, b); } m.a[0] = 0;
 }
-/** Lawn: a soft, slightly uneven green sheet with small tufts. hole = [x0, z0, x1, z1] leaves a gap, for a pond. */
-export function lawn(f, x0, z0, x1, z1, y = .05, hole = null) {
-  if (hole) { const [a, b, c, d] = hole; if (b > z0) lawn(f, x0, z0, x1, b, y); if (d < z1) lawn(f, x0, d, x1, z1, y); if (a > x0) lawn(f, x0, b, a, d, y); if (c < x1) lawn(f, c, b, x1, d, y); return; }
-  const m = f.m('lmLeaf'), nx = Math.max(1, Math.round((x1 - x0) / 1.9)), nz = Math.max(1, Math.round((z1 - z0) / 1.9)), id = []; m.setAux(0, 0, 255, 0);
+/** Lawn: a soft, slightly uneven green sheet with small tufts. hole = [x0, z0, x1, z1] leaves a gap, for a pond. tufts = 0 for courts that nobody can enter. */
+export function lawn(f, x0, z0, x1, z1, y = .05, hole = null, tufts = 1) {
+  if (hole) { const [a, b, c, d] = hole; for (const q of [[x0, z0, x1, b], [x0, d, x1, z1], [x0, b, a, d], [c, b, x1, d]]) if (q[2] > q[0] && q[3] > q[1]) lawn(f, ...q, y, null, tufts); return; }
+  const m = f.m('lmLeaf'), st = tufts ? 2.4 : 5, nx = Math.max(1, Math.round((x1 - x0) / st)), nz = Math.max(1, Math.round((z1 - z0) / st)), id = []; m.setAux(0, 0, 255, 0);
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + (x1 - x0) * i / nx, z = z0 + (z1 - z0) * j / nz, [a, b] = f.w(x, z), h = hash2(a, b), edge = !i || !j || i === nx || j === nz; id.push(m.v(x, y + Math.max(0, f.g(x, z)) + (edge ? 0 : .02 + h * .04), z, (h - .5) * .2, 1, (hash2(b, a) - .5) * .2, 0, 0, mix(0x4e652a, 0x74883a, h))); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = id[j * (nx + 1) + i], b = a + 1, c = a + nx + 1, d = c + 1; m.face(a, c, d); m.face(a, d, b); }
-  const r = rng(Math.abs(f.x * 31 + x0 * 7 + z0 * 131) | 0), n = Math.min(500, (x1 - x0) * (z1 - z0) * .8 | 0); m.setAux(0, 10, 0, 0); for (let i = 0; i < n; i++) { const x = x0 + .1 + r() * (x1 - x0 - .2), z = z0 + .1 + r() * (z1 - z0 - .2), k = .07 + r() * .1, t = mix(0x3f5f26, 0x86a04a, r()), a = r() * 6.3, c = Math.cos(a) * .05, q = Math.sin(a) * .05; m.tri([x - c, y, z - q], [x + c, y, z + q], [x + q * .8, y + k, z - c * .8], t); m.tri([x - q, y, z + c], [x + q, y, z - c], [x - c * .9, y + k * .8, z - q * .9], mul(t, .85)); }
+  const r = rng(Math.abs(f.x * 31 + x0 * 7 + z0 * 131) | 0), n = Math.min(400, (x1 - x0) * (z1 - z0) * .7 * tufts | 0); m.setAux(0, 10, 0, 0); for (let i = 0; i < n; i++) { const x = x0 + .1 + r() * (x1 - x0 - .2), z = z0 + .1 + r() * (z1 - z0 - .2), k = .07 + r() * .1, t = mix(0x3f5f26, 0x86a04a, r()), a = r() * 6.3, c = Math.cos(a) * .05, q = Math.sin(a) * .05; m.tri([x - c, y, z - q], [x + c, y, z + q], [x + q * .8, y + k, z - c * .8], t); m.tri([x - q, y, z + c], [x + q, y, z - c], [x - c * .9, y + k * .8, z - q * .9], mul(t, .85)); }
 }
 /** Paving from a building's front (z0) to the edge of the pavement, whatever shape the road has. Straight sides, follows the ground. */
 export function apron(f, x0, x1, z0, { road = 1.75, max = 12, step = 1, y = .09, c = NEW } = {}) {
@@ -143,41 +144,58 @@ export function carvedWall(f, x0, z0, x1, z1, { h = 2.6, t = .5, panel = 2.4, le
   const n = Math.max(1, Math.round(L / panel)), ph = h - 1.25; for (let i = 0; i < n; i++) for (const s of both ? [1, -1] : [1]) { const x = (i + .5) / n * L - L / 2; block(m, x, .62, s * t / 2, Math.min(1.5, L / n * .6), ph, .12, S.relief, mul(stone, 1.03), s > 0 ? 'bn' : 'bs'); if (i) block(m, i / n * L - L / 2, .54, s * t / 2, .3, h - 1.06, .16, S.relief, stone, s > 0 ? 'tbn' : 'tbs'); }
   const k = leaves ? Math.max(1, Math.round(L / leaves)) : 0; for (let i = 0; i < k; i++) leaf(m, (i + .5) / k * L - L / 2, h + .02, 0, 0, 1, .42, .4, stone, 0, .3); m.a[0] = 0;
 }
-/** Lighter gate for inner courts: a roofed block with a gilded door, two low shoulders and a few steps. h = total height. */
-export function innerGate(f, x, z, rot = 0, { h = 6, dw = 1.05, dh = 2.1, brick = BRICK, stone = PARAS, open = false } = {}) {
-  const p = f.sub(x, z, rot), m = p.m(), w = dw + 1.5, b = .4, body = dh + .95; sq(m, 0, 0, w + 2, 1.5, -.5, .1, [[.62, 0, S.paras], [.05, -.03], [.13, 0, KEY], [.1, .04]], { color: stone }); for (const q of [0, Math.PI]) stairs(p.m('stone', 0, 0, q), 0, .75 + .84, dw + .7, b, { n: 2, run: .3, cheek: .24, c: stone });
+/** Small split gate made of two upright halves with stepped crowns: for openings inside a compound. gap = opening, h = height. The stone keeps bikes out, the opening is free. */
+export function splitGate(f, x, z, rot = 0, { gap = 1.5, h = 4.2, w = h * .3, d = h * .2, brick = BRICK, stone = PARAS } = {}) {
+  const p = f.sub(x, z, rot), m = p.m(), b = h * .56; for (const s of [-1, 1]) { mass(m, s * (gap / 2 + w / 2), 0, w, d, -.3, b + .3, { crown: 4, flat: -s, rise: h * .125, shrink: .7, brick, stone, tip: false }); sq(m, s * (gap / 2 + w * 1.3), 0, w * .6, d * .8, -.3, .05, [[b * .62 + .3, 0, S.brick, brick], [.06, .07], [.14, 0, LOTUS], [.06, -.06], [.24, -.16]], { color: stone }); p.col(s * (gap / 2 + w * .8), 0, w * 1.6, d); }
+}
+/** Lighter gate for inner courts: a roofed block with a gilded door, two low shoulders and a few steps. h = total height. back = also dress the far side. lite = plain faces, for places nobody can enter. */
+export function innerGate(f, x, z, rot = 0, { h = 6, dw = 1.05, dh = 2.1, brick = BRICK, stone = PARAS, back = true, lite = false } = {}) {
+  const p = f.sub(x, z, rot), m = p.m(), w = dw + 1.5, b = .4, body = dh + .95; p.col(0, 0, w + 2, 1.6);
+  if (lite) { // same outline, plain faces: for courts behind a wall
+    sq(m, 0, 0, w + 2, 1.5, -.5, .06, [[.9, 0, S.paras]], { color: stone }); let y = b + body, W = w, D = 1.3; sq(m, 0, 0, w, 1.3, b, 0, [[body - .4, 0, S.brick, brick], [.08, .1], [.2, 0, LOTUS], [.12, .06]], { color: stone }); const k = (h - b - body) / 3.9;
+    for (const s of [-1, 1]) { sq(m, s * (w / 2 + .45), 0, .92, 1, b, 0, [[body * .62 - .3, 0, S.brick, brick], [.08, .08], [.16, 0, SCROLL], [.06, -.05], [.4, -.25]], { color: stone }); block(m, 0, b, s * .68, dw + .7, dh + .3, .14, S.relief, stone, s > 0 ? 'bn' : 'bs'); block(m, 0, b, s * .74, dw, dh, .1, S.prada, C.red, s > 0 ? 'bn' : 'bs'); }
+    for (let i = 0; i < 3; i++) { corners(m, 0, 0, W / 2 + .1, D / 2 + .1, y - .03, .6 - i * .12, .36 - i * .07, stone); W *= .72; D *= .78; sq(m, 0, 0, W, D, y, 0, [[k - .32, 0, S.brick, brick], [.06, .08], [.18, 0, LOTUS], [.08, -.06]], { color: stone }); y += k; } m.a[3] = 0; m.taper(0, y, 0, .5, .5, y + k * .9, .03, .03, stone, false); return; }
+  sq(m, 0, 0, w + 2, 1.5, -.5, .1, [[.62, 0, S.paras], [.05, -.03], [.13, 0, KEY], [.1, .04]], { color: stone }); const F = back ? [0, Math.PI] : [0]; for (const q of F) stairs(p.m('stone', 0, 0, q), 0, .75 + .84, dw + .7, b, { n: 2, run: .3, cheek: .24, c: stone });
   p.m(); mass(m, 0, 0, w, 1.3, b, body, { crown: 3, rise: (h - b - body) / 3.9, brick, stone, foot: false }); for (const s of [-1, 1]) mass(m, s * (w / 2 + .45), 0, .92, 1, b, body * .62, { crown: 1, flat: -s, rise: .4, brick, stone, foot: false, tip: false });
-  for (const q of [0, Math.PI]) { const g = p.m('stone', 0, 0, q); for (const s of [-1, 1]) block(g, s * (dw / 2 + .26), b, .68, .26, dh + .1, .26, S.relief, stone, 'bn'); sq(g, 0, .66, dw + .9, .3, b + dh + .1, 0, [[.05, .05], [.18, 0, SCROLL], [.06, .06], [.05, 0], [.2, -.2, S.carved]], { color: stone, sides: 'frl' }); door(g, 0, b, .72, dw, dh); } p.col(0, 0, w + 2, 1.6);
+  for (const q of F) { const g = p.m('stone', 0, 0, q); for (const s of [-1, 1]) block(g, s * (dw / 2 + .26), b, .68, .26, dh + .1, .26, S.relief, stone, 'bn'); sq(g, 0, .66, dw + .9, .3, b + dh + .1, 0, [[.05, .05], [.18, 0, SCROLL], [.06, .06], [.05, 0], [.2, -.2, S.carved]], { color: stone, sides: 'frl' }); door(g, 0, b, .72, dw, dh); }
 }
 /** Free-standing gate pillar with a stepped crown and a lamp niche. */
 export function pillar(f, x, z, { w = .95, h = 2.3, crown = 3, brick = BRICK, stone = PARAS, y = 0 } = {}) { const m = f.m('stone', x, z, 0, y); mass(m, 0, 0, w, w, -.5, h + .5, { crown, brick, stone, rise: .42, foot: false }); sq(m, 0, 0, w, w, -.1, .14, [[.34, 0, S.paras], [.05, -.05], [.14, 0, LOTUS], [.06, -.07]], { cap: false, color: stone }); f.col(x, z, w + .2, w + .2); }
 
+/** Padmasana seen over a wall: the kit's light one with its stone flames, white and yellow cloth and golden sun. h = height. */
+export function throne(f, x, z, rot, h) {
+  f.kit(padmasana, x, z, rot, { h, lod: Math.max(1, f.lod) }); if (f.lod) return; const m = f.m('stone', x, z, rot), k = h / 100, zb = -13 * k;
+  corners(m, 0, 0, 23 * k, 23 * k, 35 * k, 10 * k, 6 * k, PARAS); for (const s of [-1, 1]) for (const [a, y, l] of [[14, 68, 12], [14, 82, 9], [8, 94, 7]]) leaf(m, s * a * k, y * k, zb, s, 0, l * k, l * .55 * k, PARAS); for (const s of [-1, 1]) block(m, s * 13.4 * k, 58 * k, 0, 3.6 * k, 8 * k, 26 * k, S.carved, PARAS, 'b');
+  block(m, 0, 74 * k, zb + 3.2 * k, 9 * k, 11 * k, .6 * k, S.gold, C.gold, 'n'); sq(m, 0, 0, 33 * k, 33 * k, 46 * k, 0, [[5 * k, 0, S.weave, C.white], [2 * k, .5 * k, S.weave, C.yellow]], { cap: false });
+}
+
 // ---------------------------------------------------------------- roofs and halls
 /** Clay-tile hip roof with ridge caps, curled corner ends and a finial. w, d = eaves. ridge = length of the ridge along x (0 for a pyramid). flatTop [w, d] cuts it for a second tier. */
-export function tiles(f, x, z, w, d, y, rise, { ridge = Math.max(0, w - d), cut = null, c = C.tile, over = [w * .7, d * .7], trim = true, thick = .16, lift = .08, sag = .12, deco = 1 } = {}) {
-  const [rw, rd] = cut || [ridge, 0], m = f.m('roofTile', x, z); m.setAux(); roof(m, 0, 0, w, d, y, rise, { rw, rd, thick, sag, lift, n: 2, rows: 2, color: c, s: 0, under: null, round: 0, edge: .8 });
+export function tiles(f, x, z, w, d, y, rise, { ridge = Math.max(0, w - d), cut = null, c = C.tile, over = [w * .7, d * .7], trim = true, thick = .16, lift = .08, sag = .12, deco = 1, lite = false } = {}) {
+  const [rw, rd] = cut || [ridge, 0], m = f.m('roofTile', x, z); m.setAux(); roof(m, 0, 0, w, d, y, rise, { rw, rd, thick, sag, lift, n: 2, rows: lite ? 1 : 2, color: c, s: 0, under: null, round: 0, edge: .8 });
   const q = f.m('stone', x, z), a = w / 2 - .06, b = d / 2 - .06, e = Math.min(a, over[0] / 2), g = Math.min(b, over[1] / 2), h = y + Math.min(rise * .3, .9), y0 = y + .01; q.a[3] = S.wood; const cc = 0x4a3324;
   q.quad([-a, y0, b], [-e, h, g], [e, h, g], [a, y0, b], cc); q.quad([a, y0, -b], [e, h, -g], [-e, h, -g], [-a, y0, -b], cc); q.quad([a, y0, b], [e, h, g], [e, h, -g], [a, y0, -b], cc); q.quad([-a, y0, -b], [-e, h, -g], [-e, h, g], [-a, y0, b], cc);
   if (!trim) return y + rise; const rc = mul(c, .72), t = y + thick, P = (u, v, k) => [u * (w / 2 + (rw / 2 - w / 2) * k), t + (rise - thick) * (k * (1 - sag) + k * k * sag) + .05 + lift * (1 - k) ** 2, v * (d / 2 + (rd / 2 - d / 2) * k)];
   for (const u of [-1, 1]) for (const v of [-1, 1]) { tube(q, [P(u, v, 0), P(u, v, .5), P(u, v, 1)], .1, rc, 0, 4); if (deco) { const n = Math.SQRT1_2, p = P(u, v, 0); leaf(q, p[0] - u * .1, p[1] - .04, p[2] - v * .1, u * n, v * n, .5 * deco, .34 * deco, mul(c, .9), 0, .8); } }
   const top = y + rise + .05; if (cut) return y + rise; if (rw > .3) { tube(q, [[-rw / 2, top, 0], [rw / 2, top, 0]], .13, rc, 0, 5); for (const u of [-1, 1]) leaf(q, u * rw / 2, top, 0, u, 0, .6 * deco, .4 * deco, mul(c, .9), 0, .5); }
-  q.a[3] = 0; if (deco) q.lathe(0, 0, [[.2, top], [.24, top + .12], [.1, top + .22], [.17, top + .4], [.12, top + .55], [.05, top + .68], [.01, top + .95]].map(([r, h2]) => [r * deco, top + (h2 - top) * deco]), mul(c, .95), 7); return top;
+  q.a[3] = 0; if (lite) q.taper(0, top - .05, 0, .3, .3, top + .7, .03, .03, mul(c, .95), false); else if (deco) q.lathe(0, 0, [[.2, top], [.24, top + .12], [.1, top + .22], [.17, top + .4], [.12, top + .55], [.05, top + .68], [.01, top + .95]].map(([r, h2]) => [r * deco, top + (h2 - top) * deco]), mul(c, .95), 7); return top;
 }
 /** Timber post with stone foot, carved gold collar and brackets under the beam. */
-export function post(m, x, z, y, h, t = .16, { gold = true, glow = 0, foot = .34, c = C.wood } = {}) {
-  m.a[0] = glow; if (foot) sq(m, x, z, t * 1.5, t * 1.5, y, .08, [[foot * .4, 0, S.paras], [foot * .25, -.05], [foot * .35, 0]], { cap: true, color: PARAS });
+export function post(m, x, z, y, h, t = .16, { gold = true, glow = 0, foot = .34, c = C.wood, lite = false } = {}) {
+  if (lite) { block(m, x, y, z, t, h, t, S.wood, c, 'tb'); block(m, x, y + h - .34, z, t + .1, .3, t + .1, S.prada, C.red, 'tb'); return; } m.a[0] = glow; if (foot) sq(m, x, z, t * 1.5, t * 1.5, y, .08, [[foot * .4, 0, S.paras], [foot * .25, -.05], [foot * .35, 0]], { cap: true, color: PARAS });
   block(m, x, y + foot * .9, z, t, h - foot * .9, t, S.wood, c, 'tb'); if (gold) { block(m, x, y + h * .36, z, t + .04, h * .16, t + .04, S.prada, C.red, 'tb'); block(m, x, y + h - .34, z, t + .1, .3, t + .1, S.prada, C.red, 'tb'); block(m, x, y + h * .52, z, t + .05, .05, t + .05, S.gold, C.gold, ''); } m.a[0] = 0;
 }
 /** Rectangular beam ring on top of posts. */
 export function beams(m, w, d, y, t = .2, { gold = true, glow = 0, c = C.wood } = {}) { m.a[0] = glow; for (const s of [-1, 1]) { block(m, 0, y, s * d / 2, w + .3, t, .16, gold ? S.prada : S.wood, gold ? C.red : c, ''); block(m, s * w / 2, y, 0, .16, t, d + .3, gold ? S.prada : S.wood, gold ? C.red : c, ''); } m.a[0] = 0; }
 /** Raised platform of brick and carved stone with a slab floor. */
-export function plinth(f, x, z, w, d, h, { brick = BRICK, stone = PARAS, solid = true } = {}) { const m = f.m('stone', x, z); sq(m, 0, 0, w, d, -.6, .12, [[.7, 0, S.paras], [.04, -.05], [Math.max(.05, h - .38), 0, S.brick, brick], [.05, .05], [.12, 0, KEY], [.05, .06], [.02, 0, S.slab]], { color: stone }); if (solid) f.col(x, z, w + .2, d + .2); }
-/** Palace pavilion with carved gold posts. back = close the back and half the sides with a painted brick wall and a door. */
-export function pavilion(f, x, z, rot, { w = 8, d = 5.4, base = .8, h = 2.9, nx = 4, nz = 3, back = true, rise = 2.5, roofC = C.tile, glow = 0, doorC = C.red, stairW = 2 } = {}) {
-  const p = f.sub(x, z, rot), M = glow ? 'lmLit' : 'stone'; plinth(p, 0, 0, w, d, base); stairs(p.m(), 0, d / 2 + .12 + Math.round(base / .17) * .28, stairW, base, { run: .28 });
-  const q = p.m(M), pw = w - .7, pd = d - .7; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { if (back && j === 0) continue; if (i && i < nx - 1 && j && j < nz - 1) continue; post(q, (i / (nx - 1) - .5) * pw, (j / (nz - 1) - .5) * pd, base, h, .17, { glow }); }
-  if (back) { const bz = -pd / 2, bh = h; block(q, 0, base, bz, pw + .2, bh, .3, S.brick, BRICK, 'tb'); for (const s of [-1, 1]) { block(q, s * pw / 2, base, bz + pd * .22, .3, bh, pd * .44, S.brick, BRICK, 'tb'); block(q, s * pw / 2, base, bz, .42, bh, .42, S.relief, PARAS, 'tb'); block(q, s * pw * .27, base + .8, bz + .17, 1, 1.25, .08, S.prada, doorC, 'n'); block(q, s * pw * .27, base + .92, bz + .21, .74, 1, .05, S.wood, 0x2a1b12, 'n'); } door(q, 0, base + .05, bz + .22, 1.05, 2.1, { glow }); sq(q, 0, bz + .16, 1.7, .2, base + 2.3, 0, [[.05, .05], [.16, 0, SCROLL], [.06, .08], [.05, 0], [.12, -.12, S.prada, C.red]], { sides: 'frl' }); sq(q, 0, bz, pw + .2, .3, base, .05, [[.3, 0, S.paras], [.05, -.05]], { cap: false }); }
-  beams(p.m(M), pw, pd, base + h - .02, .26, { glow }); tiles(p, 0, 0, w + 1.7, d + 1.7, base + h - .1, rise, { c: roofC, over: [pw, pd] }); return p;
+export function plinth(f, x, z, w, d, h, { brick = BRICK, stone = PARAS, solid = true, lite = false } = {}) { const m = f.m('stone', x, z); if (lite) sq(m, 0, 0, w, d, -.6, .06, [[.52 + h, 0, S.brick, brick], [0, .08], [.08, 0]], { color: stone }); else sq(m, 0, 0, w, d, -.6, .12, [[.7, 0, S.paras], [.04, -.05], [Math.max(.05, h - .38), 0, S.brick, brick], [.05, .05], [.12, 0, KEY], [.05, .06], [.02, 0, S.slab]], { color: stone }); if (solid) f.col(x, z, w + .2, d + .2); }
+/** Palace pavilion with carved gold posts. back = close the back and half the sides with a painted brick wall and a door. lite = roof and outline only a little simpler, posts and base plain: for courts nobody can enter. */
+export function pavilion(f, x, z, rot, { w = 8, d = 5.4, base = .8, h = 2.9, nx = 4, nz = 3, back = true, rise = 2.5, roofC = C.tile, glow = 0, doorC = C.red, stairW = 2, lite = false } = {}) {
+  const p = f.sub(x, z, rot), M = glow ? 'lmLit' : 'stone'; plinth(p, 0, 0, w, d, base, { lite }); if (!lite) stairs(p.m(), 0, d / 2 + .12 + Math.round(base / .17) * .28, stairW, base, { run: .28 });
+  const q = p.m(M), pw = w - .7, pd = d - .7; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { if (back && j === 0) continue; if (i && i < nx - 1 && j && j < nz - 1) continue; post(q, (i / (nx - 1) - .5) * pw, (j / (nz - 1) - .5) * pd, base, h, .17, { glow, lite }); }
+  if (back && lite) { block(q, 0, base, -pd / 2, pw + .2, h, .3, S.brick, BRICK, 'tb'); for (const s of [-1, 1]) block(q, s * pw / 2, base, -pd * .28, .3, h, pd * .44, S.brick, BRICK, 'tb'); block(q, 0, base, -pd / 2 + .2, 1.4, 2.3, .1, S.prada, doorC, 'bn'); }
+  else if (back) { const bz = -pd / 2, bh = h; block(q, 0, base, bz, pw + .2, bh, .3, S.brick, BRICK, 'tb'); for (const s of [-1, 1]) { block(q, s * pw / 2, base, bz + pd * .22, .3, bh, pd * .44, S.brick, BRICK, 'tb'); block(q, s * pw / 2, base, bz, .42, bh, .42, S.relief, PARAS, 'tb'); block(q, s * pw * .27, base + .8, bz + .17, 1, 1.25, .08, S.prada, doorC, 'n'); block(q, s * pw * .27, base + .92, bz + .21, .74, 1, .05, S.wood, 0x2a1b12, 'n'); } door(q, 0, base + .05, bz + .22, 1.05, 2.1, { glow }); sq(q, 0, bz + .16, 1.7, .2, base + 2.3, 0, [[.05, .05], [.16, 0, SCROLL], [.06, .08], [.05, 0], [.12, -.12, S.prada, C.red]], { sides: 'frl' }); sq(q, 0, bz, pw + .2, .3, base, .05, [[.3, 0, S.paras], [.05, -.05]], { cap: false }); }
+  beams(p.m(M), pw, pd, base + h - .02, .26, { glow }); tiles(p, 0, 0, w + 1.7, d + 1.7, base + h - .1, rise, { c: roofC, over: [pw, pd], lite }); return p;
 }
 /** Small stone lantern with a real light at night. */
 export function lantern(f, x, z, y = 0, { h = .95, power = .5 } = {}) { const m = f.m('stone', x, z, 0, y); sq(m, 0, 0, .2, .2, -.2, .06, [[.3, 0, S.paras], [.05, -.05], [h * .4, 0], [.05, .06], [.04, 0]], { color: PARAS }); const t = h * .4 + .24; m.a[0] = 190; block(m, 0, t, 0, .16, .2, .16, S.paras, 0xffdf9a, 'tb'); m.a[0] = 0; sq(m, 0, 0, .2, .2, t + .2, .1, [[.05, 0], [.16, -.18]], { color: PARAS }); f.lamp(x, y + t + .1, z, 0xffb050, power); }
@@ -215,10 +233,11 @@ export function lotusField(f, x0, z0, x1, z1, y, dense, seed, keep) {
 // ---------------------------------------------------------------- simple shapes for far away
 const FAR = { brick: 0x9a5a42, stone: 0x837d70 };
 export const far = {
-  box(f, x, z, w, d, y0, y1, c) { const m = f.m('stone', x, z); m.box(0, (y0 + y1) / 2, 0, w, y1 - y0, d, c); },
+  box(f, x, z, w, d, y0, y1, c) { const m = f.m('stone', x, z); m.box(0, (y0 + y1) / 2, 0, w, y1 - y0, d, c, 'b'); },
   roof(f, x, z, w, d, y, rise, c = C.tile, cut) { const m = f.m(c === C.tile ? 'roofTile' : 'stone', x, z); m.setAux(0, 0, 0, c === C.tile ? 0 : S.fibre); if (cut) m.taper(0, y, 0, w, d, y + rise, cut[0], cut[1], c, false); else m.taper(0, y, 0, w, d, y + rise, Math.max(.05, w - d), Math.max(.05, d - w), c, false); },
-  wall(f, x0, z0, x1, z1, h = 2.2, c = FAR.brick) { const L = Math.hypot(x1 - x0, z1 - z0), m = f.m('stone', (x0 + x1) / 2, (z0 + z1) / 2, Math.atan2(x1 - x0, z1 - z0) - Math.PI / 2); m.box(0, h / 2 - .4, 0, L, h + .8, .4, c); },
-  gate(f, x, z, w, h, rot = 0) { const m = f.m('stone', x, z, rot); m.box(0, h * .26, 0, w, h * .52, w * .4, FAR.brick); m.taper(0, h * .52, 0, w * .62, w * .42, h * .8, w * .34, w * .3, FAR.stone); m.taper(0, h * .8, 0, w * .3, w * .26, h, .05, .05, FAR.stone, false); m.box(0, h * .26, w * .21, w * .16, h * .28, .1, 0xa9762a); },
+  wall(f, x0, z0, x1, z1, h = 2.2, c = FAR.brick) { const L = Math.hypot(x1 - x0, z1 - z0), m = f.m('stone', (x0 + x1) / 2, (z0 + z1) / 2, Math.atan2(x1 - x0, z1 - z0) - Math.PI / 2); m.box(0, h / 2 - .4, 0, L, h + .8, .4, c, f.lod > 1 ? 'bew' : 'b'); },
+  gate(f, x, z, w, h, rot = 0) { const m = f.m('stone', x, z, rot); m.box(0, h * .26, 0, w, h * .52, w * .4, FAR.brick, f.lod > 1 ? 'tb' : 'b'); if (f.lod > 1) { m.taper(0, h * .52, 0, w * .6, w * .42, h, .05, .05, FAR.stone, false); return; } m.taper(0, h * .52, 0, w * .62, w * .42, h * .8, w * .34, w * .3, FAR.stone); m.taper(0, h * .8, 0, w * .3, w * .26, h, .05, .05, FAR.stone, false); m.box(0, h * .26, w * .21, w * .16, h * .28, .1, 0xa9762a, 'bn'); },
   bale(f, x, z, w, d, y, rise, c = C.tile) { const m = f.m('stone', x, z); m.box(0, .3, 0, w * .8, .9, d * .8, FAR.brick, 'bt'); if (f.lod < 2) m.box(0, y * .55, 0, w * .62, y * .9, d * .5, 0x3a2a20, 'bt'); this.roof(f, x, z, w, d, y, rise, c); },
-  meru(f, x, z, s, tiers) { const m = f.m('stone', x, z); m.box(0, s * .4, 0, s, s * .8, s, FAR.brick, 'bt'); m.a[3] = S.fibre; let h = s * .9; const n = f.lod > 1 ? Math.min(3, tiers) : tiers, st = s * (1.2 + tiers * .45) - h; for (let i = 0; i < n; i++) { const w = s * (1.4 - .85 * i / Math.max(n, 3)); m.taper(0, h, 0, w, w, h + st / n * .85, w * .4, w * .4, C.ijuk, false); h += st / n; } },
+  /** Tiered tower: every roof is drawn up close to the far level, only two from a long way off. */
+  meru(f, x, z, s, tiers) { const m = f.m('stone', x, z); m.box(0, s * .4, 0, s, s * .8, s, FAR.brick, 'bt'); m.a[3] = S.fibre; let h = s * .9; const n = f.lod > 1 ? 2 : tiers, st = s * (1.2 + tiers * .45) - h; for (let i = 0; i < n; i++) { const w = s * (1.4 - .85 * i / Math.max(n, 3)); m.taper(0, h, 0, w, w, h + st / n * .85, w * .4, w * .4, C.ijuk, false); h += st / n; } },
 };

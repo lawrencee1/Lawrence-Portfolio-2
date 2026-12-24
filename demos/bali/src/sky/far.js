@@ -39,7 +39,7 @@ export async function makeFar(W, uniforms, skirt = 26) {
       col=mix(col,mix(vec3(.115,.098,.08),vec3(.17,.15,.125),b.g),smoothstep(2050.,2650.,vH+(b.b-.5)*700.));
       float nl=max(dot(N,uLit),0.);col*=(uSunE*nl+mix(uBounce,uSkyE,.5+.5*N.y))/3.1416;
       col+=vec3(1.,.62,.28)*uTown*step(.80,e.a*.5+nz(P.xz/31.).a*.5)*smoothstep(.45,.6,b.a)*(1.-up)*1.6;
-      float mi=uAtm[2].w*(rav*.95+.25)*(1.-up)*min(1.,60./max(abs(vW.y),1.));col=mix(col,uAtm[4].rgb+uAtm[2].rgb*.3*max(dot(v,uLit),0.),min(.85,mi));`}
+      float mi=uAtm[2].w*(rav*.85+.14)*(1.-up)*min(1.,60./max(abs(vW.y),1.));col=mix(col,uAtm[4].rgb+uAtm[2].rgb*.3*max(dot(v,uLit),0.),min(.85,mi));`}
       vec3 T=airThrough(vW),far=sunAir(vec3(v.x,max(v.y,.012),v.z))+uNightSky*1.2;far=mix(far,uGrey*1.1,uGreyK*.94);vec3 add=mix(airColor(v),far,smoothstep(1500.,9000.,d));
       col=col*T+add*(1.-T);col=mix(far,col,smoothstep(38000.,33000.,d)*.999);vec4 cl=cloudShade(vec3(v.x,max(v.y,0.),v.z),far,d*.001);col=col*(1.-cl.a)+cl.rgb;
       gl_FragColor=vec4(col,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`;
