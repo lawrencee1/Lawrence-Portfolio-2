@@ -82,7 +82,7 @@ def set02():
         hide(True,cr=False);S.show(True);vis(PT,False);S.idle(t,sway=.3);S.face('calm')
         for i,e in enumerate(SP):e.scale=(2.2+.5*math.sin(i*2.3),)*2+(3.6+1.1*math.sin(i*1.7),);e.rotation_euler.y=.05*math.sin(2*t+i)
         look((-1.5,-5.6,1.2),(-1.5,0,1.25),36,4,(-1.5,-.3,1.5))
-    return dict(fly=(fly,None),read=(read,(.12,0,.98,1)),march=(march,None),talk=(talk,(.10,0,.88,1)),beans=(beans,None),still=(still,(.25,0,.75,.95)))
+    return dict(fly=(fly,None),read=(read,(.12,0,.98,1)),march=(march,None),talk=(talk,(.10,0,.88,1)),beans=(beans,None),still=(still,None))
 def pack(n,seed=1,dx=1.7,dy=2.1,w=3):
     r=random.Random(seed);return [((i%w-(w-1)/2)*dx+r.uniform(-.3,.3)+(.6 if (i//w)%2 else 0),2.6+(i//w)*dy+r.uniform(-.4,.4)) for i in range(n)]
 def set03():
@@ -104,7 +104,7 @@ def set03():
         k=ease(t,2.6,3.4);G.T.rotation_euler=(.26*k,0,z*.2);G.head(.02-.16*k,.05*math.sin(2*t),z+.18*k);G.arm(1,vl(G.A[1]['ha'],(.22,-.62,1.50+.06*math.sin(9*t)*k),k),hint=(1,.2,-.6));G.face('watch' if t<2.7 else 'angry',mouth='flat',**({'eye':'closed','lid':0} if G.blink(t,.2) else {}));look((1.0,-3.1,1.72),(1.18,0,1.62),42,3,(1.4,-.3,1.7))
     def talk(t,D,T):
         base_(t);L=G.speak(t,'q03a',T['q03a'],'smirk',up=(.52,-.50,1.36));G.arm(-1,G.A[-1]['ha']+Vector((0,-.04,.10*L)));k=pulse(t,2.0,3.4,.3);G.T.rotation_euler.x+=.16*k;look((.35,-3.9,1.55),(.98,0,1.56),36,3.5,(1.4,-.2,1.7))
-    return dict(wide=(wide,None),bow=(bow_,(.12,0,.95,1)),ride=(ride,None),lean=(lean,(.18,0,.98,1)),talk=(talk,(.12,0,.98,1)))
+    return dict(wide=(wide,None),bow=(bow_,None),ride=(ride,None),lean=(lean,None),talk=(talk,None))
 def textobj(txt,size,loc,rot,m,parent=None,ext=.012):
     c=bpy.data.curves.new('tx','FONT');c.body=txt;c.size=size;c.extrude=ext;c.align_x='CENTER';c.align_y='CENTER';c.font=bpy.data.fonts.load('WORKDIR/audio/fonts/8vIU7ww63mVu7gtR-kwKxNvkNOjw-jHgTYo.ttf',check_existing=True);c.materials.append(m);o=bpy.data.objects.new('tx',c);kit.link(o,parent);o.location=loc;o.rotation_euler=rot;return o
 def set04():
@@ -124,7 +124,7 @@ def set04():
         u=t-T['q04a'];base_(t,paw=((u-4.4)*1.5)%1+.001 if u>4.4 and u<7.6 else ((t*.5)%1+.001 if u>8 else 0));A.speak(t,'q04a',T['q04a'],'calm',up=(.56,-.44,1.45));A.arm(-1,vl((-.56,-.28,1.10),(-.50,-.20,1.82),pulse(t,1.5,4.2,.4)),rot=(0,.25*math.sin(3*t),0),hint=(-1,.3,-.5));z=.5*pulse(u,4.4,7.4,.4);A.H.rotation_euler.z+=z;A.arm(1,vl((.56,-.35,1.35),(.62,.10,1.50),pulse(u,4.4,8.8,.5)),hint=(1,.2,-.6));look((.25,-5.0,1.45),(-.10,.3,1.60),34,4,(-1.0,0,1.7))
     def sulk(t,D,T):
         base_(t,0,0,1);A2.speak(t,'q12b',T['q12b'],'sad',up=(.42,-.50,1.10),amp=.7);A2.arm(-1,(-.13,-.36,1.42),hint=(-.8,-.5,-.6));A2.T.rotation_euler.x=.14;A2.H.rotation_euler=(.10+.05*math.sin(2*t),.20,-.12);look((-.5,-4.5,1.35),(-.05,0,1.50),35,3.5,(.1,-.7,1.6))
-    return dict(wide=(wide,None),sign=(sign,(.12,0,.95,1)),worry=(worry,(.12,0,.85,1)),talk=(talk,(.12,0,.95,1)),sulk=(sulk,(.18,0,.90,1)))
+    return dict(wide=(wide,None),sign=(sign,None),worry=(worry,None),talk=(talk,None),sulk=(sulk,None))
 def set05():
     N=RIGS['napoleon'];C=[c for c in CANNONS if c['parent'] is None][0];C['loc']=Vector((3.7,2.3,0));C['rz']=-1.62;B=Boom(C);SN=Snow((.9,-1.2,0),(3,2.2,3.2),140,.022);sc=empty('case',(2.15,-.35,0),(0,0,-.3));box(mat('casel','#6b3c1d',rough=.5,coat=.3,vary=.3),(.62,.24,.42),(0,0,.21),parent=sc,bevel=.04);box(GOLD(),(.10,.26,.06),(0,0,.30),parent=sc,bevel=.01);tube(mat('casel','#6b3c1d'),[(-.10,0,.42),(-.08,0,.50),(.08,0,.50),(.10,0,.42)],.018,sc);n0=len(REC);bread((0,0,0),1.5,.95);bb=REC[n0];CS=tree_(sc);BB=tree_(bb)
     def base_(t,case=0,snow=0,b=-9):vis(CS,case);vis(BB,case);SN.show(snow);flags(t);B.at(b)
@@ -153,7 +153,7 @@ def set05():
             N.arm(1,vl((.5,-.44,1.3),(.44,-.30,2.02),k),hint=(1,.2,-.4));N.head(.16*k*math.sin(pi*min(1,max(0,(u-8)/1.2))),0,0)
             if u>8.2:N.face('smirk',look=(0,0))
         look((.55,-4.1,1.55),(1.12,0,1.45),36,3.5,(1.25,-.2,1.7))
-    return dict(boom=(boom,None),count=(count,(.05,0,.90,.98)),josie=(josie,(.12,0,.95,1)),talk=(talk,(.15,0,.98,1)),pace=(pace,(.08,0,.92,.95)),bye=(bye,(.15,0,.98,1)))
+    return dict(boom=(boom,None),count=(count,(.05,0,.90,.98)),josie=(josie,None),talk=(talk,(.15,0,.98,1)),pace=(pace,None),bye=(bye,(.15,0,.98,1)))
 def set06():
     COR={'suntzu':(21,21),'genghis':(-21,21),'alexander':(-21,-19),'napoleon':(21,-19)};CA={}
     for k,(x,y) in COR.items():CA[k]=next(d for d in INSTS if abs(d['loc'].x-x)<.01 and abs(d['loc'].y-y)<.01)

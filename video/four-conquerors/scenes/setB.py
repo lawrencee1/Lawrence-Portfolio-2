@@ -73,7 +73,7 @@ def set07():
         for i,d in enumerate(CA.L):
             ph=(t*1.0+(i%2)*.5)%1;s_=-6.6+2.3*i-2*2.3*t/4;x=s_;y=1.2+.35*math.sin(i%2*pi)-.12*s_;vis([d['e']],True);d['e'].location=(x,y,slope(x,y)+.06+.025*math.sin(2*pi*ph));d['e'].rotation_euler=(.10+.03*math.sin(2*pi*ph),0,rz);d['e'].instance_collection=riderc('alexander','walk',int(ph*8)%8)
         look((-.6,-6.4,2.0),(.2,1,2.5),32,5.6,(0,.6,2.4))
-    return dict(race=(race,None),clash=(clash,None),guns=(guns,None),hurt=(hurt,None),talk=(talk,(.12,0,1,1)),lead=(lead,None),home=(home,(0,.12,1,.82)))
+    return dict(race=(race,None),clash=(clash,None),guns=(guns,None),hurt=(hurt,None),talk=(talk,None),lead=(lead,None),home=(home,None))
 def set08():
     fn=scenes.summit.last if hasattr(scenes.summit,'last') else None;G=RIGS['genghis'];gz=G.loc.z;P=(-.2,.2,gz);kings.alexander('angry',P,.05,pose='sword');A=RIGS['alexander'];kings.napoleon('smirk',P,.05,pose='point');N=RIGS['napoleon'];KK=dict(genghis=G,alexander=A,napoleon=N)
     F={'genghis':next(o for o in bpy.data.objects if o.name.startswith('flag') and abs(o.location.x-1.35)<.01)};fz=F['genghis'].location.copy()
@@ -139,7 +139,7 @@ def set09():
         column(t,30);nap(t,40);q='q09a';u=t-T[q];sp=3.2;x0=-8;p=riders(t,x0,sp,3.2);AL.location.x=p.x+1.6;AL.location.y=p.y-4.2;l=G.talk(t,q,'smirk',T[q]);L=loud(q,u);G.T.rotation_euler=(.12+.05*L,0,-.65);G.head(.10*L-.04,.06*math.sin(2*t),-.30);G.arm(1,(.50,-.52,1.35+.25*L+.06*math.sin(5*t)),hint=(1,.2,-.5));look((p.x+1.3,p.y-4.9,2.45),(p.x-.15,p.y,2.80),35,3.5,(p.x,p.y-.3,3))
     def talkN(t,D,T):
         column(t,1.8,.6);riders(t,-60,4.2);N.R.location=(-1.6,-1.8,0);q='q09b';sl,sr=N.loc.copy(),N.rz;N.loc,N.rz=Vector((-1.6,-3.55,0)),-.15;N.speak(t,q,T[q],'smirk',up=(.50,-.46,1.42));N.arm(-1,(-.50,-.28,.95),hint=(-1,.3,-.4));N.H.rotation_euler.z+=.25*math.sin(1.0*t);N.loc,N.rz=sl,sr;look((-1.75,-7.3,1.6),(-1.15,-3,1.5),36,3.2,(-1.6,-3.8,1.7))
-    return dict(wide=(wide,None),nap=(napm,None),wheels=(whl,None),talkG=(talkG,None),talkN=(talkN,(0,0,1,.95)),**{'pass':(passing,None)})
+    return dict(wide=(wide,None),nap=(napm,None),wheels=(whl,None),talkG=(talkG,None),talkN=(talkN,None),**{'pass':(passing,None)})
 def set10():
     N=RIGS['napoleon'];M=MNT['alexander'];A=M.king;C0=[c for c in CANNONS][0];CS=Crowd('sol_napoleon');CA=Crowd('rd_alexander');kings.cannon(None,(0,0,-50),0,1.35);C1=CANNONS[-1];B=[Boom(C0,24,1.0),Boom(C1,24,1.0,seed=5)]
     FN=[o for o in bpy.data.objects if o.name.startswith('flag') and o.parent is None];FG=[];
@@ -192,7 +192,7 @@ def set10():
         reset_();on(1,1,0,0,0,1,1,'n');flags(t);CS.idle(t);N.idle(t,ex='smirk');M.ride(t,(-2.4,-.4,0),.62,'stand',1,dz=0);A.speak(t,'q10a',T['q10a'],'sad',up=(.46,-.46,1.32),amp=.8);A.arm(-1,(-.56,-.30,1.02),rot=(0,-.55,0),hint=(-1,.2,-.5));u=t-T['q10a'];A.H.rotation_euler.x+=.08;A.H.rotation_euler.z-=.25;look((-.95,-4.9,2.75),(-1.95,0,2.75),38,3.2,(-2.3,-.7,2.9))
     def talkG(t,D,T):
         reset_();on(1,0,1,0,0,1,0,'n');flags(t);CS.idle(t);N.idle(t,ex='smirk');G.speak(t,'q10b',T['q10b'],'sad',up=(.48,-.46,1.16),amp=.8);u=t-T['q10b'];k=ease(u,5.2,6.0);G.H.rotation_euler.x+=.22*k;G.arm(-1,(-.44,-.28,.88),hint=(-1,.2,-.4));bn.location=(.15,-1.15,0);look((.55,-4.6,1.5),(1.10,0,1.45),35,3.4,(1.0,-.9,1.6))
-    return dict(fire=(fire,None),fall=(fall,(.10,0,.95,1)),late=(late,None),jade=(jade,None),talkA=(talkA,(.15,0,1,1)),talkG=(talkG,(.10,0,.85,1)))
+    return dict(fire=(fire,None),fall=(fall,None),late=(late,None),jade=(jade,None),talkA=(talkA,None),talkG=(talkG,None))
 def set11():
     S=RIGS['suntzu'];CS=Crowd('sol_suntzu');n0=len(REC);tz=S.loc.z;cg=mat('celadon','#9fc7ae');cp=empty('mycup',(0,0,0));n1=len(REC);scenes.cup((0,0,0),True,1.15)
     for o in REC[n1:]:o.parent=cp
@@ -223,7 +223,7 @@ def set11():
         S.show(True);vis([bowl]+rice,False);vis(old+PT,True);vis(CP,True);CS.show(True);flags(t);CS.idle(t);q='q11a';u=t-T[q];S.speak(t,q,T[q],'smirk',up=(.46,-.48,1.20),look=(0,0),amp=.8);h=S.arm(1,vl((.36,-.50,1.12),(.10,-.50,1.50),pulse(u,4.0,6.6,.4))+Vector((0,0,.03*math.sin(3*t))),hint=(1,.2,-.6));cp.location=S.w(h+Vector((0,-.07,.05)));steam(t,cp.location+Vector((0,0,.12)))
         if u>4.4:S.face('calm')
         look((-.1,-4.1,1.72),(.22,0,1.62),35,3.4,(0,-.5,1.6))
-    return dict(climb=(climb,None),hungry=(hungry,None),talk=(talk,(.12,0,.90,1)))
+    return dict(climb=(climb,None),hungry=(hungry,None),talk=(talk,None))
 def set12():
     S=RIGS['suntzu'];TT=.82;cr=[o for o in bpy.data.objects if o.name.startswith('crane') and o.parent is None][:3];FG=[d for d in INSTS if d['c'].startswith('bk_sol_')];LI=[o for o in bpy.data.objects if o.type=='LIGHT' and o.data.type=='POINT'];FL=[o for o in live() if o.type in('MESH','CURVE') and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith('fire')];E0=[l.data.energy for l in LI];br=empty('brush',(0,0,-50));cyl(mat('brw','#7a3f1c',rough=.4,coat=.5),.013,.013,.34,(0,0,.20),parent=br,seg=12,bevel=0);lathe(mat('brh','#1a1512',rough=.7),[(.014,.05),(.02,.02),(.012,-.02),(0,-.05)],parent=br,seg=12);BR=tree_(br);C0=[c.location.copy() for c in cr]
     # forged letter that folds into a crane

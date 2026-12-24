@@ -148,7 +148,7 @@ def set15():
             x=8.0-.8*t+.95*(i//2)-1.5;d['e'].location=(x,1.5+.9*(i%2),.03*abs(math.sin(ph+i)));d['e'].rotation_euler=(.14,.04*math.sin(ph+i),-pi/2);d['e'].instance_collection=soldier('napoleon',gait=gait8(t,cps,i*.13))
         for i,c in enumerate(C0):c['e'].location=(8.5-.8*t+2.6*i+7,3.2,c['loc'].z);c['e'].rotation_euler=(0,0,-pi/2);wheels(c,.8*t/(.33*1.4))
         look((-.55,-4.9,1.5),(-.40,0,1.62),35,3.4,(-.9,-.9,1.7))
-    return dict(stroll=(stroll,None),camp=(camp,None),march=(march,None),talk=(talk,(.05,0,.95,1)))
+    return dict(stroll=(stroll,None),camp=(camp,None),march=(march,None),talk=(talk,None))
 def set16():
     N=RIGS['napoleon'];fn=scenes.summit_fn;JS=[d for d in INSTS if d['c'].startswith('bk_sol_suntzu')];NS=[d for d in INSTS if d['c'].startswith('bk_sol_napoleon')];fg=[o for o in bpy.data.objects if o.name.startswith('flag') and o.parent is None];FN=next(o for o in fg if abs(o.location.x+2.7)<.01);WL=[o for o in fg if o.location.y>20 and abs((o.location-Vector((14.5,56,0))).xy.length)<11.5];WT=[x for o in WL for x in tree_(o)];CX,CY,a=14.5,56,-.22;q=Matrix.Rotation(a,3,'Z');fz=FN.location.copy();FJ=assets.flag('suntzu',tuple(fz),4.0,2.0,seed=3,rz=.1)
     i0=len(INSTS)
