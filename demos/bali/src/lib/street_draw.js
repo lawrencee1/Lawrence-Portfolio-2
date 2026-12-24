@@ -1,7 +1,7 @@
 // Paints street pictures on canvases (page only): the shop signs of a tile, and the shared goods sheet with clothes, bags, paintings, plants, fruit and road signs.
 // Everything is drawn here from scratch with plain system fonts. Shop names come from the map as letters only, never logos.
 import { rng } from '../world.js';
-import { signLook, MENU } from './street_signs.js';
+import { signLook, MENU, HELLO } from './street_signs.js';
 import { RECT } from './street_goods.js';
 const TAU = Math.PI * 2, hex = c => '#' + (c & 0xffffff).toString(16).padStart(6, '0'), mix = (a, b, t) => { const f = s => Math.round((a >> s & 255) * (1 - t) + (b >> s & 255) * t); return f(16) << 16 | f(8) << 8 | f(0); }, rgba = (c, a) => `rgba(${c >> 16 & 255},${c >> 8 & 255},${c & 255},${a})`;
 const FONTS = ['700 100px Georgia,"Times New Roman",serif', '600 100px "Trebuchet MS","Gill Sans",sans-serif', 'italic 700 100px "Brush Script MT","Segoe Script","Snell Roundhand","URW Chancery L",cursive', '400 100px Impact,"Arial Narrow","Liberation Sans Narrow",sans-serif', '700 100px "Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",serif', '400 100px "Century Gothic",Futura,"Avenir Next","Helvetica Neue",sans-serif', 'italic 600 100px "Lucida Handwriting","Bradley Hand",Papyrus,"Comic Sans MS",cursive', '900 100px "Arial Black","Helvetica Neue",Arial,sans-serif', '700 100px Copperplate,"Copperplate Gothic Light",Optima,Candara,serif'];
@@ -39,7 +39,7 @@ export function paintSign(g, it) {
 function chalk(g, it, r) {
   const { w, h } = it, b = w * .055; wood(g, w, h, r() < .5 ? 0x7a5030 : 0x4a3020, r); g.fillStyle = r() < .8 ? '#24302c' : '#26262a'; g.fillRect(b, b, w - b * 2, h - b * 2);
   for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(230,235,230,${r() * .05})`; g.beginPath(); g.ellipse(w * r(), h * r(), w * .3 * r(), h * .05, r(), 0, TAU); g.fill(); }
-  const M = MENU[it.kind] || MENU.shop, C = ['#f4f0e4', '#f7d66a', '#f3a08a', '#a8dcc0', '#f4f0e4'], n = Math.min(M.length - 1, h / w > 1.2 ? 5 : 3), rest = M.slice(1).sort(() => r() - .5).slice(0, n), head = it.t && it.t.length < 15 && r() < .6 ? it.t : M[0]; let y = h * .16;
+  const M = it.real ? HELLO : MENU[it.kind] || MENU.shop, C = ['#f4f0e4', '#f7d66a', '#f3a08a', '#a8dcc0', '#f4f0e4'], n = Math.min(M.length - 1, h / w > 1.2 ? 5 : 3), rest = M.slice(1).sort(() => r() - .5).slice(0, n), head = it.t && it.t.length < 15 && r() < .6 ? it.t : M[0]; let y = h * .16;
   text(g, wrap(head, 2), w / 2, y + h * .02, w * .76, h * .17, r() < .5 ? 2 : 0, C[Math.floor(r() * 3)]); y = h * .33; g.strokeStyle = 'rgba(244,240,228,.7)'; g.lineWidth = Math.max(1, w * .012); g.beginPath(); g.moveTo(w * .2, y); g.quadraticCurveTo(w / 2, y + h * .02, w * .8, y); g.stroke();
   const lh = (h * .9 - y) / (n + .2); rest.forEach((t, i) => text(g, [t], w / 2, y + lh * (i + .75), w * .74, lh * .78, r() < .4 ? 6 : 5, C[Math.floor(r() * 5)]));
 }

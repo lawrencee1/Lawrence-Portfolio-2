@@ -22,8 +22,8 @@ let sheet; function printSheet() {
   board('market', '#4a2418', gold, [['PASAR SENI UBUD', .42, 46, cream], ['UBUD ART MARKET', .74, 24, gold]]);
   board('lukisan', '#23342a', gold, [['MUSEUM PURI LUKISAN', .42, 38, cream], ['UBUD', .74, 24, gold]]);
   board('info', '#1d4f7c', '#ffffff', [['TOURIST INFORMATION', .42, 36, '#fff', sans], ['INFORMASI WISATA', .74, 24, '#ffe08a', sans]]);
-  board('police', '#3a2f22', '#e9d9a8', [['POS POLISI', .42, 50, '#f4e6b8', sans], ['TOURIST POLICE', .76, 22, '#fff', sans]]);
-  board('wantilan', '#3b2a1e', gold, [['WANTILAN DESA ADAT UBUD', .5, 34, gold]]);
+  board('police', '#3a2f22', '#e9d9a8', [['SELAMAT DATANG', .42, 40, '#f4e6b8', sans], ['WELCOME TO UBUD', .76, 22, '#fff', sans]]);
+  board('wantilan', '#3b2a1e', gold, [['WANTILAN', .5, 40, gold]]);
   board('cafe', '#f0e8d6', '#7a3a24', [['CAFE LOTUS', .5, 54, '#7a3a24']]);
   board('tickets', '#7a1f1f', gold, [['TICKETS', .42, 52, cream], ['LEGONG DANCE', .76, 24, gold]]);
   board('parking', '#21408c', '#fff', [['P', .42, 74, '#fff', sans], ['PARKIR', .82, 22, '#fff', sans]]);

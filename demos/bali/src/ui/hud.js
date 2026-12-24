@@ -1,6 +1,6 @@
 // What you see while riding: round map, street name, speed, four buttons, and the card when you find something. Bottom corners stay empty for the touch controls.
 import { sym } from './art.js'; import { stamp, tilt } from './stamp.js'; import { MiniMap } from './minimap.js'; import { areaAt } from '../content/areas.js'; import { $, $$, el, clock, km } from './dom.js';
-export const TIMES = [['dawn', 'Dawn', 6.1], ['morning', 'Morning', 8.5], ['noon', 'Noon', 12.2], ['golden', 'Golden hour', 17.4], ['night', 'Night', 20.5]];
+export const TIMES = [['dawn', 'Dawn', 6.1], ['morning', 'Morning', 8.5], ['noon', 'Midday', 12.2], ['golden', 'Golden hour', 17.4], ['night', 'Night', 20.5]];
 export const timeName = h => { h = ((h % 24) + 24) % 24; return h < 5.2 || h >= 18.9 ? 'night' : h < 7 ? 'dawn' : h < 10.8 ? 'morning' : h < 16 ? 'noon' : 'golden'; };
 const LABEL = { night: 'Night', dawn: 'Dawn', morning: 'Morning', noon: 'Midday', golden: 'Golden hour' };
 export class Hud {

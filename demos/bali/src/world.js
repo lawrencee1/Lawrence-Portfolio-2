@@ -21,6 +21,8 @@ export class World {
     for (const [k, t, off, len] of J.sections) A[k] = new T[t](buf, 8 + n + off, len);
     Object.assign(this, { J, x0: J.x0, z0: J.z0, x1: J.x1, z1: J.z1, cell: J.cell, nx: J.nx, nz: J.nz, names: J.names, placeNames: J.places, points: J.points, sites: J.sites, pools: J.pools, fields: J.fields, sanctuary: J.sanctuary });
     this.land = A.land;
+    // Names from the open map: one spelling mistake and capitals put right. Temples of one family or clan stand here without their name, because they are private places.
+    for (const q of this.sites) if (q.kind === 'temple' && q.name) q.name = /\b(merajan|sanggah|dadia|panti|paibon)\b/i.test(q.name) ? 'Pura' : q.name.replace('Ngrurah', 'Ngurah').replace(/(^|\s)(pura|dalem|desa|alit|padangtegal|pengosekan)\b/g, (m, a, w) => a + w[0].toUpperCase() + w.slice(1));
     const { nx, nz } = this, H = this.H = new Float32Array(nx * nz), q = new Int32Array(nx * nz), r = A.height;
     for (let i = 0; i < nx * nz; i++) {
       const x = i % nx, z = (i / nx) | 0;
