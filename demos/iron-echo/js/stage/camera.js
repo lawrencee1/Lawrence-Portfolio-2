@@ -108,6 +108,7 @@ export class CameraRig {
     const inside = this.mode === 'fight' && this.view === 'first' && !!foe;
     if (this.mode !== this._mode) { if (inside || this.inside) this._cut = true; this._enter(player, foe); }    // a clean cut between the robot's own eyes and a camera across the ring
     else if (inside !== this.inside) this._step();
+    if (this.inside && !inside && !this.hiding) player?.lookOut?.(false);   // left again before the lens arrived: the arms were already redrawn
     this.inside = inside;
     this._track(player, dt); if (foe) this._track(foe, dt);
 

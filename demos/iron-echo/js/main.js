@@ -194,9 +194,11 @@ function openMove() {
 }
 function openLadder() { alone('mirror', 0.35); show('ladder', { roster: ROSTER, usingCamera: game.usingCamera }); }
 
+/** Wherever the player stands now is their usual place. Without this, coming back a step to the side would count as one long dodge. */
+function settle() { game.fight?.guarding.clear(); guarding.clear(); moves.clear(); }
 function startMode(mode, foeId) {
   audio.muffle(0); fx.clear(); rig.framing.x = 0; rig.focus = null; clearTimeout(game.endTimer);
-  game.mode = mode; game.paused = game.away = false; game.live = true; game.wait = null; game.fight = null; game.hold = game.lost = 0;
+  game.mode = mode; game.paused = game.away = false; game.live = true; game.wait = null; game.fight = null; game.hold = game.lost = 0; settle();
   if (mode === 'mirror') {
     drop('foe'); spawn('player', 'halyard', 0.01);
     rig.mode = 'mirror'; show('fight', { mode }); music('rest'); return;
@@ -215,7 +217,7 @@ function startMode(mode, foeId) {
   if (manual || game.foe?.design.id === game.foeId) build(); else later(0.06, build);
 }
 function next() {
-  if (game.screen === 'rest') { show('fight', { mode: game.mode }); game.fight.startRound(); music(trackFor('fight')); return; }
+  if (game.screen === 'rest') { show('fight', { mode: game.mode }); settle(); game.fight.startRound(); music(trackFor('fight')); return; }
   const i = ROSTER.findIndex((r) => r.id === game.foeId);
   if (game.fight?.state.winner === 'player' && ROSTER[i + 1]) startMode('league', ROSTER[i + 1].id); else openLadder();
 }
@@ -226,7 +228,7 @@ function pause(away = false) {
 }
 function resume() {
   if (!game.live) return;
-  game.paused = game.away = false; game.lost = 0; audio.muffle(0);
+  game.paused = game.away = false; game.lost = 0; audio.muffle(0); settle();
   if (game.fight?.state.phase === 'rest') return show('rest', { state: game.fight.state });   // between rounds: the break goes on
   game.screen = 'fight'; game.data = { mode: game.mode, resumed: true }; rig.view = ui.settings.view;
   ui.show('fight', game.data);

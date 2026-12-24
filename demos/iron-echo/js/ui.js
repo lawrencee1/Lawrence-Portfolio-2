@@ -303,7 +303,7 @@ export class UI {
       el.scrollTop = 0;
       this.#hand.target?.classList.remove('is-held');
       this.#cursor.classList.remove('on');
-      Object.assign(this.#hand, { on: false, target: null, dwell: 0, boxesAt: 0, spent: null, armAt: performance.now() + ARM_MS });
+      Object.assign(this.#hand, { on: false, target: null, dwell: 0, boxesAt: 0, spent: null, fresh: true, armAt: performance.now() + ARM_MS });
     }
     this[`_${name}`]?.(data);
     if (same) return;
@@ -538,7 +538,8 @@ export class UI {
   }
   /** The guard has just stopped a punch. */
   guarded() {
-    this.#play(this.#el.guard, this.#reduced.matches ? FADE : THUD, 320);
+    if (!this.#cam || this.#reduced.matches) return;   // the word "Blocked" still says it
+    this.#play(this.#el.guard, THUD, 320);
     for (const e of this.#screens.fight.querySelectorAll('.edge')) this.#play(e, FLASH, 420);
   }
 
@@ -636,6 +637,8 @@ export class UI {
     if (H.on !== !!show) { H.on = !!show; this.#cursor.classList.toggle('on', H.on); if (show) H.armAt = Math.max(H.armAt, now + 600); }
     if (!show) { if (H.target) this.#hold(null); H.dwell = 0; H.spent = null; return; }
     if (hit !== H.target) { this.#hold(hit); H.dwell = 0; if (hit !== H.spent) H.spent = null; }
+    // A hand still resting where the last screen's button was must leave before it can press the button that is there now.
+    if (hit && now < H.armAt && H.fresh) H.spent = hit; else if (now >= H.armAt) H.fresh = false;
     if (hit && hit !== H.spent && h.holding !== false && now > H.armAt) H.dwell += dt; else H.dwell = Math.max(0, H.dwell - dt * 3);
     this.#cursor.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;
     const p = Math.round(Math.min(1, H.dwell / DWELL_MS) * 100);
