@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><title>Arena test</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font:12px/1.5 ui-monospace,monospace;color:#cfe}canvas{display:block;width:100vw;height:100vh}#i{position:fixed;left:8px;top:6px;white-space:pre;text-shadow:0 1px 2px #000}#b{position:fixed;left:8px;bottom:8px}</style>
+<canvas id="c"></canvas><div id="i"></div>
+<div id="b"><button data-v="fight">fight</button> <button data-v="title">title</button> <button data-v="crowd">crowd</button> <button data-v="mirror">mirror</button> <button id="fl">lightning</button> <button id="hit">hit</button> <button id="slow">slow motion</button> <label>cheer <input id="ex" type="range" max="1" step=".01" value=".4"></label></div>
+<script type="module">
+// Views: ?view=fight|title|crowd|mirror|front|wide  &t=seconds &ex=0..1 &flash=0..1 &q=low|medium|high|auto &still=1 (render on demand) &ui=0
+import * as THREE from '../vendor/three/three.bundle.min.js';
+import { Stage } from '../js/stage/stage.js';
+import { Arena } from '../js/stage/arena.js';
+const q = new URLSearchParams(location.search), $ = id => document.getElementById(id), num = (k, d) => q.has(k) ? +q.get(k) : d;
+if (q.get('ui') === '0') { $('i').hidden = $('b').hidden = true; }
+const t0 = performance.now(), stage = new Stage($('c'), { quality: q.get('q') || 'auto' }), arena = new Arena(stage);
+window.stage = stage; window.arena = arena; window.THREE = THREE; window.buildMs = performance.now() - t0;
+
+/** Stand-in fighter: painted capsules with bare metal joints, facing -z, roughly in guard. */
+function dummy(h, paint, trim, eye) {
+  const g = new THREE.Group(), k = h / 2.6, P = new THREE.MeshStandardMaterial({ color: paint, metalness: .55, roughness: .38 }), T = new THREE.MeshStandardMaterial({ color: trim, metalness: 1, roughness: .28 }), G = new THREE.MeshStandardMaterial({ color: 0x15181a, roughness: .7 }), E = new THREE.MeshStandardMaterial({ color: 0, emissive: eye, emissiveIntensity: 9 });
+  const cap = (a, b, r, m) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), o = new THREE.Mesh(new THREE.CapsuleGeometry(r, A.distanceTo(B), 6, 20), m); o.position.copy(A).add(B).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.sub(A).normalize()); g.add(o); };
+  const ball = (p, r, m) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 20), m); o.position.set(...p); g.add(o); return o; };
+  cap([0, 1.30, 0], [0, 1.72, -.03], .34, P); cap([0, 1.0, 0], [0, 1.12, 0], .25, T); ball([0, 2.33, -.03], .23, T); ball([0, 2.35, -.20], .11, E); cap([-.3, 1.86, 0], [.3, 1.86, 0], .2, T);
+  for (const s of [-1, 1]) {
+    ball([s * .52, 1.86, 0], .20, P); cap([s * .56, 1.80, 0], [s * .62, 1.42, -.22], .115, T); ball([s * .62, 1.42, -.22], .13, P); cap([s * .62, 1.42, -.22], [s * .36, 1.80, -.62], .12, P); ball([s * .32, 1.90, -.74], .19, G).scale.set(1, 1.1, 1.2);
+    cap([s * .22, .95, 0], [s * .30, .55, -.10 + s * .1], .15, P); ball([s * .30, .55, -.10 + s * .1], .13, T); cap([s * .30, .50, -.08 + s * .1], [s * .32, .16, .05 + s * .1], .12, P); const f = new THREE.Mesh(new THREE.RoundedBoxGeometry(.28, .14, .5, 3, .05), T); f.position.set(s * .32, .07, -.03 + s * .1); g.add(f);
+  }
+  g.scale.setScalar(k); g.traverse(o => { o.castShadow = o.receiveShadow = true; }); return g;
+}
+// ?real=halyard,bollard puts the finished robots and the finished camera in, when those modules exist
+let me, foe, rig = null, robots = null;
+if (q.has('real')) {
+  const [{ Robot }, { DESIGNS }, { makePose }, { CameraRig }] = await Promise.all([import('../js/robots/rig.js'), import('../js/robots/designs.js'), import('../js/pose.js'), import('../js/stage/camera.js')]);
+  const pose = makePose(), pose2 = makePose(); pose2.armR.u.set(.15, -.25, -.95).normalize(); pose2.armR.f.set(-.2, .15, -.97).normalize(); pose2.armR.h.copy(pose2.armR.f);
+  robots = q.get('real').split(',').map(n => new Robot(DESIGNS[n])); [me, foe] = robots.map(r => r.group); rig = new CameraRig(stage.camera); rig.mode = q.get('cam') || 'fight';
+  window.act = dt => { robots[0].applyPose(pose, dt); robots[1].applyPose(pose2, dt); rig.update(dt, { player: robots[0], foe: robots[1] }); };
+} else {
+  me = dummy(2.6, 0x2f7f6b, 0xc9a25a, new THREE.Color(1, .62, .2));
+  foe = q.has('dark') ? dummy(num('foe', 2.3), 0x1c1c1c, 0xb98a1a, new THREE.Color(1, .5, .1)) : dummy(num('foe', 2.85), 0xd9d4c8, 0xb23422, new THREE.Color(1, .2, .08));
+}
+me.position.z = .8; foe.position.z = -.8; foe.rotation.y = Math.PI; stage.scene.add(me, foe); arena.follow(me, foe);
+if (q.get('robots') === '0') { me.visible = foe.visible = false; }
+
+let view = q.get('view') || 'fight'; const cam = stage.camera, look = (x, y, z, a, b, c, fov) => { cam.position.set(x, y, z); cam.lookAt(a, b, c); if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } };
+function aim(s) {
+  const a = num('a', .62) + (q.has('still') ? 0 : s * .06);
+  if (view === 'fight') look(.9, 2.4, 3.6, .1, 1.55, -1.2, 52);
+  else if (view === 'wide') look(1.7, 2.5, 4.9, .05, 1.35, -.9, 46);
+  else if (view === 'title') look(Math.sin(a) * num('r', 6.3), num('y', 2.05), Math.cos(a) * num('r', 6.3), 0, num('ty', 1.55), 0, 42);
+  else if (view === 'crowd') look(num('x', 1.5), num('y', 2.2), num('z', 3), num('lx', -10), num('ly', 2.2), num('lz', -2.5), num('fov', 40));
+  else if (view === 'top') look(0, 11, .01, 0, 0, 0, 58);
+  else if (view === 'mirror') look(.35, 1.75, -2.6, 0, 1.45, .8, 46);
+  else if (view === 'front') look(-3.2, 1.3, 3.2, 0, 1.5, 0, 46);
+}
+let last = performance.now(), sim = num('t', 0);
+window.frame = (dt = 1 / 60) => { sim += dt; if (robots) act(dt); if (!rig || q.has('view')) aim(sim); arena.update(dt, performance.now(), { excitement: +$('ex').value }); stage.render(dt); };
+const loop = now => { const dt = Math.min(.05, (now - last) / 1000) * stage.timeScale; last = now; frame(dt); const i = stage.info; $('i').textContent = `${i.calls} calls  ${(i.triangles / 1000).toFixed(1)}k tris  ${i.fps.toFixed(0)} fps  ${i.width}x${i.height} (${(i.scale * 100).toFixed(0)}%) ${i.quality}/${i.tier}  crowd ${arena.stands.crowd.count}`; requestAnimationFrame(loop); };
+$('ex').value = num('ex', .4); arena.time = sim; arena._next = sim + 9; arena.excite = +$('ex').value;
+if (q.has('flash')) { arena.flash(+q.get('flash')); arena._f.age = num('age', .02); if (q.has('az')) { arena.uniforms.bolt.value.x = num('az', 0); arena.uniforms.flashDir.value.set(Math.sin(num('az', 0)), .34, -Math.cos(num('az', 0))).normalize(); } }
+if (!q.has('still')) requestAnimationFrame(loop);
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; }); $('fl').onclick = () => arena.flash(1); $('hit').onclick = () => { stage.hitFx(1); arena.impact(foe.position, 1); }; $('slow').onclick = () => stage.slowmo(.2, 1.2);
+window.ready = true;
+</script>

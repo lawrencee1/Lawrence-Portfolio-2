@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tracker checks</title>
+<style>
+body{margin:0;background:#07171b;color:#d9e6e3;font:14px/1.45 system-ui,sans-serif}
+main{display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px;padding:12px}
+canvas{display:block;background:#0b2229;border-radius:6px} #pip{width:320px;height:240px} #wide{width:320px;height:150px} #tall{width:120px;height:240px}
+#video{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+button,select{font:inherit;padding:6px 12px} pre{white-space:pre-wrap;margin:0;min-width:260px;max-width:420px}
+</style>
+<!-- ?mode=camera (default) | virtual | script | strip&do=jabL,crossR -->
+<video id="video" muted playsinline></video><main id="root"></main>
+<script type="module" src="./tracker-page.js"></script></html>

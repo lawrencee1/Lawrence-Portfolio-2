@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Iron Echo: screens</title>
+<link rel="stylesheet" href="../styles.css">
+<style>#pick{position:fixed;right:.5rem;top:50%;z-index:20;width:auto;font:14px system-ui;min-height:0;opacity:.7}.bare #pick{display:none}</style>
+</head>
+<body>
+<!-- Every screen with made-up data and no game code. ui.html#fight-down opens one state; ui.html?bare hides the picker. -->
+<canvas id="view"></canvas>
+<main id="ui"></main>
+<select id="pick" aria-label="Screen"></select>
+<script type="module">
+import { UI } from '../js/ui.js';
+let ROSTER;
+try { ({ ROSTER } = await import('../js/fight/roster.js')); } catch {
+  const s = (power, speed, armour, reach, temper) => ({ power, speed, armour, reach, temper });
+  ROSTER = [{ id: 'bollard', name: 'Bollard', title: 'The Quay Post', line: 'Held ships to the wall for forty years.', stats: s(8, 3, 7, 4, 4) }, { id: 'tern', name: 'Tern', title: 'The Signal Arm', line: 'Quick hands, light feet, hard to find.', stats: s(4, 9, 4, 8, 6) }, { id: 'dredge', name: 'Mother Dredge', title: 'Keeper of the Channel', line: 'Dug this harbour deep enough for every ship in it.', stats: s(10, 5, 9, 9, 9) }];
+}
+const q = new URLSearchParams(location.search);
+document.documentElement.classList.toggle('bare', q.has('bare'));
+const log = [], say = (n) => (...a) => { log.push([n, ...a]); console.log('handler', n, ...a); };
+const ui = new UI(document.getElementById('ui'), Object.fromEntries(['onCamera', 'onKeyboard', 'onMode', 'onRecalibrate', 'onSkipCalibration', 'onPause', 'onResume', 'onQuit', 'onNext', 'onRetry', 'onReady', 'onSetting'].map((n) => [n, say(n)])));
+Object.assign(window, { ui, log });
+
+/* a dark barge at night, so contrast is judged against something like the real scene */
+const view = document.getElementById('view'), g = view.getContext('2d');
+function robot(x, y, h, main, trim, back) {
+  g.save(); g.translate(x, y); g.scale(h / 100, h / 100); g.lineCap = g.lineJoin = 'round';
+  const l = (c, w, ...p) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.stroke(); };
+  l(trim, 9, -8, -46, -13, -24, -11, -2); l(trim, 9, 8, -46, 14, -24, 15, -2);
+  l(main, 24, 0, -70, 0, -52); l(main, 13, -15, -75, 15, -75); g.fillStyle = trim; g.beginPath(); g.arc(0, -91, 9, 0, 7); g.fill();
+  if (back) { l(trim, 8, -18, -74, -25, -58, -12, -80); l(trim, 8, 18, -74, 27, -60, 12, -84); } else { l(trim, 8, -18, -74, -24, -56, -9, -72); l(trim, 8, 18, -74, 26, -58, 8, -68); }
+  g.fillStyle = '#d43a24'; g.beginPath(); g.arc(-12, back ? -82 : -73, 6.5, 0, 7); g.arc(12, back ? -86 : -69, 6.5, 0, 7); g.fill(); g.restore();
+}
+function scene() {
+  const w = view.width = innerWidth, h = view.height = innerHeight;
+  let f = g.createLinearGradient(0, 0, 0, h); f.addColorStop(0, '#0a1c28'); f.addColorStop(.48, '#1d3a48'); f.addColorStop(.5, '#0b1b24'); f.addColorStop(1, '#26343a'); g.fillStyle = f; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 26; i++) { g.fillStyle = ['#5b2f22', '#27485a', '#6b5a2c', '#2f4a44'][i % 4]; g.fillRect((i % 13) * w / 13 + 2, h * (.36 + (i > 12) * .07), w / 13 - 4, h * .065); }
+  for (const x of [.2, .8]) { f = g.createRadialGradient(w * x, h * .08, 0, w * x, h * .08, h * .6); f.addColorStop(0, '#fff6d8'); f.addColorStop(.06, '#e8d9a688'); f.addColorStop(1, '#e8d9a600'); g.fillStyle = f; g.fillRect(0, 0, w, h); }
+  g.strokeStyle = '#c9b98f'; g.lineWidth = h * .006; for (const y of [.56, .61, .66]) { g.beginPath(); g.moveTo(0, h * y); g.quadraticCurveTo(w / 2, h * (y + .02), w, h * y); g.stroke(); }
+  const s = location.hash.slice(1), solo = /title|ladder|mirror|result/.test(s);
+  if (!solo) robot(w * .51, h * .74, h * .5, '#e6e2d4', '#8f9a9c'); robot(w * (/title/.test(s) ? .72 : .49), h * 1.06, h * (solo ? .86 : .74), '#2f7f6c', '#b98b3e', true);
+}
+
+/* a stand-in for the webcam picture with the tracked skeleton */
+function person(pose, at = 0) {
+  const c = ui.pip, p = c.getContext('2d'), W = c.width, H = c.height;
+  let f = p.createLinearGradient(0, 0, W, H); f.addColorStop(0, '#8a8478'); f.addColorStop(1, '#4b4a49'); p.fillStyle = f; p.fillRect(0, 0, W, H); p.fillStyle = '#a9a08c'; p.fillRect(W * .7, 0, W * .2, H * .7);
+  if (pose === 'gone') return;
+  p.save(); p.translate(W * (.5 + at), 0); p.scale(W / 400, W / 400); p.translate(0, 26); p.scale(.62, .62); p.lineCap = p.lineJoin = 'round';
+  const l = (col, w, ...q) => { p.strokeStyle = col; p.lineWidth = w; p.beginPath(); p.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 2) p.lineTo(q[i], q[i + 1]); p.stroke(); };
+  l('#23303e', 34, -18, 320, -22, 600); l('#23303e', 34, 18, 320, 22, 600); l('#354a63', 78, 0, 190, 0, 300); const arms = pose === 'wide' ? [[-34, 176, -124, 175, -214, 172], [34, 176, 126, 174, 214, 172]] : [[-34, 176, -58, 246, -26, 165], [34, 176, 58, 246, 26, 165]];
+  for (const a of arms) l('#c08a68', 26, ...a); p.fillStyle = '#c08a68'; p.beginPath(); p.arc(0, 92, 30, 0, 7); p.fill();
+  for (const a of arms) l('#f7a823', 5, ...a); l('#f7a823', 5, -34, 176, 34, 176); p.restore();
+}
+
+const side = (health, steam) => ({ health, steam, guard: .5 });
+const stats = { player: { thrown: 148, landed: 61, heavy: 14, topSpeed: 7.42, blocked: 22, dodged: 9 }, foe: { thrown: 96, landed: 31, heavy: 9, topSpeed: 5.9, blocked: 40, dodged: 12 } };
+const state = (o) => ({ phase: 'fighting', round: 2, clock: 48.2, count: 0, riseProgress: 0, combo: 0, player: side(74, 82), foe: side(46, 38), winner: null, score: { player: 20, foe: 18 }, stats, ...o });
+const T = (o) => ui.tracking({ state: 'tracking', quality: .9, fps: 60, latencyMs: 47, hint: null, legsVisible: true, ...o });
+const fight = (data, st, cam = true) => { ui.show('ladder', { roster: ROSTER, usingCamera: cam }); ui.show('versus', { player: { id: 'halyard', name: 'Halyard' }, foe: data.foe || ROSTER[1], mode: data.mode }); ui.show('fight', { mode: 'league', foe: ROSTER[1], ...data }); if (st) ui.hud(state(st)); if (cam) { person('guard'); T(); } };
+const hold = () => { for (const a of document.getAnimations()) if (!(a instanceof CSSTransition) && !(a instanceof CSSAnimation)) { a.pause(); a.currentTime = a.effect.getTiming().duration * .4; } };
+const beat = (...ids) => { ui.progress.beaten = ids; };
+
+const STATES = {
+  title: () => ui.show('title'),
+  settings: () => { ui.show('title'); ui.cameras([{ id: 'a', label: 'Built-in camera' }, { id: 'b', label: 'USB camera' }]); document.documentElement.classList.add('with-cam'); ui.openSettings(); },
+  asking: () => ui.show('loading', { message: 'Allow the camera when your browser asks. The picture never leaves this device.' }),
+  loading: () => ui.show('loading', { message: 'Loading the tracker.', progress: .62 }),
+  camera: () => { ui.show('camera'); person('guard'); T(); },
+  'camera-hint': () => { ui.show('camera'); person('guard', .3); T({ quality: .5, hint: 'Move a little to your left' }); },
+  wide: () => { ui.show('calibrate'); person('wide'); T(); ui.calibration({ step: 'wide', progress: .45, hint: '' }); },
+  guard: () => { ui.show('calibrate'); person('guard'); T(); ui.calibration({ step: 'guard', progress: .8, hint: 'Hold still' }); },
+  done: () => { ui.show('calibrate'); person('guard'); ui.calibration({ step: 'done', progress: 1 }); },
+  slow: () => { ui.show('calibrate'); person('guard'); T(); ui.calibration({ step: 'wide', progress: .1, hint: 'Hold both arms straight out to your sides' }); ui.countdown(6); },
+  move: () => { ui.show('ladder', { roster: ROSTER, usingCamera: true }); ui.show('move'); person('guard'); T(); ui.tried(1); },
+  ladder: () => { beat(); ui.show('ladder', { roster: ROSTER, usingCamera: false }); },
+  'ladder-late': () => { beat('bollard', 'tern'); ui.show('ladder', { roster: ROSTER, usingCamera: true }); },
+  hand: () => { beat('bollard'); ui.show('ladder', { roster: ROSTER, usingCamera: true }); const t = performance.now(); const id = setInterval(() => { ui.handsFree({ x: .5, y: .48, holding: true }); if (ui.root.querySelector('.cur-fill').style.strokeDashoffset < 36) clearInterval(id); }, 30); },
+  versus: () => ui.show('versus', { player: { id: 'halyard', name: 'Halyard' }, foe: ROSTER[0], mode: 'league' }),
+  'versus-boss': () => ui.show('versus', { player: { id: 'halyard', name: 'Halyard' }, foe: ROSTER[2], mode: 'league' }),
+  fight: () => { fight({}, { combo: 4 }); ui.callout('Uppercut', 'heavy'); hold(); },
+  'fight-warn': () => { fight({ foe: ROSTER[2] }, { clock: 8, player: side(21, 12), foe: side(88, 90) }); ui.callout('Blocked', 'block'); ui.telegraph('R', 520, 'hook'); hold(); },
+  'fight-round': () => { fight({}, { clock: 75, round: 1, player: side(100, 100), foe: side(100, 100) }); ui.callout('Round 1', 'big'); hold(); },
+  'fight-lost': () => { fight({}, {}); person('gone'); T({ state: 'lost', quality: 0, hint: 'Step back into view' }); setTimeout(() => T({ state: 'lost', quality: 0, hint: 'Step back into view' }), 500); },
+  'fight-down': () => { fight({}, { player: side(0, 40) }); ui.hud(state({ phase: 'down', downWho: 'player', count: 4, riseProgress: .55, player: side(0, 40) })); },
+  'fight-foe-down': () => { fight({}, {}); ui.hud(state({ phase: 'down', downWho: 'foe', count: 6, riseProgress: .2, foe: side(0, 40) })); },
+  'fight-over': () => { fight({}, {}); ui.hud(state({ phase: 'over', winner: 'player', how: 'knockout', count: 10, foe: side(0, 40) })); },
+  'fight-over-boss': () => { fight({ foe: ROSTER[2] }, {}); person('guard'); T(); ui.hud(state({ phase: 'over', winner: 'foe', how: 'points', player: side(12, 40) })); },
+  'fight-hint': () => { fight({}, {}); person('guard', .2); T({ hint: 'Step back so both hands fit in the picture' }); setTimeout(() => T({ hint: 'Step back so both hands fit in the picture' }), 500); },
+  'fight-keys': () => fight({}, {}, false),
+  practice: () => fight({ mode: 'practice' }, { foe: { ...side(46, 38), open: true } }),
+  mirror: () => fight({ mode: 'mirror' }, null),
+  rest: () => { fight({}, {}); ui.show('rest', { state: state({ phase: 'rest', clock: 17 }) }); },
+  won: () => { beat(); fight({}, {}); ui.show('result', { winner: 'player', how: 'knockout', foe: ROSTER[1], stats, last: false }); },
+  lost: () => { fight({ foe: ROSTER[2] }, {}); ui.show('result', { winner: 'foe', how: 'points', foe: ROSTER[2], stats, last: true }); },
+  pause: () => { fight({}, {}); ui.show('pause'); },
+  'pause-away': () => { fight({}, {}); ui.show('pause', { away: true }); person('guard'); T(); ui.countdown(3); },
+  'pause-keys': () => { fight({}, {}, false); ui.show('pause'); },
+  error: () => ui.show('error', { message: 'The camera is blocked for this page. Allow it in your browser settings, then try again.', code: 'blocked' }),
+};
+window.STATES = Object.keys(STATES);
+const pick = document.getElementById('pick'); pick.append(...window.STATES.map((n) => new Option(n)));
+pick.onchange = () => { location.hash = pick.value; };
+function go() { const n = location.hash.slice(1) in STATES ? location.hash.slice(1) : 'title'; pick.value = n; scene(); if (ui.screen) ui.show('error'); STATES[n](); }
+addEventListener('hashchange', go); addEventListener('resize', scene); go();
+window.ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html><meta charset="utf-8"><title>Fight: poses of the opponents</title>
+<style>body{margin:0;background:#101418;color:#cfd6da;font:12px system-ui}canvas{display:block}</style>
+<!-- Contact sheet of what the brains draw, on bare skeletons.
+     fight.html?foe=tern&moves=Lj,Rc,Lh,Ru   one row per punch, first twitch to back in guard
+     fight.html?foe=tern&film=1&from=4&step=.12   a stretch of a real fight against a bot
+     add &real=1 for the finished robots (slow without a GPU, so keep rows and cols small)
+     add &who=mash|keys|cam|idle to choose who plays, &view=game for the camera of the game itself
+     add &set=rockT:1.1 to put the brain in a state by hand (shell:2, openT:1, block:1)
+     add &until=block&skip=2 to start the strip just before the third block (or hit, dodge, swing...); &by=foe narrows it -->
+<canvas id="c"></canvas>
+<script type="module">
+import * as THREE from '../vendor/three/three.bundle.min.js';
+import { Fight } from '../js/fight/combat.js';
+import { makeRng } from '../js/fight/ai.js';
+import { StandIn, Person } from './fight.stand-in.mjs';
+import { Masher, KeyBoxer, CamBoxer, Idler } from './fight.people.mjs';
+import { CameraRig } from '../js/stage/camera.js';
+
+const q = new URLSearchParams(location.search), foeId = q.get('foe') ?? 'bollard', view = q.get('view') ?? 'back';
+const cv = document.getElementById('c'), g = cv.getContext('2d'), REAL = q.has('real'), COLS = +(q.get('cols') ?? (REAL ? 5 : 9)), GAME = view === 'game', CW = GAME ? +(q.get('w') ?? 384) : REAL ? 270 : 150, CH = GAME ? CW * 9 / 16 : REAL ? 300 : 170;
+const cam = new THREE.PerspectiveCamera(34, CW / CH, .1, 30), rig = GAME ? new CameraRig(cam) : null; if (rig) rig.mode = 'fight';
+if (view === 'back') { cam.position.set(1.9, 3.0, 4.9); cam.lookAt(0, 1.45, -.2); }
+else if (view === 'side') { cam.position.set(6, 1.9, 0); cam.lookAt(0, 1.4, 0); }
+else { cam.position.set(-1.4, 2.2, 5.0); cam.lookAt(0, 1.5, 0); }
+cam.updateMatrixWorld(); const v = new THREE.Vector3();
+const pt = (p) => { v.copy(p).project(cam); const d = p.distanceTo(cam.position); return [(v.x + 1) / 2 * CW, (1 - v.y) / 2 * CH, CH / 2 / Math.tan(17 * Math.PI / 180) / d, d]; };
+
+let make3 = (id) => new StandIn(id), film = null;
+if (REAL) {
+  const [{ Robot }, { DESIGNS }] = await Promise.all([import('../js/robots/rig.js'), import('../js/robots/designs.js')]);
+  const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), scene = new THREE.Scene(), sun = new THREE.DirectionalLight('#fff', 3);
+  gl.setSize(CW, CH); scene.background = new THREE.Color('#2a343c'); sun.position.set(3, 6, 4); scene.add(new THREE.HemisphereLight('#cfe0f0', '#40464c', 3), sun, new THREE.GridHelper(6, 12, '#556', '#445'));
+  make3 = (id) => { const r = new Robot(DESIGNS[id]); scene.add(r.group); return r; };
+  film = (x, y) => { gl.render(scene, cam); g.drawImage(gl.domElement, x, y, CW - 2, CH - 2); };
+}
+
+function draw(robots, x, y, label) {
+  if (film) { film(x, y); g.fillStyle = '#fff'; g.font = '12px system-ui'; g.fillText(label, x + 6, y + 14); return; }
+  g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, CW - 2, CH - 2); g.clip(); g.fillStyle = '#1b2228'; g.fillRect(0, 0, CW, CH);
+  const items = [];
+  for (const [r, hue, ghost] of robots) {
+    const V = r.volumes, J = r.joints, w = .05 * r.scale, seg = (a, b, rad, c) => { const A = pt(a), B = pt(b); items.push({ d: (A[3] + B[3]) / 2, f() { g.globalAlpha = ghost ? .45 : 1; g.strokeStyle = c; g.lineCap = 'round'; g.lineWidth = 2 * rad * (A[2] + B[2]) / 2; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1] + .01); g.stroke(); } }); };
+    const c = (l) => `hsl(${hue} 60% ${l}%)`, foot = (s) => new THREE.Vector3(s * .16 * r.scale, .05, s * .16 * r.scale).applyAxisAngle(new THREE.Vector3(0, 1, 0), r.group.rotation.y).add(r.group.position);
+    seg(J.hip, foot(-1), w, c(24)); seg(J.hip, foot(1), w, c(24));
+    seg(V.belly.c, V.belly.c, V.belly.r, c(33)); seg(V.chest.c, V.chest.c, V.chest.r, c(38)); seg(J.neck, V.head.c, w, c(30)); seg(V.head.c, V.head.c, V.head.r, c(58));
+    for (const s of ['L', 'R']) { seg(J['shoulder' + s], V['fore' + s].a, w * 1.1, c(s === 'L' ? 46 : 42)); seg(V['fore' + s].a, V['fore' + s].b, w, c(s === 'L' ? 54 : 48)); seg(V['fist' + s].c, V['fist' + s].c, V['fist' + s].r, s === 'L' ? c(72) : c(66)); }
+  }
+  items.sort((a, b) => b.d - a.d); for (const i of items) i.f();
+  g.globalAlpha = 1; g.fillStyle = '#cfd6da'; g.font = '11px system-ui'; g.fillText(label, 6, 14); g.restore();
+}
+
+const PEOPLE = { mash: Masher, keys: KeyBoxer, cam: CamBoxer, idle: Idler };
+const make = (style) => {
+  const player = make3('halyard'), foe = make3(foeId), who = PEOPLE[q.get('who')], man = who ? new who(makeRng(+(q.get('seed') ?? 5))) : new Person(style, makeRng(5));
+  const fight = new Fight({ player, foe, foeId, seed: +(q.get('seed') ?? 3) }); fight.startRound();
+  let now = 1000; const step = () => { now += 1000 / 60; const ev = fight.update(1 / 60, now, man.update(1 / 60, fight, player, foe)); for (const e of ev) { if (e.type === 'telegraph' || (e.type === 'dodge' && e.who === 'foe')) man.hear(e); if (e.type === 'hit') (e.who === 'player' ? foe : player).react(e.target, e.dir, e.strength); if (e.type === 'block') (e.who === 'player' ? foe : player).react('arms', e.dir, e.strength * .6); rig?.impact(e); } rig?.update(1 / 60, { player, foe }); return ev; };
+  return { player, foe, man, fight, step };
+};
+
+if (q.has('film') || q.has('mood')) {
+  const f = make(q.get('film') === 'idle' ? 'idle' : 'boxer'), rows = +(q.get('rows') ?? 3), dt = +(q.get('step') ?? .1);
+  cv.width = COLS * CW; cv.height = rows * CH;
+  let skip = +(q.get('skip') ?? 0); const want = q.get('until'), by = q.get('by'), lead = Math.round(+(q.get('lead') ?? .5) * 60);
+  if (want) {   // two passes: find the moment, then play the same fight again up to just before it
+    const g2 = make('boxer'); let n = 0; for (let hit = false; n < 60 * 220 && !hit; n++) for (const e of g2.step()) if (e.type === want && (!by || e.who === by) && skip-- === 0) hit = true;
+    g2.player.group.removeFromParent(); g2.foe.group.removeFromParent(); for (let i = 0; i < n - lead; i++) f.step();
+  } else for (let i = 0; i < 60 * +(q.get('from') ?? 3); i++) f.step();
+  if (q.has('mood')) { if (['intro', 'rest', 'over'].includes(q.get('mood'))) { f.fight.state.phase = q.get('mood'); if (q.get('mood') === 'over') f.fight.state.winner = 'foe'; } else { f.fight.brain.setMood(q.get('mood')); f.fight.brain.wait = 9; } }
+  for (const x of (q.get('set') ?? '').split(',').filter(Boolean)) f.fight.brain[x.split(':')[0]] = +x.split(':')[1];
+  for (let n = 0; n < rows * COLS; n++) {
+    let label = ''; for (let i = 0; i < Math.round(dt * 60); i++) for (const e of f.step()) label += `${e.who === 'foe' ? 'F' : 'P'}:${e.type}${e.punch ? ' ' + e.punch : ''} `;
+    draw([[f.player, 150, view !== 'side'], [f.foe, 25]], (n % COLS) * CW, Math.floor(n / COLS) * CH, label || (n * dt).toFixed(2));
+  }
+} else {
+  const moves = (q.get('moves') ?? 'Lj,Rc,Lh,Rh,Ru,Rb').split(',');
+  cv.width = COLS * CW; cv.height = moves.length * CH;
+  moves.forEach((m, row) => {
+    const f = make('idle'), b = f.fight.brain; b.wait = 99; for (let i = 0; i < 130; i++) { b.wait = 99; f.step(); }
+    b.queue = [{ side: m[0] === 'L' ? 0 : 1, kind: m[1], feint: m[2] === '?' }]; b.qi = 0; b.qWait = 0;
+    let t = 0, tele = 0, hit = ''; f.step(); const h = b.hands[m[0] === 'L' ? 0 : 1], total = h.wind + h.strike + h.recover;
+    for (let n = 0; n < COLS; n++) {
+      const until = n / (COLS - 1) * total; while (t < until) { t += 1 / 60; b.wait = 99; for (const e of f.step()) if (e.who === 'foe' && e.type !== 'telegraph' && e.type !== 'swing') hit = `${e.type} ${e.target ?? ''}`; }
+      draw([[f.player, 150, view !== 'side'], [f.foe, 25]], n * CW, row * CH, `${m} ${t.toFixed(2)} ${h.stage} ${hit}`); hit = '';
+    }
+  });
+}
+document.title = 'ready';
+</script>

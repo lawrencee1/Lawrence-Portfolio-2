@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Iron Echo: robot designs</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#05080b;color:#cfd8d6;font:14px/1.4 system-ui,sans-serif;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh}
+  #bar{position:fixed;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 24px)}
+  #bar button,#bar label{background:#11191d;color:inherit;border:1px solid #2a383d;border-radius:4px;padding:6px 10px;font:inherit;cursor:pointer}
+  #bar button[aria-pressed=true]{background:#e9dcb8;color:#111}
+  #info{position:fixed;left:12px;bottom:12px;opacity:.8;white-space:pre}
+  .bare #bar,.bare #info{display:none}
+</style>
+<canvas id="c"></canvas><div id="bar"></div><div id="info"></div>
+<script type="module">
+// Turntable for the robot designs. A tiny bone builder stands in for js/robots/rig.js.
+import * as THREE from '../vendor/three/three.bundle.min.js';
+import { makePose } from '../js/pose.js';
+const { DESIGNS } = await import('../js/robots/designs.js');
+
+const q = new URLSearchParams(location.search), canvas = document.getElementById('c');
+if (q.has('bare')) document.body.classList.add('bare');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: q.has('bare') || q.has('sheet') });
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.info.autoReset = false;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x070c10); scene.fog = new THREE.Fog(0x070c10, 9, 26);
+const camera = new THREE.PerspectiveCamera(32, 1, .05, 60);
+
+// night harbour environment: dark sky, wet horizon, a few hard floodlight panels
+{ const env = new THREE.Scene(); env.background = new THREE.Color(0x0a1218);
+  const panel = (c, k, x, y, z, w, h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 1, 0); env.add(m); };
+  panel(0xdfeaff, 26, 6, 9, 5, 4, 1.6); panel(0xbfd4ff, 20, -8, 7, -3, 3, 1.4); panel(0xffb06a, 7, -7, 1.6, 6, 3, .6); panel(0x4a7d92, 1.6, 0, 1.2, -10, 18, 1.4); panel(0x4a7d92, 1.4, 0, 1.0, 11, 18, 1.2); panel(0x0c1114, 1, 0, -2, .01, 30, 30); panel(0x88a8c0, .5, 0, 12, 0, 14, 14);
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, .02).texture; scene.environmentIntensity = .8; }
+const key = new THREE.SpotLight(0xe8f0ff, 160, 0, .5, .5, 2); key.position.set(3.2, 6.5, 4.2); key.target.position.set(0, 1.2, 0); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0006; key.shadow.normalBias = .02; key.shadow.camera.near = 2; key.shadow.camera.far = 14;
+const key2 = new THREE.SpotLight(0xe8f0ff, 110, 0, .5, .5, 2); key2.position.set(-3, 6, -5); key2.target.position.set(0, 1.2, 0);
+const rim = new THREE.DirectionalLight(0x7fb6ff, 1.5); rim.position.set(-5, 3.5, 2.5);
+const warm = new THREE.DirectionalLight(0xff9a55, .8); warm.position.set(4, 1.5, -5);
+scene.add(key, key.target, key2, key2.target, rim, warm, new THREE.HemisphereLight(0x54708a, 0x14110e, .7));
+const deck = new THREE.Mesh(new THREE.CircleGeometry(9, 48), new THREE.MeshStandardMaterial({ color: 0x1a2124, roughness: .42, metalness: .4 })); deck.rotation.x = -Math.PI / 2; deck.receiveShadow = true; scene.add(deck);
+
+/* ---- stand-in rig ---- */
+const down = new THREE.Vector3(0, -1, 0), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), m4 = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
+class Rig {
+  constructor(design) {
+    const d = this.d = design.dims, b = this.b = {}, B = (n, p, x = 0, y = 0, z = 0) => { const o = b[n] = new THREE.Object3D(); o.name = n; o.position.set(x, y, z); p && p.add(o); return o; };
+    this.group = new THREE.Group(); B('root', this.group); B('pelvis', b.root, 0, d.ankleH + d.shin + d.thigh, 0); B('chest', b.pelvis, 0, d.waistY ?? .05, 0); B('neck', b.chest, 0, d.torsoLen, 0); B('head', b.neck, 0, d.neckLen, 0);
+    for (const [s, x] of [['L', -1], ['R', 1]]) {
+      B(`shoulder${s}`, b.chest, x * d.shoulderW / 2, d.shoulderY, 0); B(`upper${s}`, b.chest, x * d.shoulderW / 2, d.shoulderY, 0); B(`fore${s}`, b[`upper${s}`], 0, -d.upperArm, 0); B(`glove${s}`, b[`fore${s}`], 0, -d.foreArm, 0);
+      B(`thigh${s}`, b.pelvis, x * d.hipW / 2, 0, 0); B(`shin${s}`, b[`thigh${s}`], 0, -d.thigh, 0); B(`foot${s}`, b[`shin${s}`], 0, -d.shin, 0);
+    }
+    this.q = {}; for (const k in b) this.q[k] = new THREE.Quaternion();
+    this.model = design.build(b, d);
+  }
+  // limb frame: local -Y along dir, local X as close to the hinge axis as possible
+  frame(out, dir, hinge) { Y.copy(dir).negate(); Z.crossVectors(hinge, Y).normalize(); X.crossVectors(Y, Z); return out.setFromRotationMatrix(m4.makeBasis(X, Y, Z)); }
+  pose(p) {
+    const b = this.b, Q = this.q, loc = (k, parentQ) => b[k].quaternion.copy(qa.copy(parentQ).invert().multiply(Q[k])), h = new THREE.Vector3(), h0 = new THREE.Vector3();
+    b.pelvis.quaternion.copy(p.pelvis); b.chest.quaternion.copy(qa.copy(p.pelvis).invert().multiply(p.torso)); b.neck.quaternion.identity(); b.head.quaternion.copy(qa.copy(p.torso).invert().multiply(p.head));
+    for (const s of ['L', 'R']) {
+      const a = p[`arm${s}`], l = p[`leg${s}`], x = s === 'R' ? 1 : -1;
+      h0.set(1, 0, 0).applyQuaternion(p.torso); h.crossVectors(a.u, a.f); if (h.length() < .15) h.addScaledVector(h0, .5); h.normalize(); if (h.dot(h0) < -.2) h.negate();
+      this.frame(Q[`upper${s}`], a.u, h); this.frame(Q[`fore${s}`], a.f, h); this.frame(Q[`glove${s}`], a.h, h);
+      loc(`upper${s}`, p.torso); loc(`fore${s}`, Q[`upper${s}`]); loc(`glove${s}`, Q[`fore${s}`]);
+      b[`shoulder${s}`].quaternion.copy(qb.identity()).slerp(b[`upper${s}`].quaternion, .4);
+      h.set(1, 0, 0).applyQuaternion(p.pelvis); this.frame(Q[`thigh${s}`], l.u, h); this.frame(Q[`shin${s}`], l.f, h); Q[`foot${s}`].identity();
+      loc(`thigh${s}`, p.pelvis); loc(`shin${s}`, Q[`thigh${s}`]); loc(`foot${s}`, Q[`shin${s}`]);
+    }
+    const d = this.d, drop = (l) => -l.u.y * d.thigh - l.f.y * d.shin; b.pelvis.position.y = d.ankleH + Math.max(drop(p.legL), drop(p.legR));
+    this.group.updateMatrixWorld(true);
+  }
+}
+const V = (x, y, z) => new THREE.Vector3(x, y, z).normalize(), eul = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
+const set = (l, u, f, h) => { l.u.copy(u); l.f.copy(f); if (l.h) l.h.copy(h || f); };
+const straight = (p) => { set(p.legL, V(-.05, -1, -.02), V(-.02, -1, .03)); set(p.legR, V(.05, -1, -.02), V(.02, -1, .03)); return p; };
+const POSES = {
+  stand: () => { const p = straight(makePose()); set(p.armL, V(-.24, -1, .02), V(-.12, -1, -.14)); set(p.armR, V(.24, -1, .02), V(.12, -1, -.14)); return p; },
+  guard: () => { const p = makePose(); p.torso.copy(eul(-.08, -.35, 0)); p.pelvis.copy(eul(0, -.3, 0)); return p; },
+  jab: () => { const p = makePose(); p.torso.copy(eul(-.1, -.7, 0)); set(p.armL, V(-.05, -.05, -1), V(.03, .02, -1)); return p; },
+  overhead: () => { const p = straight(makePose()); set(p.armL, V(-.3, .95, -.1), V(.05, 1, -.1)); set(p.armR, V(.3, .95, -.1), V(-.05, 1, -.1)); return p; },
+  wide: () => { const p = straight(makePose()); set(p.armL, V(-1, 0, 0), V(-1, .02, 0)); set(p.armR, V(1, 0, 0), V(1, .02, 0)); return p; },
+  duck: () => { const p = makePose(); set(p.legL, V(-.2, -.45, -.9), V(-.05, -.75, .66)); set(p.legR, V(.25, -.5, -.85), V(.05, -.7, .72)); p.torso.copy(eul(-.45, -.2, 0)); return p; },
+  flex: () => { const p = straight(makePose()); set(p.armL, V(-.9, -.1, -.3), V(.45, .85, -.1)); set(p.armR, V(.4, -.2, -.9), V(-.2, .55, .75)); return p; },
+};
+
+const robots = {}, state = { effort: .35, hurt: 0, powered: 1, t: 0 };
+let current = null, spin = !q.has('bare'), poseName = 'stand', damage = 0;
+function show(id, pose = poseName, dmg = damage) {
+  for (const k in robots) robots[k].group.visible = false;
+  if (!robots[id]) { const t0 = performance.now(); robots[id] = new Rig(DESIGNS[id]); robots[id].buildMs = performance.now() - t0; scene.add(robots[id].group); }
+  current = robots[id]; current.group.visible = true; poseName = pose; damage = dmg; current.pose(POSES[pose]()); current.model.setDamage(dmg);
+  return current;
+}
+function size(w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio, 2)) { renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+function look(az, el, dist, y = 1.3, x = 0, fov = 32) { camera.fov = fov; camera.position.set(x + Math.sin(az) * Math.cos(el) * dist, y + Math.sin(el) * dist, Math.cos(az) * Math.cos(el) * dist); camera.lookAt(x, y, 0); camera.updateProjectionMatrix(); }
+function draw() { renderer.info.reset(); renderer.render(scene, camera); }
+/** Draw calls and triangles of one robot alone, without the shadow pass. */
+function cost(id) {
+  const r = show(id), keep = scene.children.slice(), cast = key.castShadow; key.castShadow = false; deck.visible = false; look(.6, .1, 9); draw();
+  const o = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, buildMs: Math.round(r.buildMs), textures: renderer.info.memory.textures }; key.castShadow = cast; deck.visible = true; return o;
+}
+/** For the screenshot script: every view is [az, el, dist, y, x?, fov?]. */
+window.shot = ({ id, pose = 'stand', view, damage: dmg = 0, w, h, st = {}, steps = 12, exposure }) => {
+  if (w) size(w, h, 1); if (exposure) renderer.toneMappingExposure = exposure; const r = show(id, pose, dmg); Object.assign(state, { effort: .35, hurt: 0, powered: 1 }, st);
+  for (let i = 0; i < steps; i++) r.model.update(.05, state); r.model.update(.05, state); look(...view); draw(); return true;
+};
+/** All robots in one picture: front, back, guard, over the shoulder. ?sheet shows it. */
+window.sheet = (w = innerWidth, h = innerHeight, ids = Object.keys(DESIGNS)) => {
+  size(w, h, 1); const cols = [['stand', 3.55, .06, 6.6, 1.45], ['stand', .45, .12, 6.6, 1.45], ['guard', 2.55, .06, 4.6, 1.75], ['guard', .25, .28, 3.2, 1.85]], cw = w / cols.length, ch = h / ids.length;
+  renderer.info.reset(); renderer.setScissorTest(true);
+  ids.forEach((id, r) => cols.forEach(([pose, az, el, dist, y], c) => {
+    const k = DESIGNS[id].height / 2.6; show(id, pose, 0); for (let i = 0; i < 10; i++) current.model.update(.05, state);
+    renderer.setViewport(c * cw, (ids.length - 1 - r) * ch, cw, ch); renderer.setScissor(c * cw, (ids.length - 1 - r) * ch, cw, ch); camera.aspect = cw / ch; look(az, el, dist * k, y * k); renderer.render(scene, camera);
+  }));
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h); return true;
+};
+window.cost = cost; window.dbg = { scene, robots, renderer, key, camera };
+
+if (q.has('sheet')) { document.body.classList.add('bare'); window.sheet(); addEventListener('resize', () => window.sheet()); }
+else if (!q.has('bare')) {
+  const bar = document.getElementById('bar'), info = document.getElementById('info'), btn = (t, f, group) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { if (group) for (const o of bar.querySelectorAll(`[data-g=${group}]`)) o.setAttribute('aria-pressed', o === b); f(); }; if (group) b.dataset.g = group; bar.append(b); return b; };
+  let az = .6, el = .12, dist = 6.4; const stats = () => { const c = cost(current.id = current.idn); info.textContent = `${current.idn}: ${c.calls} draw calls, ${c.triangles} triangles, built in ${c.buildMs} ms`; };
+  const pick = (id) => { show(id); current.idn = id; stats(); };
+  Object.keys(DESIGNS).forEach((id, i) => { const b = btn(DESIGNS[id].name, () => pick(id), 'robot'); if (!i) b.setAttribute('aria-pressed', true); });
+  for (const p of Object.keys(POSES)) btn(p, () => show(current.idn, p), 'pose');
+  btn('spin', () => { spin = !spin; }); for (const d of [0, .5, 1]) btn(`damage ${d}`, () => show(current.idn, poseName, d), 'dmg'); btn('hurt', () => { state.hurt = 1; }); btn('power', () => { state.powered = state.powered ? 0 : 1; });
+  canvas.onpointermove = (e) => { if (e.buttons) { az -= e.movementX * .008; el = Math.min(1.2, Math.max(-.2, el + e.movementY * .005)); } }; canvas.onwheel = (e) => { dist = Math.min(14, Math.max(1.2, dist * (1 + Math.sign(e.deltaY) * .08))); };
+  size(); addEventListener('resize', () => size()); pick(Object.keys(DESIGNS)[0]);
+  let last = performance.now(); renderer.setAnimationLoop((t) => { const dt = Math.min(.05, (t - last) / 1000); last = t; if (spin) az += dt * .35; state.t = t; state.hurt *= Math.exp(-3 * dt); state.effort = .35 + .35 * Math.sin(t / 900); current.model.update(dt, state); look(az, el, dist); draw(); });
+}
+document.documentElement.dataset.ready = '1';
+</script></html>
