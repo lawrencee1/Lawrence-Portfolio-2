@@ -28,16 +28,16 @@ test('day maths crosses months and clock changes', () => {
 test('finishing a quest pays once and moves the snail', () => {
   const s = fresh();
   const ev = G.complete(s, 'q1', 'full', at(1), never);
-  assert.equal(ev[0].steps, 20);
-  assert.equal(s.steps, 20); assert.equal(s.dew, 7);
+  assert.equal(ev[0].steps, 37); // 22 and 15 for the first of the day
+  assert.equal(s.steps, 37); assert.equal(s.dew, 7);
   assert.deepEqual(G.complete(s, 'q1', 'full', at(1), never), []);
-  assert.equal(s.steps, 20);
+  assert.equal(s.steps, 37);
 });
 
 test('the tiny version pays part, and counts the same for the habit', () => {
   const a = fresh(), b = fresh();
   G.complete(a, 'q1', 'full', at(1), never); G.complete(b, 'q1', 'tiny', at(1), never);
-  assert.equal(b.steps, 12);
+  assert.equal(b.steps, 28);
   assert.equal(G.strength(a, a.quests[0], '2026-01-01'), G.strength(b, b.quests[0], '2026-01-01'));
 });
 
@@ -46,7 +46,9 @@ test('finishing the whole day gives the day bonus once', () => {
   G.complete(s, 'q1', 'full', at(1), never);
   const ev = G.complete(s, 'q2', 'full', at(1), never);
   assert.ok(ev.some(e => e.type === 'full'));
-  assert.equal(s.steps, 55);
+  assert.equal(s.steps, 22 + 22 + 15 + 15);
+  G.undo(s, 'q1', at(1)); assert.equal(s.steps, 37); // the first-of-the-day bonus moves on to the other quest
+  G.undo(s, 'q2', at(1)); assert.equal(s.steps, 0); assert.equal(s.total, 0);
 });
 
 test('undo gives everything back, and redoing does not pay a stop or a find twice', () => {
@@ -61,7 +63,7 @@ test('undo gives everything back, and redoing does not pay a stop or a find twic
   assert.equal(s.dew, dew); assert.equal(JSON.stringify(s.finds), finds);
   G.complete(s, 'q2', 'full', at(1), never);
   G.undo(s, 'q2', at(1));
-  assert.equal(s.steps, 50); assert.equal(s.total, 50);
+  assert.equal(s.steps, 67); assert.equal(s.total, 67);
   assert.equal(G.undo(s, 'q2', at(1)), false);
 });
 
@@ -73,8 +75,29 @@ test('missing days means a nap: nothing is lost and the first quest back pays do
   assert.equal(G.napDays(s, '2026-01-05'), 3);
   assert.equal(s.steps, steps); assert.equal(s.dew, dew);
   const ev = G.complete(s, 'q1', 'full', at(5), never);
-  assert.equal(ev[0].woke, true); assert.equal(ev[0].steps, 40);
-  assert.equal(G.complete(s, 'q2', 'full', at(5), never)[0].steps, 20);
+  assert.equal(ev[0].woke, true); assert.equal(ev[0].steps, 22 * 2 + 15);
+  assert.equal(G.complete(s, 'q2', 'full', at(5), never)[0].steps, 22);
+});
+
+test('focusing first does not use up the welcome back', () => {
+  const s = fresh();
+  G.complete(s, 'q1', 'full', at(1), never);
+  G.startFocus(s, 5, null, at(5)); G.endFocus(s, at(5) + 5 * 6e4);
+  assert.equal(G.complete(s, 'q1', 'full', at(5, 12), never)[0].woke, true);
+});
+
+test('undo at the top takes back only what was walked', () => {
+  const s = fresh(2, 'l'); s.steps = s.total = MOUNTAIN - 5;
+  G.complete(s, 'q1', 'full', at(1), never); assert.equal(s.steps, MOUNTAIN);
+  G.undo(s, 'q1', at(1)); assert.equal(s.steps, MOUNTAIN - 5); assert.equal(s.total, MOUNTAIN - 5);
+  G.complete(s, 'q1', 'full', at(1), never); G.nextMountain(s); G.complete(s, 'q2', 'full', at(1), never);
+  const here = s.steps; G.undo(s, 'q1', at(1)); assert.equal(s.steps, here - 15); // only the whole-day bonus was earned on this mountain
+});
+
+test('the promise in the introduction: one of each size, about ten weeks', () => {
+  const s = G.newSave(at(1)); for (const size of ['s', 'm', 'l']) G.addQuest(s, { title: size, size }, at(1));
+  let d = 1; for (; s.steps < MOUNTAIN; d++) for (const q of s.quests) G.complete(s, q.id, 'full', at(d), never);
+  assert.ok((d - 1) / 7 > 9 && (d - 1) / 7 < 11, String((d - 1) / 7));
 });
 
 test('days off are not missed days', () => {
@@ -107,7 +130,7 @@ test('gates offer a path, and the path rule applies', () => {
   assert.equal(gate.id, 'gate-caps');
   G.choosePath(s, 'caps', 'stream'); G.choosePath(s, 'caps', 'sun'); // the first choice stays
   assert.equal(s.paths.caps, 'stream'); assert.equal(G.openGate(s), null);
-  assert.equal(G.reward(s, s.quests[0], 'tiny', '2026-01-02').steps, 20);
+  assert.equal(G.reward(s, s.quests[0], 'tiny', '2026-01-02').steps, 22);
   s.paths.caps = 'sun';
   assert.equal(G.reward(s, s.quests[0], 'full', '2026-01-02').dew, 10);
 });
@@ -137,7 +160,7 @@ test('reaching the top pays once, and the next mountain starts at the bottom wit
   assert.ok(s.own.includes('shell:sunrise'));
   const dew = s.dew;
   assert.ok(G.nextMountain(s));
-  assert.equal(s.steps, 0); assert.equal(s.mountain, 2); assert.equal(s.dew, dew); assert.equal(s.total, 9020);
+  assert.equal(s.steps, 0); assert.equal(s.mountain, 2); assert.equal(s.dew, dew); assert.equal(s.total, 9052);
   assert.equal(G.nextMountain(s), false);
 });
 
@@ -153,13 +176,13 @@ test('the shop checks the price and never sells gifts', () => {
 
 test('camp comes after a week and suggests shrinking what did not happen', () => {
   const s = fresh();
-  assert.equal(G.campDue(s, '2026-01-07'), false); assert.equal(G.campDue(s, '2026-01-08'), true);
+  assert.equal(G.reviewDue(s, '2026-01-07'), false); assert.equal(G.reviewDue(s, '2026-01-08'), true);
   for (let i = 1; i <= 7; i++) G.complete(s, 'q1', 'full', at(i), never);
   G.complete(s, 'q2', 'full', at(2), never);
-  const [a, b] = G.campReport(s, '2026-01-08');
+  const [a, b] = G.reviewReport(s, '2026-01-08');
   assert.deepEqual([a.did, a.hint, b.did, b.hint], [7, 'grow', 1, 'shrink']);
-  G.finishCamp(s, '  a   note ', at(8));
-  assert.equal(s.camps[0].note, 'a note'); assert.equal(G.campDue(s, '2026-01-14'), false);
+  G.finishReview(s, '  a   note ', at(8));
+  assert.equal(s.reviews[0].note, 'a note'); assert.equal(G.reviewDue(s, '2026-01-14'), false);
 });
 
 test('a stopped quest leaves the list and keeps its history', () => {

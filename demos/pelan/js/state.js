@@ -1,6 +1,6 @@
 // The rules of the game. Pure functions on a plain object: no page, no 3D, no clock of its own.
 // Every function that changes the save returns a list of things that happened, for the screens to show.
-import { MOUNTAIN, REGIONS, STOPS, ITEMS, SIZES, LOOSE_FINDS } from './content.js';
+import { MOUNTAIN, REGIONS, STOPS, ITEMS, SIZES, LOOSE_FINDS, FIRST, WHOLE } from './content.js';
 
 const HOUR = 36e5;
 export const VERSION = 1;
@@ -25,7 +25,7 @@ export function newSave(now) {
     quests: [], log: {}, steps: 0, total: 0, dew: 0, mountain: 1,
     stops: {}, finds: {}, own: ['shell:cobalt', 'shell:ember', 'shell:plum', 'hat:none', 'trail:silver'],
     wear: { shell: 'cobalt', hat: 'none', trail: 'silver' },
-    paths: {}, focus: null, lastCamp: null, camps: [], seq: 1,
+    paths: {}, focus: null, lastReview: null, reviews: [], seq: 1,
   };
 }
 
@@ -44,7 +44,7 @@ export function readSave(raw, now) {
   out.wear = { ...base.wear, ...out.wear };
   for (const k of Object.keys(base.wear)) if (!out.own.includes(`${k}:${out.wear[k]}`)) out.wear[k] = base.wear[k];
   for (const k of ['stops', 'finds', 'paths']) if (!out[k] || typeof out[k] !== 'object') out[k] = {};
-  if (!Array.isArray(out.camps)) out.camps = [];
+  if (!Array.isArray(out.reviews)) out.reviews = [];
   const top = Math.max(0, ...out.quests.map(q => Number(String(q.id).slice(1)) || 0));
   out.seq = Math.max(Number(out.seq) || 1, top + 1);
   return out;
@@ -84,7 +84,8 @@ export function dropQuest(s, id, now) {
 export const planned = (q, day) => q.from <= day && (!q.gone || day < q.gone) && q.days.includes(weekday(day));
 export const questsOn = (s, day) => s.quests.filter(q => planned(q, day) || (s.log[day]?.q[q.id]));
 const entry = (s, day) => (s.log[day] ??= { q: {}, focus: 0, steps: 0, rolled: {} });
-export const didSomething = l => !!l && (Object.keys(l.q).length > 0 || l.focus > 0);
+const hasQuest = l => !!l && Object.keys(l.q).length > 0;
+export const didSomething = l => hasQuest(l) || l?.focus > 0;
 
 // ---- where the snail is ----
 export function regionAt(steps) {
@@ -105,7 +106,7 @@ export function rings(total) {
 // ---- sleep ----
 // The snail naps when planned quests went by with nothing done. Nothing is taken away.
 export function napDays(s, today) {
-  if (didSomething(s.log[today])) return 0;
+  if (hasQuest(s.log[today])) return 0; // only a quest wakes it, so focusing first does not use up the welcome back
   const active = Object.keys(s.log).filter(d => d < today && didSomething(s.log[d])).sort();
   const last = active.at(-1);
   if (!last) return 0;
@@ -129,8 +130,9 @@ export function strength(s, q, today) {
 }
 
 // ---- moving ----
+// Returns how far the snail really went, which is less than n at the very top.
 function move(s, n, now, out) {
-  if (!n) return;
+  if (!n) return 0;
   const before = s.steps;
   s.steps = Math.min(MOUNTAIN, s.steps + n);
   const r0 = rings(s.total).n;
@@ -150,6 +152,7 @@ function move(s, n, now, out) {
     s.dew += dew;
     out.push({ type: 'stop', stop, dew });
   }
+  return s.steps - before;
 }
 
 export function reward(s, q, how, today) {
@@ -166,10 +169,9 @@ export function complete(s, id, how, now, rnd = Math.random) {
   const day = dayKey(now, s.startHour), q = s.quests.find(q => q.id === id), out = [];
   if (!q || s.log[day]?.q[id]) return out;
   const { steps, dew, woke } = reward(s, q, how, day);
-  const l = entry(s, day), path = pathHere(s);
-  l.q[id] = { how, steps, dew };
+  const l = entry(s, day), path = pathHere(s), first = hasQuest(l) ? 0 : FIRST, got = (l.q[id] = { how, steps, dew, on: s.mountain });
   s.dew += dew;
-  out.push({ type: 'quest', q, how, steps, dew, woke });
+  out.push({ type: 'quest', q, how, steps: steps + first, dew, woke, first: first > 0 });
 
   // One roll per quest per day, kept in the log so undoing cannot roll again.
   if (!l.rolled[id]) {
@@ -180,13 +182,13 @@ export function complete(s, id, how, now, rnd = Math.random) {
       out.push({ type: 'find', find });
     }
   }
-  move(s, steps, now, out);
+  got.went = move(s, steps, now, out);
+  if (first) l.first = { steps: first, went: move(s, first, now, out), on: s.mountain };
   const due = s.quests.filter(q => planned(q, day));
-  if (!l.full && due.length > 1 && due.every(q => l.q[q.id])) {
-    const n = path === 'meadow' ? 30 : 15;
-    l.full = n;
+  if (!l.full && due.every(q => l.q[q.id])) {
+    const n = path === 'meadow' ? WHOLE * 2 : WHOLE;
     out.push({ type: 'full', steps: n });
-    move(s, n, now, out);
+    l.full = { steps: n, went: move(s, n, now, out), on: s.mountain };
   }
   return out;
 }
@@ -199,10 +201,14 @@ export function undo(s, id, now) {
   const l = s.log[dayKey(now, s.startHour)], got = l?.q[id];
   if (!got) return false;
   delete l.q[id];
-  let steps = got.steps;
-  if (l.full) { steps += l.full; delete l.full; }
-  s.steps = Math.max(0, s.steps - steps); s.total = Math.max(0, s.total - steps);
-  l.steps = Math.max(0, l.steps - steps); s.dew = Math.max(0, s.dew - got.dew);
+  const back = [got, l.full]; delete l.full;
+  if (!hasQuest(l)) { back.push(l.first); delete l.first; }
+  for (const b of back) {
+    if (!b) continue;
+    if (b.on === s.mountain) s.steps = Math.max(0, s.steps - b.went); // only what it really moved, and only on this mountain
+    s.total = Math.max(0, s.total - b.steps); l.steps = Math.max(0, l.steps - b.steps);
+  }
+  s.dew = Math.max(0, s.dew - got.dew);
   return true;
 }
 
@@ -263,14 +269,14 @@ export function endFocus(s, now) {
   return out;
 }
 
-// ---- camp: the weekly look back ----
-export function campDue(s, today) {
+// ---- the weekly look back ----
+export function reviewDue(s, today) {
   if (!s.ready) return false;
-  const since = s.lastCamp || dayKey(s.created, s.startHour);
+  const since = s.lastReview || dayKey(s.created, s.startHour);
   return diffDays(since, today) >= 7;
 }
 // What happened in the last 7 full days, and one suggestion per quest.
-export function campReport(s, today) {
+export function reviewReport(s, today) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 7));
   return s.quests.filter(q => !q.gone).map(q => {
     const plan = days.filter(d => planned(q, d)).length, did = days.filter(d => s.log[d]?.q[q.id]).length;
@@ -279,10 +285,10 @@ export function campReport(s, today) {
     return { q, plan, did, hint };
   });
 }
-export function finishCamp(s, note, now) {
+export function finishReview(s, note, now) {
   const day = dayKey(now, s.startHour);
-  s.lastCamp = day;
-  s.camps.push({ day, note: cleanText(note, 240) });
+  s.lastReview = day;
+  s.reviews.push({ day, note: cleanText(note, 240) });
   s.dew += 25;
 }
 

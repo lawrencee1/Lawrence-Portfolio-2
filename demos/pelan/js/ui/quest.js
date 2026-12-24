@@ -17,18 +17,18 @@ export function questForm(q, { cues = true } = {}) {
     field('What will you do?', title),
     h('div', { class: 'field' }, field('After what?', h('span', { class: 'prefix' }, h('span', { 'aria-hidden': 'true' }, 'After'), after), 'Hook it to something you already do.'),
       cues && h('div', { class: 'chips' }, CUES.map(c => btn(c, () => { after.value = v.after = c; }, 'chip')))),
-    field('The tiny version', tiny, 'For bad days. So small you can do it anyway. It still counts.'),
+    field('The tiny version', tiny, 'For bad days. Make it really small. It still counts.'),
     h('div', { class: 'field' }, h('span', { class: 'lab' }, 'How big is it?'), choices('Size', Object.entries(SIZES).map(([k, s]) => [k, s.name, s.hint]), v.size, x => { v.size = x; }, 'three')),
-    h('div', { class: 'field' }, h('span', { class: 'lab' }, 'What does it feed?'), choices('Area', Object.entries(AREAS).map(([k, a]) => [k, a.name, null, k]), v.area, x => { v.area = x; }, 'four')),
+    h('div', { class: 'field' }, h('span', { class: 'lab' }, 'What is it for?'), choices('Area', Object.entries(AREAS).map(([k, a]) => [k, a.name, null, k]), v.area, x => { v.area = x; }, 'four')),
     h('div', { class: 'field' }, h('span', { class: 'lab' }, 'Which days?'), h('div', { class: 'days', role: 'group', 'aria-label': 'Days' }, [1, 2, 3, 4, 5, 6, 0].map(d => h('label', null, h('input', { type: 'checkbox', checked: v.days.includes(d), 'aria-label': DAY_NAMES[d], onchange: e => { v.days = e.target.checked ? [...new Set([...v.days, d])] : v.days.filter(x => x !== d); if (!v.days.length) { v.days = [d]; e.target.checked = true; } } }), h('span', { 'aria-hidden': 'true' }, DAY_LETTERS[d]))))));
   return { el, value: () => { if (!v.title.trim()) { title.setAttribute('aria-invalid', 'true'); title.focus(); return null; } return v; } };
 }
 
-export function editQuestDialog(app, quest) {
+export function editQuestDialog(app, quest, heading) {
   return ask(close => {
     const f = questForm(quest || {});
     return [
-      h('header', { class: 'cardtop' }, h('h2', null, quest ? 'Change this quest' : 'A new quest'), btn(icon('close'), () => close(), 'round', { 'aria-label': 'Close' })),
+      h('header', { class: 'cardtop' }, h('h2', null, heading || (quest?.id ? 'Change this quest' : 'A new quest')), btn(icon('close'), () => close(), 'round', { 'aria-label': 'Close' })),
       !quest && h('details', { class: 'ideas' }, h('summary', null, 'Show me ideas'), h('div', { class: 'chips' }, IDEAS.map(i => btn(i.title, () => { close(); setTimeout(() => editQuestDialog(app, i).then(app.afterEdit), 200); }, 'chip')))),
       f.el,
       h('footer', { class: 'row' },

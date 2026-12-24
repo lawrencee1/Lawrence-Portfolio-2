@@ -1,5 +1,5 @@
 import { h, icon, btn, plural } from './dom.js';
-import { questsOn, planned, napDays, openGate, campDue, regionAt, nextStop, reward } from '../state.js';
+import { questsOn, planned, napDays, openGate, reviewDue, regionAt, nextStop, reward } from '../state.js';
 import { DAY_NAMES } from '../content.js';
 import { weekday } from '../state.js';
 
@@ -23,12 +23,12 @@ export function today(app) {
   return [
     h('header', { class: 'phead' }, h('div', null, h('h1', null, DAY_NAMES[weekday(day)]), h('p', null, !list.length ? 'Nothing planned. Rest counts too.' : left.length ? `${done} of ${list.length} done` : 'All done. The rest of the day is yours.')),
       btn([icon('plus'), 'Quest'], () => app.edit(null), 'btn soft', { 'data-key': 'add' })),
-    nap > 0 && list.length > 0 && h('div', { class: 'note nap' }, h('b', null, `${s.name} had a nap.`), h('span', null, ` ${nap === 1 ? 'One quiet day' : plural(nap, 'quiet day')}, nothing lost. The first quest today counts double.`)),
-    gate && btn([h('b', null, 'The path splits here.'), h('span', null, 'Pick your way through ' + gate.name)], () => app.gate(gate), 'note go', { 'data-key': 'gate' }),
-    campDue(s, day) && btn([h('b', null, 'Camp is ready.'), h('span', null, 'Look back at your week. Two minutes, 25 dew.')], () => app.camp(), 'note go camp', { 'data-key': 'camp' }),
+    nap > 0 && list.length > 0 && h('div', { class: 'note nap' }, h('b', null, `${s.name} had a nap.`), h('span', null, ' Your steps and dew are safe. The first quest today gives double steps.')),
+    gate && btn([h('b', null, 'The path splits here.'), h('span', null, 'Choose a path for ' + gate.name)], () => app.gate(gate), 'note go', { 'data-key': 'gate' }),
+    reviewDue(s, day) && btn([h('b', null, 'Time to look back.'), h('span', null, 'Your week in two minutes. You get 25 dew.')], () => app.review(), 'note go look', { 'data-key': 'review' }),
     h('ul', { class: 'quests' }, order.map(q => questCard(app, q, day))),
     left.length > 0 && btn('Stuck? Give me one tiny thing', () => app.stuck(), 'link', { 'data-key': 'stuck' }),
-    !list.length && !s.quests.some(q => !q.gone) && btn('Add your first quest', () => app.edit(null), 'btn main wide'),
+    !list.length && !s.quests.some(q => !q.gone) && btn('Add a quest', () => app.edit(null), 'btn main wide'),
   ];
 }
 

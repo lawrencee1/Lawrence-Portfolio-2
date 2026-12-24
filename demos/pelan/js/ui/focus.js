@@ -14,7 +14,7 @@ export function focus(app) {
     if (!open.some(q => q.id === pick.quest)) pick.quest = null;
     const gain = m => Math.round((m + 5) * (pathHere(s) === 'ridge' ? 1.5 : 1));
     const start = btn('', () => app.startFocus(pick.minutes, pick.quest), 'btn main wide', { 'data-key': 'start' });
-    const label = () => { start.textContent = `Walk into the fog for ${plural(pick.minutes, 'minute')}`; };
+    const label = () => { start.textContent = `Start ${plural(pick.minutes, 'minute')} of focus`; };
     label();
     return [
       h('header', { class: 'phead' }, h('div', null, h('h1', null, 'Focus'), h('p', null, 'Fog sits on the path. Stay with one thing and it lifts.'))),

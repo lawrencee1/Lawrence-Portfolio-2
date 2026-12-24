@@ -1,4 +1,4 @@
-// Every word and number the game is made of. No logic in here.
+// The numbers of the game and the words of its world. No logic in here.
 
 export const MOUNTAIN = 6600; // steps from the gate to the top
 
@@ -17,8 +17,8 @@ export const PATHS = {
   sun: { name: 'Sunny side', rule: 'Every quest gives 3 extra dew.' },
   shade: { name: 'Shady side', rule: 'Finds turn up twice as often.' },
   stream: { name: 'Along the stream', rule: 'Tiny versions give full steps.' },
-  ridge: { name: 'Over the rocks', rule: 'Focus time gives half as many steps again.' },
-  meadow: { name: 'Through the meadow', rule: 'Finishing the whole day gives double the day bonus.' },
+  ridge: { name: 'Over the rocks', rule: 'Focus time gives 1.5 times the steps.' },
+  meadow: { name: 'Through the meadow', rule: 'Finish every quest today for 30 extra steps, not 15.' },
 };
 
 export const STOPS = [
@@ -31,15 +31,15 @@ export const STOPS = [
   { at: 900, id: 'spots', kind: 'item', name: 'The Painted Cap', item: 'shell:spots', text: 'Spores land on your shell and leave neat round dots.' },
   { at: 1100, id: 'thimble', kind: 'find', name: 'Between two caps', find: 'thimble', text: 'A tiny metal bucket. Who loses a bucket up here?' },
   { at: 1300, id: 'gate-terrace', kind: 'gate', name: 'The Terraces', paths: ['ridge', 'shade'] },
-  { at: 1600, id: 'kodok', kind: 'friend', name: 'Dok, a frog', text: 'I missed yesterday. Slept right through it. The pond was still here this morning, so I got in.' },
-  { at: 1900, id: 'caping', kind: 'item', name: 'The Field Hut', item: 'hat:caping', text: 'A woven sun hat hangs by the door, snail size. The note says "take it".' },
+  { at: 1600, id: 'kodok', kind: 'friend', name: 'Kodok, a frog', text: 'I missed yesterday. Slept right through it. The pond was still here this morning, so I got in.' },
+  { at: 1900, id: 'caping', kind: 'item', name: 'The Field Hut', item: 'hat:caping', text: 'A woven sun hat hangs by the door, snail-sized. The note says "take it".' },
   { at: 2200, id: 'feather', kind: 'find', name: 'By the water gate', find: 'feather', text: 'Blue on one side, white on the other.' },
   { at: 2400, id: 'gate-bamboo', kind: 'gate', name: 'Whistling Bamboo', paths: ['stream', 'meadow'] },
   { at: 2700, id: 'jangkrik', kind: 'friend', name: 'Krik, a cricket', text: 'I practise after the sun goes down. Not at eight. Not when I feel ready. After the sun goes down.' },
   { at: 3050, id: 'gold', kind: 'item', name: 'Hollow Stem', item: 'trail:gold', text: 'You crawl through golden pollen. Your trail will never be the same.' },
   { at: 3400, id: 'whistle', kind: 'find', name: 'In a broken stem', find: 'whistle', text: 'The wind made it. It plays one note.' },
   { at: 3700, id: 'gate-cloud', kind: 'gate', name: 'Cloud Ridge', paths: ['shade', 'sun'] },
-  { at: 4100, id: 'awan', kind: 'friend', name: 'Awan, a small cloud', text: 'I am not in the way. I am passing. Most of the things in your way are like me.' },
+  { at: 4100, id: 'awan', kind: 'friend', name: 'Awan, a small cloud', text: 'I am not in the way. I am passing. Some of the things in your way are like me.' },
   { at: 4500, id: 'lantern', kind: 'item', name: 'The Night Post', item: 'hat:lantern', text: 'Someone left a paper lantern for whoever came next. That is you.' },
   { at: 4900, id: 'star', kind: 'find', name: 'On the bare rock', find: 'star', text: 'Still a little warm.' },
   { at: 5200, id: 'gate-crater', kind: 'gate', name: 'Old Crater', paths: ['ridge', 'meadow'] },
@@ -50,7 +50,7 @@ export const STOPS = [
 ];
 
 export const FINDS = {
-  button: 'Brass button', thimble: 'Tin thimble', feather: 'Two-sided feather', whistle: 'Wind whistle',
+  button: 'Brass button', thimble: 'Tin thimble', feather: 'Two-colour feather', whistle: 'Wind whistle',
   star: 'Warm star', fossil: 'Stone snail', acorn: 'Acorn cup', marble: 'Glass marble', key: 'Small key',
   ticket: 'Old bus ticket', seed: 'Winged seed', bead: 'Blue bead',
 };
@@ -87,14 +87,17 @@ export const AREAS = {
 };
 
 export const SIZES = {
-  s: { name: 'Small', hint: 'Under 10 minutes', steps: 10, dew: 4 },
-  m: { name: 'Medium', hint: '10 to 30 minutes', steps: 20, dew: 7 },
-  l: { name: 'Big', hint: 'Over 30 minutes', steps: 35, dew: 11 },
+  s: { name: 'Small', hint: 'Under 10 minutes', steps: 15, dew: 4 },
+  m: { name: 'Medium', hint: '10 to 30 minutes', steps: 22, dew: 7 },
+  l: { name: 'Big', hint: 'Over 30 minutes', steps: 30, dew: 11 },
 };
+
+// Showing up matters more than size: the first quest of a day and a finished day both pay extra.
+export const FIRST = 15, WHOLE = 15;
 
 export const IDEAS = [
   { title: 'Walk outside', tiny: 'Step out of the door', area: 'body', size: 'm', after: 'I finish lunch' },
-  { title: 'Stretch', tiny: 'Touch my toes once', area: 'body', size: 's', after: 'I get out of bed' },
+  { title: 'Stretch', tiny: 'Reach up once', area: 'body', size: 's', after: 'I get out of bed' },
   { title: 'Work out', tiny: 'Do 5 squats', area: 'body', size: 'l', after: 'I get home' },
   { title: 'Drink a glass of water', tiny: 'Take one sip', area: 'body', size: 's', after: 'I brush my teeth' },
   { title: 'Read 10 pages', tiny: 'Read one page', area: 'mind', size: 'm', after: 'I get into bed' },
