@@ -11,7 +11,8 @@ Deployed by Vercel (account: lawrenceenathan-1429s-projects, project: `lawrencep
 on every push to `main`.
 
 - Public address: https://lawrencenathan.vercel.app (canonical, used in meta tags, sitemap)
-- Original project address (still works): https://lawrenceportfoliosmm.vercel.app
+- The original address, lawrenceportfoliosmm.vercel.app, returns "not found" (checked 24 Dec 2026).
+  Do not link to it.
 - GitHub: https://github.com/lawrencee1/Lawrence-Portfolio-2
 
 ## Autonomy (the owner's standing instruction)
