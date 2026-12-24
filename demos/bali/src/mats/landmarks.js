@@ -24,15 +24,15 @@ let sheet; function printSheet() {
   board('police', '#3a2f22', '#e9d9a8', [['POS POLISI', .42, 50, '#f4e6b8', sans], ['TOURIST POLICE', .76, 22, '#fff', sans]]);
   board('wantilan', '#3b2a1e', gold, [['WANTILAN DESA ADAT UBUD', .5, 34, gold]]);
   board('cafe', '#f0e8d6', '#7a3a24', [['CAFE LOTUS', .5, 54, '#7a3a24']]);
-  board('tickets', '#7a1f1f', gold, [['TICKETS', .42, 52, cream], ['TONIGHT 19.30', .76, 24, gold]]);
+  board('tickets', '#7a1f1f', gold, [['TICKETS', .42, 52, cream], ['LEGONG DANCE', .76, 24, gold]]);
   board('parking', '#21408c', '#fff', [['P', .42, 74, '#fff', sans], ['PARKIR', .82, 22, '#fff', sans]]);
   board('gallery', '#efe6d2', '#5b3a22', [['LUKISAN BALI', .42, 40, '#5b3a22'], ['BALINESE PAINTING', .74, 22, '#7a5a3a']]);
   on('legong', (w, h) => { const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, '#5c1212'); k.addColorStop(1, '#1f0808'); g.fillStyle = k; g.fillRect(0, 0, w, h);
     g.save(); g.translate(w / 2, 142); g.fillStyle = gold; for (let i = -4; i <= 4; i++) { g.beginPath(); g.ellipse(Math.sin(i * .34) * 46, -Math.cos(i * .34) * 46 - 6, 7, 17, i * .34, 0, TAU); g.fill(); } g.beginPath(); g.ellipse(0, -8, 24, 30, 0, 0, TAU); g.fillStyle = '#d9a878'; g.fill(); g.strokeStyle = '#1a0a05'; g.lineWidth = 3; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 5, -12); g.quadraticCurveTo(s * 11, -17, s * 18, -12); g.stroke(); } g.strokeStyle = '#a01818'; g.beginPath(); g.moveTo(-6, 8); g.quadraticCurveTo(0, 12, 6, 8); g.stroke(); g.fillStyle = gold; g.beginPath(); g.moveTo(-50, 58); g.quadraticCurveTo(0, 14, 50, 58); g.fill(); g.restore();
-    text('LEGONG', w / 2, 34, 38, gold, undefined, 'bold', 230); text('EVERY NIGHT 19.30', w / 2, 216, 21, cream, undefined, 'bold', 230); text('UBUD PALACE', w / 2, 240, 17, gold, undefined, 'bold', 230); });
+    text('LEGONG', w / 2, 34, 38, gold, undefined, 'bold', 230); text('TARI BALI', w / 2, 216, 21, cream, undefined, 'bold', 230); text('UBUD PALACE', w / 2, 240, 17, gold, undefined, 'bold', 230); });
   const poster = (n, bg, head, col, rows) => on(n, (w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = col; g.lineWidth = 6; g.strokeRect(5, 5, w - 10, h - 10); text(head, w / 2, 40, 26, col, undefined, 'bold', 226); rows.forEach((s, i) => text(s, w / 2, 88 + i * 32, 19, '#33291f', sans, 'normal', 220)); });
   poster('dress', '#f2ead2', 'PURA', '#7a2a1c', ['Please wear a', 'sarong and sash', 'when you enter', 'Terima kasih']);
-  poster('museum', '#f4efe0', 'MUSEUM', '#23503a', ['Open every day', '09.00 to 18.00', 'Pameran lukisan', 'dan ukiran']);
+  poster('museum', '#f4efe0', 'MUSEUM', '#23503a', ['Selamat datang', 'Welcome', 'Pameran lukisan', 'dan ukiran']);
   on('notice', (w, h) => { g.fillStyle = '#6b4a2c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { const x = 14 + (i % 3) * 80 + r() * 8, y = 14 + (i / 3 | 0) * 80 + r() * 8; g.fillStyle = ['#f6f2e6', '#fdf6c9', '#dfeef4', '#f6dcd2'][r() * 4 | 0]; g.fillRect(x, y, 58 + r() * 10, 62 + r() * 8); g.fillStyle = '#5a5248'; for (let k = 0; k < 8; k++) g.fillRect(x + 6, y + 8 + k * 6.5, 20 + r() * 28, 2); } });
   // cloth: batik, ikat, songket, poleng
   const pal = [['#2c1a12', '#c98d3c', '#efe0bd'], ['#16243f', '#d9d3c2', '#7a94bd'], ['#7a1a22', '#e0b048', '#f5e2b0'], ['#0f4a45', '#e3c069', '#d7efe0'], ['#4b1d4a', '#e58fae', '#f4d9a0'], ['#d9a42a', '#7a2a12', '#fff2c4'], ['#b5461f', '#f2c879', '#40150a'], ['#ece4cf', '#355a7d', '#a8483a'], ['#1d3a22', '#c6d06a', '#f2edc8'], ['#c22f3a', '#f4c13a', '#fff'], ['#f3f0e6', '#1b1b1b', '#8b8b8b'], ['#2f6f9d', '#f5e8c5', '#12304a'], ['#e9862c', '#5d1f10', '#ffe3ad'], ['#5a7d3a', '#f0e6b8', '#22361a'], ['#8d2f52', '#f2d6a2', '#3a0f22'], ['#e8c840', '#fff8dc', '#a9791c']];
