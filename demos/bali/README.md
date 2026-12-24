@@ -15,8 +15,13 @@ Plain ES modules and vendored three.js 0.188. **No build step, no downloads of m
 | `src/uniforms.js` | shared shader values (`U`) and `patch()` to extend standard materials |
 | `src/lib/kit.js` | Balinese building kit; `src/lib/tex.js` draws textures in code |
 | `src/layers/*.js` | what goes on a tile: ground, water, fields, buildings, street, temples, landmarks, flora |
+| `src/rider/` | the bikes, riding physics, walls, cameras, auto ride, keyboard, touch and gamepad |
+| `src/life/` | traffic, people, animals, the procession and the market sellers |
+| `src/sky/` | sun, clouds, rain, mist, volcanoes and the land past the edge of the map |
+| `src/audio/` | gamelan music and every sound, made in code (no recordings) |
+| `src/ui/`, `src/content/` | menus, map, stamp passport; all the words, with their sources in `SOURCES.md` |
 | `src/main.js` | start-up, frame loop, `ctx` (shared state), address options |
-| `tools/` | data pipeline (`pull_*.py`, `build_data.py`), `map.py` overhead maps, `shot.mjs` pictures; `dev.html` contact sheet |
+| `tools/` | data pipeline (`pull_*.py`, `build_data.py`), `map.py` overhead maps, `shot.mjs` pictures, and the checks below; `dev.html` contact sheet |
 
 ## Conventions
 
@@ -44,6 +49,20 @@ Sites (`W.sites`, `W.siteAt`) are cleared of ordinary buildings and flattened; t
 | a hero landmark | 60k total | 5k | 300 |
 
 Building a dense lod 0 tile should take under 150 ms for all layers together.
+
+## Checks before publishing
+
+| Command | What it proves |
+|---|---|
+| `tools/check.sh` | every script parses (`node --check` gives false passes here) |
+| `node tools/bumps.mjs` | rides all 181 km of roads and lists places where the ground jumps |
+| `node tools/blocked.mjs --all 1` | lists solid things standing on a road. 13 are in closed temple courts and one is a low pond rim; anything else is new |
+| `node tools/finds.mjs` | earns all 30 stamps along real roads in the real page |
+| `node tools/shot.mjs OUT a@7=at:-853,-401,162,4` | takes pictures; look at them |
+
+A scripts check does not find a misspelt name, so also run a linter with `no-undef`, or simply ride for a minute.
+
+Special places on the map, in `src/world.js`: `SHUT` marks mapped paths inside closed temple courts (gates there stay solid and auto ride avoids them); `RAMP` gives a path a stone ramp where it starts far below a bridge.
 
 ## Address options
 
