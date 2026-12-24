@@ -81,6 +81,7 @@ export function painted(m, size = 1, strength = 1) {
         float d=(smoothstep(.55,.62,a)-smoothstep(.45,.38,a))*.07+((smoothstep(.6,.68,b)-smoothstep(.4,.32,b))*.055+(c-.5)*.09)*far;
         diffuseColor.rgb*=1.+d*${(strength * 1.5).toFixed(2)}; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.09,1.03,.88),smoothstep(.55,.62,a)*.5); }`);
   };
+  m.customProgramCacheKey = () => `painted${size}/${strength}`;
   return m;
 }
 // A leaf that bends over: grows up from the ground, tip leans towards +z.

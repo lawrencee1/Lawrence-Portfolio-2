@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import * as G from '../js/state.js';
 import { STOPS, REGIONS, ITEMS, FINDS, PATHS, MOUNTAIN, IDEAS, SIZES } from '../js/content.js';
 
@@ -253,4 +254,10 @@ test('the content fits together', () => {
   }
   assert.equal(last, MOUNTAIN);
   for (const i of IDEAS) { assert.ok(SIZES[i.size]); assert.ok(i.title.length <= 48 && i.tiny.length <= 48 && i.after.length <= 40); }
+});
+
+test('the offline list names every file the game needs', () => {
+  const root = new URL('../', import.meta.url), list = eval(readFileSync(new URL('sw.js', root), 'utf8').match(/const FILES = (\[[\s\S]*?\]);/)[1]);
+  for (const f of list) assert.ok(existsSync(new URL(f, root)), f);
+  for (const f of readdirSync(new URL('js/', root), { recursive: true })) if (f.endsWith('.js')) assert.ok(list.includes('js/' + f.replaceAll('\\', '/')), f);
 });

@@ -71,7 +71,7 @@ const app = {
   picture(id) {
     const [kind, name] = id.split(':');
     if (kind === 'trail') return h('span', { class: 'swatch t-' + name });
-    if (name === 'none' || !this.world) return h('span', { class: `swatch s-${name} k-${kind}`, style: kind === 'shell' ? { '--a': shellPaint[name]?.[0], '--b': shellPaint[name]?.[1] } : {} });
+    if (name === 'none' || !this.world || this.world.lost) return h('span', { class: `swatch s-${name} k-${kind}`, style: kind === 'shell' ? { '--a': shellPaint[name]?.[0], '--b': shellPaint[name]?.[1] } : {} });
     if (!this.pics.has(id)) this.pics.set(id, this.world.picture(kind, name).toDataURL());
     return h('img', { src: this.pics.get(id), alt: '', width: '96', height: '96', draggable: 'false' });
   },
@@ -170,7 +170,7 @@ const app = {
 
   // ---- focus ----
   startFocus(minutes, quest) { G.startFocus(this.save, minutes, quest, Date.now()); this.keep(); store.set(SEEN, Date.now()); sound.bell(); this.awake(true); this.draw(true); },
-  pauseFocus() { const f = this.save.focus; if (!f) return; f.pausedAt ? G.resumeFocus(this.save, Date.now()) : G.pauseFocus(this.save, Date.now()); this.keep(); this.draw(); },
+  pauseFocus() { const f = this.save.focus; if (!f) return; f.pausedAt ? G.resumeFocus(this.save, Date.now()) : G.pauseFocus(this.save, Date.now()); store.set(SEEN, Date.now()); this.keep(); this.awake(!f.pausedAt); this.draw(); },
   stopFocus() { this.endFocus(); },
   endFocus() {
     const s = this.save, ev = G.endFocus(s, Date.now()), e = ev[0]; if (!e) return;
@@ -203,7 +203,7 @@ const app = {
     this.hadFocus = !!f;
     if (f && !this.asking && here && !f.pausedAt && now - (Number(store.get(SEEN)) || now) > 45e3) this.back(); // the device slept with the page open
     if (f && !this.asking) {
-      const left = G.focusLeft(f, now); if (here) store.set(SEEN, now);
+      const left = G.focusLeft(f, now); if (here && now - (Number(store.get(SEEN)) || 0) > 9e3) store.set(SEEN, now);
       if (this.timeEl) this.timeEl.textContent = clock(left);
       document.title = left > 0 ? `${clock(left)} | Pelan` : 'Time is up | Pelan'; this.mist();
       if (left <= 0) { if (here) this.endFocus(); else if (!this.rang) { this.rang = true; sound.bell(); } }
@@ -248,7 +248,7 @@ const app = {
   },
   async finishWelcome({ name, shell: id, quests }) {
     if (G.readSave(store.get(KEY), Date.now())?.ready) { this.begin(); toast('You already started in another tab. Here is that climb.'); return; }
-    const s = this.save, now = Date.now(); s.name = name; s.wear.shell = id; s.created = now; for (const q of quests) G.addQuest(s, q, now); s.ready = true; this.keep(); this.tab = 'today'; this.draw(true); this.world?.cheer();
+    const s = this.save, now = Date.now(); s.name = name; s.wear.shell = id; this.world?.dress(s.wear); s.created = now; for (const q of quests) G.addQuest(s, q, now); s.ready = true; this.keep(); this.tab = 'today'; this.draw(true); this.world?.cheer();
     await wait(500); await this.breath();
   },
   // The first reward comes from doing one real thing, right now.
@@ -293,12 +293,13 @@ async function boot() {
   await document.fonts.load('20px "Bagel Fat One"').catch(() => {});
   try {
     const { World } = await import('./world/index.js');
-    app.world = new World($('view'), { calm: app.calm }); app.sync(true); app.world.onframe = () => app.pins(); app.stage(); app.fit(); app.world.jump = true; app.world.start();
+    app.world = await World.open($('view'), { calm: app.calm }); app.world.onrestore = () => { app.pics.clear(); if (app.view === 'app') app.draw(); }; app.sync(true); app.world.onframe = () => app.pins(); app.stage(); app.fit(); app.world.jump = true; app.world.start();
   } catch (e) { console.warn('The 3D view could not start.', e); app.world = null; document.documentElement.classList.add('flat'); }
-  if (app.save.ready) app.draw();
+  root.querySelector('.intro')?.dispatchEvent(new Event('scroll')); if (app.view === 'app') app.draw();
+  if (app.save.focus && !app.save.focus.pausedAt) app.awake(true);
   requestAnimationFrame(() => requestAnimationFrame(() => { $('veil').classList.add('out'); setTimeout(() => $('veil').remove(), 700); }));
   app.back(); setInterval(() => app.second(), 1000); app.second();
-  document.addEventListener('visibilitychange', () => { const on = document.visibilityState === 'visible'; if (app.world) { app.world.running = on; app.world.last = 0; } if (on) { app.back(); app.second(); if (app.save.focus) app.awake(true); } else if (app.save.focus) store.set(SEEN, Date.now()); });
+  document.addEventListener('visibilitychange', () => { const on = document.visibilityState === 'visible'; if (app.world) { app.world.running = on; app.world.last = 0; } if (on) { app.back(); app.second(); if (app.save.focus && !app.save.focus.pausedAt) app.awake(true); } else if (app.save.focus) store.set(SEEN, Date.now()); });
   // The same climb open in another tab: always follow the newest save.
   addEventListener('storage', e => {
     if (e.key !== KEY && e.key !== null) return;

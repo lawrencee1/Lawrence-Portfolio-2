@@ -1,11 +1,13 @@
 // All sounds are made here, note by note. Nothing is downloaded.
-let ctx, out, wind;
+let ctx, out, wind, idle;
+const rest = () => { clearTimeout(idle); idle = setTimeout(() => { if (!wind) ctx?.suspend(); }, 6000); }; // the sound engine sleeps when nothing plays
 const state = { on: true };
 function ready() {
   if (!state.on) return null;
   try {
     if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.gain.value = 0.5; const c = ctx.createDynamicsCompressor(); out.connect(c); c.connect(ctx.destination); }
     if (ctx.state === 'suspended') ctx.resume();
+    rest();
     return ctx;
   } catch { return null; }
 }
@@ -29,7 +31,7 @@ export const sound = {
   bell() { mallet(60, 0, 0.32, 3); mallet(67, 0.05, 0.2, 3); mallet(76, 0.4, 0.2, 2.6); },
   wake() { [55, 60, 64].forEach((n, i) => mallet(n, i * 0.16, 0.22, 1)); },
   wind(on) {
-    if (!on) { if (wind) { const w = wind; wind = null; w.g.gain.linearRampToValueAtTime(0, ctx.currentTime + 1); setTimeout(() => w.stop(), 1200); } return; }
+    if (!on) { if (wind) { const w = wind; wind = null; w.g.gain.linearRampToValueAtTime(0, ctx.currentTime + 1); setTimeout(() => w.stop(), 1200); rest(); } return; }
     const c = ready(); if (!c || wind) return;
     const b = c.createBuffer(1, c.sampleRate * 6, c.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.4; } for (let i = 0; i < 9000; i++) { const k = i / 9000; d[i] = d[i] * k + d[d.length - 9000 + i] * (1 - k); }
     const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(); s.buffer = b; s.loop = true; s.loopEnd = 6 - 9000 / c.sampleRate; f.type = 'lowpass'; f.frequency.value = 520; l.frequency.value = 0.07; lg.gain.value = 240; l.connect(lg).connect(f.frequency); g.gain.value = 0; g.gain.linearRampToValueAtTime(0.35, c.currentTime + 2); s.connect(f).connect(g).connect(out); s.start(); l.start();

@@ -16,32 +16,32 @@ function fern(colors, n = 7, size = 0.5) {
     const a = i / n * TAU + (i % 2) * 0.2, s = size * (0.85 + (i % 3) * 0.13);
     for (let k = 1; k < 8; k++) { // leaflets along a bent stem
       const t = k / 8, y = Math.sin(t * 1.5) * 0.62 * s, z = (1 - Math.cos(t * 1.7)) * 0.75 * s, w = Math.sin(PI * (0.15 + t * 0.85)) * 0.3 * s;
-      for (const side of [-1, 1]) parts.push([blade(0.22, 0.4, 2), colors[k % 2], [Math.cos(a) * side * 0.004 + Math.sin(a) * z, y, Math.cos(a) * z], w, [1.25 - t * 0.5, a + side * 1.25, 0]]);
+      for (const side of [-1, 1]) parts.push([blade(0.22, 0.4, 1), colors[k % 2], [Math.cos(a) * side * 0.004 + Math.sin(a) * z, y, Math.cos(a) * z], w, [1.25 - t * 0.5, a + side * 1.25, 0]]);
     }
   }
   return build(parts);
 }
 // Pelan's own fungi: ringed caps like cut wood, frilled at the rim.
 function mushroom(rings, stem = '#fff3dc', tall = 1, flat = 1) {
-  const cap = lathe([[0.45, tall - 0.08], [0.47, tall - 0.02], [0.44, tall + 0.09 * flat], [0.36, tall + 0.19 * flat], [0.24, tall + 0.26 * flat], [0.12, tall + 0.3 * flat], [0, tall + 0.31 * flat]], 26), P = cap.attributes.position;
+  const cap = lathe([[0.45, tall - 0.08], [0.47, tall - 0.02], [0.44, tall + 0.09 * flat], [0.36, tall + 0.19 * flat], [0.24, tall + 0.26 * flat], [0.12, tall + 0.3 * flat], [0, tall + 0.31 * flat]], 16), P = cap.attributes.position;
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), d = Math.hypot(x, z), a = Math.atan2(z, x), rim = clamp((d - 0.3) / 0.17); P.setXYZ(i, x * (1 + 0.05 * rim * Math.sin(a * 7)), P.getY(i) + 0.035 * rim * Math.sin(a * 7), z * (1 + 0.05 * rim * Math.sin(a * 7))); }
   cap.computeVertexNormals();
-  return build([[lathe([[0.15, 0], [0.12, 0.05], [0.075, tall * 0.5], [0.1, tall]], 12), stem], [lathe([[0.08, tall + 0.03], [0.3, tall - 0.01], [0.455, tall - 0.08]], 26), '#ffd9b8'],
+  return build([[lathe([[0.15, 0], [0.12, 0.05], [0.075, tall * 0.5], [0.1, tall]], 8), stem], [lathe([[0.08, tall + 0.03], [0.3, tall - 0.01], [0.455, tall - 0.08]], 16), '#ffd9b8'],
     [cap, (x, y, z) => rings[Math.min(rings.length - 1, Math.round(Math.hypot(x, z) / 0.47 * (rings.length - 1)))]]]);
 }
 function flower(petal, heart, tall = 0.3, n = 5) {
-  const parts = [[stick(1, 1, 5), '#4d8f35', [0, 0, 0], [0.012, tall, 0.012]], [ball(8, 6), heart, [0, tall + 0.01, 0], [0.035, 0.028, 0.035]], [blade(0.2, 0.6, 3), '#5ea63e', [0, 0.02, 0], tall * 0.7, [0.5, 1, 0]]];
-  for (let i = 0; i < n; i++) { const a = i / n * TAU; parts.push([ball(8, 6), petal, [Math.cos(a) * 0.055, tall, Math.sin(a) * 0.055], [0.042, 0.014, 0.03], [0, -a, 0.25]]); }
+  const parts = [[stick(1, 1, 5), '#4d8f35', [0, 0, 0], [0.012, tall, 0.012]], [ball(6, 4), heart, [0, tall + 0.01, 0], [0.035, 0.028, 0.035]], [blade(0.2, 0.6, 3), '#5ea63e', [0, 0.02, 0], tall * 0.7, [0.5, 1, 0]]];
+  for (let i = 0; i < n; i++) { const a = i / n * TAU; parts.push([ball(5, 3), petal, [Math.cos(a) * 0.055, tall, Math.sin(a) * 0.055], [0.042, 0.014, 0.03], [0, -a, 0.25]]); }
   return build(parts);
 }
 function bamboo(n, tall, seed) {
-  const r = seeded(seed), parts = [];
+  const r = seeded(seed), parts = [], tube = (a, b) => new THREE.CylinderGeometry(a, b, 1, 6, 1, true).translate(0, 0.5, 0);
   for (let i = 0; i < n; i++) {
     const x = (r() - 0.5) * 0.7, z = (r() - 0.5) * 0.4, h = tall * (0.75 + r() * 0.4), tx = (r() - 0.5) * 0.12, tz = (r() - 0.5) * 0.12, w = 0.05 + r() * 0.025, seg = 9;
     for (let k = 0; k < seg; k++) {
       const y = k / seg * h, px = x + tx * y, pz = z + tz * y;
-      parts.push([stick(0.94, 1, 8), k % 2 ? '#a8d158' : '#8cc152', [px, y, pz], [w, h / seg * 0.97, w]], [stick(1, 1, 8), '#e9f0a6', [px, y + h / seg * 0.95, pz], [w * 1.13, h / seg * 0.06, w * 1.13]]);
-      if (k > 3) for (let j = 0; j < 3; j++) parts.push([blade(0.11, 0.7, 3), j % 2 ? '#3fae7b' : '#74c365', [px, y + h / seg, pz], 0.4 + r() * 0.25, [0.9 + r() * 0.8, r() * TAU, 0]]);
+      parts.push([tube(0.94, 1), k % 2 ? '#a8d158' : '#8cc152', [px, y, pz], [w, h / seg * 0.97, w]], [tube(1, 1), '#e9f0a6', [px, y + h / seg * 0.95, pz], [w * 1.13, h / seg * 0.06, w * 1.13]]);
+      if (k > 3) for (let j = 0; j < 3; j++) parts.push([blade(0.11, 0.7, 2), j % 2 ? '#3fae7b' : '#74c365', [px, y + h / seg, pz], 0.4 + r() * 0.25, [0.9 + r() * 0.8, r() * TAU, 0]]);
     }
   }
   return build(parts);
@@ -51,7 +51,7 @@ function rice(seed) {
   for (let i = 0; i < 9; i++) parts.push([blade(0.07, 0.9, 4), (x, y) => (y > 0.7 ? '#f2d45c' : '#a5cc3e'), [(r() - 0.5) * 0.14, 0, (r() - 0.5) * 0.14], 0.34 + r() * 0.12, [0, r() * TAU, 0]]);
   return build(parts);
 }
-const cloud = () => build([[ball(12, 8), '#ffffff', [0, 0.1, 0], [0.62, 0.42, 0.46]], [ball(10, 7), '#ffffff', [0.52, 0, 0.05], [0.42, 0.3, 0.36]], [ball(10, 7), '#ffffff', [-0.55, -0.02, 0], [0.45, 0.31, 0.36]], [ball(10, 7), '#ffffff', [0.12, 0.3, -0.04], [0.36, 0.3, 0.32]], [ball(8, 6), '#ffffff', [-0.9, -0.08, 0.04], [0.24, 0.17, 0.2]], [ball(8, 6), '#ffffff', [0.9, -0.08, 0], [0.25, 0.18, 0.2]]]);
+const cloud = () => build([[ball(9, 6), '#ffffff', [0, 0.1, 0], [0.62, 0.42, 0.46]], [ball(7, 5), '#ffffff', [0.52, 0, 0.05], [0.42, 0.3, 0.36]], [ball(7, 5), '#ffffff', [-0.55, -0.02, 0], [0.45, 0.31, 0.36]], [ball(7, 5), '#ffffff', [0.12, 0.3, -0.04], [0.36, 0.3, 0.32]], [ball(6, 4), '#ffffff', [-0.9, -0.08, 0.04], [0.24, 0.17, 0.2]], [ball(6, 4), '#ffffff', [0.9, -0.08, 0], [0.25, 0.18, 0.2]]]);
 function crystal(a, b) {
   const r = seeded(5), parts = [], g = new THREE.CylinderGeometry(0.55, 1, 1, 6).translate(0, 0.5, 0).toNonIndexed(); g.computeVertexNormals();
   const tip = new THREE.ConeGeometry(0.55, 0.5, 6).translate(0, 0.25, 0).toNonIndexed(); tip.computeVertexNormals();
@@ -141,7 +141,7 @@ export function makeProps(time) {
   for (let n = 0; n < 700; n++) { const a = r() * TAU, d = 18.6 + r() * 9, k = r(); o.position.set(Math.cos(a) * d, -0.05, Math.sin(a) * d); o.rotation.set(0, r() * TAU, 0); o.scale.setScalar(0.8 + r() * 1.3); o.updateMatrix(); spots[k < 0.62 ? 'grass' : k < 0.8 ? 'daisy' : k < 0.94 ? 'fern' : 'stone'].push(o.matrix.clone()); if (k >= 0.94) spots.stone.at(-1).scale(new THREE.Vector3(0.25, 0.25, 0.25)); }
   for (let n = 0; n < 26; n++) { const a = n / 26 * TAU + r() * 0.2; o.position.set(Math.cos(a) * 1.72, TOP - 0.02, Math.sin(a) * 1.72); o.rotation.set(0, r() * TAU, 0); o.scale.setScalar(0.5 + r() * 0.6); o.updateMatrix(); spots[n % 3 ? 'emberplant' : 'stonedark'].push(o.matrix.clone()); if (!(n % 3)) spots.stonedark.at(-1).scale(new THREE.Vector3(0.3, 0.3, 0.3)); }
 
-  const group = new THREE.Group(), tall = new Set(['redcap', 'bluecap', 'bamboo', 'crystal', 'fern', 'fernblue', 'stone', 'stonedark', 'stonelilac']);
+  const still = solid.clone(); const group = new THREE.Group(), tall = new Set(['redcap', 'bluecap', 'bamboo', 'crystal', 'fern', 'fernblue', 'stone', 'stonedark', 'stonelilac']);
   // One batch per stretch of path, so the far side of the mountain is skipped in close views.
   for (const [k, list] of Object.entries(spots)) {
     const parts = new Map(); for (const x of list) { const id = x.part ?? 'm' + Math.floor((Math.atan2(x.elements[14], x.elements[12]) / TAU + 0.5) * 5); (parts.get(id) ?? parts.set(id, []).get(id)).push(x); }
@@ -157,14 +157,14 @@ export function makeProps(time) {
   for (const s of STOPS) {
     const u = stepsToU(s.at), g = new THREE.Group(); let mesh;
     if (s.kind === 'friend') {
-      mesh = new THREE.Mesh(CREATURES[s.id](), s.id === 'awan' ? white : solid); onPath(u + 0.75 / Math.max(3, 16 - u * 0.65), -0.62, g.position);
+      mesh = new THREE.Mesh(CREATURES[s.id](), s.id === 'awan' ? white : still); onPath(u + 0.75 / Math.max(3, 16 - u * 0.65), -0.62, g.position);
       g.rotation.y = PI / 2 - (u + 0.75); g.scale.setScalar(s.id === 'tua' ? 1.15 : 1.05);
     } else if (s.kind === 'gate') {
-      mesh = new THREE.Mesh(gate(...caps[s.id.slice(5)]), solid); onPath(u, 0, g.position); g.rotation.y = heading(u);
+      mesh = new THREE.Mesh(gate(...caps[s.id.slice(5)]), still); onPath(u, 0, g.position); g.rotation.y = heading(u);
     } else if (s.kind === 'summit') {
       mesh = new THREE.Mesh(build([[stick(0.8, 1, 8), '#fff4e0', [0, 0, 0], [0.04, 1.7, 0.04]], [ball(10, 8), '#ffd23f', [0, 1.72, 0], 0.08], ...Array.from({ length: 7 }, (_, i) => [new THREE.BoxGeometry(1, 1, 1), i % 2 ? '#ff5d8f' : '#2d4be0', [0.09 + i * 0.13, 1.45 - i * 0.012, 0.05 * Math.sin(i * 1.1)], [0.135, 0.42 - i * 0.05, 0.02], [0, 0.35 * Math.cos(i * 1.1), 0]])]), solid);
       g.position.set(Math.cos(u + 1.5) * 2.1, TOP, Math.sin(u + 1.5) * 2.1); g.rotation.y = PI / 2 - u - 1.2;
-    } else { mesh = new THREE.Mesh(post(), solid); onPath(u, -0.72, g.position); g.rotation.y = PI / 2 - (u + 0.6); }
+    } else { mesh = new THREE.Mesh(post(), still); onPath(u, -0.72, g.position); g.rotation.y = PI / 2 - (u + 0.6); }
     mesh.castShadow = mesh.receiveShadow = true; g.add(mesh); group.add(g);
     stops[s.id] = { group: g, mesh, u, stop: s };
   }

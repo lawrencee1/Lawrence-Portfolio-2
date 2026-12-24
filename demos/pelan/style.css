@@ -37,7 +37,7 @@ a { color: inherit; text-underline-offset: 3px; }
 
 #view { position: fixed; inset: 0; width: 100vw; height: 100%; display: block; touch-action: none; }
 .introview ~ #view { pointer-events: none; }
-#veil { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #93d3f3; color: #1b2350; font: 400 26px var(--show); transition: opacity .6s; }
+#veil { position: fixed; inset: 0; display: grid; justify-items: center; padding-top: 24vh; background: #93d3f3; color: #1b2350; font: 400 26px var(--show); transition: opacity .6s; }
 :root[data-night='true'] #veil { background: #232a63; color: #fff; }
 #veil.out { opacity: 0; pointer-events: none; }
 .nojs { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: #93d3f3; padding: 30px; text-align: center; }

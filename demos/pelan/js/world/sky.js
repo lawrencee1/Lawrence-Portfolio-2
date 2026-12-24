@@ -17,7 +17,7 @@ const HOURS = [
 ];
 
 export class Sky {
-  constructor(scene) {
+  constructor(scene, shadow = 2048) {
     this.scene = scene;
     this.uniforms = { top: { value: col('#fff') }, mid: { value: col('#fff') }, low: { value: col('#fff') }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: col('#fff') }, night: { value: 0 }, haze: { value: 0 } };
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 20), new THREE.ShaderMaterial({
@@ -39,7 +39,7 @@ export class Sky {
       vertexShader: 'attribute float s; uniform float time,px; varying float a; void main(){ a=.35+.65*s*(.7+.3*sin(time*(1.+s*2.)+s*90.)); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_PointSize=px*(1.2+s*s*2.6); }',
       fragmentShader: 'uniform float on; varying float a; void main(){ float d=length(gl_PointCoord-.5); gl_FragColor=vec4(1.,.98,.92,a*on*smoothstep(.5,.2,d)); }' }));
     this.stars.renderOrder = -9; this.stars.frustumCulled = false;
-    this.sun = new THREE.DirectionalLight('#fff', 3); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.03;
+    this.sun = new THREE.DirectionalLight('#fff', 3); this.sun.castShadow = true; this.sun.shadow.mapSize.set(shadow, shadow); this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.03;
     this.hemi = new THREE.HemisphereLight('#fff', '#888', 1.8);
     this.rim = new THREE.DirectionalLight('#cfe2ff', 0.7);
     scene.fog = new THREE.Fog('#fff', 10, 70);

@@ -26,13 +26,21 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="modulepreload" href="vendor/three.core.min.js">
+<link rel="modulepreload" href="js/world/index.js">
+<link rel="modulepreload" href="js/world/world.js">
+<link rel="modulepreload" href="js/world/finds.js">
+<link rel="modulepreload" href="js/world/snail.js">
+<link rel="modulepreload" href="js/world/kit.js">
+<link rel="modulepreload" href="js/world/mountain.js">
+<link rel="modulepreload" href="js/world/props.js">
+<link rel="modulepreload" href="js/world/sky.js">
 </head>
 <body>
 <canvas id="view" aria-hidden="true"></canvas>
+<div id="veil"><p>Waking the snail</p></div>
 <div id="pins"></div>
 <div id="app"></div>
 <div id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
-<div id="veil"><p>Waking the snail</p></div>
 <noscript><p class="nojs">Pelan needs JavaScript. Please switch it on and reload the page.</p></noscript>
 <script type="module" src="js/main.js"></script>
 </body>

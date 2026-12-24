@@ -10,16 +10,22 @@ import { MOUNTAIN, STOPS } from '../content.js';
 const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class World {
-  constructor(canvas, { calm = false } = {}) {
+  // Building the mountain takes a moment on a phone. The pauses let taps through in between.
+  static async open(canvas, { calm = false } = {}) {
+    const pause = () => new Promise(r => setTimeout(r)), time = { value: 0 }, parts = { time };
+    parts.mountain = makeMountain(); await pause(); parts.props = makeProps(time); await pause(); parts.trail = makeTrail(); parts.snail = new Snail(); await pause();
+    return new this(canvas, { calm, parts });
+  }
+  constructor(canvas, { calm, parts }) {
     this.calm = calm;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 400);
-    this.time = { value: 0 };
-    this.sky = new Sky(this.scene);
-    this.props = makeProps(this.time); this.trail = makeTrail(); this.snail = new Snail();
-    this.scene.add(makeMountain(), this.props.group, this.trail, this.snail.group);
+    this.time = parts.time;
+    this.sky = new Sky(this.scene, Math.min(innerWidth, innerHeight) < 700 ? 1024 : 2048);
+    this.props = parts.props; this.trail = parts.trail; this.snail = parts.snail;
+    this.scene.add(parts.mountain, this.props.group, this.trail, this.snail.group);
     this.makeFog(); this.makeDrops(); this.makeFlies(); this.makeNap();
     this.steps = 0; this.shown = 0; this.mode = 'today'; this.tourAt = 0; this.spin = 0; this.spinV = 0; this.tilt = 0; this.zoom = 1;
     this.insets = { top: 0, right: 0, bottom: 0, left: 0 }; this.cover = { ...this.insets };
@@ -29,7 +35,7 @@ export class World {
     for (const k of ['crawl', 'place', 'setMode', 'setInsets', 'dress', 'sleep', 'cheer', 'setRings', 'tour', 'resize']) { const f = this[k]; this[k] = (...a) => { this.touch(); return f.apply(this, a); }; }
     this.hour = null; this.setHour();
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
-    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; });
+    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.touch(); this.onrestore?.(); });
     this.drag(canvas); this.resize();
     addEventListener('resize', () => this.resize());
   }
@@ -52,7 +58,7 @@ export class World {
   cheer() { this.snail.cheer(); this.burst(); }
 
   resize() {
-    const w = innerWidth, h = innerHeight; this.w = w; this.h = h;
+    const w = innerWidth, h = innerHeight; this.w = w; this.h = h; this.drawn = 0; // the next frame must be drawn, a resized canvas is empty
     this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.sky.starU.px.value = this.ratio;
   }
 
@@ -76,7 +82,7 @@ export class World {
     const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128;
     const r = g.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(0.5, 'rgba(255,255,255,.38)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
     const map = new THREE.CanvasTexture(c); this.fogs = [];
-    for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: false, opacity: 0, fog: false })); s.userData = { a: i * 2.4, d: 0.9 + (i % 9) * 0.42, y: 0.15 + (i * 7 % 10) / 10 * 1.7, s: 2.2 + (i * 5 % 7) * 0.36, at: (i * 11 % 26) / 26 }; s.renderOrder = 5; this.fogs.push(s); this.scene.add(s); }
+    for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: false, opacity: 0, fog: false })); s.userData = { a: i * 2.4, d: 0.9 + (i % 9) * 0.42, y: 0.15 + (i * 7 % 10) / 10 * 1.7, s: 2.2 + (i * 5 % 7) * 0.36, at: (i * 5 % 14) / 14 }; s.renderOrder = 5; this.fogs.push(s); this.scene.add(s); }
   }
   makeDrops() {
     this.drops = new THREE.InstancedMesh(ball(8, 6), new THREE.MeshPhysicalMaterial({ color: '#9fe4ff', roughness: 0.05, clearcoat: 1, emissive: '#2aa0d8', emissiveIntensity: 0.35 }), 40);
@@ -122,11 +128,14 @@ export class World {
   // ---- every frame ----
   frame(now) {
     if (!this.running || this.lost) return;
-    if (this.focusOn && this.mode === 'focus' && !this.held && (this.odd = !this.odd)) return; // half speed during long focus sessions, to save battery
-    const raw = Math.min(0.25, (now - (this.last || now)) / 1000), dt = Math.min(0.05, raw); this.last = now;
-    if (this.calm && !this.held && !this.jump && !this.whole && performance.now() > (this.busyTill || 0)) return;
+    this.adapt(Math.min(0.25, (now - (this.tick || now)) / 1000)); this.tick = now;
+    // Full speed while something happens, half speed when idle, a quarter in a long quiet focus session.
+    const quiet = performance.now() - (this.busyTill || 0), busy = quiet < 0 || this.held || this.jump || this.whole || this.drops.visible || Math.abs(this.steps - this.shown) > 0.05;
+    if (!busy && now - (this.drawn || 0) < (this.focusOn && quiet > 6e4 ? 64 : 31)) return;
+    if (this.calm && !busy) return;
+    this.drawn = now;
+    const raw = Math.min(0.25, (now - (this.last || now)) / 1000), dt = Math.min(0.1, raw); this.last = now;
     const t = (this.time.value += this.calm ? 0 : dt); this.snail.still = this.calm;
-    this.adapt(raw);
 
     // walking
     if (this.mode === 'tour') { this.shown = damp(this.shown, lerp(70, MOUNTAIN - 30, smooth(0, 0.9, this.tourAt) * 0.5 + clamp(this.tourAt / 0.9) * 0.5), this.calm ? 40 : 4, dt); }
@@ -159,7 +168,7 @@ export class World {
     this.mistNow = damp(this.mistNow, this.mist, 1.4, dt);
     const m = this.mistNow, F = this.scene.fog; F.near = lerp(c.near, 0.5, m); F.far = lerp(c.far, 11, m); this.sky.uniforms.haze.value = m * 0.92;
     const face = this.scene.fog.color;
-    this.fogs.forEach((f, i) => { const d = f.userData, a = d.a + t * 0.035 * (i % 2 ? 1 : -1), on = smooth(d.at * 0.75, d.at * 0.75 + 0.25, m); f.visible = on > 0.01; if (!f.visible) return; const away = (1 - on) * 2.2; f.position.set(s.position.x + Math.cos(a) * (d.d + away), s.position.y + d.y + away * 0.3, s.position.z + Math.sin(a) * (d.d + away)); f.scale.setScalar(d.s); f.material.opacity = on * 0.34; f.material.color.copy(face).lerp(col('#ffffff'), 0.35 * (1 - this.sky.night)); });
+    this.fogs.forEach((f, i) => { const d = f.userData, a = d.a + t * 0.035 * (i % 2 ? 1 : -1), on = smooth(d.at * 0.75, d.at * 0.75 + 0.25, m); f.visible = on > 0.01; if (!f.visible) return; const away = (1 - on) * 2.2; f.position.set(s.position.x + Math.cos(a) * (d.d + away), s.position.y + d.y + away * 0.3, s.position.z + Math.sin(a) * (d.d + away)); f.scale.setScalar(d.s); f.material.opacity = on * 0.5; f.material.color.copy(face).lerp(col('#ffffff'), 0.35 * (1 - this.sky.night)); });
     this.flies.position.copy(s.position); this.flyU.on.value = this.sky.night * (1 - m); this.flies.visible = this.sky.night > 0.05; this.flyU.px.value = this.ratio;
     this.props.puffMaterial.emissiveIntensity = lerp(0.45, 0.12, this.sky.night);
     this.trail.material.uniforms.light.value = lerp(1, 0.8, this.sky.night);
@@ -168,7 +177,7 @@ export class World {
     this.zs.forEach(z => { const f = (t * 0.32 + z.userData.i / 3) % 1, on = this.snail.tuck; z.position.set(0.18 + f * 0.35, 0.72 + f * 0.75, 0.05); z.scale.setScalar(0.12 + f * 0.16); z.material.opacity = on * Math.sin(f * Math.PI) * 0.95; z.visible = on > 0.05; });
 
     // Shadows over the whole mountain barely move, so they are redrawn less often.
-    const S = this.renderer.shadowMap; S.autoUpdate = c.shadow < 12 || this.whole; if (!S.autoUpdate && (this.beat = (this.beat || 0) + 1) % 4 === 0) S.needsUpdate = true;
+    const S = this.renderer.shadowMap; S.autoUpdate = !!this.whole || !!this.held; if (!S.autoUpdate && (this.beat = (this.beat || 0) + 1) % (c.shadow < 12 ? 2 : 4) === 0) S.needsUpdate = true;
     this.sky.follow(c.shadow > 12 ? this._mid ??= new THREE.Vector3(0, 6, 0) : s.position, c.shadow, this.camera, t);
     // The part behind the panel is never seen, so it is not drawn.
     const hidden = this.whole ? 0 : Math.max(0, Math.min(this.cover.bottom, this.insets.bottom) - 60); this.renderer.setScissorTest(hidden > 0); if (hidden) this.renderer.setScissor(0, hidden, this.w, this.h - hidden);
@@ -179,8 +188,12 @@ export class World {
   // Lowers the sharpness by itself on slow phones.
   adapt(dt) {
     if (this.hold || dt <= 0 || dt > 0.24) return;
-    this.slow = lerp(this.slow, dt, 0.04); this.frames = (this.frames || 0) + 1;
-    if (this.frames > 90 && this.slow > 1 / 36 && this.ratio > 0.8) { this.ratio = Math.max(0.8, this.ratio * 0.8); this.frames = 0; this.resize(); if (this.ratio < 1.2 && this.sky.sun.shadow.mapSize.x > 1024) { this.sky.sun.shadow.mapSize.set(1024, 1024); this.sky.sun.shadow.map?.dispose(); this.sky.sun.shadow.map = null; } }
+    this.slow = this.slow ? lerp(this.slow, dt, 0.04) : dt; this.frames = (this.frames || 0) + 1;
+    if (this.frames < 90 || this.slow < 1 / 36) return;
+    this.frames = 0;
+    if (this.before && this.slow > this.before * 0.92) { this.ratio = this.wasRatio; this.hold = true; this.resize(); return; } // it did not help, so pixels are not the limit (battery saver, for one)
+    if (this.ratio <= 1) return;
+    this.before = this.slow; this.wasRatio = this.ratio; this.ratio = Math.max(1, this.ratio * 0.8); this.resize();
   }
 
   // Screen position of a stop, and whether it faces the camera. Used for the pins on the map.
@@ -209,11 +222,11 @@ export class World {
   capture(w, h) {
     const keep = [this.w, this.h, this.ratio, { ...this.cover }, this.mode, this.spin, this.tilt, this.zoom], el = this.renderer.domElement;
     this.renderer.setPixelRatio(1); this.renderer.setSize(w, h, false); this.w = w; this.h = h; this.camera.aspect = w / h;
-    this.mode = 'today'; this.odd = true; this.spin = this.tilt = 0; this.zoom = 1; Object.assign(this.cover, { top: h * 0.16, bottom: h * 0.2, left: 0, right: 0 }); const ins = { ...this.insets }; Object.assign(this.insets, this.cover); const cam = this.cam; this.jump = true;
+    this.mode = 'today'; this.spin = this.tilt = 0; this.zoom = 1; Object.assign(this.cover, { top: h * 0.16, bottom: h * 0.2, left: 0, right: 0 }); const ins = { ...this.insets }; Object.assign(this.insets, this.cover); const cam = this.cam; this.jump = true;
     this.renderStill(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(el, 0, 0);
     [this.w, this.h, this.ratio, , this.mode, this.spin, this.tilt, this.zoom] = keep; Object.assign(this.cover, keep[3]); Object.assign(this.insets, ins); this.cam = cam; this.resize(); this.renderStill();
     return c;
   }
-  renderStill() { this.odd = true; this.whole = true; const n = this.last || performance.now(), f = this.onframe; this.onframe = null; this.frame(n); this.last = n; this.onframe = f; this.whole = false; }
+  renderStill() { this.whole = true; const n = this.last || performance.now(), f = this.onframe; this.onframe = null; this.frame(n); this.last = n; this.onframe = f; this.whole = false; }
   start() { const loop = n => { this.raf = requestAnimationFrame(loop); this.frame(n); }; this.raf = requestAnimationFrame(loop); }
 }

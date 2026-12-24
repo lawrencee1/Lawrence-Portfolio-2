@@ -2,8 +2,8 @@
 <style>html,body{margin:0;height:100%;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module">
-import { World } from './js/world/world.js';
-const w = window.world = new World(document.getElementById('c')); w.hold = true;
-window.shot = (o) => { w.place(o.steps ?? 300); w.setMode(o.mode ?? 'today'); w.setHour(o.hour ?? 10); w.setInsets({ top: 0, right: 0, bottom: 0, left: 0, ...o.insets }); w.dress({ shell: 'cobalt', hat: 'none', trail: 'silver', ...o.wear }); w.sleep(!!o.nap, true); w.tour(o.tour ?? 0); w.spin = o.spin ?? 0; w.tilt = o.tilt ?? 0; w.zoom = o.zoom ?? 1; w.mist = w.mistNow = o.mist ?? 0; Object.assign(w.cover, w.insets); if (o.mode === 'tour') w.shown = 70 + 6500 * (o.tour ?? 0); w.was = w.shown; w.jump = true; for (let i = 0; i < (o.n ?? 30); i++) { w.last = 0; w.frame(16.7 * (i + 1)); w.last = 1; w.frame(1 + 16.7); if (i < 2) w.jump = true; } };
+import { World } from './js/world/index.js';
+const w = window.world = await World.open(document.getElementById('c')); w.hold = true;
+window.shot = (o) => { w.place(o.steps ?? 300); w.setMode(o.mode ?? 'today'); w.setHour(o.hour ?? 10); w.setInsets({ top: 0, right: 0, bottom: 0, left: 0, ...o.insets }); w.dress({ shell: 'cobalt', hat: 'none', trail: 'silver', ...o.wear }); w.sleep(!!o.nap, true); w.tour(o.tour ?? 0); w.spin = o.spin ?? 0; w.tilt = o.tilt ?? 0; w.zoom = o.zoom ?? 1; w.mist = w.mistNow = o.mist ?? 0; Object.assign(w.cover, w.insets); if (o.mode === 'tour') w.shown = 70 + 6500 * (o.tour ?? 0); w.was = w.shown; w.jump = true; for (let i = 0; i < (o.n ?? 30); i++) { w.drawn = 0; w.last = 0; w.frame(16.7 * (i + 1)); w.last = 1; w.drawn = 0; w.frame(1 + 16.7); if (i < 2) w.jump = true; } };
 window.ready = true;
 </script>

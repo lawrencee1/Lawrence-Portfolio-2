@@ -8,6 +8,7 @@ export class World extends Base {
     if (kind === 'find') return this.thumb(findMesh(name), { tilt: 0.22, turn: 0.45, zoom: 1.12 });
     if (kind === 'hat') { const m = this.snail.hats[name].clone(); m.visible = true; m.position.set(0, 0, 0); return this.thumb(m, { tilt: name === 'leaf' ? 0.5 : 0.3, turn: 0.5, zoom: 1.12 }); }
     const t = new THREE.CanvasTexture(paintShell(name, 768, 128)); t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.RepeatWrapping;
-    const mat = this.snail.shellMat.clone(); mat.map = t; mat.emissiveMap = null; mat.emissive.set('#000'); const m = new THREE.Mesh(this.snail.shell.geometry, mat), c = this.thumb(m, { tilt: 0.1, turn: 1.05, zoom: 1.12 }); t.dispose(); mat.dispose(); return c;
+    const mat = this._pic ??= new THREE.MeshPhysicalMaterial({ roughness: 0.38, clearcoat: 0.9, clearcoatRoughness: 0.18, side: THREE.DoubleSide }); mat.map = t; // one material for all, so its shader is made once
+    const c = this.thumb(new THREE.Mesh(this.snail.shell.geometry, mat), { tilt: 0.1, turn: 1.05, zoom: 1.12 }); t.dispose(); return c;
   }
 }
