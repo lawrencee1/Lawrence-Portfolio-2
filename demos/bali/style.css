@@ -128,7 +128,6 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px;
 
 .wipe { position: absolute; inset: 0; z-index: 5; pointer-events: auto; display: grid; place-items: center; background: var(--leaf); animation: fade .3s; transition: opacity .55s; } .wipe.off { opacity: 0; pointer-events: none; } .wipe p { font: 700 clamp(24px, 4vw, 40px)/1.2 var(--disp); text-align: center; padding: 26px 20px; background: var(--seeds) repeat-x center top, var(--seeds) repeat-x center bottom; }
 
-@media (pointer: coarse) { .menu kbd { display: none; } }
 /* phones held upright */
 @media (max-width: 700px) {
   .wear { display: grid; grid-template-columns: 1fr 1fr; } .wear span { margin: 0 -1.5px -1.5px 0; }
@@ -155,3 +154,8 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px;
 @media (max-height: 520px) and (min-width: 800px) { .cards { top: calc(10px + var(--t)); left: calc(296px + var(--l)); right: calc(232px + var(--r)); width: auto; margin: 0; } .card { max-height: calc(100vh - 20px); } }
 @media (prefers-reduced-motion: reduce) { #ui *, #ui *::before, #ui *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } .fuse { display: none; } }
 @media print { #ui { display: none; } }
+/* fingers need bigger targets than a mouse */
+@media (pointer: coarse) {
+  .menu kbd { display: none; } .x { width: 44px; height: 44px; } .sw, .rg, .skybox .sw { min-height: 44px; } input[type=range] { height: 44px; } .tabs button, .page .back, .back2, .map-list button { min-height: 44px; } .back { height: 44px; }
+}
+@media (pointer: coarse) and (max-height: 520px) and (min-width: 560px) { .skybox { right: calc(196px + var(--r)); } } /* beside the riding buttons, not over them */
