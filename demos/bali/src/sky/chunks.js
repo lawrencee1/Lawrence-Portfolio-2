@@ -19,7 +19,7 @@ vec3 airThrough(vec3 w){float d=length(w),H=uAtm[1].w,k=w.y/max(H,1.),f=abs(k)<1
 vec3 airColor(vec3 v){float c=max(dot(v,uAtm[0].xyz),0.),c2=c*c;return uAtm[1].rgb+uAtm[2].rgb*(.35*c2+c2*c2*c2*c2);}
 float mistNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
 vec3 airApply(vec3 col,vec3 w){if(uAtm[1].w<=0.)return col;float d=length(w);vec3 v=w/max(d,1e-3),T=airThrough(w);col=col*T+airColor(v)*(1.-T);
-  if(uAtm[2].w>.004){vec3 p=cameraPosition+w;vec2 mu=(p.xz-uAtm[5].xy)*uAtm[5].zw,me=abs(mu-.5);vec4 m=texture2D(uMistMap,mu);m.g*=smoothstep(.5,.49,max(me.x,me.y));vec2 q=p.xz*.011-uAtm[4].w*vec2(.02,.013);
+  if(uAtm[2].w>.004){vec3 p=cameraPosition+w;vec2 mu=(p.xz-uAtm[5].xy)*uAtm[5].zw,me=abs(mu-.5);vec4 m=texture2D(uMistMap,mu);m.g*=smoothstep(.61,.51,max(me.x,me.y));vec2 q=p.xz*.011-uAtm[4].w*vec2(.02,.013);
     float n=mistNoise(q)*.65+mistNoise(q*2.7+7.)*.35,a=uAtm[2].w*m.g*exp(-max(p.y-m.r,0.)/9.)*(.2+1.6*n)*min(min(d,260.),16./max(abs(v.y),.02))*.0105;col=mix(uAtm[4].rgb+uAtm[2].rgb*.35*pow(max(dot(v,uAtm[0].xyz),0.),4.),col,exp(-a));}
   return col;}`;
 C.fog_pars_vertex = `#ifdef USE_FOG\nvarying vec3 vAirW;\n#endif`;

@@ -45,13 +45,12 @@ export function floor(f, x0, z0, x1, z1, y, { s = S.slab, c = PARAS, mat = 'ston
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + (x1 - x0) * i / nx, z = z0 + (z1 - z0) * j / nz; if (glow) m.a[0] = glow(x, z); id.push(m.v(x, y + (drape ? f.g(x, z) : 0), z, 0, 1, 0, x, -z, c)); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = id[j * (nx + 1) + i], b = a + 1, c2 = a + nx + 1, d = c2 + 1; m.face(a, c2, d); m.face(a, d, b); } m.a[0] = 0;
 }
-/** Lawn: a soft, slightly uneven green sheet with small tufts. hole = [x0, z0, x1, z1] leaves a gap, for a pond. tufts = 0 for courts that nobody can enter. */
-export function lawn(f, x0, z0, x1, z1, y = .05, hole = null, tufts = 1) {
-  if (hole) { const [a, b, c, d] = hole; for (const q of [[x0, z0, x1, b], [x0, d, x1, z1], [x0, b, a, d], [c, b, x1, d]]) if (q[2] > q[0] && q[3] > q[1]) lawn(f, ...q, y, null, tufts); return; }
-  const m = f.m('lmLeaf'), st = tufts ? 2.4 : 5, nx = Math.max(1, Math.round((x1 - x0) / st)), nz = Math.max(1, Math.round((z1 - z0) / st)), id = []; m.setAux(0, 0, 255, 0);
+/** Lawn: a soft, slightly uneven sheet of mown grass. hole = [x0, z0, x1, z1] leaves a gap, for a pond. step = size of one patch: coarse in courts that nobody can enter. */
+export function lawn(f, x0, z0, x1, z1, y = .05, hole = null, step = 2.4) {
+  if (hole) { const [a, b, c, d] = hole; for (const q of [[x0, z0, x1, b], [x0, d, x1, z1], [x0, b, a, d], [c, b, x1, d]]) if (q[2] > q[0] && q[3] > q[1]) lawn(f, ...q, y, null, step); return; }
+  const m = f.m('lmLeaf'), nx = Math.max(1, Math.round((x1 - x0) / step)), nz = Math.max(1, Math.round((z1 - z0) / step)), id = []; m.setAux(0, 0, 255, 0);
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + (x1 - x0) * i / nx, z = z0 + (z1 - z0) * j / nz, [a, b] = f.w(x, z), h = hash2(a, b), edge = !i || !j || i === nx || j === nz; id.push(m.v(x, y + Math.max(0, f.g(x, z)) + (edge ? 0 : .02 + h * .04), z, (h - .5) * .2, 1, (hash2(b, a) - .5) * .2, 0, 0, mix(0x4e652a, 0x74883a, h))); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = id[j * (nx + 1) + i], b = a + 1, c = a + nx + 1, d = c + 1; m.face(a, c, d); m.face(a, d, b); }
-  const r = rng(Math.abs(f.x * 31 + x0 * 7 + z0 * 131) | 0), n = Math.min(400, (x1 - x0) * (z1 - z0) * .7 * tufts | 0); m.setAux(0, 10, 0, 0); for (let i = 0; i < n; i++) { const x = x0 + .1 + r() * (x1 - x0 - .2), z = z0 + .1 + r() * (z1 - z0 - .2), k = .07 + r() * .1, t = mix(0x3f5f26, 0x86a04a, r()), a = r() * 6.3, c = Math.cos(a) * .05, q = Math.sin(a) * .05; m.tri([x - c, y, z - q], [x + c, y, z + q], [x + q * .8, y + k, z - c * .8], t); m.tri([x - q, y, z + c], [x + q, y, z - c], [x - c * .9, y + k * .8, z - q * .9], mul(t, .85)); }
 }
 /** Paving from a building's front (z0) to the edge of the pavement, whatever shape the road has. Straight sides, follows the ground. */
 export function apron(f, x0, x1, z0, { road = 1.75, max = 12, step = 1, y = .09, c = NEW } = {}) {

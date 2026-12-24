@@ -13,7 +13,7 @@ export function puradesa(f) {
   if (lod > 1) { far.gate(f, 0, 3, 9.6, 13); far.wall(f, -14, 18, 14, 18, 3.2); for (const [x, z, n, w] of MERU.slice(0, 2)) far.meru(f, x, z, w, n); far.roof(f, 10.2, 11.4, 6, 9.6, 3.4, 2.4); return; }
   if (lod) { far.gate(f, 0, 3, 9.6, 13); far.gate(f, -2.6, 18, 2.8, 8.4); far.gate(f, 2.6, 18, 2.8, 8.4); far.wall(f, -14, 18, -4, 18, 3.2); far.wall(f, 4, 18, 14, 18, 3.2); for (const [x, z, n, s] of MERU) far.meru(f, x, z, s, n); far.box(f, 11, -15, 2.8, 2.8, 0, 7, PARAS); far.roof(f, 10.2, 11.4, 6, 9.6, 3.4, 2.4); far.roof(f, -10.4, -7, 6, 8.6, 3.2, 2.2, C.ijuk); far.box(f, -11, 13.6, 2.8, 2.8, 0, 9, 0x9a5a42); far.roof(f, -11, 13.6, 4.4, 4.4, 9, 2.4); return; }
   // ---- floors
-  floor(f, -13.7, -18.2, 13.7, 2, .05, { drape: 5.5, c: mul(PARAS, .92) }); floor(f, -2, 4, 2, 22, .06, { drape: 1.5, c: NEW }); floor(f, -13.7, 3.6, 13.7, 6.2, .05, { drape: 5.5, c: PARAS }); floor(f, -14, 18.3, 14, 21.6, .045, { drape: 1.6, c: mul(NEW, .95) }); for (const s of [-1, 1]) lawn(f, s < 0 ? -13.6 : 2.1, 6.3, s < 0 ? -2.1 : 13.6, 17.6, .05, null, .25);
+  floor(f, -13.7, -18.2, 13.7, 2, .05, { drape: 5.5, c: mul(PARAS, .92) }); floor(f, -2, 4, 2, 22, .06, { drape: 1.5, c: NEW }); floor(f, -13.7, 3.6, 13.7, 6.2, .05, { drape: 5.5, c: PARAS }); floor(f, -14, 18.3, 14, 21.6, .045, { drape: 1.6, c: mul(NEW, .95) }); for (const s of [-1, 1]) lawn(f, s < 0 ? -13.6 : 2.1, 6.3, s < 0 ? -2.1 : 13.6, 17.6, .05);
   // ---- street front
   apron(f, -3.2, 3.2, 21.4);
   lit(f, 85, 11, () => f.kit(kit.candiBentar, 0, 18, 0, K({ gap: 2.2, h: 8.6 }))); f.col(0, 18, 8.4, 2.2); carvedWall(f, -14, 18, -4, 18, { h: 3.3, drop: 1.2 }); carvedWall(f, 4, 18, 14, 18, { h: 3.3, drop: 1.2 }); stairs(f.m(), 0, 20.3, 2.4, .3, { n: 2, run: .36 });

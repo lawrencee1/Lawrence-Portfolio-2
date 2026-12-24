@@ -1,7 +1,7 @@
 // The model behind every tree name, the size of its far picture, and its cheap shadow. Worker-safe.
 import * as G from './flora_geo.js'; import { TREES, TREE_ID } from './flora_spec.js';
 export const SHAPE = {
-  palm: () => G.palm(3), palmB: () => G.palm(8, { h: 19.4, bend: 1.7, L: 4.8, fronds: 20, nuts: 5, r0: .24, nut: 0xb5772c }), palmC: () => G.palm(21, { h: 6.6, bend: 1.3, L: 4.9, fronds: 20, nuts: 6, r0: .3, dead: 1, nut: 0xc88a30 }),
+  palm: () => G.palm(3), palmB: () => G.palm(8, { h: 19.4, bend: 1.7, L: 4.8, fronds: 20, nuts: 5, r0: .24, nut: 0xb5772c }), palmC: () => G.palm(21, { h: 6.6, bend: 1.3, L: 4.9, fronds: 20, nuts: 6, r0: .3, dead: 1, nut: 0xc88a30, full: 1 }),
   areca: () => G.areca(5), cane: () => G.cane(6), traveller: () => G.traveller(7), banyan: () => G.banyan(4), giant: () => G.giant(9), treeA: () => G.treeA(12), treeB: () => G.treeB(13), treeC: () => G.treeC(14), tulip: () => G.tulip(15), shade: () => G.shade(16), mango: () => G.mango(17), jackfruit: () => G.jackfruit(18),
   frangipani: () => G.frangipani(24), frangipaniPink: () => G.frangipani(31, true), banana: () => G.banana(26), bamboo: () => G.bamboo(27), papaya: () => G.papaya(28), bougainPink: () => G.bougain(29, 0xe0428c), bougainOrange: () => G.bougain(30, 0xf08a3c), bougainWhite: () => G.bougain(32, 0xfaf5ea), shrub: () => G.shrub(33),
 };

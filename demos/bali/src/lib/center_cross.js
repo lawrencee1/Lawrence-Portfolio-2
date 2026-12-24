@@ -2,8 +2,9 @@
 // and the small police and information post on the corner. Not a site of its own, so each piece finds its own ground.
 import * as kit from './kit.js';
 import { guardian } from './center_guardian.js';
-import { Frame, S, C, LOTUS, SCROLL, KEY, PARAS, NEW, BRICK, mul, mix, sq, block, leaf, blob, tube, lantern, floor, apron, hedge, print, tiles, post, plinth, far } from './center.js';
+import { Frame, S, C, LOTUS, SCROLL, KEY, PARAS, NEW, BRICK, mul, mix, sq, block, leaf, blob, tube, lantern, floor, apron, hedge, print, tiles, post, plinth, far, rng } from './center.js';
 import { sign, canang, chair } from './center_things.js';
+import { rectsOf, floorY } from './arch.js';
 const BR = 0x6f6a5e;
 /** Standing nobleman in court dress: headcloth, jacket, long wrapped cloth with a pleated front, keris at the back. Dark weathered stone, h metres tall. */
 function nobleman(m, y, h, c = BR) {
@@ -14,8 +15,20 @@ function nobleman(m, y, h, c = BR) {
   T([[-.2, 1.375, 0], [-.265, 1.16, .03], [-.2, .99, .15], [-.05, .98, .2]], t => .062 - .02 * t); T([[.2, 1.375, 0], [.27, 1.13, .01], [.27, .93, .06], [.26, .84, .1]], t => .062 - .02 * t); B(-.03, .98, .215, .045, .04, .035); B(.275, .8, .11, .035, .055, .03); T([[.12, 1.5, -.16], [0, 1.22, -.17], [-.13, .92, -.17]], t => .03 + .012 * Math.sin(t * 9), mul(c, .9), 6); // keris
   for (const s of [-1, 1]) B(s * .09, .03, .15, .055, .035, .11);
 }
+/** The blank side of the shop west of the crossroads carries a long painting, and a creeper hangs over its parapet. The shop is found by its place on the map and the wall by the
+ *  shop's own footprint (main house, then the wing beside it), so the painting follows if either changes. */
+function mural(out, t, W) {
+  const i = W.buildingAt(-23, 7, 1); if (i < 0) return; const b = W.building(i), [[r, q]] = rectsOf(b), f = new Frame(out, b.x, floorY(b, W), b.z, b.rot, t.lod, W), X = r.x1 - .12, o = .03, h = 3.43, y = .1;
+  const P = q?.wing ? [[X + o, r.z1 - .32], [X + o, q.z1 - .15 + o], [q.x1 - .15 + o, q.z1 - .15 + o], [q.x1 - .15 + o, q.z0 + .16]] : [[X + o, r.z1 - .32], [X + o, r.z0 + .16]], len = (a, c) => Math.hypot(c[0] - a[0], c[1] - a[1]); let L = 0, u = 0; for (let k = 1; k < P.length; k++) L += len(P[k - 1], P[k]);
+  const m = f.m('lmMural'); m.setAux(25); for (let k = 1; k < P.length; k++) { const [a, c] = [P[k - 1], P[k]], v = u + len(a, c) / L; m.quad([a[0], y, a[1]], [c[0], y, c[1]], [c[0], y + h, c[1]], [a[0], y + h, a[1]], 0xffffff, [[u, 0], [v, 0], [v, 1], [u, 1]]); u = v; }
+  if (t.lod) return; const g = rng(9), lf = f.m('lmLeaf'); // creeper: strands of small leaves from the parapet, thickest in the inner corner
+  const strand = (x, z, nx, nz, l) => { lf.setAux(0, 6, 30); const tx = -nz, tz = nx; for (let s = 0; s < l; s += .1) { const a = (.05 + g() * .045) * (1.1 - .4 * s / l), d = .03 + g() * .09, e = (g() - .5) * .2 + Math.sin(s * 3 + x * 5) * .07, k = (g() - .5) * 1.6, co = Math.cos(k), si = Math.sin(k), C = mix(0x2c5420, 0x86aa40, g() * g()), p = (u, v, o) => [x + tx * (e + u * co - v * si) + nx * (d + o), y + h + .72 - s + u * si + v * co, z + tz * (e + u * co - v * si) + nz * (d + o)], T = p(0, a * .5, .02), B = p(0, -a * 1.6, .05); lf.tri(T, p(-a, 0, 0), B, C); lf.tri(T, B, p(a, 0, 0), mul(C, 1.14)); } };
+  for (let k = 1; k < P.length; k++) { const [a, c] = [P[k - 1], P[k]], l = len(a, c), dx = (c[0] - a[0]) / l, dz = (c[1] - a[1]) / l; for (let s = .08; s < l; s += .12) { const near = k === 1 ? l - s : k === 2 ? Math.min(s, (l - s) * 1.6 + .5) : s + .5, hang = 1.75 * Math.exp(-near * .75) + .28 * Math.max(0, Math.sin(s * 2.3 + k)) - .05 + g() * .22; if (hang > .16) strand(a[0] + dx * s, a[1] + dz * s, -dz, dx, .3 + hang); } }
+  for (const [n, k, s, d] of [['fern', 1, .4, .5], ['heliconia', 1, .93, .7], ['croton', 2, .97, .5], ['potPalm', 3, .06, .7]]) { const [a, c] = [P[Math.min(k, P.length - 1) - 1], P[Math.min(k, P.length - 1)]], l = len(a, c), nx = -(c[1] - a[1]) / l, nz = (c[0] - a[0]) / l, x = a[0] + (c[0] - a[0]) * s + nx * d, z = a[1] + (c[1] - a[1]) * s + nz * d; f.inst(n, x, f.g(x, z), z, s * 6, .9); }
+}
 export function crossroads(out, t, W) {
   const here = (x, z) => x >= t.x0 && x < t.x1 && z >= t.z0 && z < t.z1, at = (x, z, r) => new Frame(out, x, W.heightAt(x, z), z, r, t.lod, W);
+  if (here(-23, 7) && t.lod < 2) mural(out, t, W);
   if (here(0, 7)) { const f = at(0, 7, -.785); // looks north-west over the crossroads
     f.rot = Math.PI + .785; f.c = Math.cos(f.rot); f.s = Math.sin(f.rot);
     if (t.lod) { if (t.lod === 1) { far.box(f, 0, 0, 2, 2, -.3, 2.5, PARAS); far.box(f, 0, 0, .8, .7, 2.5, 5.2, BR); } }

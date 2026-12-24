@@ -1,11 +1,12 @@
 // Materials for the palace, the lotus water garden, the market and the museum. Stone, brick, gold and wood come from stone.js.
 //   lmPrint  signs, posters, cloth and paintings from one sheet (see lib/center_atlas.js). aux.x = lit at night, aux.y = sways
 //   lmLeaf   garden plants, frangipani and flowers. aux.y = sways
+//   lmMural  the painted wall at the crossroads (see landmarks_mural.js)
 //   lmPond, lmPit, lmLotus, lmLid  sunken ponds: water, walls and lotus are drawn first, then an invisible lid that keeps the terrain out of the hole
 import * as THREE from 'three';
 import { patch } from '../uniforms.js'; import { rng } from '../world.js';
 import { mats as stone } from './stone.js'; import { R, AW, AH } from '../lib/center_atlas.js';
-import * as o from './landmarks_outer.js';
+import * as o from './landmarks_outer.js'; import { muralTexture } from './landmarks_mural.js';
 const TAU = Math.PI * 2;
 
 // ---------------------------------------------------------------- the printed sheet
@@ -65,6 +66,7 @@ const SWAY = `if(aux.y>0.){vec3 wp=(modelMatrix*vec4(transformed,1.)).xyz;
 
 export const mats = {
   lmPrint: () => { const m = patch(new THREE.MeshStandardMaterial({ vertexColors: true, map: printSheet(), roughness: .8, side: THREE.DoubleSide }), 'lmPrint', { vertex: SWAY, emissive: 'totalEmissiveRadiance+=diffuseColor.rgb*vAux.x*uNight*1.3;' }); return m; },
+  lmMural: () => { const m = patch(new THREE.MeshStandardMaterial({ map: muralTexture(), alphaTest: .5, roughness: .93, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'lmMural', { emissive: 'totalEmissiveRadiance+=diffuseColor.rgb*vAux.x*uNight*.35;' }); m.userData.cast = false; return m; },
   lmLeaf: () => patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: THREE.DoubleSide }), 'lmLeaf', { vertex: SWAY, fragmentPars: `float lh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
         float ln(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lh(i),lh(i+vec2(1,0)),f.x),mix(lh(i+vec2(0,1)),lh(i+vec2(1,1)),f.x),f.y);}`,
     color: 'if(vAux.z>.9){float a=ln(vWorld.xz*13.)*.45+ln(vWorld.xz*34.)*.55,b=ln(vWorld.xz*.55),d=ln(vWorld.xz*2.3);diffuseColor.rgb*=(.42+.8*a)*(.8+.35*d);diffuseColor.rgb*=mix(vec3(1.),vec3(1.3,1.02,.62),b*b*.8);}', // mown grass
