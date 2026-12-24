@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if(/\/pelan$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)/* the files are relative, so the address needs its last slash */</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Pelan | A habit game at snail speed</title>
+<meta name="description" content="Do a small thing in real life and a small snail climbs a mountain. Miss a day and it takes a nap. A free habit and focus game that saves on your device.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#93d3f3">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pelan: a habit game at snail speed">
+<meta property="og:description" content="Do a small thing in real life and a small snail climbs a mountain. Miss a day and it takes a nap.">
+<meta property="og:url" content="https://lawrencenathan.vercel.app/demos/pelan/">
+<meta property="og:image" content="https://lawrencenathan.vercel.app/demos/pelan/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pink snail with a blue shell on a path up a green mountain">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="preload" href="vendor/fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="vendor/three.core.min.js">
+</head>
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="pins"></div>
+<div id="app"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="veil"><p>Waking the snail</p></div>
+<noscript><p class="nojs">Pelan needs JavaScript. Please switch it on and reload the page.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

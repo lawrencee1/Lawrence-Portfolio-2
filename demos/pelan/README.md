@@ -1,0 +1,39 @@
+# Pelan
+
+A habit and focus game. You do small things in real life, a snail climbs a mountain. "Pelan" is Indonesian for "slowly".
+Original name, character, world, words, sounds and code. Plain ES modules, no build step.
+
+## Run it
+
+```bash
+python3 -m http.server 8000        # from the repo root, then open /demos/pelan/
+node --test demos/pelan/tests/*.test.mjs
+```
+
+`/demos/pelan/?dev` puts `pelan.app` and `pelan.G` on the window. `dev.html` shows the 3D world alone: call
+`shot({ steps: 2000, mode: 'climb', hour: 18 })` in the console. Neither `dev.html` nor `tests/` is deployed.
+
+## Where things are
+
+| File | What it does |
+| --- | --- |
+| `js/content.js` | Every word, price, stop and number |
+| `js/state.js` | The rules. Pure functions, no page and no clock, covered by the tests |
+| `js/main.js` | Joins rules, world and screens. The only file that uses storage and the time |
+| `js/ui/` | The five screens, the forms, the introduction, small page helpers |
+| `js/world/` | The 3D world: `mountain.js` (path and ground), `props.js` (plants, creatures, gates, clouds), `snail.js`, `sky.js`, `world.js` (camera and frame loop), `finds.js` (pocket items) |
+| `js/audio.js` | Sounds, made note by note |
+
+## The rules in short
+
+- A quest has a cue ("After I..."), a size, chosen days and a tiny version. Small, medium and big give 10, 20 and 35 steps. The tiny version gives 60% of that and counts the same for the habit.
+- Nothing is ever taken away. After missed days the snail naps, and the first quest back gives double steps.
+- Habit strength: each time done closes 4.44% of the gap to 100%, so 66 in a row reach 95%. A missed planned day costs 1.5% of what is there.
+- Focus: one step a minute, five extra for finishing. Time comes from the clock. After time away the player says whether they were on it.
+- The mountain is 6,600 steps, six regions, 25 stops. Each gate offers two paths with a small rule for that region.
+- Dew comes only from playing. There is nothing to buy.
+
+## Saving
+
+One JSON object in `localStorage` (`pelan.save.v1`), checked by `readSave` when it loads. If the shape changes, raise
+`VERSION` and convert old saves there, so nobody loses a climb.
