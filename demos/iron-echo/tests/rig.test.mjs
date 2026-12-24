@@ -218,3 +218,20 @@ test('cost', () => {
   const r = make(), p = makePose(); run(r, p, 5); const t0 = process.hrtime.bigint(); run(r, p, 50, (i) => { p.root.x = Math.sin(i * 0.05) * 0.5; }); const us = Number(process.hrtime.bigint() - t0) / 1000 / 3000;
   console.log(`# applyPose ${us.toFixed(0)} us`); assert.ok(us < 600);
 });
+
+test('seen from inside: arms move only in the picture, and the robot comes back exactly', () => {
+  for (const design of designs) {
+    const r = make(design), twin = make(design), p = named('guard'); let seen = 0;
+    run(r, p, 1, () => { for (const k of SIDES) r.drawArm(k, 0.3, V(0, -0.2, 0.2)); }); run(twin, p, 1);     // drawn moved on every step: nothing may add up
+    r.lookOut(true); r.group.traverse((o) => { if (o.userData.unseen) seen++; }); assert.ok(seen >= 3, `${design.id}: ${seen} parts out of the picture`);
+    for (const k of SIDES) {
+      assert.ok(!r.bones['glove' + k].children.some((o) => o.userData.unseen), 'gloves stay');
+      r.drawArm(k, 0, V(0, -0.2, 0.2)); r.group.updateMatrixWorld(true); twin.group.updateMatrixWorld(true);
+      const at = (x, n) => x.bones[n + k].getWorldPosition(V()); assert.ok(at(r, 'upper').distanceTo(at(twin, 'upper')) > 0.2); assert.ok(at(r, 'glove').distanceTo(at(twin, 'glove')) < 1e-4, `${design.id}: the glove did not move`);
+    }
+    r.lookOut(false); seen = 0; r.group.traverse((o) => { if (o.userData.unseen) seen++; }); assert.equal(seen, 0);
+    r.group.updateMatrixWorld(true); // Loose chains swing on their own, so they are left out.
+    const all = (o, out = []) => { if (o.name !== 'dangle') { out.push(...o.matrixWorld.elements); o.children.forEach((c) => all(c, out)); } return out; }, a = all(r.group), b = all(twin.group);
+    assert.equal(a.length, b.length); assert.ok(a.every((v, i) => Math.abs(v - b[i]) < 1e-5), `${design.id}: something was left moved`);
+  }
+});

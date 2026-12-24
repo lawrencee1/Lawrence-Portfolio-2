@@ -83,7 +83,7 @@ class Hand {
     // the punch in flight, reused
     this.kind = 'j'; this.def = PUNCH.j; this.stage = 'none';   // none | wind | strike | back
     this.t = 0; this.wind = .5; this.strike = .15; this.recover = .35; this.lock = .2;
-    this.feint = false; this.locked = false; this.touched = false;
+    this.feint = false; this.locked = false; this.touched = false; this.miss = 0;
     this.from = new V3(); this.back = new V3(); this.end = new V3(); this.err = new V3();
     this.aim = new V3();                                        // world point the punch was launched at
     this.spot = new V3(); this.stand = new V3();                // same, and the target itself, from the player's own feet
@@ -96,8 +96,10 @@ const T = new V3(), W = new V3(), C = new V3(), S = new V3(), H = new V3(), e3 =
 const CALM = new Set(['intro', 'rest', 'cheer']);
 
 export class Brain {
-  constructor(foeId, rng = Math.random, { practice = false } = {}) {
+  constructor(foeId, rng = Math.random, { practice = false, warn = null } = {}) {
     this.id = foeId; this.rng = rng; this.practice = practice;
+    /** For a player in front of a camera: longer warnings, and punches aimed at where they usually stand (RULES.warn). */
+    this.warn = warn;
     const t = this.tune = fighter(foeId).tune;
     this.combos = t.combos.map((c) => parseCombo(c)).concat((t.phase2?.extra ?? []).map((c) => parseCombo(c, 2)));
     this.hands = [new Hand(0), new Hand(1)];
@@ -105,6 +107,8 @@ export class Brain {
     this.s.gh.x = t.guard;
     /** What the feet should do, read by Fight: extra gap (m), circling speed (m/s), lunge (m). */
     this.move = { gap: .3, circle: 0, lunge: 0 };
+    /** Hands whose announced punch will not come after all. Read and cleared by Fight. */
+    this.dropped = [false, false];
     /** Telegraph of this update, or null. Read by Fight. */
     this.cue = null; this._cue = { punch: 'jab', hand: 'L', ms: 0 };
     this.time = 0; this.mood = 'guard'; this.moodT = 0;
@@ -116,7 +120,10 @@ export class Brain {
     // Rhythm of the player's hands: how evenly spaced they are (0..1), the beat, and which hand is due next.
     this.drum = { even: 0, beat: .6, last: -9, hand: 'L', planned: 0 }; this.shell = 0; this.shellWait = 0; this.answer = 0;
     /** Ebb and flow: 'probe' feels for an opening, 'press' walks forward throwing, 'breathe' steps off. `heat` is who has the upper hand, -1..1. */
-    this.tide = 'probe'; this.tideT = 3; this.heat = 0; this.weaveT = 2; this.fakeT = 0; this.fakeWait = 2; this.rockT = this.rockAt = 0;
+    this.tide = 'probe'; this.tideT = 3; this.heat = 0; this.weaveT = 2; this.fakeT = 0; this.fakeWait = 2; this.rockT = this.rockFor = 0;
+    /** 1 fresh, less with every dig to the body: slower feet, fewer slips. Comes back slowly. */
+    this.legs = 1; this.slow = this.heavyLegs = false; this.breather = 0; this.foldT = 0; this.bareT = 0;
+    this.blindT = 0; this.blindHand = ''; this.read = null; this.wise = null;
     this.stepOut = false; this.stepT = t.first + 1; this.circleDir = rng() < .5 ? -1 : 1; this.circleT = 2; this.circleV = new Spring();
     this.lunge = new Spring(); this.breath = rng() * 6; this.beat = rng() * 6; this.wander = rng() * 50;
     // body measurements, learned from the robot's own volumes
@@ -132,37 +139,50 @@ export class Brain {
     const r = this.rep, key = hand + kind, gap = this.time - r.last;
     if (key === r.key && gap < 2.5) { r.n = Math.min(6, r.n + 1); r.every = lerp(r.every, gap, .5); } else { r.key = key; r.n = 0; r.every = .8; }
     r.last = this.time; r.planned = 0; this.quiet = 0;
+    if (r.n === 3) this.read = { hand, kind };                     // four the same in a row: it has seen enough of that one
     const d = this.drum, g = this.time - d.last;
     if (g > 1.3) d.even *= .4; else { d.even = clamp(d.even + (Math.abs(g - d.beat) < .2 * d.beat ? .17 : -.34), 0, 1); d.beat = lerp(d.beat, g, .4); }
     d.last = this.time; d.hand = hand; d.planned = 0;
     this.defend(hand, kind, this.tune.react * (1 - .12 * r.n));
   }
-  onHit(part, strength, heavy, counter, health = 100) {
+  onHit(part, strength, heavy, counter, low = part !== 'head') {
     const t = this.tune, head = part === 'head';
     this.pressure += .15 + 1.2 * strength; this.heat = Math.max(-1, this.heat - .10 - .28 * strength);
     this.ghBias = head ? .55 * t.cover : -.42; this.ghBiasT = head ? 1.1 : 1.3;
     this.openT = Math.max(0, this.openT - .25);
     const poise = t.poise + (this.phase2 ? .15 : 0);
-    if ((strength > poise || heavy || (counter && strength > .3)) && this.steady <= 0) {
+    // Halfway through a punch it takes a real one to stop it. Taps on a machine that is already coming only cost the player a guard.
+    const late = this.warn && this.loading;
+    if (!head) {
+      if (low) this.foldT = .5;                                    // a real dig bends it in the middle, a punch that dropped a little does not
+      this.legs = Math.max(.25, this.legs - (.07 + .16 * strength) * t.belly * (low ? 1 : .3));
+      if (this.legs < .55 && !this.slow) this.slow = this.heavyLegs = true;
+    }
+    if ((late ? heavy || strength > poise + .2 : strength > poise || heavy || (counter && strength > .3)) && this.steady <= 0) {
       this.steady = 1.1 + t.poise;                               // cannot be frozen by a stream of punches
       this.hurtT = .24 + .38 * strength;
       this.queue = null; this.wait = Math.max(this.wait, .3);
       for (const h of this.hands) if (h.stage === 'wind') this.pull(h, .3);
     }
-    // Its knees go: a clean counter, or a big one when it is nearly spent, is the moment to finish.
-    if (heavy && head && !this.practice && this.time > this.rockAt && (counter || health < 38) && this.rng() < 1 - .8 * t.poise) {
-      this.rockT = 1.15; this.rockAt = this.time + 14; this.queue = null; this.shell = this.block = 0; this.wait = Math.max(this.wait, 1.3); this.stepOut = true; this.stepT = 1.6;
-      for (const h of this.hands) if (h.stage === 'wind') this.pull(h, .3);
-    }
     if (this.mood === 'taunt') this.setMood('guard');
     if (head && this.rng() > t.cover) { this.stepOut = true; this.stepT = .7; }           // some cover up, some leave
   }
+  /** The knees go. Called by Fight, which keeps the count of clean damage. */
+  rock(seconds) {
+    this.rockT = this.rockFor = seconds; this.queue = null; this.shell = this.block = this.escapeT = 0; this.def.on = false; this.wait = Math.max(this.wait, seconds + .15); this.stepOut = true; this.stepT = seconds + .5;
+    this.tide = 'breathe'; this.tideT = seconds + .8; if (this.mood !== 'guard') this.setMood('guard');
+    for (const h of this.hands) if (h.stage === 'wind') this.pull(h, .3);
+  }
+  /** A jab in the face or on the gloves: for a moment it does not see what the other hand is doing. The third lazy one in a row blinds nobody. */
+  onJab(other, seconds) { if (this.rep.n < 2) { this.blindT = seconds; this.blindHand = other; } }
   /** My own punch: landed, blocked or slipped. */
   onLanded(side) { this.hands[side].touched = true; this.heat = Math.min(1, this.heat + .22); }
   onBlocked(side) { this.hands[side].touched = true; this.openT = Math.max(this.openT, .18); }
   onWhiff(side) {
-    this.openT = Math.max(this.openT, this.tune.whiff); this.queue = null;
-    this.hands[side].recover *= 1.35; this.wait = Math.max(this.wait, this.tune.whiff + .15);
+    const whiff = this.tune.whiff + (this.warn?.open ?? 0);
+    this.openT = Math.max(this.openT, whiff); this.queue = null;
+    if (this.warn) for (const h of this.hands) if (h.stage === 'wind') this.pull(h, .35);       // the rest of the combination dies with it: who got out of the way may hit back
+    this.hands[side].recover *= 1.35; this.wait = Math.max(this.wait, whiff + .15);
   }
   /** The player's punch was slipped or stopped cold: a fighter with nerve answers it. */
   onAnswer(chance) {
@@ -171,8 +191,10 @@ export class Brain {
   }
   /** True while both gloves are up on purpose. */
   get shelled() { return this.shell > 0 || this.block > 0; }
-  /** Committed to a punch: hit it now and it feels it. */
-  get loading() { for (const h of this.hands) if (!h.feint && ((h.stage === 'wind' && h.t > .5 * h.wind) || h.stage === 'strike')) return true; return false; }
+  /** About to launch: hit it now and it feels it. */
+  get early() { for (const h of this.hands) if (!h.feint && h.stage === 'wind' && h.wind - h.t < (this.warn ? .32 : .5 * h.wind)) return true; return false; }
+  /** Committed to a punch. */
+  get loading() { for (const h of this.hands) if (!h.feint && ((h.stage === 'wind' && h.wind - h.t < (this.warn ? .32 : .5 * h.wind)) || h.stage === 'strike')) return true; return false; }
   /** An arm that is punching or still coming home guards nothing. */
   tied(side) { const h = this.hands[side]; return h.stage === 'strike' || (h.stage === 'wind' && h.t > .4 * h.wind) || (h.stage === 'back' && h.t < .6 * h.recover); }
   /** World point a hand was launched at, or null when it is not punching. */
@@ -187,8 +209,14 @@ export class Brain {
   striking(side) { return this.hands[side].stage === 'strike'; }
   /** True while this hand can still do harm: striking or just arrived, and not yet spent. */
   dangerous(side) { const h = this.hands[side]; return !h.touched && !h.feint && (h.stage === 'strike' || (h.stage === 'back' && h.t < .08)); }
+  /** Nothing more on its way for now. */
+  get finished() { return !this.at('wind') && (!this.queue || this.qi >= this.queue.length); }
+  /** This hand has gone all the way and touched nothing. */
+  past(side) { const h = this.hands[side]; return !h.touched && !h.feint && h.stage === 'back' && h.t >= .02; }
   get open() { return this.openT > 0 || this.rocked; }
   get rocked() { return this.rockT > 0; }
+  /** Both gloves up around the ears on purpose, or still there after a knock on the head: nothing gets in upstairs. */
+  get covering() { return this.rockT <= 0 && !this.busy && (this.shell > .2 || this.escapeT > .2 || (this.ghBiasT > .2 && this.ghBias > .3)) && this.guardLevel > .8; }
   /** 0 hanging low, 1 covering the face. */
   get guardLevel() { return this.s.gh.x; }
   at(stage) { return this.hands[0].stage === stage || this.hands[1].stage === stage; }
@@ -198,13 +226,13 @@ export class Brain {
     for (const h of this.hands) if (h.busy) this.pull(h, .35);
     this.queue = null; this.wait = this.tune.first; this.def.on = false; this.openT = this.hurtT = this.pressure = 0;
     this.setMood('guard'); this.stepOut = false; this.stepT = this.tune.first + 1.5; this.quiet = 0;
-    this.shell = this.shellWait = this.answer = this.rockT = this.heat = 0; this.tide = 'probe'; this.tideT = 2.5 + 2 * this.rng(); this.drum.even = 0;
+    this.shell = this.shellWait = this.answer = this.rockT = this.heat = this.foldT = this.bareT = this.blindT = 0; this.legs = Math.max(this.legs, .7); this.tide = 'probe'; this.tideT = 2.5 + 2 * this.rng(); this.drum.even = 0;
   }
 
   /* ---------- the frame ---------- */
 
   update(dt, view, out) {
-    this.time += dt; this.cue = null;
+    this.time += dt; this.cue = null; this.wise = this.read; this.read = null;
     this.measure(view, dt);
     const fighting = view.phase === 'fighting' && view.active;
     this.timers(dt, view);
@@ -241,7 +269,8 @@ export class Brain {
 
   timers(dt, view) {
     const drop = (k) => { if (this[k] > 0) this[k] = Math.max(0, this[k] - dt); };
-    drop('ghBiasT'); drop('openT'); drop('hurtT'); drop('escapeT'); drop('escapeWait'); drop('defWait'); drop('steady'); drop('shell'); drop('shellWait'); drop('answer'); drop('rockT'); drop('fakeT');
+    drop('ghBiasT'); drop('openT'); drop('hurtT'); drop('escapeT'); drop('escapeWait'); drop('defWait'); drop('steady'); drop('shell'); drop('shellWait'); drop('answer'); drop('rockT'); drop('fakeT'); drop('foldT'); drop('blindT');
+    this.legs = Math.min(1, this.legs + .035 * dt); if (this.legs > .8) this.slow = false; drop('breather');
     this.heat *= Math.exp(-.22 * dt); if (this.time - this.drum.last > 1.3) this.drum.even = Math.max(0, this.drum.even - dt);
     this.moodT += dt; this.quiet += dt;
     this.pressure = Math.max(0, this.pressure - .55 * dt);
@@ -268,8 +297,9 @@ export class Brain {
     const warm = this.warm = t.warm[Math.min(view.round, t.warm.length) - 1];          // it takes a round to work somebody out
     if (CALM.has(this.mood)) this.setMood('guard');
     if (this.mood === 'taunt' && this.moodT > 1.25) this.setMood('guard');
-    if (tired && this.mood === 'guard' && !this.queue) this.setMood('tired');
-    if (this.mood === 'tired' && (view.steam > .5 || this.moodT > 2.6)) this.setMood('guard');
+    // Out of steam: hands down, a step back, blowing. Everybody gets there who throws a lot, and sooner with a few digs to the body.
+    if (tired && this.mood === 'guard' && !this.queue && this.breather <= 0 && this.rockT <= 0) this.setMood('tired');
+    if (this.mood === 'tired' && ((view.steam > .6 && this.moodT > 1.4) || this.moodT > 3)) { this.setMood('guard'); this.breather = 9; }
 
     // The player keeps throwing the same punch on the same beat: be gone before it arrives.
     const r = this.rep, d = this.drum;
@@ -283,7 +313,7 @@ export class Brain {
       if (rng() < t.read * d.even) this.defend(d.hand === 'L' ? 'R' : 'L', 'straight', 0, true);
     }
     // Light feet keep the head moving in range, punch or no punch.
-    if (t.weave && (this.weaveT -= dt) <= 0) { this.weaveT = (.6 + 1.2 * rng()) / t.weave; if (!this.stepOut && !this.busy) this.defend(rng() < .5 ? 'L' : 'R', 'straight', 0, true); }
+    if (t.weave && (this.weaveT -= dt) <= 0) { this.weaveT = (.6 + 1.2 * rng()) / (t.weave * this.legs); if (!this.stepOut && !this.busy) this.defend(rng() < .5 ? 'L' : 'R', 'straight', 0, true); }
 
     // A storm of punches: let it break on the gloves, then answer through it.
     if (view.otherRush > t.shell.at / warm && this.shellWait <= 0 && this.shell <= 0 && this.rockT <= 0 && !this.at('strike')) {
@@ -309,16 +339,19 @@ export class Brain {
     if (!attacking && this.mood === 'guard' && this.shell <= 0 && this.rockT <= 0 && this.tide !== 'breathe' && (this.fakeWait -= dt) <= 0) { this.fakeWait = (1.1 + 1.7 * rng()) / (.6 + t.nerve); this.fakeT = .3; }
     if (this.fakeT > 0) this.move.gap = t.inOut[0] - .10;
     if (this.mood === 'tired') this.move.gap = t.inOut[1];
-    this.move.circle = this.circleV.to(attacking || this.mood === 'taunt' ? 0 : this.circleDir * t.circle * (this.tide === 'breathe' ? 1.6 : 1), 3, dt);
+    this.move.circle = this.circleV.to(attacking || this.mood === 'taunt' ? 0 : this.circleDir * t.circle * this.legs * (this.tide === 'breathe' ? 1.6 : 1), 3, dt);
 
+    this.bareT = view.bare ? this.bareT + dt : 0;              // hands down in front of it for more than a moment: it comes
     if (this.queue) return this.runCombo(dt, view);
     const push = this.tide === 'press' ? t.tide.push : this.tide === 'breathe' ? 1.7 : 1;
-    const tempo = (p2 ? p2.pause : 1) / warm * (this.enraged ? .75 : 1) * push * (1 - .3 * view.late) * (view.otherWinded ? lerp(1, .5, warm) : 1) * (this.practice ? 1.5 : 1);
+    const tempo = (p2 ? p2.pause : 1) / warm * (this.enraged ? .75 : 1) * push * (1 - .3 * view.late) * (view.otherWinded ? lerp(1, .5, warm) : 1) * (this.practice ? 1.5 : 1)
+      * (this.warn ? t.cam.pause : 1) * (view.otherHurt ? .55 : 1) * (this.bareT > .6 ? .6 : 1) * (1 - .4 * view.hiding) * (1.45 - .45 * this.legs);
     this.wait -= dt / (this.answer > 0 ? 1 : tempo);
     if (this.wait > 0 || this.shell > 0 || this.rockT > 0 || this.hurtT > 0 || this.openT > 0 || this.escapeT > 0 || this.mood !== 'guard' || view.gap > view.reach + .55 + (t.inOut[1] > .4 ? .2 : 0)) return;
 
     if (this.quiet > 4.5 && view.health > .5 && this.heat > -.2 && rng() < .3 && !this.practice) { this.setMood('taunt'); this.quiet = 0; this.wait = 1.2 + rng() * .5; return; }
     // Pick a combination, leaning away from what the player covers and toward what they leave open.
+    // In front of a camera the gloves are up nearly all the time: more digs, but not only digs, or ducking is never worth it.
     let sum = 0, pick = null;
     for (let pass = 0; pass < 2; pass++) {
       let left = pass ? rng() * sum : 0;
@@ -326,7 +359,9 @@ export class Brain {
         if (c.phase === 2 && !p2) continue;
         let w = c.weight;
         for (const m of c.moves) {
-          if (view.otherGuard > .6) w *= m.kind === 'b' ? 1.7 : m.kind === 'u' || m.kind === 'h' ? 1.3 : m.kind === 'j' ? .8 : .9;
+          if (view.otherGuard > .6) w *= m.kind === 'b' ? (this.warn ? 1.2 : 1.7) : m.kind === 'u' || m.kind === 'h' ? 1.3 : m.kind === 'j' ? .8 : .9;
+          if (view.hiding > .3) w *= m.kind === 'b' ? 1.25 : m.kind === 'j' ? .7 : 1.1;             // digs at whoever only hides
+          if (this.bareT > .6 || view.otherHurt) w *= m.kind === 'b' ? .4 : m.kind === 'j' ? .8 : 1.3;
           if (this.habitDuck > .5) w *= m.kind === 'u' ? 2 : m.kind === 'b' ? 1.4 : 1;
         }
         if (this.answer > 0) w *= c.moves[0].feint ? .1 : c.moves.length > 1 ? 2 : 1;                // no games when there is an opening
@@ -343,7 +378,7 @@ export class Brain {
 
   /** The fight swells and falls back. Whoever has the upper hand, the clock and the cards decide what comes next. */
   turn(view) {
-    const t = this.tune, rng = this.rng, eager = t.tide.press + .3 * this.heat + .35 * view.late + .15 * view.behind + (view.otherWinded ? .5 : 0) + (this.phase2 ? .15 : 0);
+    const t = this.tune, rng = this.rng, eager = t.tide.press + (view.otherHurt ? .5 : 0) + .3 * view.hiding + .3 * this.heat + .35 * view.late + .15 * view.behind + (view.otherWinded ? .5 : 0) + (this.phase2 ? .15 : 0);
     const was = this.tide;
     this.tide = was === 'press' ? (rng() < .3 + .3 * view.late ? 'probe' : 'breathe') : rng() < eager ? 'press' : was === 'breathe' ? 'probe' : 'breathe';
     this.tideT = (this.tide === 'press' ? lerp(3.2, 6, rng()) * (1 + .4 * view.late) : this.tide === 'breathe' ? lerp(1.3, 2.4, rng()) * (1 - .4 * view.late) : lerp(2, 4, rng())) * t.tide.long;
@@ -363,10 +398,11 @@ export class Brain {
 
   launch(h, m, chained, view) {
     const t = this.tune, rng = this.rng, tempo = (this.phase2 ? 1 / t.phase2.tempo : 1) * (this.practice ? 1.3 : 1) * (view.steam < .2 ? 1.12 : 1);
-    h.kind = m.kind; h.def = PUNCH[m.kind]; h.feint = m.feint; h.stage = 'wind'; h.t = 0; h.locked = h.touched = false;
+    h.kind = m.kind; h.def = PUNCH[m.kind]; h.feint = m.feint; h.stage = 'wind'; h.t = 0; h.locked = h.touched = false; h.miss = 0;
     h.strike = t.strike[m.kind] * Math.min(1.15, tempo);
     // `tele` is the whole warning, first twitch to impact.
     h.wind = Math.max(.35, t.tele[m.kind] * tempo * (chained ? t.chain : 1)) - (m.feint ? .08 : 0);
+    if (this.warn && !m.feint) h.wind = h.wind * this.warn.scale + this.warn.add * (chained ? .55 : 1);
     h.recover = t.recover * (m.kind === 'j' ? .85 : 1);
     h.lock = h.wind * t.lock;
     h.from.copy(h.fist);
@@ -374,14 +410,14 @@ export class Brain {
     h.err.set(Math.cos(a) * q, Math.sin(a) * q, 0);
     if (!m.feint) { this.cue = this._cue; this.cue.punch = h.def.name; this.cue.hand = h.side ? 'R' : 'L'; this.cue.ms = Math.round((h.wind + h.strike) * 1000); }
   }
-  pull(h, seconds) { h.stage = 'back'; h.t = 0; h.recover = seconds; h.end.copy(h.fist); h.from.copy(h.fist); }
+  pull(h, seconds) { if (h.stage === 'wind' && !h.feint) this.dropped[h.side] = true; h.stage = 'back'; h.t = 0; h.recover = seconds; h.end.copy(h.fist); h.from.copy(h.fist); }
 
   defend(hand, kind, delay, sure = false) {
     const t = this.tune, d = this.def;
     if (this.defWait > 0 || d.on || this.rockT > 0 || this.openT > 0 || this.hurtT > 0 || this.mood === 'tired' || this.mood === 'taunt') return;
     for (const h of this.hands) if (h.stage === 'strike' || (h.stage === 'wind' && h.t > h.wind * .4)) return;
     const chance = (t.defend + (this.phase2 ? t.phase2.defend : 0) + t.learn * this.rep.n) * (this.practice ? .4 : 1);
-    if (!sure && this.rng() > chance) return;
+    if (!sure && this.rng() > chance * (.35 + .65 * this.legs) * (this.blindT > 0 && hand === this.blindHand ? .35 : 1)) return;
     let x = this.rng(), type = 'block';
     for (const k of ['slip', 'duck', 'back']) if ((x -= t.mix[k]) < 0) { type = k; break; }
     if (type === 'duck' && kind === 'uppercut') type = 'back';
@@ -398,8 +434,10 @@ export class Brain {
     out.copy(b.c);
     // Finish on the near face of the target, so stepping back half a pace makes it fall short.
     H.subVectors(view.self.volumes.chest.c, b.c).setY(0).normalize();
-    out.y += b.r * h.def.high;
-    return out.addScaledVector(H, b.r * h.def.near);
+    out.y += b.r * h.def.high; out.addScaledVector(H, b.r * h.def.near);
+    // It punches at the spot the player boxes from. Following every lean would make dodging a guess at its timing.
+    if (this.warn && view.dodge) out.addScaledVector(view.dodge, -1);
+    return out;
   }
 
   punches(dt, view) {
@@ -418,7 +456,11 @@ export class Brain {
           if (view.other.volumes.head.c.y < view.otherHeadY - .13 * view.other.scale) this.habitDuck = Math.min(1.5, this.habitDuck + .4);
           h.spot.subVectors(h.aim, view.other.group.position);
         }
-      } else h.aim.addVectors(h.spot, view.other.group.position);   // the feet are ours to move, not the player's fault
+      } else {
+        h.aim.addVectors(h.spot, view.other.group.position);   // the feet are ours to move, not the player's fault
+        // Beaten by a dodge: let the glove be seen to miss.
+        if (this.warn && h.stage === 'strike' && !h.touched) { h.miss = Math.min(1, h.miss + dt * 9 * (view.evades?.(h.side) ? 1 : 0)); if (h.miss) h.aim.addScaledVector(view.past, -h.miss); }
+      }
       // Pull-back point follows the shoulder, which is turning away with the torso.
       h.back.set(s * def.wind[0], def.wind[1], def.wind[2]).multiplyScalar(k).add(h.shoulder);
       toLocal(T, h.aim, pos, yaw);
@@ -471,12 +513,16 @@ export class Brain {
     let x = sw * t.sway[0] + .015 * w1, y = -.03 - t.bob[0] * bounce, z = 0, yaw = -.24 + .05 * w1, pitch = -.07 - .035 * tired - .02 * Math.sin(this.breath) * (1 + tired), roll = -sw * t.sway[0] * 1.1;
     let gh = t.guard, fast = 1, stoop = 1, hunch = 0, spread = 0, knock = 0, drop = 0, lift = 0;
 
-    if (this.ghBiasT > 0) gh += this.ghBias;
+    // After a dig the gloves go down to where it hurts. After a jab they only come up once it can see again.
+    const dug = this.ghBiasT > 0 && this.ghBias < 0, blind = this.blindT > 0;
+    if (this.ghBiasT > 0 && (dug || !blind)) gh += this.ghBias;
     if (this.escapeT > 0 || this.shell > 0) { gh = 1.05; pitch -= .12; y -= .05; if (this.shell > 0) fast = 1.7; }
-    if (this.hurtT > 0) { gh = Math.max(gh, t.guardUp); pitch -= .05; z += .06; roll += .08 * Math.sin(this.wander * 9); }
+    if (this.hurtT > 0) { if (!dug && !blind) gh = Math.max(gh, t.guardUp); pitch -= .05; z += .06; roll += .08 * Math.sin(this.wander * 9); }
     if (view.health < .3 && !this.enraged) gh += .22;
     if (this.openT > 0) { gh = -.15; pitch -= .10; z -= .03; roll += .10 * sw; }
-    if (this.rockT > 0) { const w = smooth(this.rockT * 2.5); gh = lerp(gh, -.12, w); y -= .10 * w; roll += .24 * w * Math.sin(this.rockT * 8); x += .11 * w * Math.sin(this.rockT * 8 + .6); pitch += .07 * w * Math.sin(this.rockT * 5); drop = .35 * w; }
+    if (this.foldT > 0) { const w = Math.sin(Math.min(1, (.5 - this.foldT) / .12, this.foldT / .38) * Math.PI / 2); pitch -= .20 * w; y -= .05 * w; z += .05 * w; }      // doubled over by a dig to the body
+    // Hands drop, the whole machine sways, and only late does it find its guard again.
+    if (this.rockT > 0) { const w = smooth(this.rockT * 2.5); gh = lerp(gh, this.rockT > .45 * this.rockFor ? -.12 : .55, w); y -= .10 * w; roll += .24 * w * Math.sin(this.rockT * 8); x += .11 * w * Math.sin(this.rockT * 8 + .6); pitch += .07 * w * Math.sin(this.rockT * 5); drop = .35 * w * smooth((this.rockT / this.rockFor - .35) * 6); }
     if (this.fakeT > 0) { const w = Math.sin(this.fakeT / .3 * Math.PI); y -= .07 * w; pitch -= .10 * w; yaw += .16 * w * this.circleDir; z -= .07 * w; }
     if (this.block > 0) { gh = 1.05; fast = 2; pitch -= .06; y -= .03; }
     if (this.mood === 'tired') { gh = -.25; pitch -= .16; drop = .5; }

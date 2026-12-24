@@ -3,8 +3,10 @@
 // a defence is a real forearm in the way or a real head that is no longer there.
 import * as THREE from '../../vendor/three/three.bundle.min.js';
 import { makePose, copyPose } from '../pose.js';
+import { Defence, cover } from './defence.js';
 import { Brain, makeRng, toLocal, toWorld } from './ai.js';
 import { fighter } from './roster.js';
+import { Opening, OPENING, Second } from './openings.js';
 
 const { clamp, lerp } = THREE.MathUtils;
 const V3 = THREE.Vector3;
@@ -22,11 +24,14 @@ export const RULES = {
   life: .03,            // it lasts longer than a flicker in the picture (seconds)
   hook: 2.9, sweep: 1.7,   // a turning body carries a resting glove sideways at walking pace. A hook is faster: peak, and sustained
   again: .25,           // nobody throws the same hand twice within this
+  // Measured against the turning chest: both arms doing much the same is a guard going up or down, and an arm that
+  // hardly moves by itself is only being carried by a slip or a turn. Neither is a punch.
+  pair: [.6, .5], carried: [1.0, .3],
   over: .32, under: -.42, // a hand that starts above the head or hanging down is only on its way back to guard
   damage: { jab: 3.3, cross: 5.0, hook: 5.6, uppercut: 6.4, body: 4.4 },   // points out of 100
-  part: { head: 1, chest: .62, belly: .85 },
+  part: { head: 1, chest: .66, belly: 1 },
   drain: { head: 1.5, chest: 4, belly: 8 },                                // steam taken by the blow
-  heavy: .72, chip: .09, counter: 1.5, openFor: .8,
+  heavy: .72, chip: .09, counter: 1.2, openFor: .8,                         // counter: anything that lands while they are open. The right answer is worth more, see openings.js
   steamPunch: 1.0, steamSwing: 4.2, steamRest: 13, steamBusy: 3.6,
   tired: .22, low: 36,                                                     // what a punch is worth with an empty tank, and the steam at which it starts to fade
   tied: .20,            // an arm that has just punched is no guard until it is home again (seconds)
@@ -34,7 +39,19 @@ export const RULES = {
   trade: 1.22,          // caught with an arm out
   rush: { over: 2.4, from: 3.4, cost: .34, soft: 2.1 },                     // punches in the last breath or two, how many are free, what the rest cost in steam and in weight
   stale: [1, 1, .80, .64, .50, .40],                                       // the same punch again and again
+  // A blow is a body behind a fist: how much of its weight comes from the hand's speed, a long arm and the turn of the trunk.
+  form: { base: .48, speed: .40, reach: .14, turn: .30 }, turned: { straight: [.14, .30], hook: .34, uppercut: .26 },    // the turn that counts as all of it: jab, cross, hook, uppercut (radians)
+  balance: { back: .60, low: .78 },                                        // punching while falling away, or an upright punch from the bottom of a duck
+  walkedOnto: .35,                                                         // a head coming forward this fast (human m/s) runs into the punch
+  blind: .62,           // what the opponent's guard is still worth against the other hand, just after a jab
+  // Hurt: clean damage taken faster than it wears off (seconds) buckles the knees for a while. Covering up or getting away clears it sooner.
+  daze: { fade: 1.7, player: 19, foe: [12, 13], rest: 7, time: { player: 3.4, foe: 1.6, camera: 2.5 }, power: .78, clear: 2, finish: 15, up: 1.3 },
   ring: 2.6, margin: .42, foeScale: .86,
+  // Defence for a player in front of a camera: they see a punch late and move a whole body, so they get clear rules.
+  // A raised guard stops everything. It is paid for in steam, a jab little and a dig to the ribs a lot, and some of it still comes through.
+  // With the tank empty the arms are too heavy to hold: the gloves still take it, but half of it goes through (worn).
+  wall: { cost: { jab: 4.5, cross: 8, hook: 10, uppercut: 11, body: 11 }, chip: { jab: .03, cross: .06, hook: .09, uppercut: .16, body: .16 }, worn: .50, strain: 30, hide: [4, 4] },
+  warn: { scale: 1.10, add: .20, open: .45 },                               // more warning before a punch, and a longer opening after a dodge
 };
 
 // Human arm used to read the player's own fist speed straight from the pose.
@@ -45,31 +62,33 @@ const UNDER = { jab: 1, cross: 1, hook: .92, uppercut: .62, body: .75 };        
 const HANDS = ['L', 'R'], PARTS = ['head', 'chest', 'belly'];
 
 const a3 = new V3(), b3 = new V3(), c3 = new V3(), d3 = new V3(), e3 = new V3(), f3 = new V3(), p3 = new V3(), dirW = new V3();
-const eul = new THREE.Euler(0, 0, 0, 'YXZ');
+const eul = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion();
 
 /** Follows one hand through its punches. A swing goes live once, and scores at most once. */
 class Swing {
   constructor(side) {
     this.side = side; this.s = side ? 1 : -1;
-    this.rel = new V3(); this.prev = new V3(); this.vel = new V3(); this.start = new V3(); this.at = new V3(); this.mean = new V3(); this.push = new V3();
+    this.rel = new V3(); this.prev = new V3(); this.vel = new V3(); this.start = new V3(); this.at = new V3(); this.mean = new V3(); this.push = new V3(); this.arm = new V3(); this.own = new V3();
     this.headWas = new V3(); this.reset();
   }
   reset() {
-    this.ready = this.live = this.spent = this.told = this.paid = this.seen = this.wide = false; this.armed = true; this.hookT = 9;
-    this.speed = this.hold = this.age = this.load = this.sure = this.firm = this.since = this.top = this.travel = this.ext = this.yaw = this.yaw0 = this.turn = this.slow = this.away = this.out = 0;
-    this.life = 0; this.gap = 9; this.near = 9; this.ended = false; this.bent = this.draw = ''; this.vel.set(0, 0, 0); this.push.set(0, 0, 0);
+    this.ready = this.live = this.spent = this.told = this.paid = this.seen = this.wide = this.beaten = false; this.armed = true; this.hookT = 9;
+    this.speed = this.hold = this.age = this.load = this.sure = this.firm = this.since = this.top = this.travel = this.ext = this.extWas = this.yaw = this.yaw0 = this.turn = this.slow = this.away = this.out = 0;
+    this.life = this.pairT = 0; this.gap = 9; this.near = 9; this.ended = false; this.bent = this.draw = this.how = ''; this.vel.set(0, 0, 0); this.push.set(0, 0, 0);
   }
 
   /** `toHead`, `toBody`: from this fighter's chest to the targets, facing frame, human metres. */
-  track(pose, dt, toHead, toBody, other = null) {
+  track(pose, dt, toHead, toBody, other = null, careful = false) {
     const arm = this.side ? pose.armR : pose.armL;
     this.ended = false;
     a3.copy(arm.u).multiplyScalar(ARM.u).addScaledVector(arm.f, ARM.f).addScaledVector(arm.h, ARM.h);
     this.ext = clamp(a3.length() / ARM.all, 0, 1);
+    c3.copy(a3).applyQuaternion(q.copy(pose.torso).conjugate());
     this.rel.set(this.s * ARM.half, 0, 0).applyQuaternion(pose.torso).add(a3);
     eul.setFromQuaternion(pose.torso);
     this.yaw = eul.y * this.s;                       // positive = this shoulder is forward
-    if (!this.ready || dt <= 0) { if (!this.ready) { this.prev.copy(this.rel); this.ready = true; } return; }
+    if (!this.ready || dt <= 0) { if (!this.ready) { this.prev.copy(this.rel); this.arm.copy(c3); this.ready = true; } return; }
+    b3.subVectors(c3, this.arm).divideScalar(dt); this.arm.copy(c3); if (b3.lengthSq() < 22 * 22) this.own.lerp(b3, ease(30, dt));
     a3.subVectors(this.rel, this.prev).divideScalar(dt);
     this.prev.copy(this.rel);
     if (a3.lengthSq() > 22 * 22) { this.live = false; this.vel.set(0, 0, 0); this.push.set(0, 0, 0); this.hold = this.load = 0; return; }   // tracking jumped, no arm moves like that
@@ -83,7 +102,13 @@ class Swing {
     if (!this.armed && (this.speed < 1.1 || this.rel.z > this.at.z + .13)) this.armed = true;          // pulled back, not just swept on through
 
     this.hookT += dt; this.gap += dt;
-    const mayStart = !other || (this.gap > RULES.again && this.rel.y < RULES.over && this.rel.y > RULES.under && !(other.live && other.told && !other.spent));
+    const me = this.own.length(), os = other ? other.own.length() : 0, [slow, share] = RULES.carried;
+    // One arm stretching well past the other is a punch, whatever the other hand does meanwhile. A guard going up keeps both bent.
+    const reaching = careful && this.ext > .56 && this.ext > other.ext + .12 && this.ext > this.extWas + .5 * dt; this.extWas = this.ext;
+    if (reaching) this.pairT = 0;
+    else this.pairT = careful && ((os > RULES.pair[0] * me && me > .8 && this.own.dot(other.own) > RULES.pair[1] * me * os) || (me < slow && me < share * sp)) ? .06 : this.pairT - dt;
+    if (other && this.live && !this.told && this.pairT > 0) { this.live = false; this.load = 0; }
+    const mayStart = !other || (this.pairT <= 0 && this.gap > RULES.again && this.rel.y < RULES.over && this.rel.y > RULES.under && !(other.live && other.told && !other.spent));
     if (!this.live) {
       // Drawing the hand out or down with a bent arm is how hooks and uppercuts begin.
       const down = -this.vel.y / sp;
@@ -94,9 +119,10 @@ class Swing {
       if (draw) this.draw = draw;
       this.load = clamp(this.load + dt * (draw ? 14 : -4), 0, 1);
       // Coming back to guard goes backwards or outwards, dipping goes down. None of them is a punch.
-      if (mayStart && this.armed && !this.wide && this.speed > RULES.start && to > .2 && down < .7 && (out < .5 || this.load > .3) && this.vel.z < .05 * sp) {
-        this.live = true; this.life = 0; this.camera = !!other; this.bent = this.load > .3 ? this.draw : ''; this.load = 0; this.spent = this.told = this.paid = false; this.start.copy(this.rel); this.yaw0 = this.yaw;
+      if (mayStart && this.armed && !this.wide && this.speed > RULES.start && (to > .2 || (careful && to > -.5 && this.load > .3 && this.draw === 'uppercut' && down < -.5)) && down < .7 && (out < .5 || this.load > .3) && this.vel.z < .05 * sp) {
+        this.live = true; this.life = 0; this.camera = !!other; this.bent = this.load > .3 ? this.draw : ''; this.load = 0; this.spent = this.told = this.paid = this.beaten = false; this.how = ''; this.start.copy(this.rel); this.yaw0 = this.yaw;
         this.top = this.speed; this.firm = this.turn = this.travel = this.slow = this.away = 0; this.near = 9; this.mean.set(0, 0, 0);
+        if (this.push.dot(this.vel) < 0) this.push.set(0, 0, 0);          // the dip before an uppercut does not count against it
       }
       return;
     }
@@ -108,7 +134,7 @@ class Swing {
     this.slow = this.speed < 1.1 || this.speed < .3 * this.top ? this.slow + dt : 0;
     this.away = to < -.15 || out > .5 ? this.away + dt : 0;
     // A hook curls back toward its owner at the end while the step that carries it is still arriving.
-    if (this.slow > .101 || this.away > (this.hookT <= 0 && out < .5 ? .10 : .03)) { this.live = false; this.ended = true; }
+    if (this.slow > .101 || this.away > (out < .5 && (this.hookT <= 0 || (this.camera && (this.bent === 'uppercut' || (this.told && this.shape() === 'uppercut')))) ? .10 : .03)) { this.live = false; this.ended = true; }
   }
   /** Through a camera: is it more than a flicker or a glove carried round by a turning body? */
   get proven() { return !this.camera || (this.life >= RULES.life && (this.shape() !== 'hook' || (this.hold >= RULES.hook && this.firm >= RULES.sweep))); }
@@ -135,7 +161,7 @@ class Corner {
     this.prev = { head: new V3(), chest: new V3(), belly: new V3(), fistL: new V3(), fistR: new V3(), foreLa: new V3(), foreLb: new V3(), foreRa: new V3(), foreRb: new V3() };
     this.toHead = new V3(); this.toBody = new V3();
     this.tied = [0, 0]; this.rush = 0; this.same = 0; this.key = ''; this.keyT = this.heavyT = 9; this.winded = false;
-    this.open = 0; this.sinceSwing = 9; this.knockdowns = 0; this.roundKnockdowns = 0; this.roundDamage = 0;
+    this.open = 0; this.daze = this.hurtT = this.hurtFor = this.dazeWait = 0; this.sinceSwing = 9; this.knockdowns = 0; this.roundKnockdowns = 0; this.roundDamage = 0;
   }
   remember() {
     const v = this.robot.volumes, p = this.prev;
@@ -147,19 +173,20 @@ class Corner {
 const tally = () => ({ thrown: 0, landed: 0, blocked: 0, dodged: 0, heavy: 0, damage: 0, knockdowns: 0, topSpeed: 0, bestCombo: 0 });
 
 export class Fight {
-  constructor({ player, foe, foeId, roundSeconds = 75, rounds = 3, assist = 1, practice = false, restSeconds = 20, seed, rng }) {
-    this.foeId = foeId; this.tune = fighter(foeId).tune; this.practice = practice; this.assist = clamp(assist, 0, 1);
+  constructor({ player, foe, foeId, roundSeconds = 75, rounds = 3, assist = 1, practice = false, restSeconds = 20, seed, rng, camera = false }) {
+    this.foeId = foeId; this.tune = fighter(foeId).tune; this.practice = practice; this.camera = camera; this.assist = clamp(assist, 0, 1);
     this.roundSeconds = roundSeconds; this.rounds = rounds; this.restSeconds = restSeconds;
     this.rng = rng ?? makeRng(seed ?? (Math.random() * 2 ** 32));
-    this.brain = new Brain(foeId, this.rng, { practice });
+    this.brain = new Brain(foeId, this.rng, { practice, warn: camera ? RULES.warn : null });
     this.me = new Corner('player', player); this.it = new Corner('foe', foe); this.corners = [this.me, this.it];
     this.foePose = makePose(); this.events = [];
     this.state = {
       phase: 'intro', round: 1, rounds, clock: roundSeconds, count: 0, riseProgress: 0, combo: 0, downWho: null, practice,
-      player: { health: 100, steam: 100, guard: 0, open: false, winded: false }, foe: { health: 100, steam: 100, guard: 0, open: false, winded: false, phase: 1 },
-      winner: null, how: null, score: { player: 0, foe: 0 }, stats: { player: tally(), foe: tally() },
+      player: { health: 100, steam: 100, guard: 0, open: false, winded: false, hurt: 0, hands: [false, false], wall: false, worn: false, evading: '', evade: 0 }, foe: { health: 100, steam: 100, guard: 0, open: false, winded: false, hurt: 0, phase: 1, gap: null, look: '', legs: 1 },
+      winner: null, how: null, advice: null, score: { player: 0, foe: 0 }, stats: { player: tally(), foe: tally() },
     };
-    this.view = { self: foe, other: player, lastPose: this.foePose, phase: 'intro', active: false, won: false, health: 1, steam: 1, otherHealth: 1, otherGuard: 0, otherRush: 0, otherWinded: false, otherOpen: 0, late: 0, behind: 0, round: 1, lunge: 0, otherHeadY: 2, gap: 3, reach: 1.4, now: 0 };
+    this.chance = new Opening(); this.strained = false; this.second = new Second(foeId); this.guarding = new Defence(); this.busyHand = (i) => this.engaged(this.me, i); this.foeHand = (i) => this.engaged(this.it, i);
+    this.view = { dodge: new V3(), past: new V3(), evades: (side) => this.evades(side), self: foe, other: player, lastPose: this.foePose, phase: 'intro', active: false, won: false, health: 1, steam: 1, otherHealth: 1, otherGuard: 0, otherRush: 0, otherWinded: false, otherOpen: 0, late: 0, behind: 0, hiding: 0, bare: false, otherHurt: false, round: 1, lunge: 0, otherHeadY: 2, gap: 3, reach: 1.4, now: 0 };
     this.last = null; this.unseen = 0; this.grace = this.hurry = this.wantSide = 0; this.timer = 0; this.comboT = 0; this.pump = 0; this.pumpY = [0, 0]; this.foeUpAt = 0; this.lead = -.2;
     this.place(player, 1.7, 0); this.place(foe, -1.7, Math.PI);
     this.me.pos.set(0, 0, 1.7); this.it.pos.set(0, 0, -1.7);
@@ -193,12 +220,17 @@ export class Fight {
     return Math.max(-toLocal(a3, fistL.c, c.body, c.yaw).z, -toLocal(a3, fistR.c, c.body, c.yaw).z) + fistL.r;
   }
 
+  /** The player changed between camera and keyboard in the middle of a fight. */
+  useCamera(on) { this.camera = on; this.brain.warn = on ? RULES.warn : null; this.guarding.clear(); }
+  /** The opponent is measured out differently for somebody who fights with their whole body. */
+  get cam() { return this.camera ? this.tune.cam : this.tune.keys; }
+
   startRound() {
     const s = this.state;
     if (s.phase !== 'intro' && s.phase !== 'rest') return;
     if (s.phase === 'rest') { s.round++; for (const w of ['player', 'foe']) { s[w].steam = 100; s[w].health = Math.min(100, s[w].health + 10); } }
-    for (const c of this.corners) { c.roundKnockdowns = 0; c.roundDamage = c.rush = c.same = 0; c.winded = false; c.tied.fill(0); c.swings.forEach((w) => w.reset()); }
-    s.phase = 'fighting'; s.clock = this.roundSeconds; s.combo = 0; this.grace = 0; this.hurry = 1.2; this.brain.reset();
+    for (const c of this.corners) { c.roundKnockdowns = 0; c.roundDamage = c.rush = c.same = 0; c.daze = c.hurtT = c.dazeWait = 0; c.winded = false; c.tied.fill(0); c.swings.forEach((w) => w.reset()); }
+    s.phase = 'fighting'; s.clock = this.roundSeconds; s.combo = 0; this.chance.shut(); this.strained = false; this.second.clear(); this.grace = 0; this.hurry = 1.2; this.brain.reset();
     // Emitted by the next update, so callers can start a round from anywhere.
     this.opening = true;
   }
@@ -226,21 +258,30 @@ export class Fight {
     view.otherRush = me.rush; view.otherWinded = me.winded; view.otherOpen = me.tied[0] > 0 || me.tied[1] > 0 ? 1 : 1 - s.player.guard;
     // The last stretch of a round, and most of all of the last round, is fought harder.
     view.late = this.practice ? 0 : smooth((28 - s.clock) / 12) * (s.round === this.rounds ? 1 : .55); view.behind = clamp((me.roundDamage - it.roundDamage) / 25, -1, 1);
+    // Hiding behind the gloves, or standing there with both hands down: the opponent sees either.
+    view.hiding = this.practice || !this.camera ? 0 : smooth((me.sinceSwing - RULES.wall.hide[0]) / RULES.wall.hide[1]) * (s.player.guard > .5 ? 1 : 0);
+    view.bare = !s.player.hands[0] && !s.player.hands[1] && s.player.guard < .25 && me.sinceSwing > .8; view.otherHurt = me.hurtT > 0;
     view.otherGuard = s.player.guard; view.otherHeadY = this.headY; view.gap = this.gap; view.reach = this.reach; view.round = s.round; view.lunge = it.lunge; view.now = now; view.level = this.level;
     brain.update(dt, view, this.foePose);
     if (brain.cue && fighting) this.emit('telegraph', { who: 'foe', punch: brain.cue.punch, hand: brain.cue.hand, ms: brain.cue.ms });
+    if (brain.wise && fighting) {
+      const { hand, kind } = brain.wise, punch = kind === 'straight' ? (HANDS.indexOf(hand) === this.leadHand(me) ? 'jab' : 'cross') : kind;
+      this.second.add('read'); this.second.punch = punch; this.emit('read', { who: 'foe', hand, punch });
+    }
     if (brain.phase2 && s.foe.phase === 1) { s.foe.phase = 2; this.emit('phase', { who: 'foe', n: 2 }); }
 
     me.robot.applyPose(playerPose, dt); it.robot.applyPose(this.foePose, dt);
     this.locate(me, playerPose); this.locate(it, this.foePose);
     this.read(me, it, playerPose, seen); this.read(it, me, this.foePose, dt);
-    s.player.guard = this.cover(me); s.foe.guard = this.cover(it);
+    s.foe.guard = cover(it.robot, this.foeHand);
+    this.defence(dt, playerPose);
 
     if (fighting && this.grace <= 0) {
       for (let i = 0; i < 2; i++) { this.resolve(me, it, me.swings[i]); this.resolve(it, me, it.swings[i]); }
     }
     me.remember(); it.remember();
     this.condition(dt);
+    for (let i = 0; i < 2; i++) if (brain.dropped[i]) { brain.dropped[i] = false; if (fighting) this.emit('cancel', { who: 'foe', hand: HANDS[i] }); }
     this.referee(dt, playerPose, real ? seen : dt);
     return this.events;
   }
@@ -273,7 +314,7 @@ export class Fight {
     // The gap both want, before anyone lunges.
     let want = room + (fighting ? brain.move.gap * it.robot.scale : .35);
     if (s.phase === 'down') want = this.reach + 1.0; else if (s.phase === 'rest') want = this.reach + 1.3; else if (s.phase === 'intro') want = Math.max(want, 3.1);
-    const off = stand - want, pace = tune.walk * (this.practice ? .8 : 1) * (it.open > 0 ? .3 : 1);
+    const off = stand - want, pace = tune.walk * (.45 + .55 * brain.legs) * (this.practice ? .8 : 1) * (it.open > 0 ? .3 : 1);
 
     // Opponent: closes or gives ground, circles; drifts home when it is near the ropes.
     const kIn = clamp(off * 3, -pace, pace), circle = fighting ? brain.move.circle : 0;
@@ -343,6 +384,8 @@ export class Fight {
       const short = (-a3.z) - (-b3.z + left) - .72 * (fist.r + target.r) + me.lunge;
       // People aim at the middle of their own picture, so a straight may start a hand's width off line. Where the head was at launch, not where it slipped to.
       if (shape === 'straight') { toLocal(a3, w.headWas, me.body, me.yaw); this.wantSide = clamp(a3.x - b3.x + me.side, -.24, .24) * this.assist; }
+      // An uppercut goes up on the player's own side of the middle: step across so that it comes up under the chin.
+      else if (this.camera && (early ? w.draw === 'uppercut' || w.rel.y < -.12 : w.bent === 'uppercut' || w.shape() === 'uppercut')) { toLocal(a3, t.head.c, me.body, me.yaw); this.wantSide = clamp(a3.x - b3.x + me.side, -.40, .40) * (.5 + .5 * this.assist); }
       if (shape !== 'straight') this.closeIn = true;
       best = Math.max(best, Math.min(short, shape === 'straight' ? max : max * 1.4) * (early ? .8 : 1));       // hooks are thrown from closer in
     }
@@ -358,14 +401,14 @@ export class Fight {
     c.sinceSwing += dt; c.keyT += dt; c.heavyT += dt; c.rush *= Math.exp(-dt / RULES.rush.over);
     for (const w of c.swings) {
       const was = w.live;
-      w.track(pose, dt, c.toHead, c.toBody, c === this.me ? c.swings[1 - w.side] : null);
+      w.track(pose, dt, c.toHead, c.toBody, c === this.me ? c.swings[1 - w.side] : null, c === this.me && this.camera);
       c.tied[w.side] = w.live && w.travel > .1 && w.ext > .6 ? RULES.tied * (c === this.me ? .3 + .7 * this.tune.toll : 1) : Math.max(0, c.tied[w.side] - dt);
       if (w.live && !was) { w.headWas.copy(t.head.c); w.seen = false; }
       if (c === this.me && w.live && !w.seen && w.travel > .045 && this.state.phase === 'fighting') { w.seen = true; this.brain.onThreat(HANDS[w.side], w.shape()); }
       if (w.live && !w.told && w.proven && w.out < .5 && w.hold >= RULES.hit && w.travel >= .09 && (c === this.me || this.brain.dangerous(w.side))) {
         w.told = true; w.gap = 0; c.sinceSwing = 0; if (c === this.me) c.rush++;
         if (this.state.phase === 'fighting') {
-          this.state.stats[c.who].thrown++;
+          this.state.stats[c.who].thrown++; if (c === this.me) this.second.add('thrown');
           this.emit('swing', { who: c.who, hand: HANDS[w.side], speed: w.speed });
         }
       }
@@ -384,24 +427,24 @@ export class Fight {
   engaged(c, side) { return c === this.me ? c.tied[side] > 0 : this.brain.tied(side); }
   fresh(c) { return lerp(c === this.me ? lerp(.55, RULES.tired, this.tune.toll) : RULES.tired, 1, smooth(this.state[c.who].steam / RULES.low)); }
 
-  /** 0..1: how well the gloves cover the face right now. */
-  cover(c) {
-    const v = c.robot.volumes, k = c.robot.scale, yaw = c.robot.group.rotation.y;
-    let sum = 0;
-    for (let i = 0; i < 2; i++) {
-      if (this.engaged(c, i)) continue;
-      toLocal(a3, (i ? v.fistR : v.fistL).c, v.head.c, yaw).divideScalar(k);
-      sum += smooth(1.35 - Math.abs(a3.y + .02) * 3.2) * smooth(1.6 - Math.abs(a3.x) * 3.6) * smooth(1.7 - Math.abs(a3.z + .22) * 3.2);
-    }
-    return clamp(sum * .62, 0, 1);
+  defence(dt, pose) {
+    const p = this.state.player, g = this.guarding.update(dt, this.me.robot, pose, this.busyHand), k = this.me.robot.scale, yaw = this.me.robot.group.rotation.y;
+    p.guard = g.guard; p.hands = g.hands; p.wall = g.wall; p.worn = g.wall && p.winded; p.evading = g.evading; p.evade = g.evade;
+    toWorld(this.view.dodge, b3.copy(g.away).multiplyScalar(k), ZERO, yaw);
+    // which way a beaten glove goes by: past the shoulder the head left, over a duck, short of a lean back
+    b3.set(p.evading === 'right' ? .16 : p.evading === 'left' ? -.16 : 0, p.evading === 'down' ? -.14 : 0, p.evading === 'back' ? .20 : 0);
+    toWorld(this.view.past, b3.multiplyScalar(k), ZERO, yaw);
   }
+  /** Does the dodge the player is in right now beat this punch? Ducking under a body shot or an uppercut does not. */
+  evades(side) { const e = this.state.player.evading, n = this.brain.punchOf(side); return !!e && !(e === 'down' && (n === 'uppercut' || n === 'body')); }
 
   /* ---------- contact ---------- */
 
   resolve(c, o, w) {
     const v = c.robot.volumes, t = o.robot.volumes, fist = w.side ? v.fistR : v.fistL, from = w.side ? c.prev.fistR : c.prev.fistL;
     const foe = c === this.it, k = o.robot.scale, assist = this.assist;
-    if (w.scoring && (!foe || this.brain.dangerous(w.side))) {
+    const beaten = foe && this.camera && this.evades(w.side); if (beaten) { w.beaten = true; w.how = this.state.player.evading; }
+    if (w.scoring && !beaten && (!foe || this.brain.dangerous(w.side))) {
       // A head that has really moved since the launch gets the benefit of a close call.
       const pad = foe ? -(.02 + .06 * smooth(this.brain.slipped(w.side, o.robot) / k / .12 - 1)) * k * (.4 + .6 * assist) : .055 * k * assist, fr = fist.r * (foe ? RULES.foeScale : 1);
       const wall = foe ? (.02 + .06 * assist * this.state.player.guard) * k : -.015 * k * assist;
@@ -411,7 +454,7 @@ export class Fight {
       const past = shape === 'uppercut' ? .55 : shape === 'hook' ? .8 : fist.c.y < Math.min(this.level - .13 * c.robot.scale, t.head.c.y - .6 * t.head.r) ? .62 : 1, deep = shape === 'uppercut' || shape === 'hook' ? .14 * k * assist : 0, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
       // Gloves hanging low are an invitation, not a guard: punches brush past them.
       // Nor can anyone punch and hide at once: while one arm is out, the other glove covers only its own side.
-      const solid = (this.engaged(o, 0) || this.engaged(o, 1) ? (foe ? lerp(1, RULES.oneHand, this.tune.toll) : RULES.oneHand) : 1) * (!foe ? lerp(.4, 1, smooth(this.brain.guardLevel / .65)) * (this.brain.shelled && shape === 'hook' ? 1.1 : past)
+      const solid = (this.engaged(o, 0) || this.engaged(o, 1) ? (foe ? lerp(1, RULES.oneHand, this.tune.toll) : RULES.oneHand) : 1) * (!foe ? lerp(.4, 1, smooth(this.brain.guardLevel / .65)) * (this.brain.shelled && shape === 'hook' ? 1.1 : past) * (this.chance.why === 'jab' && this.chance.on && this.chance.hand === HANDS[w.side] ? RULES.blind : 1)
         : lerp(.7, 1, this.fresh(o)) * UNDER[this.brain.punchOf(w.side)] * (this.brain.targetOf(w.side) === 'head' ? lerp(.4, 1, smooth((this.state.player.guard - .2) / .4)) : .9));
       toWorld(e3, w.vel, ZERO, yaw).normalize();
       const steps = clamp(Math.ceil((from.distanceTo(fist.c) + o.prev.head.distanceTo(t.head.c)) / (.3 * fist.r)), 1, 24);
@@ -437,7 +480,10 @@ export class Fight {
           dirW.subVectors(fist.c, from).addScaledVector(b3.subVectors(b.c, o.prev[part]), -1);
           if (dirW.lengthSq() < 1e-8) toWorld(dirW, w.vel, ZERO, c.robot.group.rotation.y);
           dirW.normalize();
-          if (dirW.dot(b3.subVectors(a3, p3).normalize()) < .12) continue;   // sliding past, not into it
+          // Sliding past, not into it. An uppercut slides up the face by nature: seen through a camera it is often known for
+          // one only when the glove is already level with the chin.
+          const rising = this.camera && !foe && shape === 'uppercut' && part === 'head' && w.vel.y > .5;
+          if (!rising && dirW.dot(b3.subVectors(a3, p3).normalize()) < .12) continue;
           // Grazing the chest on the way to the head is a head shot that has not arrived yet.
           if (part !== 'head') {
             // A fist at throat height beside the jaw has hit the head, whichever of the two it touched first.
@@ -447,6 +493,8 @@ export class Fight {
             const along = c3.dot(dirW);
             if (along > 0 && along < .7 * k && Math.sqrt(Math.max(0, c3.lengthSq() - along * along)) < t.head.r + fr * .55) continue;
           }
+          // Gloves up: it lands on them. Each one looks after its own side, so an arm that is out punching leaves that side bare.
+          if (foe && this.camera && this.state.player.wall && !this.engaged(o, 1 - w.side)) return this.blocked(c, o, w, a3);
           return this.landed(c, o, w, part, a3, b.r);
         }
       }
@@ -454,9 +502,10 @@ export class Fight {
     if (w.live || w.ended) {
       const goal = foe ? this.brain.aimOf(w.side) : w.headWas;
       if (goal) w.near = Math.min(w.near, fist.c.distanceTo(goal));
+      if (w.beaten && !w.spent && w.told && this.brain.past(w.side)) this.dodged(c, o, w);          // clearly gone by: the answer need not wait for the arm to stop
       if (w.ended && !w.spent && w.told && goal) {
         const gone = foe ? this.brain.slipped(w.side, o.robot) : t.head.c.distanceTo(w.headWas) - .04 * k;
-        if (gone > .12 * k && w.near < fist.r + t.head.r + (foe ? 0 : .10 * k)) this.dodged(c, o, w);
+        if (w.beaten || (gone > .12 * k && w.near < fist.r + t.head.r + (foe ? 0 : .10 * k))) this.dodged(c, o, w);
       }
     }
   }
@@ -468,54 +517,93 @@ export class Fight {
     // Rises quickly at first: an ordinary arm through a webcam should be worth most of a perfect one.
     const speed = Math.pow(clamp((Math.min(w.hold, 2.3 * w.firm) - RULES.hit) / (RULES.full - RULES.hit), 0, 1), .7);
     const shape = w.shape(), ext = shape === 'straight' ? smooth((w.ext - .5) / .4) : smooth((w.ext - .3) / .25) * smooth((1.05 - w.ext) / .12);
-    const turn = clamp(w.turn / .5, 0, 1);
+    // The turn of the trunk since the punch began. A jab needs little of it, a cross or a hook lives on it.
+    const F = RULES.form, need = RULES.turned[shape], turn = clamp(w.turn / (shape === 'straight' ? need[w.side === this.leadHand(c) ? 0 : 1] : need), 0, 1);
     if (!foe && shape === 'straight' && w.vel.y > -.25 * w.speed) this.level = lerp(this.level, (w.side ? c.robot.volumes.fistR : c.robot.volumes.fistL).c.y, .2);
     // Tired, hurried or copied punches carry little. Counted here so that a glove in the way counts too.
     if (!foe) { const key = HANDS[w.side] + shape; c.same = key === c.key && c.keyT < 2.6 ? Math.min(c.same + 1, 5) : 0; c.key = key; c.keyT = 0; }
     const fresh = this.fresh(c) * (foe ? 1 : RULES.stale[c.same] * Math.pow(Math.min(1, RULES.rush.from / Math.max(.1, c.rush)), RULES.rush.soft * lerp(.35, 1, this.tune.toll)));      // so throwing faster never does more harm
-    return { shape, fresh, form: .52 + .52 * speed + .12 * ext + .14 * turn, power: (foe ? WEIGHT[this.brain.punchOf(w.side)] * (.6 + .05 * fighter(this.foeId).stats.power) * (.75 + .25 * speed) : clamp(.16 + .56 * speed + .12 * ext + .16 * turn, 0, 1)) * lerp(.3, 1, fresh) };
+    const foot = this.footing(c, w, shape), base = foot * (c.hurtT > 0 ? RULES.daze.power : 1);
+    return { shape, fresh, foot, form: base * (F.base + F.speed * speed + F.reach * ext + F.turn * turn), power: base * (foe ? WEIGHT[this.brain.punchOf(w.side)] * (.6 + .05 * fighter(this.foeId).stats.power) * (.75 + .25 * speed) : clamp(.08 + .40 * speed + .12 * ext + .22 * turn, 0, 1)) * lerp(.3, 1, fresh) };
+  }
+  /** 1 with the weight under them. Falling back, or reaching up from the bottom of a duck, leaves only the arm. */
+  footing(c, w, shape) {
+    const e = this.state.player.evading, g = this.guarding; if (c === this.it || !e) return 1;
+    if (e === 'back' && g.pace.z > -.25) return RULES.balance.back;
+    return e === 'down' && shape === 'straight' && w.rel.y > -.2 && g.pace.y < .2 ? RULES.balance.low : 1;
   }
 
   landed(c, o, w, part, centre, radius) {
-    const s = this.state, foe = c === this.it, b = this.blow(c, w), kind = this.kindOf(c, w, b.shape);
-    const punch = part === 'head' || (part === 'chest' && kind === 'uppercut') ? kind : 'body', trade = this.engaged(o, 0) || this.engaged(o, 1);
-    const early = !foe && b.fresh > .6 && this.brain.loading, counter = o.open > 0 || early;      // beating a punch to it counts too
+    const s = this.state, foe = c === this.it, D = RULES.daze, b = this.blow(c, w), kind = this.kindOf(c, w, b.shape), gap = this.chance, hand = HANDS[w.side];
+    const punch = part === 'head' || (part === 'chest' && kind === 'uppercut') ? kind : 'body', low = part === 'belly' || (part === 'chest' && w.rel.y < -.10);      // a dig, not a punch at the head that fell short on a tall machine
+    const early = !foe && b.fresh > .6 && (this.camera ? this.brain.early : this.brain.loading);      // beating a punch to it counts too
+    // Caught with an arm out, or walking on to it.
+    const caught = foe && (this.engaged(o, 0) || this.engaged(o, 1) || this.guarding.pace.z < -RULES.walkedOnto) ? lerp(1, RULES.trade, this.tune.toll) : 1;
+    let worth = caught, tag = caught > 1.05 ? 'caught' : '', fit = 0;
+    if (early) { worth = RULES.trade; tag = 'early'; }
+    if (o.open > 0 && RULES.counter > worth) { worth = o.winded ? 1.15 : RULES.counter; tag = 'counter'; }
+    if (!foe && gap.on && b.fresh > .45) { fit = gap.fits(hand, kind, part); if (gap.worth(fit) > worth) { worth = gap.worth(fit); tag = gap.why === 'dodge' ? (fit === 2 ? 'perfect' : 'counter') : TAG[gap.why]; } }
     const base = part === 'head' ? RULES.damage[kind] : lerp(RULES.damage.body, RULES.damage[kind], .35);
-    let damage = base * RULES.part[part] * b.form * b.fresh * (o.open > 0 ? (o.winded ? 1.15 : RULES.counter) : early ? RULES.trade : foe && trade ? lerp(1, RULES.trade, this.tune.toll) : 1) * lerp(1, .55, smooth(s[o.who].guard * (part === 'head' ? 1 : 0)));
-    damage *= foe ? this.tune.power * this.brain.warm * (this.brain.enraged ? 1.15 : 1) * (this.practice ? .2 : 1) : 1 / this.tune.health;
+    const raw = base * RULES.part[part] * b.form * b.fresh * worth * (fit ? 1 : lerp(1, .55, smooth(s[o.who].guard * (part === 'head' ? 1 : 0))));      // through a guard it loses its weight, through an opening it does not
+    const damage = raw * (foe ? this.tune.power * this.cam.power * this.brain.warm * (this.brain.enraged ? 1.15 : 1) * (this.practice ? .2 : 1) : (part === 'head' ? 1 : this.tune.belly) / (this.tune.health * this.cam.health)), counter = worth > 1.1;
     // A heavy shot is an event, so the second one of a flurry never is.
-    let strength = clamp(b.power * (counter ? 1.12 : 1) * (foe ? (w.side ? 1.06 : .93) : HEFT[part === 'head' ? kind : 'body']) * (foe && this.practice ? .5 : 1), .05, 1);
+    let strength = clamp(b.power * (foe ? (counter ? 1.12 : 1) * (w.side ? 1.06 : .93) : (1 + .34 * (worth - 1)) * HEFT[part === 'head' ? kind : 'body']) * (foe && this.practice ? .5 : 1), .05, 1);
     if (c.heavyT < .9) strength = Math.min(strength, RULES.heavy); const heavy = strength > RULES.heavy; if (heavy) c.heavyT = 0;
+    if (b.foot < 1 && !tag) tag = 'weak';
     w.land(); this.hurt(o, damage, c);
     this.spend(o.who, RULES.drain[part] * (.5 + strength) * (foe && this.practice ? .3 : 1));
     const st = s.stats[c.who]; st.landed++; if (heavy) st.heavy++;
-    if (foe) { s.combo = 0; this.brain.onLanded(w.side); } else { s.combo++; this.comboT = 1.7; st.bestCombo = Math.max(st.bestCombo, s.combo); this.brain.onHit(part, strength, heavy, counter, s.foe.health); }
-    if (counter && !foe) o.open = Math.max(o.open, .25);
+    if (foe) {
+      const out = this.engaged(o, 0) || this.engaged(o, 1), [l, r] = s.player.hands;
+      this.second.add('hit'); if (out) this.second.add('caught'); else if (!l && !r) this.second.add('bare');
+      s.combo = 0; this.brain.onLanded(w.side);
+    } else {
+      this.second.add('landed'); if (low) this.second.add('body'); if (b.foot < 1) this.second.add('weak'); if (fit && gap.why === 'dodge') this.second.add('taken');
+      s.combo++; this.comboT = 1.7; st.bestCombo = Math.max(st.bestCombo, s.combo); this.brain.onHit(part, strength, heavy, counter, low);
+      if (counter) o.open = Math.max(o.open, .25);
+      if (fit && gap.why !== 'hurt') { gap.shut(); this.brain.blindT = 0; }                    // taken. The next one has to be earned again
+      this.setUp(w, kind, low, b);
+    }
     const point = p3.clone().sub(centre).setLength(radius).add(centre), dir = dirW.clone();
     o.kick.addScaledVector(b3.copy(dir).setY(0), (o === this.me ? .5 : .85) * strength);
-    this.emit('hit', { who: c.who, target: part, part, punch, path: b.shape, hand: HANDS[w.side], strength, speed: w.top, point, dir, heavy, counter, damage });
+    this.emit('hit', { who: c.who, target: part, part, punch, path: b.shape, hand, strength, speed: w.top, point, dir, heavy, counter, tag, damage });
     const left = s[o.who].health;
-    if (left <= 0 || (heavy && left < 9 && !this.practice)) this.fell(o, c);
+    if (left <= 0 || (heavy && !this.practice && left < (!foe && o.hurtT > 0 ? D.finish : 9))) this.fell(o, c); else this.shake(o, c, foe ? damage : raw);
+  }
+
+  /** What a punch of the player's opens for the next one: a jab hides the other hand, a dig to the body brings the gloves down. */
+  setUp(w, kind, low, b) {
+    if (this.me.rush > RULES.rush.from || b.fresh < .5 || (this.camera && this.brain.loading)) return;
+    const other = w.side ? 'L' : 'R', next = 1 - w.side === this.leadHand(this.me) ? 'hook' : 'cross';
+    if (low && kind !== 'uppercut') this.chance.open('body', OPENING.body.secs, other, next);
+    else if (kind === 'jab') { this.chance.open('jab', OPENING.jab.secs, other, next); this.brain.onJab(other, OPENING.jab.secs); }
   }
 
   blocked(c, o, w, at) {
     const b = this.blow(c, w), foe = c === this.it, s = this.state;
     w.land();
-    const kind = this.kindOf(c, w, b.shape);
-    let chip = RULES.damage[kind] * b.form * b.fresh * RULES.chip * (foe ? this.tune.power * (this.practice ? .2 : 1) : 1 / this.tune.health);
+    const kind = this.kindOf(c, w, b.shape), wall = foe && this.camera && s.player.wall, thrown = foe ? this.brain.punchOf(w.side) : '', worn = wall && s.player.worn, W = RULES.wall;
+    const chip = RULES.damage[kind] * b.form * b.fresh * (wall ? (worn ? W.worn : W.chip[thrown]) : RULES.chip) * (foe ? this.tune.power * (worn ? this.cam.power : 1) * (this.practice ? .2 : 1) : 1 / (this.tune.health * this.cam.health));
     this.hurt(o, Math.min(chip, Math.max(0, s[o.who].health - 1)), c);         // nobody is knocked out through a guard
-    this.spend(o.who, (1.2 + 2.6 * b.power) * (o === this.it ? .55 : 1)); if (!foe) this.spend(c.who, 1.2);       // hitting a wall is work
+    this.spend(o.who, wall ? W.cost[thrown] * (.6 + .6 * b.power) : (1.2 + 2.6 * b.power) * (o === this.it ? .55 : 1)); if (!foe) this.spend(c.who, 1.2);       // hitting a wall is work
     s.stats[o.who].blocked++;
-    if (foe) this.brain.onBlocked(w.side); else this.brain.onAnswer(.45);
+    if (foe) {
+      this.brain.onBlocked(w.side); this.second.add('blocked');
+      // A big punch that dies on the gloves has a long way home: the side it came from is open for whoever answers at once.
+      // Only after the last one of a combination. A sign that says "now" with another punch on its way would be a trap.
+      if (this.camera && thrown !== 'jab' && !worn && this.brain.finished) { const near = w.side ? 0 : 1; this.chance.open('block', OPENING.block.secs, HANDS[near], near === this.leadHand(this.me) ? 'hook' : 'cross'); }
+      if (wall && !this.strained && s.player.steam < W.strain) { this.strained = true; this.second.add('strain'); this.emit('strain', { who: 'player' }); }
+    } else { this.brain.onAnswer(.45); if (kind === 'jab') this.setUp(w, kind, false, b); }
     const point = p3.clone().lerp(at, .5), dir = toWorld(new V3(), w.vel, ZERO, c.robot.group.rotation.y).normalize();
-    this.emit('block', { who: c.who, target: 'arms', punch: kind, hand: HANDS[w.side], strength: b.power, point, dir });
+    this.emit('block', { who: c.who, target: 'arms', punch: kind, hand: HANDS[w.side], strength: b.power, worn, point, dir });
   }
 
   dodged(c, o, w) {
-    w.spent = true; this.state.stats[o.who].dodged++;
-    c.open = RULES.openFor * (c === this.it ? this.tune.whiff + .2 : .7);
-    if (c === this.it) this.brain.onWhiff(w.side); else this.brain.onAnswer(1);
-    this.emit('dodge', { who: c.who, by: o.who, hand: HANDS[w.side] });
+    const s = this.state, foeSwung = c === this.it, how = foeSwung ? w.how || s.player.evading : '';
+    w.spent = true; s.stats[o.who].dodged++;
+    c.open = RULES.openFor * (foeSwung ? this.tune.whiff + .2 + (this.camera ? RULES.warn.open : 0) : .7);
+    if (foeSwung) { this.second.add('chance'); this.brain.onWhiff(w.side); this.chance.missed(HANDS[w.side], how, c.open, this.leadHand(this.me)); } else this.brain.onAnswer(1);
+    this.emit('dodge', { who: c.who, by: o.who, hand: HANDS[w.side], how });
   }
 
   /** The player's punches are named by the path of the fist, the opponent's by what it meant to throw. */
@@ -531,22 +619,42 @@ export class Fight {
     h.health = Math.max(this.practice ? 25 : 0, h.health - damage);
     c.roundDamage += damage; s.stats[c.who].damage += damage;
   }
+  /** Clean blows add up faster than they wear off: the knees go. Whoever is hurt has to live through the next few seconds. */
+  shake(o, c, weight) {
+    const D = RULES.daze, foe = o === this.it; if (o.hurtT > 0 || o.dazeWait > 0 || (this.practice && !foe)) return;
+    o.daze += weight;
+    if (o.daze > (foe ? D.foe[0] + D.foe[1] * this.tune.poise : D.player) * (.65 + .35 * this.state[o.who].health / 100)) this.buckle(o, c, foe ? (this.camera ? D.time.camera : D.time.foe) : D.time.player);
+  }
+  buckle(o, c, seconds) {
+    o.daze = 0; o.hurtT = o.hurtFor = seconds; this.state[o.who].hurt = 1;
+    if (o === this.it) { this.brain.rock(seconds); const rear = this.leadHand(this.me) ? 'L' : 'R'; this.chance.open('hurt', seconds, rear, 'cross'); }
+    this.emit('hurt', { who: c.who, hurt: o.who, ms: Math.round(seconds * 1000) });
+  }
 
   /* ---------- condition, count and clock ---------- */
 
   condition(dt) {
-    const s = this.state;
+    const s = this.state, p = s.player, D = RULES.daze, gap = this.chance, brain = this.brain;
+    gap.tick(dt); if (gap.why === 'hurt' && this.it.hurtT <= 0) gap.shut();
+    if (s.phase === 'fighting' && brain.covering && !gap.on) gap.open('high', .3, 'R', 'body', 'body');
+    if (s.phase === 'fighting' && this.it.winded) gap.open('tired', .3, this.leadHand(this.me) ? 'L' : 'R', 'cross');
+    s.foe.gap = gap.on && s.phase === 'fighting' ? gap : null; s.foe.legs = brain.legs; s.foe.look = this.it.hurtT > 0 ? 'hurt' : brain.mood === 'tired' || this.it.winded ? 'tired' : this.it.open > 0 ? 'open' : brain.shelled || brain.covering ? 'covering' : brain.legs < .5 ? 'slowed' : '';
+    if (p.steam > 55) this.strained = false;
+    if (brain.heavyLegs) { brain.heavyLegs = false; this.emit('slowed', { who: 'foe' }); }
     for (const c of this.corners) {
       const h = s[c.who], foe = c === this.it;
+      c.daze *= Math.exp(-dt / D.fade); c.dazeWait = Math.max(0, c.dazeWait - dt);
+      if (c.hurtT > 0 && s.phase === 'fighting' && (c.hurtT -= dt * (!foe && (p.wall || p.evading) ? D.clear : 1)) <= 0) { c.hurtT = 0; c.dazeWait = D.rest; this.emit('steady', { who: c.who }); }
+      h.hurt = c.hurtT > 0 ? clamp(c.hurtT / c.hurtFor, 0, 1) : 0;
       c.open = Math.max(0, c.open - dt); h.open = c.open > 0;
       if (s.phase === 'down') continue;
       // Out of steam: nothing is switched off, but nothing works well either until it has breathed.
-      if (!c.winded && h.steam < 3 && !this.practice) { c.winded = true; if (s.phase === 'fighting') this.emit('winded', { who: c.who }); } else if (c.winded && h.steam > 30) c.winded = false;
+      if (!c.winded && (foe ? brain.mood === 'tired' : h.steam < 3) && !this.practice) { c.winded = true; if (!foe) this.second.add('winded'); if (s.phase === 'fighting') this.emit('winded', { who: c.who }); } else if (c.winded && (foe ? brain.mood !== 'tired' : h.steam > 30)) c.winded = false;
       if (c.winded || (foe && this.brain.rocked)) c.open = Math.max(c.open, .05);
       h.winded = c.winded;
       if (!c.robot.down) c.robot.setPower(clamp(.35 + .65 * h.steam / RULES.low, .35, 1));
-      const rest = smooth((c.sinceSwing - .35) / .7) * (1 - .35 * h.guard);
-      h.steam = clamp(h.steam + dt * (foe ? this.tune.steamRegen * 100 * lerp(.5, 1.25, rest) : lerp(RULES.steamBusy, RULES.steamRest, rest)), 0, 100);
+      const rest = smooth((c.sinceSwing - .35) / .7) * (1 - (foe ? .35 : lerp(.35, .7, this.view.hiding)) * h.guard);      // arms held up for long get no rest
+      h.steam = clamp(h.steam + dt * (foe ? this.tune.steamRegen * 100 * (c.winded ? 2.6 : lerp(.5, 1.25, rest)) : lerp(RULES.steamBusy, RULES.steamRest, rest)), 0, 100);
       if (this.practice) h.health = Math.min(100, h.health + dt * (foe ? 9 : 5));
     }
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) s.combo = 0;
@@ -563,8 +671,8 @@ export class Fight {
       this.foeUpAt = !this.out && this.rng() < chance ? lerp(t.riseAt[0], t.riseAt[1], this.rng()) + .5 * (o.knockdowns - 1) : 99;
       if (this.foeUpAt > 9.4 && this.foeUpAt < 99) this.foeUpAt = 9.4;
     }
-    for (const x of this.corners) x.swings.forEach((w) => { w.live = false; });
-    this.emit('down', { who: c.who, fallen: o.who, last: this.out });
+    for (const x of this.corners) { x.swings.forEach((w) => { w.live = false; }); x.hurtT = x.daze = 0; }
+    this.chance.shut(); this.emit('down', { who: c.who, fallen: o.who, last: this.out });
   }
 
   referee(dt, pose, real) {
@@ -591,6 +699,8 @@ export class Fight {
       s[o.who].health = o === this.it ? 100 * (t.riseHealth[n] ?? .2) : [45, 32][n] ?? 22;
       s[o.who].steam = Math.max(s[o.who].steam, 60);
       s.phase = 'fighting'; this.grace = 1.1; this.brain.reset(); this.brain.wait = 1.4; s.count = 0;
+      // On their feet, but not steady yet.
+      if (o === this.it) this.brain.rock(this.grace + RULES.daze.up); o.hurtT = o.hurtFor = this.grace + RULES.daze.up; s[o.who].hurt = 1;
       this.emit('up', { who: o.who });
       return;
     }
@@ -620,19 +730,20 @@ export class Fight {
     // Ten to the better round, nine to the other, one off for every knockdown.
     const ahead = me.roundDamage - it.roundDamage;
     s.score.player += Math.max(6, (ahead >= 0 ? 10 : 9) - me.roundKnockdowns); s.score.foe += Math.max(6, (ahead <= 0 ? 10 : 9) - it.roundKnockdowns);
-    s.combo = 0; this.emit('bell', { start: false });
+    s.combo = 0; s.advice = this.second.advice(); this.emit('bell', { start: false });
     if (s.round < this.rounds) { s.phase = 'rest'; s.clock = this.restSeconds; return; }
     const d = s.score.player - s.score.foe || s.stats.player.damage - s.stats.foe.damage;
     this.finish(d >= 0 ? 'player' : 'foe', 'points');
   }
   finish(winner, how) {
     const s = this.state;
-    s.phase = 'over'; s.winner = winner; s.how = how;
+    s.phase = 'over'; s.winner = winner; s.how = how; s.foe.gap = null; if (how === 'knockout') s.advice = this.second.advice();
     this.emit('over', { winner, how });
   }
 }
 
 const ZERO = new V3();
+const TAG = { hurt: 'finish', block: 'answer', body: 'opened', jab: 'setup', high: 'under', tired: 'finish' };      // how a punch that used an opening is told to the page
 
 /** Distance from p to segment ab, closest point written to out. */
 function distToSegment(p, a, b, out) {

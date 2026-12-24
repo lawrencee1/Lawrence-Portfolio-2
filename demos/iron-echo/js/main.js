@@ -58,13 +58,16 @@ let modules;
 try {
   modules = await Promise.all([
     import('../vendor/three/three.bundle.min.js'), import('./pose.js'), import('./track/solver.js'), import('./track/tracker.js'), import('./track/overlay.js'), import('./track/virtual.js'),
-    import('./robots/rig.js'), import('./robots/designs.js'), import('./stage/stage.js'), import('./stage/arena.js'), import('./stage/fx.js'), import('./stage/camera.js'), import('./fight/combat.js'), import('./fight/roster.js')]);
-} catch (e) { failed('Some files did not load. Check your connection, then load the page again.', e); }
-const [THREE, { makePose }, { PoseSolver }, { Tracker }, { drawOverlay }, { VirtualSource, ScriptedSource, ATTRACT_SCRIPT }, { Robot }, { DESIGNS }, { Stage }, { Arena }, { Fx }, { CameraRig }, { Fight }, { ROSTER }] = modules;
+    import('./robots/rig.js'), import('./robots/designs.js'), import('./stage/stage.js'), import('./stage/arena.js'), import('./stage/fx.js'), import('./stage/camera.js'), import('./fight/combat.js'), import('./fight/roster.js'), import('./track/moves.js'), import('./fight/defence.js')]);
+} catch (e) {
+  if (!(e instanceof SyntaxError) && window.tryAgain?.()) await new Promise(() => {});      // the page is about to load again
+  failed('Some files did not load. Check your connection, then load the page again.', e);
+}
+const [THREE, { makePose }, { PoseSolver }, { Tracker }, { drawOverlay }, { VirtualSource, ScriptedSource, ATTRACT_SCRIPT }, { Robot }, { DESIGNS }, { Stage }, { Arena }, { Fx }, { CameraRig }, { Fight }, { ROSTER }, { Moves }, { Defence }] = modules;
 function failed(message, e) { ui.show('error', { title: 'The game could not start', message, fatal: true }); throw e; }
 
 const video = $('cam');
-const solver = new PoseSolver();
+const solver = new PoseSolver(), moves = new Moves();
 await breathe();
 let stage, arena;
 try { stage = new Stage($('view')); await breathe(); arena = new Arena(stage); } catch (e) { failed('This browser could not open 3D graphics. Close other tabs, or try a current version of Chrome, Edge, Firefox or Safari.', e); }
@@ -100,6 +103,7 @@ for (const [k, v] of Object.entries(ui.settings)) applySetting(k, v);
 
 function applySetting(key, value) {
   if (key === 'quality') stage.setQuality(value);
+  else if (key === 'view') { if (game.screen === 'fight') rig.view = value; }
   else if (key === 'smoothing') solver.options.smoothing = +value;
   else if (key === 'assist') { if (game.fight) game.fight.assist = +value; }
   else if (key === 'model') { if (game.usingCamera) tracker.setModel(value); }
@@ -136,7 +140,8 @@ const ndc = new THREE.Vector3();
 function panOf(p) { return THREE.MathUtils.clamp(ndc.copy(p).project(stage.camera).x * 0.7, -1, 1) || 0; }
 
 /* ---------- screens ---------- */
-function show(name, data) { game.screen = name; game.data = data; game.still = 0; ui.show(name, data); }
+/** The fight is seen the way the player chose; every other screen films the robots from outside. */
+function show(name, data) { game.screen = name; game.data = data; game.still = 0; rig.view = name === 'fight' ? ui.settings.view : 'behind'; ui.show(name, data); }
 /** Runs fn after some seconds of play. Stops with the game, so nothing starts behind a pause or a camera error. */
 function later(seconds, fn) { game.wait = { t: seconds, fn }; }
 /** The player's robot alone on the deck, `x` to the side to leave room for a menu. */
@@ -152,7 +157,7 @@ async function startCamera() {
   show('loading', { message: 'Waking up the tracker' });
   const ok = await openTracker();
   if (!ok || ticket !== game.camTicket) return;
-  dropVirtual(); game.usingCamera = true; game.source = solver;
+  dropVirtual(); game.usingCamera = true; game.source = solver; moves.clear(); game.fight?.useCamera(true);
   ui.cameras(await tracker.listCameras());
   if (ticket !== game.camTicket) return;
   game.saved = false;
@@ -162,7 +167,7 @@ async function startCamera() {
 function startKeyboard() {
   game.camTicket++; tracker.stop();
   game.usingCamera = game.calibrating = false; lastFrame = null; ui.handsFree(null);
-  dropVirtual(); virtual = new VirtualSource(document.body); game.source = virtual;
+  dropVirtual(); virtual = new VirtualSource(document.body); game.source = virtual; game.fight?.useCamera(false);
   if (game.live) resume(); else openLadder();
 }
 function dropVirtual() { virtual?.dispose(); virtual = null; }
@@ -180,7 +185,7 @@ function skipStep() {
   if (game.calibrating) finishCalibration(); else openMove();
 }
 function finishCalibration() {
-  game.calibrating = false; ui.countdown(0);
+  game.calibrating = false; ui.countdown(0); moves.clear();
   if (solver.calibration.step === 'done') { game.saved = true; try { localStorage.setItem(CAL_KEY, JSON.stringify(solver.exportCalibration())); } catch { /* private window */ } }
   audio.play('calibrated');
   const go = game.afterCalibration || openMove; game.afterCalibration = null; go();
@@ -188,13 +193,15 @@ function finishCalibration() {
 /** "It moves with you": a moment alone with the robot before anyone hits back. */
 function openMove() {
   if (!game.usingCamera) return openLadder();
-  alone('mirror', 0.12); game.tries = 0; game.moveTime = 0; show('move');
+  alone('mirror', 0.12); guarding.clear(); game.tries = 0; game.moveTime = 0; show('move');
 }
 function openLadder() { alone('mirror', 0.35); show('ladder', { roster: ROSTER, usingCamera: game.usingCamera }); }
 
+/** Wherever the player stands now is their usual place. Without this, coming back a step to the side would count as one long dodge. */
+function settle() { game.fight?.guarding.clear(); guarding.clear(); moves.clear(); }
 function startMode(mode, foeId) {
   audio.muffle(0); fx.clear(); rig.framing.x = 0; rig.focus = null; clearTimeout(game.endTimer);
-  game.mode = mode; game.paused = game.away = false; game.live = true; game.wait = null; game.fight = null; game.hold = game.lost = 0;
+  game.mode = mode; game.paused = game.away = false; game.live = true; game.wait = null; game.fight = null; game.hold = game.lost = 0; settle();
   if (mode === 'mirror') {
     drop('foe'); spawn('player', 'halyard', 0.01);
     rig.mode = 'mirror'; show('fight', { mode }); music('rest'); return;
@@ -205,7 +212,7 @@ function startMode(mode, foeId) {
   audio.play('horn'); music(trackFor('fight'));
   const build = () => {
     spawn('player', 'halyard', 0.8); spawn('foe', game.foeId, -0.8);
-    const fight = game.fight = new Fight({ player: game.player, foe: game.foe, foeId: game.foeId, assist: +(ui.settings.assist ?? 1), practice: mode === 'practice' });
+    const fight = game.fight = new Fight({ player: game.player, foe: game.foe, foeId: game.foeId, assist: +(ui.settings.assist ?? 1), practice: mode === 'practice', camera: game.usingCamera });
     rig.mode = 'fight';
     later(3.2, () => { show('fight', { mode, foe }); if (fight.state.phase === 'intro') fight.startRound(); });
   };
@@ -213,7 +220,7 @@ function startMode(mode, foeId) {
   if (manual || game.foe?.design.id === game.foeId) build(); else later(0.06, build);
 }
 function next() {
-  if (game.screen === 'rest') { show('fight', { mode: game.mode }); game.fight.startRound(); music(trackFor('fight')); return; }
+  if (game.screen === 'rest') { show('fight', { mode: game.mode }); settle(); game.fight.startRound(); music(trackFor('fight')); return; }
   const i = ROSTER.findIndex((r) => r.id === game.foeId);
   if (game.fight?.state.winner === 'player' && ROSTER[i + 1]) startMode('league', ROSTER[i + 1].id); else openLadder();
 }
@@ -224,19 +231,21 @@ function pause(away = false) {
 }
 function resume() {
   if (!game.live) return;
-  game.paused = game.away = false; game.lost = 0; audio.muffle(0);
+  game.paused = game.away = false; game.lost = 0; audio.muffle(0); settle();
   if (game.fight?.state.phase === 'rest') return show('rest', { state: game.fight.state });   // between rounds: the break goes on
-  game.screen = 'fight'; game.data = { mode: game.mode, resumed: true };
+  game.screen = 'fight'; game.data = { mode: game.mode, resumed: true }; rig.view = ui.settings.view;
   ui.show('fight', game.data);
   if (game.fight?.state.phase === 'fighting') { game.hold = game.usingCamera ? 1.4 : 0.5; if (game.usingCamera) ui.callout('Fists up', 'big'); }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(game.usingCamera); });
 
 /* ---------- fight events ---------- */
+const DODGED = { down: 'Ducked it', back: 'Out of reach' };
 const LABEL = { jab: 'Jab', cross: 'Cross', hook: 'Hook', uppercut: 'Uppercut', body: 'Body shot' };
 const PAINT = { halyard: 0x2f7d6b, bollard: 0xe0a81c, tern: 0xe8e4d8, dredge: 0x9c3a22 };
 const lastBlow = new THREE.Vector3(0, 0, -1);
 
+const foeName = () => ROSTER.find((r) => r.id === game.foeId).name;
 function onEvent(e) {
   const pan = e.point ? panOf(e.point) : 0, mine = e.who === 'player';
   switch (e.type) {
@@ -253,25 +262,34 @@ function onEvent(e) {
         audio.play('cheer', { strength: 0.4 + e.strength * 0.4 });
       }
       stage.hitFx?.((mine ? 0.25 : 0.7) * e.strength);
-      if (mine) ui.callout(LABEL[e.punch] || 'Hit', e.heavy ? 'heavy' : 'hit');
+      if (mine) ui.callout(e.tag === 'perfect' ? `Perfect ${(LABEL[e.punch] || 'hit').toLowerCase()}` : LABEL[e.punch] || 'Hit', e.heavy || e.tag === 'perfect' ? 'heavy' : 'hit');
       game.excitement = Math.min(1, game.excitement + 0.08 + e.strength * 0.2);
       break;
     }
     case 'block':
       (mine ? game.foe : game.player).react('arms', e.dir, e.strength * 0.7);
       fx.sparks(e.point, e.dir, e.strength * 0.4); audio.play('block', { strength: e.strength, pan });
-      rig.impact(e); if (!mine) ui.callout('Blocked', 'block');
+      rig.impact(e); if (!mine) { ui.callout('Blocked', 'block'); ui.guarded(); }
       break;
-    case 'dodge': if (e.who === 'foe') { ui.callout('Slipped it', 'dodge'); game.excitement = Math.min(1, game.excitement + 0.1); } break;
+    case 'dodge': if (e.who === 'foe') { ui.callout(DODGED[e.how] || 'Slipped it', 'dodge'); audio.play('whoosh', { strength: 0.5 }); game.excitement = Math.min(1, game.excitement + 0.1); } break;
     case 'down': {
       const r = mine ? game.foe : game.player;   // `who` threw the last punch
       r.fall(lastBlow); if (!mine) audio.muffle(0.6); rig.focus = r; rig.mode = 'down'; rig.impact(e);
       stage.slowmo(0.25, reduced ? 0.1 : 0.5); arena.flash(0.8); audio.play('cheer', { strength: 1 }); audio.play('thunder', { strength: 0.6 });
       game.excitement = 1; break;
     }
-    case 'winded': ui.callout(mine ? 'Out of steam. Breathe' : `${ROSTER.find((r) => r.id === game.foeId).name} is out of steam`, 'warn'); break;
+    case 'cancel': ui.telegraphOff(e.hand); break;
+    case 'hurt':
+      if (e.hurt === 'foe') { ui.callout(`${foeName()} is hurt`, 'big'); audio.play('cheer', { strength: 0.8 }); game.excitement = 1; }
+      else { ui.callout('Hurt. Cover up', 'warn'); audio.muffle(0.35); }
+      break;
+    case 'steady': if (mine === false) audio.muffle(0); break;
+    case 'strain': ui.callout('Arms tired. Slip or duck', 'warn'); break;
+    case 'read': ui.callout(`${foeName()} reads your ${(LABEL[e.punch] || 'punch').toLowerCase()}`, 'warn'); break;
+    case 'slowed': ui.callout(`${foeName()} slows down`, 'warn'); break;
+    case 'winded': ui.callout(mine ? 'Out of steam. Breathe' : `${foeName()} is out of steam`, 'warn'); break;
     case 'count': audio.play('count', { strength: 0.4 + e.n * 0.06, n: e.n }); break;
-    case 'up': rig.mode = 'fight'; audio.muffle(0); ui.callout(e.who === 'player' ? 'You are up' : `${ROSTER.find((r) => r.id === game.foeId).name} is up`, 'big'); audio.play('cheer', { strength: 0.8 }); break;
+    case 'up': rig.mode = 'fight'; audio.muffle(0); ui.callout(e.who === 'player' ? 'You are up' : `${foeName()} is up`, 'big'); audio.play('cheer', { strength: 0.8 }); break;
     case 'bell': audio.play('bell', { strength: e.start ? 1 : 0.4 }); if (!e.start && game.fight.state.phase === 'rest') { show('rest', { state: game.fight.state }); music('rest'); } break;
     case 'ready': if (game.screen === 'rest') next(); break;
     case 'phase': ui.callout('She is not done', 'warn'); audio.play('horn'); arena.flash(0.8); game.excitement = 1; break;
@@ -282,7 +300,7 @@ function onEvent(e) {
       const fight = game.fight, id = game.foeId;
       later(3.6, () => {
         game.live = false;
-        show('result', { winner: e.winner, how: e.how, foe: ROSTER.find((r) => r.id === id), stats: fight.state.stats, last: id === ROSTER.at(-1).id });
+        show('result', { winner: e.winner, how: e.how, foe: ROSTER.find((r) => r.id === id), stats: fight.state.stats, advice: e.winner === 'player' ? '' : fight.state.advice?.text, last: id === ROSTER.at(-1).id });
         music('title');
       });
       break;
@@ -318,9 +336,21 @@ function advice(s, real) {
   return slowFor > 3 ? 'More light, please. Your camera slows down in the dark' : null;
 }
 
-const STEP_LIMIT = 20, START_IN = 5, BACK_IN = 3, MOVE_LIMIT = 18;   // seconds
+const STEP_LIMIT = 20, START_IN = 5, BACK_IN = 3, MOVE_LIMIT = 30;   // seconds
 const out = (a, axis) => a.u[axis] * 0.52 + a.f[axis] * 0.48;       // how far the wrist is from the shoulder along an axis, -1..1
-const TRIED = [(p) => out(p.armL, 'y') > 0.05 && out(p.armL, 'y') - out(p.armR, 'y') > 0.35, (p) => Math.min(out(p.armL, 'z'), out(p.armR, 'z')) < -0.8, (p) => p.root.y < -0.12];
+/** The five moves of the warm-up, each ticked when the game has seen it the way a fight would. */
+const fist = (a) => a.u.y * 0.47 + a.f.y * 0.53, low = [0, 0];
+const TRIED = [
+  () => guarding.wall && !guarding.evading,
+  () => /left|right/.test(guarding.evading),
+  () => guarding.evading === 'down',
+  (p) => Math.min(out(p.armL, 'z'), out(p.armR, 'z')) < -0.8,
+  // One fist climbs from its lowest point of the last moment to the chin while the other stays: both together is a guard going up.
+  (p, dt) => {
+    const up = [p.armL, p.armR].map((a, i) => { const y = fist(a); low[i] = Math.min(y, low[i] + dt * 0.9); return y - low[i]; });
+    return [p.armL, p.armR].some((a, i) => up[i] > 0.42 && up[1 - i] < 0.18 && a.f.y > 0.5 && out(a, 'z') < -0.25);
+  },
+];
 
 /** Screens that move on by themselves, and a fight that waits for a player who walked off. */
 function attend(real) {
@@ -340,7 +370,7 @@ function attend(real) {
     if (game.still > START_IN + 1) calibrate(openMove);
   } else if (on === 'move') {
     game.moveTime += s.tracking ? real : real * 0.3;
-    if (s.tracking && game.moveTime > 0.8) for (let i = 0; i < 3; i++) if (!(game.tries & 1 << i) && TRIED[i](pose)) { game.tries |= 1 << i; ui.tried(i); audio.play('confirm', { strength: 0.6 }); if (game.tries === 7) later(1.8, openLadder); }
+    if (s.tracking && game.moveTime > 0.8) for (let i = 0; i < TRIED.length; i++) if (TRIED[i](pose, real) && !(game.tries & 1 << i)) { game.tries |= 1 << i; ui.tried(i); audio.play('confirm', { strength: 0.6 }); if (game.tries === 2 ** TRIED.length - 1) later(1.8, openLadder); }
     if (game.moveTime > MOVE_LIMIT && !raised) openLadder();
   } else if (on === 'pause' && game.away) {
     if (!s.tracking) game.back = 0; else if (!raised) game.back += real;
@@ -363,6 +393,7 @@ function mirrored(p) {
   return o;
 }
 
+const guarding = new Defence();
 const camView = { player: null, foe: null }, mood = { excitement: 0, danger: 0 };
 const trackView = { state: '', quality: 0, fps: 0, latencyMs: 0, hint: null, legsVisible: false };
 let then = performance.now(), uiTick = 0;
@@ -383,7 +414,8 @@ function tick(now, real, draw) {
   // A punch is over in a tenth of a second. On a slow screen the fight takes two or three steps per picture, or it would miss half of them.
   const source = game.source && game.screen !== 'title' ? game.source : attract, parts = game.fight ? Math.min(3, Math.max(1, Math.round(real * 60))) : 1;
   const at = (i) => now - real * 1000 * (1 - i / parts);
-  source.sample(at(1), pose);
+  const look = (t) => { source.sample(t, pose); if (source === solver) moves.apply(pose); };
+  look(at(1));
   if (game.usingCamera) attend(real);
 
   const fight = game.fight, open = !game.paused && ui.screen === game.screen;   // false while a pause, an error or the camera setup covers the game
@@ -392,16 +424,20 @@ function tick(now, real, draw) {
     if (game.hold > 0) { game.hold -= real; game.player.applyPose(pose, dt); }
     else {
       for (let i = 1; i <= parts && game.fight === fight && !(game.hold > 0); i++) {
-        if (i > 1) source.sample(at(i), pose);
+        if (i > 1) look(at(i));
         for (const e of fight.update(dt / parts, at(i), pose)) onEvent(e);
       }
       const s = fight.state;
-      if (game.screen === 'fight') ui.hud(s);
+      if (game.screen === 'fight') { ui.hud(s); if (s.phase === 'fighting' && game.usingCamera) ui.defence(s.player); }
       game.player.setDamage(1 - s.player.health / 100); game.foe.setDamage(1 - s.foe.health / 100);
       if (s.phase === 'down') (s.downWho === 'foe' ? game.foe : game.player).rise(s.riseProgress);
       mood.danger = s.phase === 'fighting' ? Math.max(0, 1 - s.player.health / 45) : 0;
     }
-  } else if (!fight && game.player) { game.player.applyPose(rig.mode === 'mirror' ? mirrored(pose) : pose, dt); mood.danger = 0; }
+  } else if (!fight && game.player) {
+    game.player.applyPose(rig.mode === 'mirror' ? mirrored(pose) : pose, dt); mood.danger = 0;
+    // Mirror shows the same signs, so that blocking and dodging can be learned in peace.
+    if (game.usingCamera && open && (game.screen === 'fight' || game.screen === 'move')) { guarding.update(dt, game.player, flipped); if (game.screen === 'fight') ui.defence(guarding, true); }
+  }
 
   game.excitement += (0.25 - game.excitement) * (1 - Math.exp(-real * 0.35));
   mood.excitement = game.excitement;
@@ -411,7 +447,7 @@ function tick(now, real, draw) {
     fx.trail(game.player, dt); audio.motor(Math.min(1, Math.max(v.fistL.v.length(), v.fistR.v.length()) / 7));
   }
   if (game.foe) fx.trail(game.foe, dt);
-  rig.update(real, camView); fx.update(dt); arena.update(dt, now / 1000, mood); audio.update(real, mood);
+  rig.update(real, camView); fx.close = rig.inside; fx.update(dt); arena.update(dt, now / 1000, mood); audio.update(real, mood);
   if (draw) stage.render(real);
 
   if ((uiTick += real) > 0.05) {
@@ -431,6 +467,7 @@ alone('title', 0.4);
 await breathe();
 await stage.warm();
 document.body.classList.add('ready'); ui.sceneReady();
+try { sessionStorage.removeItem('iron-echo-tries'); } catch { /* no storage: nothing was counted */ }
 ready = true; requestAnimationFrame(frame);
 wanted?.();
 if (!navigator.connection?.saveData) tracker.preload(ui.settings.model);   // the tracker's 23 MB, while the player reads the title

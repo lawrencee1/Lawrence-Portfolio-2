@@ -36,10 +36,9 @@ export class Track {
     this.o = make(); this.w = make();        // screen offset still to be blended away, and its velocity
     this.y = make(); this.y.set(home);       // what at() last wrote
     this.p = make(); this.y0 = make(); this.e = make();
-    this.radius = null; this.r1 = new Float64Array(1);   // for a direction: the track of its distance
+    this.plan = null; this.led = 0;          // where it will have gone 40 and 80 ms on, as offsets, and how far that is believed
     this.t = -1;                             // seconds of the last measurement, -1 = never seen
     this.t0 = 0;                             // when the offset was taken
-    this.floor = -Infinity; this.ceil = Infinity;   // a prediction may not cross these (n = 1 only)
     this.openness = 0; this.dt = 0.033; this.tau = blend;
   }
 
@@ -79,7 +78,13 @@ export class Track {
 
   /** Value h seconds after the last measurement. */
   predict(h, dst, gated = true) {
-    const { n, x, v, a } = this;
+    const { n, x, v, a, led } = this;
+    if (led > 0) {       // through the three known places, and no further than the last
+      const q = Math.min(h / 0.04, 2), p = this.plan, one = q > 0 ? q * (2 - q) : 2 * q, two = q > 0 ? q * (q - 1) / 2 : -q / 2;
+      if (led < 1) this.led = 0, this.predict(h, dst, gated), this.led = led;
+      for (let i = 0; i < n; i++) { const y = x[i] + p[i] * one + p[n + i] * two; dst[i] = led < 1 ? dst[i] + (y - dst[i]) * led : y; }
+      return dst;
+    }
     let s = 0, along = 0;
     for (let i = 0; i < n; i++) { s += v[i] * v[i]; along += v[i] * a[i]; }
     s = Math.sqrt(s);
@@ -92,11 +97,11 @@ export class Track {
     else { const b = clamp(h, 0, this.surge); d = now * h + Math.min(along, s / this.dt) * b * (h - b / 2); }
     if (gated) d *= smooth(s, this.gate[0], this.gate[1]);
     d = this.reach * Math.tanh(d / this.reach);
-    if (this.radius) {
-      // a point moving in a straight line turns slower as it gets farther away, and faster as it comes back
-      d *= clamp(this.radius.x[0] / this.radius.predict(h, this.r1)[0], 0.4, 1.4);
-    }
-    if (this.stops && d > 0) {
+    if (this.stops && d > 0 && !this.unit) {
+      let to = 0, off = 0;
+      for (let i = 0; i < n; i++) { const h = this.home[i] - x[i]; to += h * v[i]; off += h * h; }
+      to /= s; if (to > 0.7 * Math.sqrt(off)) d = Math.min(d, to + 0.01);
+    } else if (this.stops && d > 0) {
       // a limb on its way home (an arm returning to guard) stops there: do not predict past it
       let near = 0, toward = 0;
       for (let i = 0; i < n; i++) { near += x[i] * this.home[i]; toward += v[i] * this.home[i]; }
@@ -104,11 +109,7 @@ export class Track {
       if (toward > 0.7 * s * side) d = Math.min(d, Math.acos(clamp(near, -1, 1)) + 0.03);
     }
     if (this.unit) { const c = Math.cos(d), k = Math.sin(d) / s; for (let i = 0; i < n; i++) dst[i] = x[i] * c + v[i] * k; }
-    else {
-      const k = d / s;
-      for (let i = 0; i < n; i++) dst[i] = x[i] + v[i] * k;
-      if (n === 1) dst[0] = clamp(dst[0], Math.min(x[0], this.floor), Math.max(x[0], this.ceil));
-    }
+    else { const k = d / s; for (let i = 0; i < n; i++) dst[i] = x[i] + v[i] * k; }
     return dst;
   }
 

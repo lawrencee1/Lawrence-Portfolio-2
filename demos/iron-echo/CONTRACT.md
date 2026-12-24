@@ -23,12 +23,16 @@ Copy: plain, short English, no em-dashes, no hype.
 |---|---|
 | `js/pose.js` (done, do not edit) | `makePose, copyPose, blendPose, slerpDir`: the BodyPose shape |
 | `js/track/solver.js`, `js/track/filter.js` | landmarks to BodyPose: calibration, depth, filtering, prediction |
+| `js/track/lift.js`, `js/track/lift-weights.js` | small learned network: how far each elbow and wrist is in front of the shoulder, and how far the chest is turned |
+| `js/track/moves.js` | makes a small lean bigger and turns a pivot of the shoulders into a slip (camera players only) |
 | `js/track/tracker.js`, `js/track/pose-worker.js`, `js/track/overlay.js` | webcam, inference worker, self-view overlay |
 | `js/track/virtual.js` | keyboard and mouse BodyPose source |
 | `js/robots/rig.js` | skeleton, applies a BodyPose, planted feet, hit reactions, volumes, falls |
 | `js/robots/designs.js` | the four robots' meshes and materials |
 | `js/stage/stage.js`, `js/stage/arena.js` | renderer, post effects, adaptive resolution, lights, the barge, sea, rain, crowd |
 | `js/stage/fx.js`, `js/stage/camera.js`, `js/audio.js` | sparks and steam, camera rig, all sound (synthesised) |
+| `js/fight/defence.js` | what the player does to not get hit: which gloves are up, is the head off its usual place |
+| `js/fight/openings.js` | what a mistake leaves open and which punch belongs there; the tip between rounds |
 | `js/fight/combat.js`, `js/fight/ai.js`, `js/fight/roster.js` | hits, damage, rounds, opponent brains |
 | `index.html`, `styles.css`, `js/ui.js` | page, menus, HUD |
 | `js/main.js` | integration (written last by the lead) |
@@ -75,6 +79,10 @@ class Tracker {
   stop(); async listCameras(); get stats()        // {fps, inferMs, latencyMs, delegate, model}
 }
 // overlay.js
+// lift.js, used inside the solver once calibration is done. Its weights were trained on drawn people, so the inputs are only angles and
+// lengths in the player's own arm lengths, never pixels of a picture. It also gives where the fist goes in the next 40 and 80 ms; the solver shows that for an arm on its way out.
+// moves.js
+class Moves { clear(); apply(pose) }              // after every solver.sample(); safe to call several times for the same moment
 drawOverlay(canvas, video, frame, {mirrored:true, quality})   // self-view with skeleton, called each time a frame lands
 // virtual.js
 class VirtualSource { constructor(el); update(dt); sample(now, out); dispose() }  // same sample() signature as the solver
@@ -115,17 +123,29 @@ Pure logic with no DOM and no rendering, testable in Node.
 ```js
 // combat.js
 class Fight {
-  constructor({player:Robot, foe:Robot, foeId, roundSeconds=75, rounds=3, assist=1, practice=false})
+  constructor({player:Robot, foe:Robot, foeId, roundSeconds=75, rounds=3, assist=1, practice=false, camera=false})
   update(dt, now, playerPose)   // runs the brain, moves both groups (spacing, facing), calls applyPose on both robots,
                                 // resolves contacts. Returns an array of events (reused, emptied each call)
   state                         // {phase:'intro'|'fighting'|'down'|'rest'|'over', round, clock, count, riseProgress, combo,
                                 //  player:{health,steam,guard}, foe:{health,steam,guard}, winner:null|'player'|'foe', score, stats}
-  startRound(); 
+  startRound(); useCamera(on)
 }
+// camera: true gives a player in front of a webcam rules their body can follow: longer warnings, opponents that aim at the place the
+// player usually stands, a raised guard that stops every punch (state.player.wall, for steam and a little chip damage), and a dodge that
+// beats a punch (state.player.evading: '' | 'left' | 'right' | 'down' | 'back'). Ducking does not beat an uppercut or a body shot.
+// state.player.hands = [L, R]: which gloves are up. Keyboard fights keep the old rules.
+// defence.js: class Defence { update(dt, robot, pose, busy); hands, wall, evading, evade, guard, clear() }  used by Fight, Mirror and the warm-up
 // events: {type, ...}: 'swing' {who, hand, speed} | 'hit' {who, target, part, punch:'jab'|'cross'|'hook'|'uppercut'|'body', strength, point, dir, heavy}
-//  | 'block' {who, target, strength, point, dir} | 'dodge' {who} | 'telegraph' {who:'foe', punch, hand, ms} | 'down' {who} | 'count' {n} | 'up' {who}
+//  | 'block' {who, target, strength, point, dir} | 'dodge' {who, how: 'left'|'right'|'down'|'back'|undefined} | 'telegraph' {who:'foe', punch, hand, ms} | 'down' {who} | 'count' {n} | 'up' {who}
 //  | 'bell' {start} | 'round' {n} | 'over' {winner, how:'knockout'|'points'}      who = the attacker, 'player'|'foe'
 //  | 'winded' {who}            // ran out of steam: guard is weak until it builds up again
+//  | 'cancel' {hand}         // the opponent dropped the punch it was warning of: take the sign away
+//  | 'hurt' {who, hurt, ms} | 'steady' {who}      // a fighter wobbles, and has recovered. hurt = who it is
+//  | 'strain' {who} | 'read' {hand, punch} | 'slowed' {who}     // tired arms from blocking; the opponent expects your next punch; its legs are gone
+// 'hit' also has tag: 'perfect' | 'counter' | 'caught' | 'early' | 'weak' | ... and 'block' has worn (the guard is up but out of steam)
+// state.foe.gap = null | {side, hand:'L'|'R', target:'head'|'body', punch, why:'dodge'|'hurt'|'block'|'body'|'jab'|'high'|'tired', left:1..0}
+//   sides and hands are the PLAYER's. ui.hud shows it as the amber strike sign.
+// state.foe.look = '' | 'hurt' | 'tired' | 'open' | 'covering' | 'slowed'; state.player.hurt 0..1, state.player.worn; state.advice = {key, text} at rest
 // The player's fists are read on the real clock, not the slowed one, and at 60 Hz or finer: main.js gives the fight two or three
 // steps per picture on a slow screen. The `proven` rules in combat.js (life, hook, sweep, again) apply to the player only: they
 // keep camera flicker and gloves carried round by a turning body from counting as punches.
@@ -140,7 +160,8 @@ class Stage { constructor(canvas); scene; camera; renderer; render(dt); resize()
               slowmo(scale, seconds); get timeScale() }
 class Arena { constructor(stage); update(dt, t, {excitement:0..1}); flash(strength) }     // flash = lightning or flashbulbs
 class Fx { constructor(scene); sparks(point, dir, strength); steam(point, dir, strength); shock(point, strength); oil(point, dir); update(dt); clear() }
-class CameraRig { constructor(camera); mode = 'title'|'mirror'|'fight'|'down'|'victory'; update(dt, {player:Robot, foe:Robot|null}); impact(e); shake(amount); punchIn(amount) }   // impact(e) takes a 'hit', 'block' or 'down' event and does both
+class CameraRig { constructor(camera); mode = 'title'|'mirror'|'fight'|'down'|'victory'; update(dt, {player:Robot, foe:Robot|null}); impact(e); shake(amount); punchIn(amount); view = 'behind'|'first'; inside }   // `view` is read live and only counts in mode 'fight': 'first' looks out of the player's own robot. `inside` is true while it does; main.js passes it on as `fx.close`, which softens flashes near the lens. While inside, the rig calls the player robot's `lookOut(on)`, `shoulderAt(side, out)` and `drawArm(side, open, shift)`: they change what is drawn, never `volumes`.
+// impact(e) takes a 'hit', 'block' or 'down' event and does both
 class AudioEngine { async unlock(); play(name, {strength=1, pan=0}); music(name|null); set volume(v); set muted(b); update(dt, {excitement, danger}) }
 // play names: 'jab','heavy','block','whoosh','servo','step','bell','count','fall','steam','thunder','horn','click','confirm','cheer','calibrated'
 // music names: 'title','fight','final','rest'
@@ -155,12 +176,15 @@ class UI {
   hud(state)                    // Fight.state plus names, every frame; only touches the DOM on change
   tracking({state, quality, fps, latencyMs, hint, legsVisible}); calibration({step, progress, hint})
   callout(text, kind)           // 'hit'|'heavy'|'block'|'dodge'|'warn'|'big'
-  telegraph(hand, ms)           // which side the punch comes from
+  telegraph(hand, ms, punch)    // which side the punch comes from, what it is and what helps against it
+  defence(d, flip)              // the two gloves, 'Guard up' and lit edges, every frame with the camera. d = state.player or a Defence
+  telegraphOff(hand)            // the opponent dropped that punch
+  guarded()                     // the guard has just stopped a punch: the sign jumps and the edges flash
   countdown(n)                  // big number on the current screen, 0 hides it
-  tried(i)                      // ticks one of the three things to try on the 'move' screen
+  tried(i)                      // ticks one of the five moves to try on the 'move' screen
   quiet()                       // clears every passing sign
   sceneReady()                  // the 3D picture is up
-  settings                      // {quality, smoothing, volume, music, model, camera, assist}, saved in localStorage
+  settings                      // {quality, smoothing, volume, music, model, camera, assist, view}, saved in localStorage
   pip                           // <canvas> the overlay is drawn into
 }
 ```

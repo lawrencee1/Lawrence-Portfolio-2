@@ -24,7 +24,12 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="vendor/fonts/big-shoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="vendor/fonts/cabin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<script>/* a file that does not arrive is asked for again, by loading the page again, before saying so */
+function tryAgain(){var k='iron-echo-tries',n;try{n=+sessionStorage.getItem(k)||0;if(n>3)return false;sessionStorage.setItem(k,n+1)}catch(e){return false}
+setTimeout(function(){location.reload()},[500,1500,3000,6000][n]);var t=document.getElementById('boot-text');if(t)t.textContent='Some files did not arrive. Trying again.';return true}
+function bootFailed(){var t=document.getElementById('boot-text');if(t)t.textContent='The game could not start. Load the page again, or try a current version of Chrome, Edge, Firefox or Safari.'}
+addEventListener('error',bootFailed);addEventListener('unhandledrejection',bootFailed)</script>
+<link rel="stylesheet" href="styles.css" onerror="tryAgain()||bootFailed()">
 <!-- fetched side by side, so the page does not discover them one after the other -->
 <link rel="modulepreload" href="js/main.js">
 <link rel="modulepreload" href="js/ui.js">
@@ -33,6 +38,9 @@
 <link rel="modulepreload" href="js/pose.js">
 <link rel="modulepreload" href="js/track/solver.js">
 <link rel="modulepreload" href="js/track/filter.js">
+<link rel="modulepreload" href="js/track/lift.js">
+<link rel="modulepreload" href="js/track/lift-weights.js">
+<link rel="modulepreload" href="js/track/moves.js">
 <link rel="modulepreload" href="js/track/tracker.js">
 <link rel="modulepreload" href="js/track/overlay.js">
 <link rel="modulepreload" href="js/track/virtual.js">
@@ -52,6 +60,8 @@
 <link rel="modulepreload" href="js/stage/fx.js">
 <link rel="modulepreload" href="js/stage/camera.js">
 <link rel="modulepreload" href="js/fight/combat.js">
+<link rel="modulepreload" href="js/fight/defence.js">
+<link rel="modulepreload" href="js/fight/openings.js">
 <link rel="modulepreload" href="js/fight/ai.js">
 <link rel="modulepreload" href="js/fight/roster.js">
 </head>
@@ -65,9 +75,6 @@
     <noscript><p>This game needs JavaScript. Turn it on in your browser, then load the page again.</p></noscript>
   </div>
 </main>
-<script>/* if a file fails to load, say so instead of leaving an empty page */
-function bootFailed(){var t=document.getElementById('boot-text');if(t)t.textContent='The game could not start. Load the page again, or try a current version of Chrome, Edge, Firefox or Safari.'}
-addEventListener('error',bootFailed);addEventListener('unhandledrejection',bootFailed)</script>
-<script type="module" src="./js/main.js" onerror="bootFailed()"></script>
+<script type="module" src="./js/main.js" onerror="tryAgain()||bootFailed()"></script>
 </body>
 </html>

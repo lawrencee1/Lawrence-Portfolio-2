@@ -74,10 +74,13 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0
 const load = (key, base) => { try { return { ...base, ...JSON.parse(localStorage.getItem(key) || '{}') }; } catch { return { ...base }; } };
 const save = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private window: keep going without saving */ } };
 const SETTINGS_KEY = 'iron-echo-settings', PROGRESS_KEY = 'iron-echo-progress';
-const DEFAULTS = { quality: 'auto', smoothing: 0.35, volume: 0.8, muted: false, music: true, model: 'auto', camera: '', assist: 1 };
+/** The fight view for a player who has not chosen one: 'behind' the robot, or 'first' for first person. */
+const DEFAULT_VIEW = 'first';
+const DEFAULTS = { quality: 'auto', smoothing: 0.35, volume: 0.8, muted: false, music: true, model: 'auto', camera: '', assist: 1, view: DEFAULT_VIEW };
+const VIEWS = { behind: 'Behind', first: 'First person' };
 const STATS = [['power', 'Power'], ['speed', 'Speed'], ['armour', 'Armour'], ['reach', 'Reach'], ['temper', 'Temper']];
 const DWELL_MS = 1100, ARM_MS = 900;
-const PUNCH = { jab: 'Jab', cross: 'Cross', hook: 'Hook', uppercut: 'Uppercut', body: 'Body' };
+const PUNCH = { jab: 'Jab', cross: 'Cross', hook: 'Hook', uppercut: 'Uppercut', body: 'Body shot' };
 const TIPS = [
   'Bring your fists back to your chin after every punch.',
   'Step to the side when the red arrows show. The punch goes past you.',
@@ -133,15 +136,24 @@ ${words.map((w, i) => `<path class="order-part" data-i="${i}" d="${sector(i)}"/>
 })();
 
 const CHEVRONS = '<svg viewBox="0 0 90 60" aria-hidden="true"><path d="M4 4h16l20 26-20 26H4l20-26zM32 4h16l20 26-20 26H32l20-26zM60 4h10l18 26-18 26H60l18-26z" fill="currentColor"/></svg>';
+/** What the player's defence is doing: a glove for each hand, a word between them, and lit edges of the picture while both are up. Only with the camera. */
+const GLOVE = '<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M20 50h30v13a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z"/><path d="M19 46c-3-4-5-9-5-16C14 14 23 5 36 5s22 9 22 21c0 9-3 15-7 20z"/><path class="thumb" d="M16 25C8 24 5 29 6 35c1 7 6 11 13 12l9-1c4-1 5-6 2-9-4-4-7-10-14-12z"/></svg>';
+const GUARD = `<i class="edge edge--l" aria-hidden="true"></i><i class="edge edge--r" aria-hidden="true"></i><div class="guard" data-r="guard" data-state="down" aria-hidden="true"><span class="glove glove--l">${GLOVE}</span><b data-r="guardWord">Hands up</b><span class="glove glove--r">${GLOVE}</span></div>`;
+/** Where the opponent is open right now, and the punch that belongs there. */
+const STRIKE = `<div class="strike" data-r="strike" aria-hidden="true"><i class="strike-l">${CHEVRONS}</i><b data-r="strikeWord"></b><i class="strike-r">${CHEVRONS}</i><span class="strike-time" data-r="strikeTime"></span></div>`;
+const LOOK = { hurt: 'Hurt', tired: 'Tired', open: 'Open', slowed: 'Slow' };
+const DODGE_WORD = { left: 'Slipped left', right: 'Slipped right', down: 'Ducked', back: 'Leaned back' };
 const PUMP = `<svg class="pump" viewBox="0 0 80 90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="34" r="5" /><path d="M40 58v28" stroke-width="20"/><g class="pump-arms"><path d="M28 56L16 38l4-24M52 56l12-18-4-24"/></g></g></svg>`;
 const HANDS = '<p class="hands">Raise one hand to move the pointer. Hold it on a button to press it.</p>';
 /** Sound and full screen. Icons only, so they carry their names for screen readers and as tooltips. */
 const TOOLS = `<span class="tools"><button type="button" class="tool" data-act="mute" aria-label="Sound" title="Sound (M)"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 18h9l12-10v32L14 30H5z" fill="currentColor"/><path class="snd-on" d="M33 17q6 7 0 14M39 11q11 13 0 26"/><path class="snd-off" d="M33 18l11 12M44 18L33 30"/></svg></button>
 <button type="button" class="tool" data-act="full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="full-off" d="M8 18V8h11M29 8h11v10M40 30v10H29M19 40H8V30"/><path class="full-on" d="M19 7v11H8M40 18H29V7M29 41V30h11M8 30h11v11"/></svg></button></span>`;
 const TRIES = [
-  ['Lift your left hand', '<circle cx="38" cy="22" r="6"/><path d="M40 38v22" stroke-width="16"/><path d="M30 38L18 26V8M52 38l8 13-8 9"/>'],
-  ['Throw a punch', '<circle cx="24" cy="20" r="6"/><path d="M26 36v24" stroke-width="16"/><path d="M34 36h34M18 38l-6 12 12 2"/>'],
+  ['Fists up to block', '<circle cx="40" cy="20" r="6"/><path d="M40 38v24" stroke-width="16"/><path d="M29 40l-9 10 5-22M51 40l9 10-5-22"/>'],
+  ['Turn to slip a punch', '<circle cx="46" cy="22" r="6"/><path d="M44 38l-4 24" stroke-width="16"/><path d="M16 24q-8 14 4 26M12 44l8 7 5-9" stroke-width="6"/>'],
   ['Duck down', '<circle cx="40" cy="38" r="6"/><path d="M40 54v8" stroke-width="16"/><path d="M30 54l-8 6 10-8M50 54l8 6-10-8"/><path d="M40 6v16M32 15l8 8 8-8" stroke-width="6"/>'],
+  ['Punch straight out', '<circle cx="24" cy="20" r="6"/><path d="M26 36v24" stroke-width="16"/><path d="M34 36h34M18 38l-6 12 12 2"/>'],
+  ['Dip, then uppercut', '<circle cx="28" cy="22" r="6"/><path d="M28 40v22" stroke-width="16"/><path d="M38 42l12 10 6-18"/><path d="M70 40V12M62 20l8-9 8 9" stroke-width="6"/>'],
 ];
 const TIDE = `<svg class="tide-staff" viewBox="0 0 40 200" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<path d="M0 ${i * 20}h${i % 2 ? 24 : 40}v10H0z"/>`).join('')}</svg>`;
 
@@ -170,20 +182,21 @@ const T = {
 <div class="slot slot--pip slot--big" data-slot="move"></div><p class="hint" data-r="moveHint"></p><div class="fight-btns">${HANDS}${btn('ready', 'To the league', 'btn--main finish')}</div>`,
 
   ladder: `<header class="lad-head"><div><h2>Breakwater League</h2><p class="sub-line" data-r="ladSub"></p></div><div class="slot slot--head" data-slot="ladder"></div><div class="row">${btn('recalibrate', 'Set up camera again', 'btn--small', false)}${btn('camera', 'Play with webcam', 'btn--small no-cam', false)}${btn('settings', 'Settings', 'btn--small', false)}${TOOLS}</div></header>
-<div class="boards" data-r="boards"></div><div class="modes"><button type="button" class="mode" data-act="practice" data-hand><b>Practice</b><span data-r="pracText"></span></button><button type="button" class="mode" data-act="mirror" data-hand><b>Mirror</b><span>No opponent. Move and watch your robot copy you.</span></button></div>`,
+<div class="boards" data-r="boards"></div><div class="modes"><button type="button" class="mode" data-act="practice" data-hand><b>Practice</b><span data-r="pracText"></span></button><button type="button" class="mode" data-act="mirror" data-hand><b>Mirror</b><span>No opponent. Move and watch your robot copy you.</span></button>
+<button type="button" class="mode mode--view" data-act="view" data-hand aria-label="View in a fight: behind or first person"><b>View</b><span class="pick"><i>Behind</i><i>First person</i></span></button></div>`,
 
   versus: `<div class="vs vs--p"><span class="vs-art" data-r="vsPArt"></span><b data-r="vsPName"></b><span data-r="vsPTitle"></span></div><div class="vs vs--f"><span class="vs-art" data-r="vsFArt"></span><b data-r="vsFName"></b><span data-r="vsFTitle"></span></div>
-<div class="vs-hub"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#2b1c08"/><circle cx="50" cy="50" r="46" fill="url(#brass)"/><circle cx="50" cy="50" r="35" fill="${INK}"/></svg><b>vs</b></div><p class="vs-line" data-r="vsLine"></p>`,
+<div class="vs-hub"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#2b1c08"/><circle cx="50" cy="50" r="46" fill="url(#brass)"/><circle cx="50" cy="50" r="35" fill="${INK}"/></svg><b>vs</b></div><div class="vs-line"><p data-r="vsLine"></p><p class="vs-tip" data-r="vsTip"></p></div>`,
 
-  fight: `<div class="hud" data-r="hud">${sideFight('p', 'p')}<div class="clock plate" data-r="clockBox"><span class="clock-round" data-r="round"></span><b class="clock-time" data-r="clock"></b></div>${sideFight('f', 'f')}</div>
+  fight: `<i class="daze" data-r="daze" aria-hidden="true"></i>${GUARD}${STRIKE}<div class="hud" data-r="hud">${sideFight('p', 'p')}<div class="clock plate" data-r="clockBox"><span class="clock-round" data-r="round"></span><b class="clock-time" data-r="clock"></b></div>${sideFight('f', 'f')}</div>
 <div class="mirror-note plate" data-r="mirrorNote" hidden><b>Mirror</b><span>Move. Your robot moves with you.</span></div>
 <div class="lane lane--l"><div class="combo" data-r="combo"><b data-r="comboN"></b><span>in a row</span></div><p class="say" data-r="sayL"></p></div><div class="lane lane--r"><p class="say" data-r="sayR"></p></div>
-<div class="tele tele--l" data-r="teleL"><div class="tele-in">${CHEVRONS}<b></b><i class="fuse"><i></i></i></div></div><div class="tele tele--r" data-r="teleR"><div class="tele-in">${CHEVRONS}<b></b><i class="fuse"><i></i></i></div></div>
+<div class="tele tele--l" data-r="teleL"><div class="tele-in">${CHEVRONS}<b></b><small></small><i class="fuse"><i></i></i></div></div><div class="tele tele--r" data-r="teleR"><div class="tele-in">${CHEVRONS}<b></b><small></small><i class="fuse"><i></i></i></div></div>
 <div class="banner" data-r="banner"><span data-r="bannerText"></span></div>
 <div class="down" data-r="down" hidden><b class="down-n" data-r="count"></b><div class="tide" data-r="tide"><i class="tide-water" data-r="water"></i>${TIDE}</div><div class="down-msg"><span data-r="pump">${PUMP}</span><p><b data-r="downHead"></b><span data-r="downText"></span></p></div></div>
 <div class="over" data-r="over" hidden><b data-r="overHead"></b><span data-r="overText"></span></div>
 <p class="hint" data-r="hint"></p><div class="slot slot--pip" data-slot="fight"></div><dl class="keys" data-r="keys" hidden></dl>
-<div class="fight-btns">${btn('quit', 'Finish', 'btn--main finish')}${TOOLS}${btn('pause', 'Pause', 'btn--small', false)}</div>`,
+<div class="fight-btns">${btn('quit', 'Finish', 'btn--main finish')}<button type="button" class="btn btn--small btn--view" data-act="view" title="Behind or first person (V)"><span>View: <b data-r="viewWord"></b></span></button>${TOOLS}${btn('pause', 'Pause', 'btn--small', false)}</div>`,
 
   rest: `<div class="panel rest"><div><h2 data-r="restHead">Rest</h2><p class="tip" data-r="restTip"></p><div class="row">${btn('next', 'Next round', 'btn--main btn--xl')}</div></div>
 <div class="rest-side"><div class="rest-clock" data-r="restClockBox"><b data-r="restClock"></b><span>seconds</span></div><table class="table" data-r="restTable"></table></div></div><div class="foot"><div class="slot slot--pip" data-slot="rest"></div>${HANDS}</div>`,
@@ -199,6 +212,7 @@ const seg = (key, label, opts) => `<fieldset class="set"><legend>${label}</legen
 const range = (key, label, a, b) => `<label class="set"><span class="set-name">${label}</span><span class="slide"><small>${a}</small><input type="range" min="0" max="1" step="0.05" data-set="${key}"><small>${b}</small></span></label>`;
 const SETTINGS = `<form method="dialog"><header><h2>Settings</h2><button class="btn btn--small" value="close"><span>Close</span></button></header>
 <div class="set-grid">${seg('quality', 'Picture quality', [['auto', 'Auto'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']])}
+${seg('view', 'View in a fight', [['behind', 'Behind'], ['first', 'First person']])}
 ${range('smoothing', 'Robot movement', 'Fastest', 'Smoothest')}
 ${seg('assist', 'Hit assist', [['0', 'Off'], ['0.5', 'Light'], ['1', 'Full']])}
 ${range('volume', 'Volume', 'Off', 'Loud')}
@@ -213,6 +227,7 @@ const EASE = 'cubic-bezier(.2,.8,.3,1)';
 const BIG_IN = [{ easing: EASE, transform: 'translate(-50%,-50%) scale(1.25)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.12 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.82 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }];
 const SAY_IN = [{ easing: EASE, transform: 'scale(1.35)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.12 }, { transform: 'scale(1)', opacity: 1, offset: 0.75 }, { transform: 'scale(1)', opacity: 0 }];
 const FADE = [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }];
+const THUD = [{ transform: 'translateX(-50%) scale(1.1)' }, { transform: 'translateX(-50%)' }], FLASH = [{ opacity: 1, width: '9rem' }, { opacity: .55, width: '2.2rem' }];
 const TELE_IN = [{ easing: EASE, opacity: 0, transform: 'translateX(var(--from))' }, { opacity: 1, transform: 'none', offset: 0.12 }, { opacity: 1, transform: 'none', offset: 0.92 }, { opacity: 0, transform: 'none' }];
 const FUSE = [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }];
 const CAL = {
@@ -226,9 +241,9 @@ const ERRORS = {
   files: 'The tracker did not load', crashed: 'Tracking stopped', unknown: 'The camera did not start',
 };
 // The strip in the fight is short. The pause screen shows `ui.controls`, which can be replaced with CONTROLS from virtual.js.
-const KEYS = [['Click', 'Left punch'], ['Right click', 'Right punch'], ['Hold click', 'Hook'], ['Shift click', 'Uppercut'], ['Mouse', 'Lean and duck'], ['Space', 'Block'], ['W A S D', 'Step'], ['Esc', 'Pause']];
+const KEYS = [['Click', 'Left punch'], ['Right click', 'Right punch'], ['Hold click', 'Hook'], ['Shift click', 'Uppercut'], ['Mouse', 'Lean and duck'], ['Space', 'Block'], ['W A S D', 'Step'], ['V', 'View'], ['Esc', 'Pause']];
 const TOUCH = [['Tap left side', 'Left punch'], ['Tap right side', 'Right punch'], ['Hold', 'Hook'], ['Slide down', 'Duck']];
-const CONTROLS = [['Click', 'Left and right punch'], ['Hold click', 'Hook, when you let go'], ['Shift click', 'Uppercut'], ['J K', 'Left and right punch'], ['N M', 'Left and right hook'], ['U I', 'Left and right uppercut'], ['Mouse', 'Lean, duck, lean back'], ['Space', 'Block'], ['W A S D', 'Step'], ['R', 'Get back up'], ['F', 'Full screen']];
+const CONTROLS = [['Click', 'Left and right punch'], ['Hold click', 'Hook, when you let go'], ['Shift click', 'Uppercut'], ['J K', 'Left and right punch'], ['N M', 'Left and right hook'], ['U I', 'Left and right uppercut'], ['Mouse', 'Lean, duck, lean back'], ['Space', 'Block'], ['W A S D', 'Step'], ['R', 'Get back up'], ['V', 'View: behind or first person'], ['F', 'Full screen']];
 
 export class UI {
   #el = {}; #screens = {}; #h; #screen = ''; #cam = false; #foe = { id: '', name: 'Opponent' }; #you = 'Halyard';
@@ -264,7 +279,7 @@ export class UI {
     const page = document.documentElement, full = () => page.classList.toggle('is-full', !!(document.fullscreenElement || document.webkitFullscreenElement));
     page.classList.toggle('can-full', !!(document.fullscreenEnabled || document.webkitFullscreenEnabled));
     for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, full);
-    this.#fillSettings(); this.#muted();
+    this.#fillSettings(); this.#muted(); this.#view();
   }
   #video = null; #dialog; #cursor; #ring; #pipBox; #pipWord; #pipMs;
 
@@ -291,7 +306,7 @@ export class UI {
       el.scrollTop = 0;
       this.#hand.target?.classList.remove('is-held');
       this.#cursor.classList.remove('on');
-      Object.assign(this.#hand, { on: false, target: null, dwell: 0, boxesAt: 0, spent: null, armAt: performance.now() + ARM_MS });
+      Object.assign(this.#hand, { on: false, target: null, dwell: 0, boxesAt: 0, spent: null, fresh: true, armAt: performance.now() + ARM_MS });
     }
     this[`_${name}`]?.(data);
     if (same) return;
@@ -359,7 +374,7 @@ export class UI {
     this.#el.vsPArt.innerHTML = portrait(player.id || 'halyard'); this.#el.vsFArt.innerHTML = portrait(foe.id);
     this.#text('vsPName', this.#you); this.#text('vsPTitle', player.title || 'The Buoy Tender');
     this.#text('vsFName', foe.name || 'Opponent'); this.#text('vsFTitle', foe.title || '');
-    this.#text('vsLine', mode === 'practice' ? 'Practice. Take your time.' : foe.line || '');
+    this.#text('vsLine', mode === 'practice' ? 'Practice. Take your time.' : foe.line || ''); this.#text('vsTip', foe.tip || '');
     this.#screens.versus.querySelector('.vs--f').dataset.foe = foe.id;
     for (const e of [this.#el.vsPName, this.#el.vsFName]) e.classList.toggle('is-long', e.textContent.length > 9);
   }
@@ -390,7 +405,7 @@ export class UI {
     this.#restState = state;
     const n = state.round || 1;
     this.#text('restHead', `Round ${n} done`);
-    this.#text('restTip', tip || TIPS[(n - 1 + this.#roster.findIndex((r) => r.id === this.#foe.id) + TIPS.length) % TIPS.length]);
+    this.#text('restTip', tip || state.advice?.text || TIPS[(n - 1 + this.#roster.findIndex((r) => r.id === this.#foe.id) + TIPS.length) % TIPS.length]);
     this.#el.restTable.innerHTML = this.#rows([['Health left', Math.round(state.player?.health ?? 0), Math.round(state.foe?.health ?? 0)], ...this.#statRows(state.stats).slice(0, 2), ...(state.score?.player ? [['Points', state.score.player, state.score.foe]] : [])]);
     const tick = () => {
       const c = this.#restState.clock, on = this.#restState.phase === 'rest' && Number.isFinite(c) && c > 0;
@@ -400,7 +415,7 @@ export class UI {
     tick(); clearInterval(this.#timers.rest); this.#timers.rest = setInterval(tick, 200);
   }
 
-  _result({ winner, how, foe = this.#foe, stats, last, score = this.#state?.score }) {
+  _result({ advice, winner, how, foe = this.#foe, stats, last, score = this.#state?.score }) {
     const won = winner === 'player', draw = !winner || winner === 'draw';
     if (won && this.#mode === 'league' && foe.id && !this.progress.beaten.includes(foe.id)) { this.progress.beaten.push(foe.id); save(PROGRESS_KEY, this.progress); }
     this.#el.resArt.innerHTML = portrait(won ? 'halyard' : foe.id);
@@ -408,7 +423,7 @@ export class UI {
     this.#text('resHead', draw ? 'A draw' : won ? 'You won' : 'You lost');
     const nextUp = this.#roster[this.#roster.findIndex((r) => r.id === foe.id) + 1];
     const by = how === 'knockout' ? 'by knockout' : `on points${score?.player && score.player !== score.foe ? `, ${Math.max(score.player, score.foe)}\u00a0to\u00a0${Math.min(score.player, score.foe)}` : ''}`;
-    this.#text('resText', won ? `You beat ${foe.name} ${by}.${last ? ' That was the last machine on the barge.' : nextUp ? ` ${nextUp.name} is next.` : ''}` : draw ? `Level with ${foe.name} ${by}.` : `${foe.name} won ${by}.`);
+    this.#text('resText', won ? `You beat ${foe.name} ${by}.${last ? ' That was the last machine on the barge.' : nextUp ? ` ${nextUp.name} is next.` : ''}` : draw ? `Level with ${foe.name} ${by}.` : `${foe.name} won ${by}.${advice ? ` ${advice}` : ''}`);
     this.#el.resTable.innerHTML = this.#rows(this.#statRows(stats), 'Fight record');
     this.#el.resBtns.innerHTML = won ? btn('next', last ? 'Back to the league' : 'Next opponent', 'btn--main btn--xl') + btn('retry', 'Box again') + (last ? '' : btn('quit', 'Back to the league'))
       : btn('retry', 'Box again', 'btn--main btn--xl') + btn('quit', 'Back to the league');
@@ -445,8 +460,11 @@ export class UI {
       L.clock = c; this.#text('clock', free ? String(c) : `${(c / 60) | 0}:${String(c % 60).padStart(2, '0')}`);
       E.clockBox.classList.toggle('is-late', !free && c <= 10 && s.phase === 'fighting');
     }
-    const open = !!s.foe?.open && s.phase === 'fighting';
-    if (L.open !== open) { L.open = open; E.fOpen.classList.toggle('on', open); }
+    const look = s.phase === 'fighting' ? LOOK[s.foe?.look] || (s.foe?.open ? 'Open' : '') : '';
+    if (L.look !== look) { L.look = look; E.fOpen.classList.toggle('on', !!look); if (look) this.#text('fOpen', look); }
+    this.#strike(s.phase === 'fighting' ? s.foe?.gap : null);
+    const daze = s.phase === 'fighting' ? Math.round(Math.min(1, s.player?.hurt || 0) * 5) / 5 : 0;
+    if (L.daze !== daze) { L.daze = daze; E.daze.style.opacity = daze; }
     const combo = s.combo > 1 ? s.combo : 0;
     if (L.combo !== combo) {
       E.combo.classList.toggle('on', combo > 0);
@@ -511,10 +529,50 @@ export class UI {
     if (kind === 'warn') this.#say(text);
   }
 
+  /** gap = Fight.state.foe.gap or null. The sign leans to the side of the hand that should throw, and its bar runs out with the chance. */
+  #strike(gap) {
+    if (gap && (gap.why === 'high' || gap.why === 'tired')) gap = null;   // small chances: a sign for each would be noise
+    const L = this.#hud, E = this.#el, key = gap ? gap.hand + gap.punch + gap.target + gap.why : '';
+    if (L.strike !== key) {
+      L.strike = key; E.strike.classList.toggle('on', !!gap);
+      if (gap) {
+        const side = gap.hand === 'R' ? 'Right' : 'Left';
+        this.#text('strikeWord', gap.target === 'body' ? `${side} to the body` : `${side} ${gap.punch}`);
+        E.strike.dataset.hand = gap.hand; E.strike.classList.toggle('is-big', gap.why === 'dodge' || gap.why === 'hurt');
+      }
+    }
+    const left = gap ? Math.ceil(gap.left * 20) / 20 : 0;
+    if (gap && L.strikeLeft !== left) { L.strikeLeft = left; E.strikeTime.style.transform = `scaleX(${left})`; }
+  }
+  /** The opponent dropped the punch it was warning of. */
+  telegraphOff(hand) { const el = /^l/i.test(hand) ? this.#el.teleR : this.#el.teleL; for (const a of el.getAnimations({ subtree: true })) if (!(a instanceof CSSTransition)) a.cancel(); }
+
+  /** Fight.state.player or a Defence, every frame. flip: face to face, as in Mirror, the robot's right hand is on the player's left. */
+  defence(d, flip = false) {
+    const L = this.#hud, E = this.#el, l = !!d.hands[flip ? 1 : 0], r = !!d.hands[flip ? 0 : 1], now = performance.now();
+    let way = d.evading || ''; if (flip) way = way === 'left' ? 'right' : way === 'right' ? 'left' : way;
+    // A dodge is over in a blink. Its word stays up long enough to be read from across the room.
+    if (way) { L.way = way; L.wayT = now + 420; } else if (now < (L.wayT || 0)) way = L.way;
+    const state = way ? 'dodge' : d.wall ? (d.worn ? 'half' : 'up') : l || r ? 'half' : 'down';
+    const word = way ? DODGE_WORD[way] : d.wall ? (d.worn ? 'Arms tired' : 'Guard up') : l ? 'Raise right' : r ? 'Raise left' : 'Hands up';
+    const key = state + word + (l ? 1 : 0) + (r ? 1 : 0); if (L.guard === key) return; L.guard = key;
+    E.guard.dataset.state = state; E.guard.dataset.way = way; this.#text('guardWord', word);
+    E.guard.classList.toggle('is-l', l || (d.wall && !way)); E.guard.classList.toggle('is-r', r || (d.wall && !way));
+    this.#screens.fight.classList.toggle('is-walled', state === 'up');
+  }
+  /** The guard has just stopped a punch. */
+  guarded() {
+    if (!this.#cam || this.#reduced.matches) return;   // the word "Blocked" still says it
+    this.#play(this.#el.guard, THUD, 320);
+    for (const e of this.#screens.fight.querySelectorAll('.edge')) this.#play(e, FLASH, 420);
+  }
+
   /** Warns of a punch. hand = the opponent's own hand ('L' or 'R'), so 'R' lights the LEFT of the screen. punch is optional. */
   telegraph(hand, ms = 500, punch) {
     const right = /^l/i.test(hand), el = right ? this.#el.teleR : this.#el.teleL;
     el.querySelector('b').textContent = PUNCH[punch] || 'Punch';
+    // Ducking into an uppercut or under a body shot does not help, so the sign says what does.
+    el.querySelector('small').textContent = !this.#cam ? '' : /upper|body/.test(punch) ? 'Slip or block' : 'Duck, slip or block';
     this.#play(el, this.#reduced.matches ? FADE : TELE_IN, Math.max(250, ms + 120));
     this.#play(el.querySelector('.fuse i'), FUSE, Math.max(200, ms));
   }
@@ -603,6 +661,8 @@ export class UI {
     if (H.on !== !!show) { H.on = !!show; this.#cursor.classList.toggle('on', H.on); if (show) H.armAt = Math.max(H.armAt, now + 600); }
     if (!show) { if (H.target) this.#hold(null); H.dwell = 0; H.spent = null; return; }
     if (hit !== H.target) { this.#hold(hit); H.dwell = 0; if (hit !== H.spent) H.spent = null; }
+    // A hand still resting where the last screen's button was must leave before it can press the button that is there now.
+    if (hit && now < H.armAt && H.fresh) H.spent = hit; else if (now >= H.armAt) H.fresh = false;
     if (hit && hit !== H.spent && h.holding !== false && now > H.armAt) H.dwell += dt; else H.dwell = Math.max(0, H.dwell - dt * 3);
     this.#cursor.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;
     const p = Math.round(Math.min(1, H.dwell / DWELL_MS) * 100);
@@ -625,6 +685,7 @@ export class UI {
       case 'skip': return h.onSkipCalibration?.();
       case 'ready': return h.onReady?.();
       case 'mute': this.settings.muted = !this.settings.muted; save(SETTINGS_KEY, this.settings); this.#muted(); return h.onSetting?.('muted', this.settings.muted);
+      case 'view': this.settings.view = this.settings.view === 'first' ? 'behind' : 'first'; save(SETTINGS_KEY, this.settings); this.#fillSettings(); this.#view(); this.#say(`View: ${VIEWS[this.settings.view]}`); return h.onSetting?.('view', this.settings.view);
       case 'full': return this.#full();
       case 'pause': return h.onPause?.();
       case 'resume': return h.onResume?.();
@@ -641,6 +702,11 @@ export class UI {
     this.#dialog.showModal();
   }
   #muted() { document.documentElement.classList.toggle('is-mute', !!this.settings.muted); for (const b of this.root.querySelectorAll('[data-act=mute]')) b.setAttribute('aria-pressed', String(!this.settings.muted)); }
+  /** Shows the chosen fight view on the buttons that switch it. */
+  #view() {
+    const first = this.settings.view === 'first'; document.documentElement.classList.toggle('is-first', first); this.#text('viewWord', VIEWS[first ? 'first' : 'behind']);
+    this.root.querySelector('.mode--view').setAttribute('aria-label', `View in a fight: ${VIEWS[first ? 'first' : 'behind']}. Press to switch`);
+  }
   #full() {
     const d = document, e = d.documentElement, on = d.fullscreenElement || d.webkitFullscreenElement;
     try { (on ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (e.requestFullscreen || e.webkitRequestFullscreen).call(e, { navigationUI: 'hide' }))?.catch?.(() => {}); } catch { /* not allowed here: the window stays as it is */ }
@@ -650,6 +716,7 @@ export class UI {
     const typing = /^(SELECT|TEXTAREA)$/.test(e.target?.tagName);
     if (!e.ctrlKey && !e.metaKey && !e.altKey && !typing) {
       if (e.code === 'KeyF') return this.#act('full');
+      if (e.code === 'KeyV' && !this.#dialog.open && (this.#screen === 'ladder' || (this.#screen === 'fight' && this.#mode !== 'mirror'))) return this.#act('view');
       if (e.code === 'KeyM' && (this.#cam || this.#screen !== 'fight')) return this.#act('mute');      // in a keyboard fight M is the right hook
     }
     if (e.key !== 'Escape' || this.#dialog.open) return;
@@ -659,7 +726,7 @@ export class UI {
   #set(i) {
     const k = i.dataset.set, v = i.value, val = v === 'true' ? true : v === 'false' ? false : k === 'smoothing' || k === 'volume' || k === 'assist' ? +v : v;
     if (this.settings[k] === val) return;
-    this.settings[k] = val; save(SETTINGS_KEY, this.settings); this.#h.onSetting?.(k, val);
+    this.settings[k] = val; save(SETTINGS_KEY, this.settings); if (k === 'view') this.#view(); this.#h.onSetting?.(k, val);
   }
   #fillSettings() {
     for (const i of this.#dialog.querySelectorAll('[data-set]')) {

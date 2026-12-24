@@ -33,8 +33,13 @@ const loaded = new Map();  // url -> {got, size}
 function load(url, isWasm) {
   if (files.has(url)) return files.get(url);
   const p = (async () => {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`${res.status} ${url}`);
+    let res;
+    for (const wait of [600, 2000, 5000, 0]) {          // a file that is refused or lost once usually comes the next time
+      res = await fetch(url).catch(() => null);
+      if (res?.ok || !wait) break;
+      await new Promise((r) => setTimeout(r, wait));
+    }
+    if (!res?.ok) throw new Error(`${res?.status ?? 'no answer'} ${url}`);
     const seen = { got: 0 };
     loaded.set(url, seen);
     const reader = res.body.getReader();
@@ -66,7 +71,16 @@ function progressOf(model) {
 /* ---------- engine: one detector, in a worker or in the page ---------- */
 
 class Engine {
-  static async open({ model, delegate, inline }) {
+  /** The worker's own files can fail to arrive too. A new worker asks for them again. */
+  static async open(options) {
+    for (const wait of [800, 2500, 0]) {
+      try { return await Engine.#open(options); } catch (e) {
+        if (!wait || !/failed to load|dynamically imported|importing a module|error loading/i.test(e.message)) throw e;
+        await new Promise((r) => setTimeout(r, wait));
+      }
+    }
+  }
+  static async #open({ model, delegate, inline }) {
     const e = new Engine();
     e.model = model; e.inline = inline; e.busy = false; e.sentAt = 0;
     const assets = await loadAll(model).catch(() => { throw new TrackError('files'); });
