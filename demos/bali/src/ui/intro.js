@@ -12,7 +12,7 @@ export class Intro {
   enter() { this.on = true; this.t = 0; this.place(0); }
   progress() { const T = this.ctx.tiles; if (!T) return 0; const n = [...T.nodes.values()]; let need = 0, have = 0; for (const q of n) if (q.state) { need++; if (q.state === 3) have++; } return need < 40 ? 0 : have / need; }
   ready() {
-    if (this.open) return; this.open = true; const p = this.ctx.player, s = this.ui.finds.s.last, from = s && Math.hypot(s[0] - p.pos.x, s[1] - p.pos.z) > 60 ? s : null, where = from && (this.ui.spot(from[0], from[1], 30)?.road || 'where you stopped'), n = this.ui.finds.count;
+    if (this.open) return; this.open = true; window.__boot?.set(1); const p = this.ctx.player, s = this.ui.finds.s.last, from = s && Math.hypot(s[0] - p.pos.x, s[1] - p.pos.z) > 60 ? s : null, where = from && (this.ui.spot(from[0], from[1], 30)?.road || 'where you stopped'), n = this.ui.finds.count;
     const tk = el(`<form class="ticket" aria-label="Start your ride"><div class="tk-main paper"><p class="tk-t" role="status">Good for one ride around Ubud, as long as you like.</p><fieldset><legend>Choose your bike</legend><div class="bikes">${Object.entries(BIKES).map(([k, v]) => `<label><input type="radio" name="bike" value="${k}" ${k === p.bike ? 'checked' : ''}><span>${bikeSvg(k)}<b>${v.name}</b></span></label>`).join('')}</div></fieldset>${from ? `<label class="sw"><input type="checkbox" name="last" checked><span>Carry on from ${where}${n ? `, with ${n} ${n === 1 ? 'stamp' : 'stamps'}` : ''}</span></label>` : ''}</div><button class="tk-stub go"><span>Start</span>${sym('play')}</button></form>`);
     this.root.append(tk); tk.addEventListener('change', e => { if (e.target.name === 'bike') { this.ui.bike(e.target.value); const b = BIKES[e.target.value]; $('.tk-t', tk).textContent = `${b.name}: ${b.note}`; } }); tk.addEventListener('submit', e => { e.preventDefault(); this.start(from && tk.elements.last?.checked ? from : null); });
     this.root.classList.remove('loading'); this.root.classList.add('ready'); $('.loadline', this.root).textContent = this.ui.calm ? '' : this.ctx.phone ? 'Tap the view to skip the flight' : 'Press any key to skip the flight'; setTimeout(() => { this.run = true; }, this.ui.calm ? 0 : 700); if (!this.ctx.phone) $('.tk-stub', tk).focus({ preventScroll: true });
@@ -31,6 +31,6 @@ export class Intro {
   }
   update(dt) {
     if (!this.open) { this.t0 ??= performance.now(); const q = this.progress(), T = this.ctx.tiles; window.__boot?.set(.5 + q * .5, q > .8 ? 'Nearly there' : 'Drawing the streets'); const far = T && [...T.nodes.values()].every(n => n.lod < 2 || n.state === 3); if (T && far && (T.idle || performance.now() - this.t0 > 16000)) this.ready(); }
-    if (this.run && !this.ui.calm) this.t += dt; this.place(this.t);
+    if (this.run && !this.ui.calm && (this.t += dt) >= this.end && !this.landed) { this.landed = true; $('.loadline', this.root).textContent = ''; } this.place(this.t);
   }
 }

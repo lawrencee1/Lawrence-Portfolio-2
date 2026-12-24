@@ -14,7 +14,7 @@ export class Finds {
   get count() { return FINDS.filter(f => this.has(f.id)).length; }
   get total() { return FINDS.length; }
   progress(f) { const w = f.where; if (this.has(f.id)) return 1; if (w.ride === 'cover') { const c = this.cover[f.id]; return clamp(c.set.size / c.n / w.need, 0, 1); } if (w.ride === 'dist') return clamp(this.s.dist / w.need, 0, 1); if (w.ride === 'rain') return clamp(this.s.wet / w.need, 0, 1); return 0; }
-  store() { const s = this.s, p = this.ctx.player; for (const k in this.cover) s.bins[k] = [...this.cover[k].set]; if (this.moved) s.last = [Math.round(p.pos.x), Math.round(p.pos.z), Math.round(p.heading * 57.3)]; if (s.track.length > 6000) s.track.splice(0, s.track.length - 6000); save(KEY, s); }
+  store() { const s = this.s, p = this.ctx.player; for (const k in this.cover) s.bins[k] = [...this.cover[k].set]; if (this.moved) s.last = [Math.round(p.pos.x), Math.round(p.pos.z), Math.round(p.heading * 57.3)]; const T = s.track; if (T.length > 6000) { let i = 0; while (T.length - i > 5400) i += T[i] === null ? 1 : 2; T.splice(0, i); } /* whole points only: x and z must stay in step */ save(KEY, s); }
   reset() { this.s.found = {}; this.s.dist = this.s.wet = 0; this.s.track = []; this.s.bins = {}; for (const k in this.cover) this.cover[k].set.clear(); this.store(); }
   hours(f) { if (!f.when) return true; const h = ((this.ctx.hour % 24) + 24) % 24, [a, b] = f.when.hours; return a <= b ? h >= a && h <= b : h >= a || h <= b; }
   /** Distance from the rider to the nearest matching prop, or Infinity. fn collects the positions. */

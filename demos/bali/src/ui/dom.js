@@ -8,4 +8,4 @@ export const km = m => m < 950 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).
 export const clock = h => { h = ((h % 24) + 24) % 24; const m = Math.floor(h * 60 + .01); return `${String(Math.floor(m / 60)).padStart(2, '0')}.${String(m % 60).padStart(2, '0')}`; }; // Indonesian clocks use a dot
 export const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const way = (dx, dz) => ['east', 'north-east', 'north', 'north-west', 'west', 'south-west', 'south', 'south-east'][Math.round(Math.atan2(-dz, dx) / (Math.PI / 4)) & 7];
-export const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) && e.target.type !== 'checkbox' && e.target.type !== 'radio';
+export const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) && !/^(checkbox|radio|range)$/.test(e.target.type); // sliders use the arrow keys only, so letters still work

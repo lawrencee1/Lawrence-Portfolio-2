@@ -28,6 +28,8 @@ export class Auto {
     const R = this.raw, y0 = ride.y + .3, y1 = ride.y + 1.5; for (let i = this.i, n = Math.min(R.length, i + 9); i < n; i++) { const p = R[i], k = i - this.i; if (!noWalls && Math.abs(s) > p.w * (s > 0 ? .75 : .2) + .02) return k ? k * STEP : 0; const x = p.px - p.dz * s, z = p.pz + p.dx * s; if (!noWalls && k && this.walls.blocked(x, z, .46, y0, y1)) return k * STEP; if (push) continue;
       const t = Math.min(4, k * STEP / Math.max(v, 1.5)); for (const o of near) { const ox = o.x + (o.vx || 0) * t - x, oz = o.z + (o.vz || 0) * t - z, a = ox * p.dx + oz * p.dz, b = ox * -p.dz + oz * p.dx, q = (o.r || .4) + .52; if (Math.abs(a) < STEP / 2 + .35 && Math.abs(b) < q && (o.x - ride.x) * p.dx + (o.z - ride.z) * p.dz > -.2) return Math.max(0, k * STEP + a - (o.r || .4)); } } return 99;
   }
+  /** Set the bike down on its own lane, at the first free point ahead. */
+  _put(ride) { for (const k of [0, 2, 4, 7, 10, 14]) { const q = this.raw[this.i + k]; if (!q) break; const y = this.W.surfaceAt(q.px, q.pz); if (this.walls.blocked(q.px, q.pz, .45, y + .25, y + 1.5)) continue; ride.place(q.px, q.pz, Math.atan2(q.dx, q.dz)); this.i += k; this.wait = 0; this.ctx.emit('reset'); return true; } this.plan = null; return ride.reset(); }
   /** Turn round and go back the way we came. */
   _flip(ride) { const c = this.plan[this.raw[this.i].k]; this.start(ride); const l = this.plan[0]; if (l.e === c.e && l.dir === c.dir) { const r = this.W.nearestRoad(ride.x, ride.z, 30, { skip: e => e !== c.e }); if (!r) return; this.plan = []; this.raw = []; this.i = 0; this.shift = 0; this._add(c.e, -c.dir, r.s); this._grow(); } }
   /** Fills inp (steer, gas, brake, limit) and returns nothing; hand = what the person is pressing. */
@@ -49,8 +51,8 @@ export class Auto {
     // pure pursuit of a point ahead on the lane
     const Ld = clamp(1.9 + v * .7, 2.4, 8), n = Math.min(R.length - 1, this.i + Ld / STEP), i0 = Math.floor(n), f = n - i0, a = R[i0], b = R[Math.min(R.length - 1, i0 + 1)], px = a.px + (b.px - a.px) * f - a.dz * this.shift, pz = a.pz + (b.pz - a.pz) * f + a.dx * this.shift, al = wrap(Math.atan2(px - ride.x, pz - ride.z) - ride.h), kk = 2 * Math.sin(clamp(al, -1.5, 1.5)) / clamp(Math.hypot(px - ride.x, pz - ride.z), 1.5, 9); inp.steer = clamp(-kk / ride.kMax(spec), -1, 1);
     // the way goes back behind us (end of a lane, or a fresh start): stop almost, and swing the bike round on the spot, because a lane is too narrow for a curve
-    if (Math.abs(al) > 1.7) { want = Math.min(want, .8); if (v < 1.7) ride.h = wrap(ride.h + Math.sign(al) * Math.min(Math.abs(al) - 1.2, dt * 1.9)); }
-    this.off = ride.onRoad ? 0 : (this.off || 0) + dt; if (this.off > (this.lost ? 25 : 6)) { this.off = 0; ride.h = Math.atan2(a.dx, a.dz); ride.reset(); this.plan = null; return; }   // still beside the road: put the bike back on it
+    this.swing = Math.abs(al) > (this.swing ? .7 : 1.7); if (this.swing) { want = Math.min(want, .8); if (v < 1.7) ride.h = wrap(ride.h + clamp(al, -1, 1) * dt * 1.9); }
+    this.off = ride.onRoad ? 0 : (this.off || 0) + dt; if (this.off > (this.lost ? 25 : 6)) { this.off = 0; this.lost = false; this._put(ride); return; }   // still beside the road: put the bike back on it
     if (hand.brake) want = 0; inp.sprint = hand.sprint && hand.gas > .3; inp.back = false; inp.limit = clamp(want / (inp.sprint ? spec.sprint : spec.vmax), .02, 1); inp.gas = want > .3 ? 1 : 0; inp.brake = v > want + .5 ? clamp((v - want - .4) * .35, .1, 1) : want < .3 ? 1 : 0; if (inp.brake) inp.gas = 0;
     this.turn = null; for (let j = 1; j < this.plan.length; j++) { const p = this.plan[j], d = (p.at - this.i) * STEP; if (d <= 0 || !p.many) continue; this.turn = { dist: Math.round(d), side: p.right > .35 ? 1 : p.right < -.35 ? -1 : 0, name: this.W.roadName(p.e) }; break; }
   }

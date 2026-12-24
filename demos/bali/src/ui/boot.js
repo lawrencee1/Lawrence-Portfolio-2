@@ -9,4 +9,6 @@ const f0 = window.fetch; window.fetch = async (u, o) => {
   return new Response(new ReadableStream({ async pull(c) { const { done, value } = await rd.read(); if (done) { B.set(.42, 'Unfolding the map'); return c.close(); } n += value.length; B.set(Math.min(.4, n / all * .4), 'Fetching the map'); c.enqueue(value); } }), { status: r.status, headers: r.headers });
 };
 let hooked = false; const watch = setInterval(() => { const c = window.__bali, bad = m => { clearInterval(watch); console.warn('ride stopped:', m); B.fail('Something went wrong', 'The ride could not start. It may be a weak connection, or a graphics problem on this device. Trying again often helps.', true); }; if (window.__error) return bad(window.__error); if (c && !hooked) { hooked = true; c.on('fail', bad); } }, 300);
+// a script that did not arrive (weak connection) would leave the page waiting for ever
+$('script[src="src/main.js"]')?.addEventListener('error', () => { clearInterval(watch); B.fail('Something went wrong', 'Part of the ride did not arrive. It may be a weak connection. Trying again often helps.', true); });
 document.documentElement.classList.toggle('shot', new URLSearchParams(location.search).has('shot'));

@@ -4,13 +4,13 @@ import * as THREE from 'three';
 import { World, fetchPack } from './world.js';
 import { Tiles } from './tiles.js';
 import { U } from './uniforms.js';
-const Q = new URLSearchParams(location.search), $ = s => document.querySelector(s), nums = k => Q.get(k)?.split(',').map(Number);
+const Q = new URLSearchParams(location.search), $ = s => document.querySelector(s), nums = k => Q.get(k)?.split(',').map(Number), num = (k, d) => Q.get(k) && Number.isFinite(+Q.get(k)) ? +Q.get(k) : d;
 const LEVELS = { low: { ranges: [95, 330], pixel: 1, shadow: 1024, workers: 2, far: 2600, post: false }, medium: { ranges: [150, 520], pixel: 1.5, shadow: 2048, workers: 2, far: 4000, post: true }, high: { ranges: [220, 800], pixel: 2, shadow: 4096, workers: 3, far: 6000, post: true } };
 const phone = matchMedia('(pointer:coarse)').matches, saved = (() => { try { return localStorage.getItem('keliling.q'); } catch { return null; } })(), level = LEVELS[Q.get('q')] ? Q.get('q') : LEVELS[saved] ? saved : phone ? 'low' : 'medium';
 const ctx = window.__bali = {
   THREE, U, Q, quality: { level, ...LEVELS[level] }, phone, shot: Q.has('shot'), packUrl: new URL('../data/ubud.bin.gz', import.meta.url).href,
   mode: 'loading',                                   // loading, intro, ride, map, photo, pause
-  hour: +(Q.get('hour') ?? 8.2), rain: +(Q.get('rain') ?? 0), // time of day 0..24, rain 0..1 (the sky module eases towards these)
+  hour: num('hour', 8.2), rain: num('rain', 0), // time of day 0..24, rain 0..1 (the sky module eases towards these)
   player: { pos: new THREE.Vector3(), heading: 0, speed: 0, bike: 'onthel', road: null, area: '' },
   modules: {}, _h: {},
   on(k, f) { (this._h[k] ||= []).push(f); return () => { this._h[k] = this._h[k].filter(g => g !== f); }; },
@@ -23,9 +23,9 @@ async function start() {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.AgXToneMapping; renderer.info.autoReset = false;
   const scene = ctx.scene = new THREE.Scene(), camera = ctx.camera = new THREE.PerspectiveCamera(60, 1, .15, 40000); scene.matrixWorldAutoUpdate = true;
   ctx.world = new World(await fetchPack(ctx.packUrl)); ctx.emit('world');
-  const at = nums('at') || [-14, 12, 200]; Object.assign(ctx.player, { heading: at[2] * Math.PI / 180 }); ctx.player.pos.set(at[0], ctx.world.heightAt(at[0], at[1]), at[1]);
+  const A = nums('at') || [], at = Number.isFinite(A[0] + A[1]) ? [A[0], A[1], A[2] || 0] : [-14, 12, 200]; Object.assign(ctx.player, { heading: at[2] * Math.PI / 180 }); ctx.player.pos.set(at[0], ctx.world.heightAt(at[0], at[1]), at[1]);
   const names = Q.get('mods')?.split(',') || ['sky', 'rider', 'life', 'audio', 'ui'], path = { sky: './sky.js', rider: './rider.js', life: './life/index.js', audio: './audio/index.js', ui: './ui/index.js' };
-  for (const n of names) try { ctx.modules[n] = await (await import(path[n])).create(ctx) || {}; } catch (e) { console.error(`module ${n} failed`, e.stack || e); ctx.modules[n] = {}; }
+  for (const n of names) try { ctx.modules[n] = await (await import(path[n])).create(ctx) || {}; } catch (e) { console.error(`module ${n} failed`, e.stack || e); if (!ctx.shot && (n === 'sky' || n === 'rider' || n === 'ui')) throw e; ctx.modules[n] = {}; }   // no ride without light, bike or buttons: say so. Life and sound may be missing
   const tiles = ctx.tiles = new Tiles(ctx, { only: Q.get('only')?.split(',') }), mods = Object.values(ctx.modules);
   const size = () => { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(ctx.shot ? devicePixelRatio : Math.min(devicePixelRatio, ctx.quality.pixel)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); for (const m of mods) m.resize?.(w, h); };
   addEventListener('resize', size); size(); ctx.resize = size;
