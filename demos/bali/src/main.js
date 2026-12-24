@@ -34,6 +34,7 @@ async function start() {
   const draw = () => { renderer.info.reset(); ctx.modules.sky?.render ? ctx.modules.sky.render() : renderer.render(scene, camera); };
   if (ctx.shot) { // still frames for tools/shot.mjs: wait for the tiles, settle, draw once
     ctx.still = async (spec = {}) => { if (spec.cam) { ctx.camSpec = spec.cam; fix(spec.cam); } else if (spec.at) { ctx.fixedCam = false; ctx.player.pos.set(spec.at[0], ctx.world.surfaceAt(spec.at[0], spec.at[1]), spec.at[1]); ctx.player.heading = spec.at[2] * Math.PI / 180; ctx.player.speed = spec.at[3] || 0; ctx.emit('teleport'); } if (spec.hour !== undefined) ctx.hour = spec.hour; if (spec.rain !== undefined) ctx.rain = spec.rain;
+      tiles.dirty = true;   // pick the tiles for the new place at once, or old ones can count as ready
       for (let i = 0, ok = 0; i < 1500 && ok < 3; i++) { frame(1 / 60); await new Promise(r => setTimeout(r, 25)); ok = tiles.idle ? ok + 1 : 0; } for (let i = 0; i < (spec.settle ?? 90); i++) frame(1 / 30); tiles.dirty = true; frame(0); const t0 = performance.now(); draw(); renderer.getContext().finish(); return { ms: Math.round(performance.now() - t0), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, texs: renderer.info.memory.textures, built: tiles.stats.built, cost: Object.fromEntries(Object.entries(tiles.stats.cost).map(([k, v]) => [k, Math.round(v)])) }; };
     window.__ready = true; return;
   }

@@ -22,8 +22,8 @@ const near = (W, x, z, d, f) => f(W.landAt(x + d, z)) || f(W.landAt(x - d, z)) |
 /** All trees with their root inside the rectangle: put(kind, x, z, rot, s, sy, tint, distance to the road). lod 2 leaves out the knee-high ones. */
 function trees(W, x0, z0, x1, z1, lod, put) {
   const inside = (x, z) => x >= x0 && x < x1 && z >= z0 && z < z1;
-  const add = (k, x, z, a, b, c, d, { size = 1, dark = 0, roadD } = {}) => {
-    const t = TREES[k], pad = PAD[k] ?? Math.max(1.1, t.r * 3); let s = size * (.82 + .36 * a), sy = .92 + .18 * b; if (lod === 2 && t.h * s < 2.2) return; const e = roadD ?? room(W, x, z, pad * Math.min(1, s)); if (e < 0) return;
+  const add = (k, x, z, a, b, c, d, { size = 1, dark = 0, roadD, clear = 0 } = {}) => {
+    const t = TREES[k], pad = PAD[k] ?? Math.max(1.1, t.r * 3); let s = size * (.82 + .36 * a), sy = .92 + .18 * b; if (lod === 2 && t.h * s < 2.2) return; const e = roadD ?? room(W, x, z, Math.max(clear, pad * Math.min(1, s))); if (e < 0) return;
     if (e < 2 && /frangi|mango/.test(k)) s = Math.max(s, 1.05); put(k, x, z, c * 6.283, s, sy, /bougain/.test(k) ? rgb(.92 + .08 * a, .92 + .08 * a, .92 + .08 * a) : tint(x, z, d, b, dark), e);
   };
   // --- grid 1, 10 m: the canopy. Grid 2, 7.5 m: small garden trees and the layer below the canopy.
@@ -40,7 +40,7 @@ function trees(W, x0, z0, x1, z1, lod, put) {
       if (!big) { k = holy && u < .8 ? 'shrub' : UNDER(u); size = k === 'treeA' ? .5 : k === 'shrub' ? 1.35 : 1; dark += .06; } else k = holy ? SACRED(u) : n > .74 ? GROVE(u) : n < .24 ? PALMS(u) : FOREST(u);
       if (!holy && near(W, x, z, 13, l => l === ridge)) { if (big && u < .6) { k = u < .3 ? 'treeA' : 'banana'; size = k === 'treeA' ? .5 : .9; } else if (big) k = u > .85 ? 'palmB' : 'shrub'; }   // the ridge walk keeps its views
       if (br) { const top = W.heightAt(x, z) + TREES[k].h * size * 1.1; if (br.edge < TREES[k].w * size + .5 && top > br.y - .6) { if (br.edge < 2 || W.heightAt(x, z) + 1.8 > br.y) continue; k = 'shrub'; size = 1.2; } }
-      add(k, x, z, a, b, c, d, { size, dark }); continue;
+      add(k, x, z, a, b, c, d, { size, dark, clear: holy ? 1.6 : 0 }); continue;   // the forest paths stay clear
     }
     if (L === yard) {
       if (p > (big ? .84 : .66)) continue; const e = room(W, x, z, .9); if (e < (big ? onMain ? 3.6 : 2.7 : 3.5)) continue; let k = !big ? LOW(u) : e < 5 ? LANE(u) : YARD(u); const pad = PAD[k] ?? Math.max(1.1, TREES[k].r * 3); if (e <= pad || pad > .9 && W.buildingAt(x, z, Math.min(1.6, pad)) >= 0) { k = u < .4 ? 'areca' : u < .7 ? 'papaya' : 'shrub'; } add(k, x, z, a, b, c, d, { roadD: e }); continue;

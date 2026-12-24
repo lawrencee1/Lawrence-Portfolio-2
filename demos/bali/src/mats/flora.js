@@ -4,8 +4,8 @@ import { U, patch } from '../uniforms.js'; import { drawAtlas } from '../lib/flo
 let near, far, atlas;
 // A crown is never one solid shadow: a leaf in the shade of other leaves still gets a third of the sun, which also hides the straight edges of the simple shadow shapes.
 const DAPPLE = THREE.ShaderChunk.lights_fragment_begin.replace(/getShadow\( directionalShadowMap[^;]*?\)(?= : 1\.0;)/, q => `mix(LEAF_SHADE,1.,${q})`);
-/** Leaves should not mirror the blue sky: turn the standard material's reflections down, and back up in the rain. */
-const matte = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', DAPPLE).replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n{float q=mix(.22,.9,uWet);material.specularColor*=q;material.specularColorBlended*=q;material.specularF90=q;}'); }; return m; };
+/** Leaves should not mirror the blue sky: turn the standard material's reflections down, and a little back up in the rain. */
+const matte = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', DAPPLE).replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n{float q=mix(.22,.5,uWet);material.specularColor*=q;material.specularColorBlended*=q;material.specularF90=q;}'); }; return m; };
 /** The leaf, flower and bark atlas, painted once. */
 export function floraAtlas(ctx) {
   if (atlas) return atlas; const n = ctx.quality?.level === 'low' ? 1024 : 2048, t = atlas = new THREE.DataTexture(drawAtlas(n), n, n, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
