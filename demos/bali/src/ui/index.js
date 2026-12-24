@@ -1,2 +1,45 @@
-// placeholder
-export function create(ctx) { return { update(dt, t) {} }; }
+// The interface. Modes come from ctx: intro (flight and ticket), ride (small HUD), map, photo, pause (menu, passport, settings, help, credits).
+import { MapArt } from './mapart.js'; import { Finds } from './finds.js'; import { Hud } from './hud.js'; import { BigMap } from './bigmap.js'; import { Book } from './book.js'; import { Intro } from './intro.js'; import { Photo } from './photo.js'; import { COVER } from './cover.js';
+import { ROAD } from '../world.js'; import { areaAt } from '../content/areas.js'; import { $, el, load, save, smooth, calm, typing } from './dom.js';
+const KEEP = 'keliling.keep';
+export function create(ctx) {
+  const root = $('#ui'), intro = $('#intro'); if (ctx.shot && !ctx.Q.get('mods')?.split(',').includes('ui')) { root?.remove(); return {}; } if (!root) return {};
+  const opt = load('keliling.set', { day: true, frame: true, bike: 'onthel' }), cam = ctx.camera, W = ctx.world, T3 = ctx.THREE; let kept = null; try { kept = JSON.parse(sessionStorage.getItem(KEEP)); sessionStorage.removeItem(KEEP); } catch { }
+  const ui = {
+    ctx, root, calm: calm(), get opt() { return { ...opt, sound: ctx.audio?.volume ?? .9, music: ctx.audio?.music ?? .8 }; }, mapFocus: null,
+    set(k, v) { if (k === 'sound') return ctx.audio?.setVolume?.(v); if (k === 'music') return ctx.audio?.setMusic?.(v); opt[k] = v; save('keliling.set', opt); if (k === 'day') ctx.clock = !!v && ctx.mode !== 'intro'; },
+    bike(id) { ctx.player.bike = id; ctx.emit('bike', id); ui.set('bike', id); },
+    /** A place to put the bike near x,z: on a road, left side, a little before the place and looking towards it. */
+    spot(x, z, max = 60, road) { if (road) max = 130; const all = { skip: e => e.cls === ROAD.steps || e.len < 4 }, r = (road && W.nearestRoad(x, z, max, { skip: e => W.roadName(e) !== road })) || W.nearestRoad(x, z, Math.min(max, 48), { skip: e => e.cls === ROAD.steps || (e.cls >= 8 && e.cls !== 12) || e.len < 4 }) || W.nearestRoad(x, z, max, all); if (!r) return null; let sg = 1; if (!(r.e.flags & 4) && r.s < r.e.len / 2) sg = -1; const s = Math.max(0, Math.min(r.e.len, r.s - sg * 15)), q = W.along(r.e, s), dx = q.dx * sg, dz = q.dz * sg, o = r.e.w > 2.6 ? r.e.w * .24 : 0, px = q.x + dz * o, pz = q.z - dx * o; return { x: px, z: pz, h: Math.atan2(dx, dz), y: q.y, road: W.roadName(r.e) || W.roadName(W.nearestRoad(x, z, 60, { skip: e => e.name < 0 })?.e) }; },
+    /** Paper closes over the view, fn runs, and it opens again when the ground there is ready. */
+    wipe(text, fn) { const w = el(`<div class="wipe" role="status"><p>${text}</p></div>`); root.append(w); setTimeout(() => { fn(); const t0 = performance.now(), look = () => { const p = ctx.player.pos, n = ctx.tiles?.nodes.get(`0:${W.x0 + Math.floor((p.x - W.x0) / 128) * 128}:${W.z0 + Math.floor((p.z - W.z0) / 128) * 128}`), t = performance.now() - t0; if ((t > 500 && n?.state === 3) || t > 9000) { w.classList.add('off'); setTimeout(() => w.remove(), 600); } else setTimeout(look, 90); }; look(); }, ui.calm ? 30 : 340); },
+    travel(s, name) { ui.wipe(name, () => { const p = ctx.player; p.pos.set(s.x, W.surfaceAt(s.x, s.z), s.z); p.heading = s.h; p.speed = 0; ctx.emit('teleport'); ctx.setMode('ride'); }); },
+    quality(l) { try { localStorage.setItem('keliling.q', l); const p = ctx.player; sessionStorage.setItem(KEEP, JSON.stringify({ x: p.pos.x, z: p.pos.z, h: p.heading, hour: ctx.hour, rain: ctx.rain })); } catch { } finds.store(); const u = new URL(location.href); u.searchParams.delete('q'); u.searchParams.delete('at'); location.replace(u); },
+    /** Glide from the camera's place right now to wherever the mode puts it, over s seconds. */
+    hold(s) { if (ui.calm) return; glide = { p: cam.position.clone(), q: cam.quaternion.clone(), f: cam.fov, t: 0, d: s }; },
+  };
+  let glide = null; const finds = ui.finds = new Finds(ctx), art = ui.art = new MapArt(W, ctx.phone ? 70 : 150), hud = ui.hud = new Hud(ui), map = ui.map = new BigMap(ui), book = ui.book = new Book(ui), photo = ui.photo = new Photo(ui); ctx.player.bike = opt.bike; if (opt.outfit) ctx.player.outfit = opt.outfit; ctx.emit('bike', opt.bike); ctx.ui = ui;
+  if (!ctx.shot && !ctx.Q.has('at') && !kept) { const p = ctx.player, r = W.nearestRoad(p.pos.x, p.pos.z, 16); if (r) { const sg = Math.sin(p.heading) * r.dirx + Math.cos(p.heading) * r.dirz < 0 ? -1 : 1, dx = r.dirx * sg, dz = r.dirz * sg, o = r.e.w * .24; p.pos.set(r.x + dz * o, 0, r.z - dx * o); p.pos.y = W.surfaceAt(p.pos.x, p.pos.z); p.heading = Math.atan2(dx, dz); ctx.emit('teleport'); } } // start in our own lane, looking along the street
+  let fly = null; if (intro && !ctx.shot && !ctx.Q.has('at') && !kept) { fly = ui.fly = new Intro(ui); if (!ctx.Q.has('hour')) ctx.hour = COVER.hour; } else if (!ctx.shot) { intro.classList.add('quick'); if (kept) { ctx.hour = kept.hour; ctx.rain = kept.rain; ctx.player.pos.set(kept.x, W.surfaceAt(kept.x, kept.z), kept.z); ctx.player.heading = kept.h; ctx.emit('teleport'); } } else intro?.remove();
+  ctx.on('auto', on => { if (ctx.mode === 'ride') hud.tip(on ? 'Auto ride is on. The bike follows the road.' : 'Auto ride is off. You steer.', 4000); });
+  const quick = () => { const t0 = performance.now(), look = () => { const n = ctx.tiles, t = performance.now() - t0, near = n && [...n.nodes.values()].some(q => q.lod === 0 && q.state === 3); if (near || t > 14000) { intro.classList.add('gone'); setTimeout(() => intro.remove(), 700); } else { window.__boot?.set(.5 + Math.min(.45, t / 20000), 'Drawing the streets'); setTimeout(look, 100); } }; look(); };
+  ctx.on('mode', ({ mode, was }) => {
+    if (mode === 'intro' && !fly) { ctx.setMode('ride'); return; } if (mode === 'intro') return fly.enter(); hud.root.hidden = mode === 'photo' || mode === 'map'; hud.root.inert = mode !== 'ride'; if (mode !== 'ride') hud.toggleSky(false); if (was === 'map') map.close(); if (was === 'pause') book.leave(); if (was === 'photo') { photo.leave(); if (mode === 'ride') ui.hold(1.1); }
+    ctx.covered = mode === 'map'; if (mode === 'map') { map.open(ui.mapFocus); ui.mapFocus = null; } else if (mode === 'pause') book.enter(); else if (mode === 'photo') photo.enter(); else if (mode === 'ride') { ctx.clock = !!opt.day; document.activeElement?.blur?.(); if ((was === 'intro' || was === 'loading') && !ctx.shot) { if (intro.classList.contains('quick')) quick(); hello(); } } });
+  const hello = () => { if (opt.seen || finds.count) return; setTimeout(() => hud.tip(ctx.phone ? 'Hold Pedal to go. Slide your left thumb to steer.' : '<kbd>W</kbd> or <kbd>↑</kbd> to pedal, <kbd>A</kbd> <kbd>D</kbd> to steer, <kbd>B</kbd> for the bell.', 9000), 2600); setTimeout(() => { hud.tip('Flowers on the round map are things to find. Ride close to collect a stamp.', 9000); ui.set('seen', 1); }, 14000); };
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const m = ctx.mode, k = e.key.toLowerCase(); if (m === 'intro' || m === 'loading') return; if (typing(e) && k !== 'escape') return;
+    if (k === 'escape') { if (m === 'ride') { if (!hud.sky.hidden) hud.toggleSky(false); else book.open('menu'); } else if (m === 'map' && !map.list.hidden) map.toggleList(false); else ctx.setMode('ride'); e.preventDefault(); }
+    else if (k === 'm') ctx.setMode(m === 'map' ? 'ride' : 'map'); else if (k === 'p') ctx.setMode(m === 'photo' ? 'ride' : 'photo'); else if (k === 'j') { if (m === 'pause' && book.view === 'passport') ctx.setMode('ride'); else book.open('passport'); } else if (k === 'l' && m === 'ride') hud.toggleSky(); });
+  root.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const d = ctx.mode === 'map' ? map.root : ctx.mode === 'pause' ? book.root : null; if (!d) return; const f = [...d.querySelectorAll('button,input,canvas,[tabindex="0"]')].filter(q => q.offsetParent && !q.disabled); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { f.at(-1).focus(); e.preventDefault(); } else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); } });
+  root.addEventListener('click', e => { if (e.target.closest('button,label')) ctx.emit('uiTick', 'tick'); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { finds.store(); if (ctx.mode === 'ride' && !ctx.shot) book.open('menu'); } }); matchMedia('(prefers-reduced-motion:reduce)').addEventListener?.('change', () => ui.calm = calm());
+  const A = new T3.Vector3(), B = new T3.Quaternion();
+  return {
+    update(dt) {
+      const m = ctx.mode; if (m === 'intro' && fly) fly.update(dt); else if (m === 'photo') photo.update(dt); else if (m === 'ride') { ctx.shot ? finds.look() : finds.update(dt); hud.update(dt); } else if (m === 'map') map.update();
+      if (glide && (m === 'ride' || m === 'intro')) { glide.t += dt; const u = glide.t / glide.d, k = smooth(u), ky = smooth(Math.pow(Math.min(1, u), 1.35)), f = cam.fov; A.copy(cam.position); B.copy(cam.quaternion); cam.position.lerpVectors(glide.p, A, k); cam.position.y = glide.p.y + (A.y - glide.p.y) * ky; cam.quaternion.slerpQuaternions(glide.q, B, k); cam.fov = glide.f + (f - glide.f) * k; cam.updateProjectionMatrix(); cam.fov = f; if (u >= 1) { glide = null; cam.updateProjectionMatrix(); } }
+      art.work(m === 'map' ? 14 : 5); if (m === 'map' && art.queue.length) map.dirty = true;
+    }, resize() { map.dirty = true; if (ctx.mode === 'map') map.resize(); }, ui,
+  };
+}
+export { areaAt };

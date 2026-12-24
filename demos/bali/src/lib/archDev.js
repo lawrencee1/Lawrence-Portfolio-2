@@ -1,0 +1,10 @@
+// Sample buildings on flat ground for the contact sheet: dev.html?mod=./lib/archDev.js&kit=house:{"id":3},shop:{"id":5,"w":9}&cell=14
+import { BKIND, hash2 } from '../world.js';
+import { Pen } from './archPen.js'; import { plan } from './archPlan.js'; import { house as H, hotel as T, hall as L, bale as B } from './archHouse.js'; import { shop as Sh } from './archShop.js'; import { compoundWall, sanggah as G } from './archWall.js';
+const W = { heightAt: () => 0, buildingAt: () => -1 };
+const make = (kind, draw, w0, d0, f0 = 1) => (out, x, y, z, rot, { id = 1, w = w0, d = d0, floors = f0, place = null, roof, ...o } = {}) => { const h = (a) => a / 2, b = { id, kind: BKIND[kind], floors, fit: 1, edge: { flags: 0 }, roadDist: 2, place: place ? { kind: place } : null, x, z, w, d, rot, poly: [x - h(w), z - h(d), x + h(w), z - h(d), x + h(w), z + h(d), x - h(w), z + h(d)] }, p = plan(b, W, 0); Object.assign(p, o); if (roof) p.roof = roof; const P = new Pen(out.mesh('arch')); P.rnd = p.rnd; P.moss = p.moss; P.at(x, p.y, z, rot); draw(P, p, out); };
+export const house = make('house', H, 8, 7), villa = make('villa', H, 11, 9), shop = make('shop', Sh, 9, 9, 2), hotel = make('hotel', T, 26, 12, 2), hall = make('hall', L, 20, 16), bale = make('bale', B, 4, 3.6);
+export function gate(out, x, y, z, rot, { id = 1, style = 'brick', car = false } = {}) { compoundWall(new Pen(out.mesh('arch')), { pts: [[x - 4.5, z], [x + 4.5, z]], gates: [{ x, z, rot: 0, w: car ? 3.4 : 2.5, car }], h: 1.8, style, seed: id, side: -1 }, W, out, 0); }
+export function sanggah(out, x, y, z, rot, { id = 1 } = {}) { G(new Pen(out.mesh('arch')), out, { x, z, r: 2.6, n: 4, seed: id }, W, 0); }
+/** A 2 m board of one surface: swatch:{"s":9,"c":"985238"}. */
+export function swatch(out, x, y, z, rot, { s = 0, c = 'c8c2b6', w = 2, glow = 0 } = {}) { const P = new Pen(out.mesh('arch')); P.rnd = 40; P.moss = 60; P.at(x, .1, z, rot); P.on(s, parseInt(c, 16), glow); if (s >= 14 || s === 3) P.pic(-w / 2, w / 2, 0, w, 0); else P.F(-w / 2, w / 2, 0, w, 0); }

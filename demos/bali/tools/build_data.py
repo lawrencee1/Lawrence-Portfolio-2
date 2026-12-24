@@ -154,6 +154,7 @@ P = np.vstack(P); dist, i = cKDTree(P[:, :2]).query(np.c_[gx.ravel(), gz.ravel()
 ok = np.isfinite(dist); i2 = np.where(ok, i, 0)
 edge = np.where(ok, np.maximum(dist - P[i2, 3], 0), 1e3); blend = np.where(P[i2, 4] > 1, 11, 5)
 wt = np.where(ok, np.clip(1 - edge / blend, 0, 1) ** 2 * P[i2, 4] / (dist + .4) ** 2, 0)
+near_big = np.min(np.where(ok & (P[i2, 4] > 1), edge / blend, 9), axis=1)  # real roads only: footpaths must not cut trenches through level sites
 near = np.min(np.where(ok, edge / blend, 9), axis=1); ws = wt.sum(1)
 rh = np.where(ws > 0, (wt * P[i2, 2]).sum(1) / np.maximum(ws, 1e-9), 0)
 t = np.clip(1 - near, 0, 1); t = t * t * (3 - 2 * t); t = np.where(near <= 0, 1, t)
@@ -263,7 +264,7 @@ for s, p in zip(SITES + gen, site_polys):
     m = raster([p.buffer(3)]); 
     if m.sum() < 4: continue
     lv = float(np.median(H[m])); s['y'] = round(lv, 2); dd = distance_transform_edt(~m) * CELL; t = np.clip(1 - dd / 9, 0, 1); t = t * t * (3 - 2 * t)
-    keep = np.clip(near.reshape(H.shape) * 3, 0, 1); H = H * (1 - t * keep) + lv * t * keep
+    keep = np.clip(near_big.reshape(H.shape) * 3, 0, 1); H = H * (1 - t * keep) + lv * t * keep
     L[raster([p])] = np.where(L[raster([p])] == 8, 8, LAND['plaza'])
 
 # ---------------------------------------------------------------- buildings
