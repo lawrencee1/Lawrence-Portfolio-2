@@ -1,0 +1,3784 @@
+{
+ "seed": 1066,
+ "weather": [
+  1.07,
+  0.97,
+  0.93,
+  0.94,
+  0.89,
+  0.77,
+  0.73,
+  0.68,
+  0.58,
+  0.63,
+  0.48,
+  0.48,
+  0.44,
+  0.35,
+  0.42
+ ],
+ "hard": [
+  false,
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  true,
+  false,
+  true,
+  false
+ ],
+ "log": [
+  {
+   "year": 1,
+   "type": "year",
+   "weather": 1.07,
+   "hard_winter": false
+  },
+  {
+   "year": 1,
+   "type": "diary",
+   "who": "suntzu",
+   "text": "Four castles and one shiny hill, like four crows and a single crust. I will plant beans and read other people's diaries while they bleed for it."
+  },
+  {
+   "year": 1,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "genghis",
+   "text": "The hill sits unguarded, and I hear Napoleon measuring it for his cannon. I have no horses swift enough to argue; perhaps you do."
+  },
+  {
+   "year": 1,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "napoleon",
+   "text": "Horsemen love an empty hill, and the Khan's are already saddled. A man of your speed should not be second to it."
+  },
+  {
+   "year": 1,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "alexander",
+   "text": "Beyond that hill lies everything you have not yet reached. I am content with my garden, so go with my good wishes."
+  },
+  {
+   "year": 1,
+   "type": "diary",
+   "who": "genghis",
+   "text": "Three neighbours with walls and fine manners, and one hill of gold that belongs to nobody. Nobody is a very weak owner. I ride today and ask them to kneel while they are still unpacking."
+  },
+  {
+   "year": 1,
+   "type": "letter",
+   "who": "genghis",
+   "to": "suntzu",
+   "text": "Scholar, submit and keep your head, your books and a good horse. I ask this once, politely."
+  },
+  {
+   "year": 1,
+   "type": "letter",
+   "who": "genghis",
+   "to": "alexander",
+   "text": "You want to go far. Submit, and you will ride farther under my banner than alone."
+  },
+  {
+   "year": 1,
+   "type": "letter",
+   "who": "genghis",
+   "to": "napoleon",
+   "text": "I hear you are a man of guns and large plans. Submit, keep the guns, and lose only the hat."
+  },
+  {
+   "year": 1,
+   "type": "diary",
+   "who": "alexander",
+   "text": "The Gold Hill sits empty and three great men are still counting their sacks. Bucephalus was pawing the ground before I had finished my breakfast, and he is always right. Achilles did not wait to be invited."
+  },
+  {
+   "year": 1,
+   "type": "letter",
+   "who": "alexander",
+   "to": "genghis",
+   "text": "They tell me your riders never tire. Good, come and find me on the hill, in daylight, where we can both be seen."
+  },
+  {
+   "year": 1,
+   "type": "letter",
+   "who": "alexander",
+   "to": "napoleon",
+   "text": "I have taken the hill because it was the nearest thing worth taking. If you want it, come yourself and do not send a clerk."
+  },
+  {
+   "year": 1,
+   "type": "letter",
+   "who": "alexander",
+   "to": "suntzu",
+   "text": "Spy on me as much as you like, I will save you the trouble: I am going forward."
+  },
+  {
+   "year": 1,
+   "type": "diary",
+   "who": "napoleon",
+   "text": "One hill, four ambitions, and I have already counted the boots it takes to stand on top. Josephine, I slept three hours and dreamed you did not write; write."
+  },
+  {
+   "year": 1,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "alexander",
+   "text": "I have read every campaign of yours and corrected them in the margins. Stay off my hill and we may discuss who is second in history."
+  },
+  {
+   "year": 1,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "genghis",
+   "text": "Your horses are superb and my guns are very loud, which horses dislike. Look south and east of me and we shall both eat well."
+  },
+  {
+   "year": 1,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "suntzu",
+   "text": "A wise man wins without fighting, so kindly do not fight me for the hill. I call that your victory."
+  },
+  {
+   "year": 1,
+   "type": "build",
+   "who": "suntzu",
+   "what": "farm",
+   "n": 2
+  },
+  {
+   "year": 1,
+   "type": "build",
+   "who": "suntzu",
+   "what": "market",
+   "n": 1
+  },
+  {
+   "year": 1,
+   "type": "recruit",
+   "who": "suntzu",
+   "army": {
+    "infantry": 10,
+    "cavalry": 0,
+    "siege": 0
+   }
+  },
+  {
+   "year": 1,
+   "type": "build",
+   "who": "genghis",
+   "what": "market",
+   "n": 1
+  },
+  {
+   "year": 1,
+   "type": "recruit",
+   "who": "genghis",
+   "army": {
+    "infantry": 0,
+    "cavalry": 18,
+    "siege": 0
+   }
+  },
+  {
+   "year": 1,
+   "type": "build",
+   "who": "alexander",
+   "what": "farm",
+   "n": 1
+  },
+  {
+   "year": 1,
+   "type": "recruit",
+   "who": "alexander",
+   "army": {
+    "infantry": 10,
+    "cavalry": 8,
+    "siege": 0
+   }
+  },
+  {
+   "year": 1,
+   "type": "build",
+   "who": "napoleon",
+   "what": "farm",
+   "n": 1
+  },
+  {
+   "year": 1,
+   "type": "recruit",
+   "who": "napoleon",
+   "army": {
+    "infantry": 12,
+    "cavalry": 0,
+    "siege": 2
+   }
+  },
+  {
+   "year": 1,
+   "type": "march",
+   "who": "genghis",
+   "to": "hill",
+   "army": {
+    "infantry": 10,
+    "cavalry": 12,
+    "siege": 0
+   },
+   "lead": false
+  },
+  {
+   "year": 1,
+   "type": "march",
+   "who": "alexander",
+   "to": "hill",
+   "army": {
+    "infantry": 8,
+    "cavalry": 4,
+    "siege": 0
+   },
+   "lead": true
+  },
+  {
+   "year": 1,
+   "type": "march",
+   "who": "napoleon",
+   "to": "hill",
+   "army": {
+    "infantry": 16,
+    "cavalry": 2,
+    "siege": 1
+   },
+   "lead": false
+  },
+  {
+   "year": 1,
+   "type": "hill_taken",
+   "who": "genghis",
+   "army": {
+    "infantry": 20,
+    "cavalry": 23,
+    "siege": 0
+   }
+  },
+  {
+   "year": 1,
+   "type": "battle",
+   "place": "hill",
+   "attacker": "alexander",
+   "defender": "genghis",
+   "winner": "alexander",
+   "A": 75,
+   "D": 71,
+   "before": [
+    {
+     "infantry": 30,
+     "cavalry": 13,
+     "siege": 0
+    },
+    {
+     "infantry": 20,
+     "cavalry": 23,
+     "siege": 0
+    }
+   ],
+   "lead": true
+  },
+  {
+   "year": 1,
+   "type": "battle",
+   "place": "hill",
+   "attacker": "napoleon",
+   "defender": "alexander",
+   "winner": "napoleon",
+   "A": 48,
+   "D": 47,
+   "before": [
+    {
+     "infantry": 32,
+     "cavalry": 5,
+     "siege": 2
+    },
+    {
+     "infantry": 16,
+     "cavalry": 7,
+     "siege": 0
+    }
+   ],
+   "lead": false
+  },
+  {
+   "year": 1,
+   "type": "alexander_wounded"
+  },
+  {
+   "year": 1,
+   "type": "state",
+   "hill": "napoleon",
+   "hill_army": {
+    "infantry": 17,
+    "cavalry": 3,
+    "siege": 1
+   },
+   "transit": [],
+   "k": {
+    "suntzu": {
+     "alive": true,
+     "people": 95,
+     "gold": 180,
+     "food": 260,
+     "happy": 60,
+     "farms": 6,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 17,
+      "cavalry": 10,
+      "siege": 0
+     },
+     "castles": [
+      "Sun Tzu"
+     ],
+     "army": {
+      "infantry": 30,
+      "cavalry": 5,
+      "siege": 0
+     },
+     "power": 218
+    },
+    "genghis": {
+     "alive": true,
+     "people": 86,
+     "gold": 234,
+     "food": 199,
+     "happy": 52,
+     "farms": 4,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 0,
+      "cavalry": 5,
+      "siege": 0
+     },
+     "castles": [
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 10,
+      "cavalry": 12,
+      "siege": 0
+     },
+     "power": 175
+    },
+    "alexander": {
+     "alive": true,
+     "people": 86,
+     "gold": 201,
+     "food": 257,
+     "happy": 58,
+     "farms": 5,
+     "markets": 1,
+     "wall": 1,
+     "home": {
+      "infantry": 2,
+      "cavalry": 9,
+      "siege": 0
+     },
+     "castles": [
+      "Alexander"
+     ],
+     "army": {
+      "infantry": 8,
+      "cavalry": 4,
+      "siege": 0
+     },
+     "power": 142
+    },
+    "napoleon": {
+     "alive": true,
+     "people": 86,
+     "gold": 267,
+     "food": 249,
+     "happy": 66,
+     "farms": 5,
+     "markets": 1,
+     "wall": 1,
+     "home": {
+      "infantry": 25,
+      "cavalry": 0,
+      "siege": 2
+     },
+     "castles": [
+      "Napoleon",
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 17,
+      "cavalry": 3,
+      "siege": 1
+     },
+     "power": 293
+    }
+   }
+  },
+  {
+   "year": 2,
+   "type": "year",
+   "weather": 0.97,
+   "hard_winter": false
+  },
+  {
+   "year": 2,
+   "type": "diary",
+   "who": "suntzu",
+   "text": "Three dogs fought over one bone before the first harvest was in, and the boldest is already limping. My only wound this year is a blister from carrying stones."
+  },
+  {
+   "year": 2,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "genghis",
+   "text": "Napoleon stands on your hill with some twenty men and a very high opinion of himself. I cannot kneel today, my knees dislike the damp, but I can count his men for you."
+  },
+  {
+   "year": 2,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "napoleon",
+   "text": "I accept your victory on my behalf and will not fight you for the hill. The Khan, I fear, has made me no such promise."
+  },
+  {
+   "year": 2,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "alexander",
+   "text": "A wounded man who goes forward should know which way. The gold now wears a navy coat."
+  },
+  {
+   "year": 2,
+   "type": "diary",
+   "who": "genghis",
+   "text": "The boy from the west bled on my gold, then the little gunner took it from him while he was still bleeding. I count twenty three men up there and I am bringing more horses than that."
+  },
+  {
+   "year": 2,
+   "type": "letter",
+   "who": "genghis",
+   "to": "napoleon",
+   "text": "Your guns are loud, yes. My horses will get used to them once the guns are mine."
+  },
+  {
+   "year": 2,
+   "type": "letter",
+   "who": "genghis",
+   "to": "alexander",
+   "text": "You came in daylight and led from the front, I respect that. When you tire of being wounded, there is a tent and a command for you under me."
+  },
+  {
+   "year": 2,
+   "type": "letter",
+   "who": "genghis",
+   "to": "suntzu",
+   "text": "You point and I ride, scholar, but I notice who did not come. My offer to you still stands, once."
+  },
+  {
+   "year": 2,
+   "type": "diary",
+   "who": "alexander",
+   "text": "Wounded, carried off my own hill, and Patroclus of an arm will not lift past the shoulder. Bucephalus will not look at me, which is worse than the wound. A man who corrects my campaigns in the margins can correct this one."
+  },
+  {
+   "year": 2,
+   "type": "letter",
+   "who": "alexander",
+   "to": "napoleon",
+   "text": "That was a fine blow and I drink to the man who struck it. Now keep your pen ready, because I am sending you something new to correct."
+  },
+  {
+   "year": 2,
+   "type": "letter",
+   "who": "alexander",
+   "to": "genghis",
+   "text": "I beat you in daylight and was beaten in the same hour, so neither of us may boast. I do not ride under banners, I plant them."
+  },
+  {
+   "year": 2,
+   "type": "diary",
+   "who": "napoleon",
+   "text": "Alexander came to my hill, led from the front, and went home on a stretcher; I admired him and fired anyway. Josephine, tell me you heard, and tell me you were impressed."
+  },
+  {
+   "year": 2,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "alexander",
+   "text": "You led like a hero and I won like an engineer. Heal well, because I prefer beating you standing up."
+  },
+  {
+   "year": 2,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "genghis",
+   "text": "I keep the hat. Ride at my guns if you wish to count your horses afterwards."
+  },
+  {
+   "year": 2,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "suntzu",
+   "text": "Your warning about the Khan is noted and priced. If you have something better than warnings, send it, and leave my hill alone."
+  },
+  {
+   "year": 2,
+   "type": "build",
+   "who": "suntzu",
+   "what": "wall",
+   "n": 1
+  },
+  {
+   "year": 2,
+   "type": "recruit",
+   "who": "suntzu",
+   "army": {
+    "infantry": 8,
+    "cavalry": 0,
+    "siege": 0
+   }
+  },
+  {
+   "year": 2,
+   "type": "build",
+   "who": "genghis",
+   "what": "farm",
+   "n": 1
+  },
+  {
+   "year": 2,
+   "type": "recruit",
+   "who": "genghis",
+   "army": {
+    "infantry": 0,
+    "cavalry": 18,
+    "siege": 0
+   }
+  },
+  {
+   "year": 2,
+   "type": "recruit",
+   "who": "alexander",
+   "army": {
+    "infantry": 0,
+    "cavalry": 15,
+    "siege": 0
+   }
+  },
+  {
+   "year": 2,
+   "type": "build",
+   "who": "napoleon",
+   "what": "market",
+   "n": 1
+  },
+  {
+   "year": 2,
+   "type": "recruit",
+   "who": "napoleon",
+   "army": {
+    "infantry": 15,
+    "cavalry": 0,
+    "siege": 1
+   }
+  },
+  {
+   "year": 2,
+   "type": "march",
+   "who": "genghis",
+   "to": "hill",
+   "army": {
+    "infantry": 3,
+    "cavalry": 9,
+    "siege": 0
+   },
+   "lead": false
+  },
+  {
+   "year": 2,
+   "type": "march",
+   "who": "alexander",
+   "to": "hill",
+   "army": {
+    "infantry": 2,
+    "cavalry": 10,
+    "siege": 0
+   },
+   "lead": false
+  },
+  {
+   "year": 2,
+   "type": "march",
+   "who": "napoleon",
+   "to": "hill",
+   "army": {
+    "infantry": 15,
+    "cavalry": 0,
+    "siege": 1
+   },
+   "lead": false
+  },
+  {
+   "year": 2,
+   "type": "battle",
+   "place": "hill",
+   "attacker": "genghis",
+   "defender": "napoleon",
+   "winner": "genghis",
+   "A": 71,
+   "D": 60,
+   "before": [
+    {
+     "infantry": 10,
+     "cavalry": 30,
+     "siege": 0
+    },
+    {
+     "infantry": 32,
+     "cavalry": 3,
+     "siege": 2
+    }
+   ],
+   "lead": false
+  },
+  {
+   "year": 2,
+   "type": "battle",
+   "place": "hill",
+   "attacker": "alexander",
+   "defender": "genghis",
+   "winner": "alexander",
+   "A": 43,
+   "D": 38,
+   "before": [
+    {
+     "infantry": 8,
+     "cavalry": 19,
+     "siege": 0
+    },
+    {
+     "infantry": 6,
+     "cavalry": 18,
+     "siege": 0
+    }
+   ],
+   "lead": false
+  },
+  {
+   "year": 2,
+   "type": "state",
+   "hill": "alexander",
+   "hill_army": {
+    "infantry": 5,
+    "cavalry": 11,
+    "siege": 0
+   },
+   "transit": [],
+   "k": {
+    "suntzu": {
+     "alive": true,
+     "people": 92,
+     "gold": 157,
+     "food": 316,
+     "happy": 60,
+     "farms": 6,
+     "markets": 2,
+     "wall": 2,
+     "home": {
+      "infantry": 17,
+      "cavalry": 10,
+      "siege": 0
+     },
+     "castles": [
+      "Sun Tzu"
+     ],
+     "army": {
+      "infantry": 38,
+      "cavalry": 5,
+      "siege": 0
+     },
+     "power": 237
+    },
+    "genghis": {
+     "alive": true,
+     "people": 72,
+     "gold": 184,
+     "food": 258,
+     "happy": 50,
+     "farms": 5,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 0,
+      "cavalry": 5,
+      "siege": 0
+     },
+     "castles": [
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 3,
+      "cavalry": 9,
+      "siege": 0
+     },
+     "power": 126
+    },
+    "alexander": {
+     "alive": true,
+     "people": 75,
+     "gold": 237,
+     "food": 325,
+     "happy": 64,
+     "farms": 5,
+     "markets": 1,
+     "wall": 1,
+     "home": {
+      "infantry": 2,
+      "cavalry": 9,
+      "siege": 0
+     },
+     "castles": [
+      "Alexander"
+     ],
+     "army": {
+      "infantry": 5,
+      "cavalry": 11,
+      "siege": 0
+     },
+     "power": 247
+    },
+    "napoleon": {
+     "alive": true,
+     "people": 72,
+     "gold": 150,
+     "food": 318,
+     "happy": 58,
+     "farms": 5,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 25,
+      "cavalry": 0,
+      "siege": 2
+     },
+     "castles": [
+      "Napoleon",
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 16,
+      "cavalry": 2,
+      "siege": 1
+     },
+     "power": 161
+    }
+   }
+  },
+  {
+   "year": 3,
+   "type": "year",
+   "weather": 0.93,
+   "hard_winter": false
+  },
+  {
+   "year": 3,
+   "type": "diary",
+   "who": "suntzu",
+   "text": "A hill that changes owners every year is not a treasure, it is a drain with a flag on it. They pour in men, and I count the splashes. Napoleon now writes his diary to his wife, which I find very useful and slightly embarrassing."
+  },
+  {
+   "year": 3,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "genghis",
+   "text": "Alexander holds your hill with only sixteen tired men. I did not come because I am slow, and slow men make poor company for you."
+  },
+  {
+   "year": 3,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "napoleon",
+   "text": "Something better than warnings: the boy on your hill has sixteen men and cannot lead them this year. Do with that what Josephine would most enjoy hearing."
+  },
+  {
+   "year": 3,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "alexander",
+   "text": "You hold the hill, which is splendid, but it is only a hill. The Khan has left his tents thinly watched and Napoleon is poorer than he writes."
+  },
+  {
+   "year": 3,
+   "type": "diary",
+   "who": "genghis",
+   "text": "I took the hill from the gunner and Alexander took it from me before the horses were watered. Good. A man like that I would rather feed than bury, but first he gets off my gold."
+  },
+  {
+   "year": 3,
+   "type": "letter",
+   "who": "genghis",
+   "to": "alexander",
+   "text": "Plant what you like, I will use it to tie my horses. Submit while you still have men to bring with you, and you will command mine."
+  },
+  {
+   "year": 3,
+   "type": "letter",
+   "who": "genghis",
+   "to": "suntzu",
+   "text": "Count them, then, and tell me true. Keep your word with me and your damp knees may stay unbent a while."
+  },
+  {
+   "year": 3,
+   "type": "letter",
+   "who": "genghis",
+   "to": "napoleon",
+   "text": "I can count my horses very well. Count your people, little gunner, there are fewer every time I hear."
+  },
+  {
+   "year": 3,
+   "type": "diary",
+   "who": "alexander",
+   "text": "The hill is mine and it is Alexandria now, the first of them, a rock with a hole full of gold. Three times Genghis has had a sword at that slope and twice mine was the better. I am already bored of it and looking past it, which frightens me because there is not so very much past it."
+  },
+  {
+   "year": 3,
+   "type": "letter",
+   "who": "alexander",
+   "to": "napoleon",
+   "text": "I am standing up again, as requested. Grow strong and do not die to anyone dull, I am saving you."
+  },
+  {
+   "year": 3,
+   "type": "letter",
+   "who": "alexander",
+   "to": "genghis",
+   "text": "Your tent is a kind offer, and you fight well enough that I almost regret refusing it. Look to your gate, for when I come you will see me coming."
+  },
+  {
+   "year": 3,
+   "type": "letter",
+   "who": "alexander",
+   "to": "suntzu",
+   "text": "You tend a very tall wall for a man who is content with a garden. I have noticed it, and so has Bucephalus."
+  },
+  {
+   "year": 3,
+   "type": "diary",
+   "who": "napoleon",
+   "text": "The Khan took my hill, Alexander took it from him, and now I take it from Alexander before he can sit down. The Khan has ten soldiers left; I have already measured his wall, Josephine, as tenderly as your wrist."
+  },
+  {
+   "year": 3,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "alexander",
+   "text": "Here is my correction, delivered by two cannon. Take it as a lesson, not a quarrel, because the Khan is thin and there is a better war for us both."
+  },
+  {
+   "year": 3,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "genghis",
+   "text": "You have my hat on your list and ten men to fetch it with. I advise a long holiday."
+  },
+  {
+   "year": 3,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "suntzu",
+   "text": "You keep your word and I keep count of who does. Let the Khan's troubles remain his own and we two need none."
+  },
+  {
+   "year": 3,
+   "type": "build",
+   "who": "suntzu",
+   "what": "farm",
+   "n": 1
+  },
+  {
+   "year": 3,
+   "type": "recruit",
+   "who": "suntzu",
+   "army": {
+    "infantry": 17,
+    "cavalry": 0,
+    "siege": 0
+   }
+  },
+  {
+   "year": 3,
+   "type": "recruit",
+   "who": "genghis",
+   "army": {
+    "infantry": 0,
+    "cavalry": 26,
+    "siege": 0
+   }
+  },
+  {
+   "year": 3,
+   "type": "build",
+   "who": "alexander",
+   "what": "wall",
+   "n": 1
+  },
+  {
+   "year": 3,
+   "type": "recruit",
+   "who": "alexander",
+   "army": {
+    "infantry": 0,
+    "cavalry": 9,
+    "siege": 0
+   }
+  },
+  {
+   "year": 3,
+   "type": "recruit",
+   "who": "napoleon",
+   "army": {
+    "infantry": 12,
+    "cavalry": 0,
+    "siege": 1
+   }
+  },
+  {
+   "year": 3,
+   "type": "march",
+   "who": "genghis",
+   "to": "hill",
+   "army": {
+    "infantry": 2,
+    "cavalry": 0,
+    "siege": 0
+   },
+   "lead": false
+  },
+  {
+   "year": 3,
+   "type": "march",
+   "who": "alexander",
+   "to": "hill",
+   "army": {
+    "infantry": 0,
+    "cavalry": 9,
+    "siege": 0
+   },
+   "lead": false
+  },
+  {
+   "year": 3,
+   "type": "march",
+   "who": "napoleon",
+   "to": "hill",
+   "army": {
+    "infantry": 14,
+    "cavalry": 1,
+    "siege": 1
+   },
+   "lead": false
+  },
+  {
+   "year": 3,
+   "type": "battle",
+   "place": "hill",
+   "attacker": "genghis",
+   "defender": "alexander",
+   "winner": "genghis",
+   "A": 91,
+   "D": 35,
+   "before": [
+    {
+     "infantry": 3,
+     "cavalry": 35,
+     "siege": 0
+    },
+    {
+     "infantry": 5,
+     "cavalry": 20,
+     "siege": 0
+    }
+   ],
+   "lead": false
+  },
+  {
+   "year": 3,
+   "type": "battle",
+   "place": "hill",
+   "attacker": "napoleon",
+   "defender": "genghis",
+   "winner": "genghis",
+   "A": 44,
+   "D": 54,
+   "before": [
+    {
+     "infantry": 28,
+     "cavalry": 2,
+     "siege": 2
+    },
+    {
+     "infantry": 3,
+     "cavalry": 31,
+     "siege": 0
+    }
+   ],
+   "lead": false
+  },
+  {
+   "year": 3,
+   "type": "state",
+   "hill": "genghis",
+   "hill_army": {
+    "infantry": 2,
+    "cavalry": 20,
+    "siege": 0
+   },
+   "transit": [],
+   "k": {
+    "suntzu": {
+     "alive": true,
+     "people": 79,
+     "gold": 137,
+     "food": 389,
+     "happy": 60,
+     "farms": 7,
+     "markets": 2,
+     "wall": 2,
+     "home": {
+      "infantry": 17,
+      "cavalry": 10,
+      "siege": 0
+     },
+     "castles": [
+      "Sun Tzu"
+     ],
+     "army": {
+      "infantry": 55,
+      "cavalry": 5,
+      "siege": 0
+     },
+     "power": 273
+    },
+    "genghis": {
+     "alive": true,
+     "people": 48,
+     "gold": 244,
+     "food": 323,
+     "happy": 62,
+     "farms": 5,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 0,
+      "cavalry": 5,
+      "siege": 0
+     },
+     "castles": [
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 2,
+      "cavalry": 20,
+      "siege": 0
+     },
+     "power": 238
+    },
+    "alexander": {
+     "alive": true,
+     "people": 69,
+     "gold": 100,
+     "food": 395,
+     "happy": 56,
+     "farms": 5,
+     "markets": 1,
+     "wall": 2,
+     "home": {
+      "infantry": 2,
+      "cavalry": 9,
+      "siege": 0
+     },
+     "castles": [
+      "Alexander"
+     ],
+     "army": {
+      "infantry": 2,
+      "cavalry": 10,
+      "siege": 0
+     },
+     "power": 115
+    },
+    "napoleon": {
+     "alive": true,
+     "people": 60,
+     "gold": 127,
+     "food": 394,
+     "happy": 50,
+     "farms": 5,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 25,
+      "cavalry": 0,
+      "siege": 2
+     },
+     "castles": [
+      "Napoleon",
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 14,
+      "cavalry": 1,
+      "siege": 1
+     },
+     "power": 138
+    }
+   }
+  },
+  {
+   "year": 4,
+   "type": "year",
+   "weather": 0.94,
+   "hard_winter": false
+  },
+  {
+   "year": 4,
+   "type": "diary",
+   "who": "suntzu",
+   "text": "The Khan took all his horses up the hill and left the door of his house to the wind. My men leave tonight in the fog, and nobody will hear them, not even me."
+  },
+  {
+   "year": 4,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "genghis",
+   "text": "You asked me to count, so here it is: Napoleon and the boy both stare at your hill. A man who comes down from it for even one season will not get it back."
+  },
+  {
+   "year": 4,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "napoleon",
+   "text": "I let the Khan's troubles remain his own, and I am sure he has many. The hill looks tired after two assaults, should you care to try a third."
+  },
+  {
+   "year": 4,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "alexander",
+   "text": "Tell Bucephalus the wall is only for sleeping behind. Alexandria misses you, and the Khan is already scratching off the name."
+  },
+  {
+   "year": 4,
+   "type": "diary",
+   "who": "genghis",
+   "text": "Napoleon was asked to kneel, he kept his hat, and now the founding peace is over. My tents stand almost empty behind me and the scholar has many soldiers, so I ride fast and try not to think about him."
+  },
+  {
+   "year": 4,
+   "type": "letter",
+   "who": "genghis",
+   "to": "suntzu",
+   "text": "My word, exactly: I will not ride against your castle this year if you do not march on my home or my hill this year. Break it and I will never forgive it."
+  },
+  {
+   "year": 4,
+   "type": "letter",
+   "who": "genghis",
+   "to": "alexander",
+   "text": "Stay behind your new wall and heal. I have a hat to collect first."
+  },
+  {
+   "year": 4,
+   "type": "letter",
+   "who": "genghis",
+   "to": "napoleon",
+   "text": "You advised a long holiday. I am taking it at your house."
+  },
+  {
+   "year": 4,
+   "type": "diary",
+   "who": "alexander",
+   "text": "Genghis has twenty-three men sitting on my rock and nearly nobody at his own door. I will not creep there by night, I will ride up at noon with the sun on the purple and let his people see exactly who it is. Bucephalus ate two apples this morning, which he only does before something large."
+  },
+  {
+   "year": 4,
+   "type": "letter",
+   "who": "alexander",
+   "to": "genghis",
+   "text": "You told me to submit while I still had men. I am bringing them to your gate so you can count them yourself, at noon."
+  },
+  {
+   "year": 4,
+   "type": "letter",
+   "who": "alexander",
+   "to": "napoleon",
+   "text": "I accept your correction and your better war. I ride on the Khan, so look after your own cannon and leave my door alone."
+  },
+  {
+   "year": 4,
+   "type": "letter",
+   "who": "alexander",
+   "to": "suntzu",
+   "text": "You were right about the tents. I will thank you in person one day, probably on your side of that wall."
+  },
+  {
+   "year": 4,
+   "type": "diary",
+   "who": "napoleon",
+   "text": "The Khan sits on my hill with all his horses, which means nobody is sitting in his house. The guns walk all night and I shall be there before his supper; Josephine, keep mine warm."
+  },
+  {
+   "year": 4,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "genghis",
+   "text": "You are right, I have fewer people every year. I am going out to collect some."
+  },
+  {
+   "year": 4,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "suntzu",
+   "text": "I did something Josephine will enjoy, though not the thing you suggested. Stay behind your two walls and we remain excellent friends."
+  },
+  {
+   "year": 4,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "alexander",
+   "text": "I am glad you are standing, because I am busy being remarkable. Watch the Khan's gate and take notes."
+  },
+  {
+   "year": 4,
+   "type": "recruit",
+   "who": "suntzu",
+   "army": {
+    "infantry": 15,
+    "cavalry": 0,
+    "siege": 0
+   }
+  },
+  {
+   "year": 4,
+   "type": "recruit",
+   "who": "genghis",
+   "army": {
+    "infantry": 0,
+    "cavalry": 19,
+    "siege": 0
+   }
+  },
+  {
+   "year": 4,
+   "type": "recruit",
+   "who": "alexander",
+   "army": {
+    "infantry": 0,
+    "cavalry": 8,
+    "siege": 0
+   }
+  },
+  {
+   "year": 4,
+   "type": "recruit",
+   "who": "napoleon",
+   "army": {
+    "infantry": 11,
+    "cavalry": 0,
+    "siege": 1
+   }
+  },
+  {
+   "year": 4,
+   "type": "march",
+   "who": "suntzu",
+   "to": "genghis",
+   "army": {
+    "infantry": 45,
+    "cavalry": 0,
+    "siege": 0
+   },
+   "mode": "attack",
+   "lead": false,
+   "arrives": 5
+  },
+  {
+   "year": 4,
+   "type": "march",
+   "who": "genghis",
+   "to": "napoleon",
+   "army": {
+    "infantry": 0,
+    "cavalry": 20,
+    "siege": 0
+   },
+   "mode": "attack",
+   "lead": false,
+   "arrives": 4,
+   "forced": false
+  },
+  {
+   "year": 4,
+   "type": "march",
+   "who": "genghis",
+   "to": "napoleon",
+   "army": {
+    "infantry": 0,
+    "cavalry": 14,
+    "siege": 0
+   },
+   "mode": "attack",
+   "lead": false,
+   "arrives": 4,
+   "forced": false
+  },
+  {
+   "year": 4,
+   "type": "march",
+   "who": "alexander",
+   "to": "genghis",
+   "army": {
+    "infantry": 0,
+    "cavalry": 16,
+    "siege": 0
+   },
+   "mode": "attack",
+   "lead": true,
+   "arrives": 4,
+   "forced": false
+  },
+  {
+   "year": 4,
+   "type": "march",
+   "who": "napoleon",
+   "to": "genghis",
+   "army": {
+    "infantry": 15,
+    "cavalry": 0,
+    "siege": 2
+   },
+   "mode": "attack",
+   "lead": false,
+   "arrives": 4,
+   "forced": true
+  },
+  {
+   "year": 4,
+   "type": "battle",
+   "place": "genghis",
+   "attacker": "napoleon",
+   "defender": "genghis",
+   "winner": "napoleon",
+   "A": 30,
+   "D": 11,
+   "before": [
+    {
+     "infantry": 17,
+     "cavalry": 0,
+     "siege": 2
+    },
+    {
+     "infantry": 0,
+     "cavalry": 5,
+     "siege": 0
+    }
+   ],
+   "lead": false,
+   "helpers": [],
+   "hard": false,
+   "wall": 1
+  },
+  {
+   "year": 4,
+   "type": "hill_empty"
+  },
+  {
+   "year": 4,
+   "type": "fall",
+   "who": "genghis",
+   "by": "napoleon",
+   "how": "siege",
+   "policy": "spare",
+   "loot": {
+    "gold": 130,
+    "food": 323,
+    "people": 29
+   }
+  },
+  {
+   "year": 4,
+   "type": "late",
+   "who": "alexander",
+   "to": "genghis"
+  },
+  {
+   "year": 4,
+   "type": "state",
+   "hill": null,
+   "hill_army": {
+    "infantry": 0,
+    "cavalry": 0,
+    "siege": 0
+   },
+   "transit": [
+    {
+     "who": "suntzu",
+     "to": "genghis",
+     "army": {
+      "infantry": 45,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "mode": "attack",
+     "lead": false,
+     "since": 4
+    }
+   ],
+   "k": {
+    "suntzu": {
+     "alive": true,
+     "people": 67,
+     "gold": 176,
+     "food": 460,
+     "happy": 60,
+     "farms": 7,
+     "markets": 2,
+     "wall": 2,
+     "home": {
+      "infantry": 17,
+      "cavalry": 10,
+      "siege": 0
+     },
+     "castles": [
+      "Sun Tzu"
+     ],
+     "army": {
+      "infantry": 70,
+      "cavalry": 5,
+      "siege": 0
+     },
+     "power": 310
+    },
+    "genghis": {
+     "alive": false,
+     "people": 29,
+     "gold": 0,
+     "food": 0,
+     "happy": 62,
+     "farms": 5,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "castles": [
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "power": 0
+    },
+    "alexander": {
+     "alive": true,
+     "people": 64,
+     "gold": 90,
+     "food": 464,
+     "happy": 56,
+     "farms": 5,
+     "markets": 1,
+     "wall": 2,
+     "home": {
+      "infantry": 2,
+      "cavalry": 9,
+      "siege": 0
+     },
+     "castles": [
+      "Alexander"
+     ],
+     "army": {
+      "infantry": 2,
+      "cavalry": 18,
+      "siege": 0
+     },
+     "power": 133
+    },
+    "napoleon": {
+     "alive": true,
+     "people": 66,
+     "gold": 180,
+     "food": 682,
+     "happy": 52,
+     "farms": 7,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 25,
+      "cavalry": 0,
+      "siege": 2
+     },
+     "castles": [
+      "Napoleon",
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 19,
+      "cavalry": 1,
+      "siege": 2
+     },
+     "power": 184
+    }
+   }
+  },
+  {
+   "year": 5,
+   "type": "year",
+   "weather": 0.89,
+   "hard_winter": true
+  },
+  {
+   "year": 5,
+   "type": "diary",
+   "who": "suntzu",
+   "text": "Napoleon reached the Khan's door before my slower feet, so now forty-five of my men are walking toward a guest I did not invite. The hill, meanwhile, lies empty, and I never refuse a thing nobody is defending."
+  },
+  {
+   "year": 5,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "napoleon",
+   "text": "My congratulations on your new house, and my regards to Josephine. If you see some of my men near it, they came only to admire the Khan's carpets."
+  },
+  {
+   "year": 5,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "alexander",
+   "text": "Come in person by all means, and I will put the water on. First ask whether the man who swallowed the Khan has left his own door open."
+  },
+  {
+   "year": 5,
+   "type": "diary",
+   "who": "alexander",
+   "text": "Napoleon reached the Khan's gate first, and I sat on my horse outside a house that had already been taken. I have never been second to a door before and I did not sleep, though the Iliad and the dagger did their best. The hill stands empty, so Alexandria shall have me back."
+  },
+  {
+   "year": 5,
+   "type": "letter",
+   "who": "alexander",
+   "to": "napoleon",
+   "text": "You were quicker, and I say so freely because you deserve it. Now there are fewer of us and more for the winner, so keep your cannon polished for me."
+  },
+  {
+   "year": 5,
+   "type": "letter",
+   "who": "alexander",
+   "to": "suntzu",
+   "text": "You have raised a very large army for a man who will not fight. Come out from the garden and let us both find out what it is for."
+  },
+  {
+   "year": 5,
+   "type": "diary",
+   "who": "napoleon",
+   "text": "The Khan is mine, with seven farms and bread enough for two winters, so this winter I lay stone instead of marching. Sun Tzu has eighty-five men and very nice manners, and both keep me awake. Josephine, send stockings, mine are patriotic but thin."
+  },
+  {
+   "year": 5,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "suntzu",
+   "text": "The hill does look tired, so I am sending a few men to tuck it in. My walls, you will find, are wide awake."
+  },
+  {
+   "year": 5,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "alexander",
+   "text": "The Khan's house now flies my colours, so do not ride into it by mistake. Your door is safe this winter; let us both watch the man with eighty-five quiet soldiers."
+  },
+  {
+   "year": 5,
+   "type": "build",
+   "who": "suntzu",
+   "what": "farm",
+   "n": 1
+  },
+  {
+   "year": 5,
+   "type": "recruit",
+   "who": "suntzu",
+   "army": {
+    "infantry": 20,
+    "cavalry": 0,
+    "siege": 0
+   }
+  },
+  {
+   "year": 5,
+   "type": "recruit",
+   "who": "alexander",
+   "army": {
+    "infantry": 0,
+    "cavalry": 7,
+    "siege": 0
+   }
+  },
+  {
+   "year": 5,
+   "type": "build",
+   "who": "napoleon",
+   "what": "wall",
+   "n": 1
+  },
+  {
+   "year": 5,
+   "type": "recruit",
+   "who": "napoleon",
+   "army": {
+    "infantry": 12,
+    "cavalry": 0,
+    "siege": 0
+   }
+  },
+  {
+   "year": 5,
+   "type": "march",
+   "who": "suntzu",
+   "to": "hill",
+   "army": {
+    "infantry": 8,
+    "cavalry": 2,
+    "siege": 0
+   },
+   "lead": false
+  },
+  {
+   "year": 5,
+   "type": "march",
+   "who": "alexander",
+   "to": "hill",
+   "army": {
+    "infantry": 0,
+    "cavalry": 0,
+    "siege": 0
+   },
+   "lead": false
+  },
+  {
+   "year": 5,
+   "type": "march",
+   "who": "napoleon",
+   "to": "hill",
+   "army": {
+    "infantry": 3,
+    "cavalry": 0,
+    "siege": 0
+   },
+   "lead": false
+  },
+  {
+   "year": 5,
+   "type": "hill_taken",
+   "who": "alexander",
+   "army": {
+    "infantry": 0,
+    "cavalry": 18,
+    "siege": 0
+   }
+  },
+  {
+   "year": 5,
+   "type": "battle",
+   "place": "hill",
+   "attacker": "napoleon",
+   "defender": "alexander",
+   "winner": "alexander",
+   "A": 5,
+   "D": 33,
+   "before": [
+    {
+     "infantry": 6,
+     "cavalry": 0,
+     "siege": 0
+    },
+    {
+     "infantry": 0,
+     "cavalry": 18,
+     "siege": 0
+    }
+   ],
+   "lead": false
+  },
+  {
+   "year": 5,
+   "type": "battle",
+   "place": "hill",
+   "attacker": "suntzu",
+   "defender": "alexander",
+   "winner": "alexander",
+   "A": 23,
+   "D": 26,
+   "before": [
+    {
+     "infantry": 15,
+     "cavalry": 5,
+     "siege": 0
+    },
+    {
+     "infantry": 0,
+     "cavalry": 17,
+     "siege": 0
+    }
+   ],
+   "lead": false
+  },
+  {
+   "year": 5,
+   "type": "late",
+   "who": "suntzu",
+   "to": "genghis"
+  },
+  {
+   "year": 5,
+   "type": "state",
+   "hill": "alexander",
+   "hill_army": {
+    "infantry": 0,
+    "cavalry": 10,
+    "siege": 0
+   },
+   "transit": [],
+   "k": {
+    "suntzu": {
+     "alive": true,
+     "people": 49,
+     "gold": 113,
+     "food": 555,
+     "happy": 52,
+     "farms": 8,
+     "markets": 2,
+     "wall": 2,
+     "home": {
+      "infantry": 17,
+      "cavalry": 10,
+      "siege": 0
+     },
+     "castles": [
+      "Sun Tzu"
+     ],
+     "army": {
+      "infantry": 83,
+      "cavalry": 2,
+      "siege": 0
+     },
+     "power": 315
+    },
+    "genghis": {
+     "alive": false,
+     "people": 29,
+     "gold": 0,
+     "food": 0,
+     "happy": 62,
+     "farms": 5,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "castles": [
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "power": 0
+    },
+    "alexander": {
+     "alive": true,
+     "people": 60,
+     "gold": 208,
+     "food": 530,
+     "happy": 68,
+     "farms": 5,
+     "markets": 1,
+     "wall": 2,
+     "home": {
+      "infantry": 2,
+      "cavalry": 9,
+      "siege": 0
+     },
+     "castles": [
+      "Alexander"
+     ],
+     "army": {
+      "infantry": 2,
+      "cavalry": 17,
+      "siege": 0
+     },
+     "power": 238
+    },
+    "napoleon": {
+     "alive": true,
+     "people": 54,
+     "gold": 104,
+     "food": 798,
+     "happy": 44,
+     "farms": 7,
+     "markets": 2,
+     "wall": 2,
+     "home": {
+      "infantry": 25,
+      "cavalry": 0,
+      "siege": 2
+     },
+     "castles": [
+      "Napoleon",
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 28,
+      "cavalry": 1,
+      "siege": 2
+     },
+     "power": 191
+    }
+   }
+  },
+  {
+   "year": 6,
+   "type": "year",
+   "weather": 0.77,
+   "hard_winter": false
+  },
+  {
+   "year": 6,
+   "type": "diary",
+   "who": "suntzu",
+   "text": "Two years of walking to a house already sold, and my men come home with strong legs and no carpets. Water that goes the long way is still water. Now it goes uphill, all at once."
+  },
+  {
+   "year": 6,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "alexander",
+   "text": "You asked what the army is for. It is very good at sitting on hills."
+  },
+  {
+   "year": 6,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "napoleon",
+   "text": "Keep your walls awake, a tired wall is a sad thing. I have no wish to disturb them, only to tidy the hill you were tucking in."
+  },
+  {
+   "year": 6,
+   "type": "diary",
+   "who": "alexander",
+   "text": "Two great men came up my rock in one year and both went down it again. My riders have slept on stone too long and are talking about their mothers, so I am bringing them home before they bring themselves. I hate it, standing still feels like the edge of the world creeping toward me."
+  },
+  {
+   "year": 6,
+   "type": "letter",
+   "who": "alexander",
+   "to": "napoleon",
+   "text": "Two armies came to my hill and two went home lighter, and yours was the handsomer. Let us watch the quiet man together, and when he moves, do not be slow."
+  },
+  {
+   "year": 6,
+   "type": "letter",
+   "who": "alexander",
+   "to": "suntzu",
+   "text": "Put the water on. I never refuse an invitation, only the date."
+  },
+  {
+   "year": 6,
+   "type": "diary",
+   "who": "napoleon",
+   "text": "Alexander beat my six men with his eleven and I have decided it did not happen. Sun Tzu has twice as many soldiers as subjects, and boots cannot eat carpets, so I give a feast, drill the men and let his arithmetic ripen. Josephine, I sat at the head of the table and your chair was very rude to me, being empty."
+  },
+  {
+   "year": 6,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "suntzu",
+   "text": "Josephine returns your regards and asks who is feeding all those admirers. The carpets are on display behind two walls and two cannon."
+  },
+  {
+   "year": 6,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "alexander",
+   "text": "Enjoy the hill, I lend it to you until spring. Sun Tzu fears nothing from you while you watch me, which is exactly how he likes it."
+  },
+  {
+   "year": 6,
+   "type": "recruit",
+   "who": "suntzu",
+   "army": {
+    "infantry": 18,
+    "cavalry": 0,
+    "siege": 0
+   }
+  },
+  {
+   "year": 6,
+   "type": "recruit",
+   "who": "alexander",
+   "army": {
+    "infantry": 0,
+    "cavalry": 17,
+    "siege": 0
+   }
+  },
+  {
+   "year": 6,
+   "type": "recruit",
+   "who": "napoleon",
+   "army": {
+    "infantry": 10,
+    "cavalry": 0,
+    "siege": 0
+   }
+  },
+  {
+   "year": 6,
+   "type": "feast",
+   "who": "napoleon"
+  },
+  {
+   "year": 6,
+   "type": "march",
+   "who": "suntzu",
+   "to": "hill",
+   "army": {
+    "infantry": 76,
+    "cavalry": 0,
+    "siege": 0
+   },
+   "lead": false
+  },
+  {
+   "year": 6,
+   "type": "march",
+   "who": "alexander",
+   "to": "home",
+   "army": {
+    "infantry": 0,
+    "cavalry": 10,
+    "siege": 0
+   }
+  },
+  {
+   "year": 6,
+   "type": "hill_taken",
+   "who": "suntzu",
+   "army": {
+    "infantry": 60,
+    "cavalry": 0,
+    "siege": 0
+   }
+  },
+  {
+   "year": 6,
+   "type": "state",
+   "hill": "suntzu",
+   "hill_army": {
+    "infantry": 60,
+    "cavalry": 0,
+    "siege": 0
+   },
+   "transit": [],
+   "k": {
+    "suntzu": {
+     "alive": true,
+     "people": 32,
+     "gold": 224,
+     "food": 618,
+     "happy": 52,
+     "farms": 8,
+     "markets": 2,
+     "wall": 2,
+     "home": {
+      "infantry": 17,
+      "cavalry": 10,
+      "siege": 0
+     },
+     "castles": [
+      "Sun Tzu"
+     ],
+     "army": {
+      "infantry": 101,
+      "cavalry": 2,
+      "siege": 0
+     },
+     "power": 463
+    },
+    "genghis": {
+     "alive": false,
+     "people": 29,
+     "gold": 0,
+     "food": 0,
+     "happy": 62,
+     "farms": 5,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "castles": [
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "power": 0
+    },
+    "alexander": {
+     "alive": true,
+     "people": 45,
+     "gold": 93,
+     "food": 574,
+     "happy": 56,
+     "farms": 5,
+     "markets": 1,
+     "wall": 2,
+     "home": {
+      "infantry": 2,
+      "cavalry": 9,
+      "siege": 0
+     },
+     "castles": [
+      "Alexander"
+     ],
+     "army": {
+      "infantry": 2,
+      "cavalry": 34,
+      "siege": 0
+     },
+     "power": 162
+    },
+    "napoleon": {
+     "alive": true,
+     "people": 46,
+     "gold": 98,
+     "food": 887,
+     "happy": 59,
+     "farms": 7,
+     "markets": 2,
+     "wall": 2,
+     "home": {
+      "infantry": 25,
+      "cavalry": 0,
+      "siege": 2
+     },
+     "castles": [
+      "Napoleon",
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 38,
+      "cavalry": 1,
+      "siege": 2
+     },
+     "power": 213
+    }
+   }
+  },
+  {
+   "year": 7,
+   "type": "year",
+   "weather": 0.73,
+   "hard_winter": false
+  },
+  {
+   "year": 7,
+   "type": "diary",
+   "who": "suntzu",
+   "text": "The hill is mine and not one of my men got a scratch taking it. Now I do the hardest thing in war, which is nothing, behind a taller wall. Napoleon thinks my arithmetic will ripen; let us see whose fruit falls first."
+  },
+  {
+   "year": 7,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "alexander",
+   "text": "The water is on. It is a long road to my door, though, and I hear Napoleon has left a chair empty at his table."
+  },
+  {
+   "year": 7,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "napoleon",
+   "text": "Tell Josephine my admirers eat very politely. Alexander has just written that he never refuses an invitation, so I would count your cannon twice."
+  },
+  {
+   "year": 7,
+   "type": "diary",
+   "who": "alexander",
+   "text": "Sun Tzu has sixty-four men lying about on Alexandria as if it were a bathhouse. I wanted to ride at them before breakfast, and I counted my own door instead, which is the most miserable thing a king can count. My granary is full and his mouths are many, so for once I will let the calendar fight beside me and tell nobody I enjoyed it."
+  },
+  {
+   "year": 7,
+   "type": "letter",
+   "who": "alexander",
+   "to": "napoleon",
+   "text": "I will not ride on you this year, and you have that openly from my own hand. Sun Tzu has put most of a nation on one rock, and I would love to watch your cannon find it."
+  },
+  {
+   "year": 7,
+   "type": "letter",
+   "who": "alexander",
+   "to": "suntzu",
+   "text": "A hundred and twenty men eat a great deal of garden. When they grow thin, you will find me fat, rested and standing where you can see me."
+  },
+  {
+   "year": 7,
+   "type": "diary",
+   "who": "napoleon",
+   "text": "Ninety-five soldiers, forty subjects: the quiet man has built an army that is eating him, and I have counted his loaves twice. I cast a third cannon and wait, which for me is a form of torture. Josephine, write before I do something sudden."
+  },
+  {
+   "year": 7,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "alexander",
+   "text": "He holds the hill with most of his men and cannot bake enough to keep them. Sharpen everything; when I strike him, strike the same year and we settle our own quarrel afterwards."
+  },
+  {
+   "year": 7,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "suntzu",
+   "text": "Tidy the hill all you like, but count your bread while you are up there. I count it for you every night."
+  },
+  {
+   "year": 7,
+   "type": "discord",
+   "who": "suntzu",
+   "target": "napoleon"
+  },
+  {
+   "year": 7,
+   "type": "build",
+   "who": "suntzu",
+   "what": "wall",
+   "n": 1
+  },
+  {
+   "year": 7,
+   "type": "recruit",
+   "who": "suntzu",
+   "army": {
+    "infantry": 8,
+    "cavalry": 0,
+    "siege": 0
+   }
+  },
+  {
+   "year": 7,
+   "type": "recruit",
+   "who": "alexander",
+   "army": {
+    "infantry": 0,
+    "cavalry": 7,
+    "siege": 0
+   }
+  },
+  {
+   "year": 7,
+   "type": "recruit",
+   "who": "napoleon",
+   "army": {
+    "infantry": 5,
+    "cavalry": 0,
+    "siege": 1
+   }
+  },
+  {
+   "year": 7,
+   "type": "state",
+   "hill": "suntzu",
+   "hill_army": {
+    "infantry": 60,
+    "cavalry": 0,
+    "siege": 0
+   },
+   "transit": [],
+   "k": {
+    "suntzu": {
+     "alive": true,
+     "people": 25,
+     "gold": 198,
+     "food": 669,
+     "happy": 52,
+     "farms": 8,
+     "markets": 2,
+     "wall": 3,
+     "home": {
+      "infantry": 17,
+      "cavalry": 10,
+      "siege": 0
+     },
+     "castles": [
+      "Sun Tzu"
+     ],
+     "army": {
+      "infantry": 109,
+      "cavalry": 2,
+      "siege": 0
+     },
+     "power": 478
+    },
+    "genghis": {
+     "alive": false,
+     "people": 29,
+     "gold": 0,
+     "food": 0,
+     "happy": 62,
+     "farms": 5,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "castles": [
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "power": 0
+    },
+    "alexander": {
+     "alive": true,
+     "people": 40,
+     "gold": 72,
+     "food": 609,
+     "happy": 56,
+     "farms": 5,
+     "markets": 1,
+     "wall": 2,
+     "home": {
+      "infantry": 2,
+      "cavalry": 9,
+      "siege": 0
+     },
+     "castles": [
+      "Alexander"
+     ],
+     "army": {
+      "infantry": 2,
+      "cavalry": 41,
+      "siege": 0
+     },
+     "power": 176
+    },
+    "napoleon": {
+     "alive": true,
+     "people": 38,
+     "gold": 110,
+     "food": 972,
+     "happy": 35,
+     "farms": 7,
+     "markets": 2,
+     "wall": 2,
+     "home": {
+      "infantry": 25,
+      "cavalry": 0,
+      "siege": 2
+     },
+     "castles": [
+      "Napoleon",
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 39,
+      "cavalry": 1,
+      "siege": 3
+     },
+     "power": 229
+    }
+   }
+  },
+  {
+   "year": 8,
+   "type": "year",
+   "weather": 0.68,
+   "hard_winter": false
+  },
+  {
+   "year": 8,
+   "type": "diary",
+   "who": "suntzu",
+   "text": "Alexander says he will let the calendar fight beside him, and Napoleon counts my bread at night. I counted it too, and there is enough to bore them both to death. A bathhouse with sixty men in it wants a few more towels."
+  },
+  {
+   "year": 8,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "alexander",
+   "text": "I have counted my bread and can sit here until you are old, which I gather you dislike. Napoleon's door is nearer than your patience."
+  },
+  {
+   "year": 8,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "napoleon",
+   "text": "Thank you for counting at night, it saves me a clerk. Alexander keeps forty horses saddled, and they are not looking at bread."
+  },
+  {
+   "year": 8,
+   "type": "diary",
+   "who": "alexander",
+   "text": "Forty-nine under arms and I am sitting in my tent like Achilles, which I always said was his worst idea. Sun Tzu wants me away from my door and Napoleon wants me beside his, so I shall do neither one the favour yet. I brushed Bucephalus twice and explained it to him, and he was not convinced either."
+  },
+  {
+   "year": 8,
+   "type": "letter",
+   "who": "alexander",
+   "to": "napoleon",
+   "text": "Strike him when you are ready and strike hard, I will cheer louder than anyone. I settle quarrels in daylight, so you will know when ours begins."
+  },
+  {
+   "year": 8,
+   "type": "letter",
+   "who": "alexander",
+   "to": "suntzu",
+   "text": "You keep offering me Napoleon's chair, which tells me how badly you want to see mine empty. Keep the water hot."
+  },
+  {
+   "year": 8,
+   "type": "diary",
+   "who": "napoleon",
+   "text": "Forged orders in my own handwriting, and badly spelled: that is Sun Tzu, and I am offended twice. He has a hundred and twenty soldiers and twenty people to bake for them, so I pour wine, dress three cannon and let winter do my first volley. Josephine, if a letter says I stopped loving you, he wrote it."
+  },
+  {
+   "year": 8,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "suntzu",
+   "text": "Your admirers eat politely, but what do they eat? I have nine hundred loaves and I am not lending one."
+  },
+  {
+   "year": 8,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "alexander",
+   "text": "I take your word and give mine: no gun of mine turns on you this year. Watch his rock with me until the men on it get hungry, then we move."
+  },
+  {
+   "year": 8,
+   "type": "discord",
+   "who": "suntzu",
+   "target": "alexander"
+  },
+  {
+   "year": 8,
+   "type": "recruit",
+   "who": "suntzu",
+   "army": {
+    "infantry": 0,
+    "cavalry": 10,
+    "siege": 0
+   }
+  },
+  {
+   "year": 8,
+   "type": "recruit",
+   "who": "alexander",
+   "army": {
+    "infantry": 0,
+    "cavalry": 6,
+    "siege": 0
+   }
+  },
+  {
+   "year": 8,
+   "type": "recruit",
+   "who": "napoleon",
+   "army": {
+    "infantry": 12,
+    "cavalry": 0,
+    "siege": 0
+   }
+  },
+  {
+   "year": 8,
+   "type": "feast",
+   "who": "napoleon"
+  },
+  {
+   "year": 8,
+   "type": "march",
+   "who": "suntzu",
+   "to": "hill",
+   "army": {
+    "infantry": 25,
+    "cavalry": 0,
+    "siege": 0
+   },
+   "lead": false
+  },
+  {
+   "year": 8,
+   "type": "state",
+   "hill": "suntzu",
+   "hill_army": {
+    "infantry": 85,
+    "cavalry": 0,
+    "siege": 0
+   },
+   "transit": [],
+   "k": {
+    "suntzu": {
+     "alive": true,
+     "people": 15,
+     "gold": 203,
+     "food": 707,
+     "happy": 52,
+     "farms": 8,
+     "markets": 2,
+     "wall": 3,
+     "home": {
+      "infantry": 17,
+      "cavalry": 10,
+      "siege": 0
+     },
+     "castles": [
+      "Sun Tzu"
+     ],
+     "army": {
+      "infantry": 109,
+      "cavalry": 12,
+      "siege": 0
+     },
+     "power": 498
+    },
+    "genghis": {
+     "alive": false,
+     "people": 29,
+     "gold": 0,
+     "food": 0,
+     "happy": 62,
+     "farms": 5,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "castles": [
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "power": 0
+    },
+    "alexander": {
+     "alive": true,
+     "people": 34,
+     "gold": 59,
+     "food": 638,
+     "happy": 44,
+     "farms": 5,
+     "markets": 1,
+     "wall": 2,
+     "home": {
+      "infantry": 2,
+      "cavalry": 9,
+      "siege": 0
+     },
+     "castles": [
+      "Alexander"
+     ],
+     "army": {
+      "infantry": 2,
+      "cavalry": 43,
+      "siege": 0
+     },
+     "power": 175
+    },
+    "napoleon": {
+     "alive": true,
+     "people": 27,
+     "gold": 76,
+     "food": 1046,
+     "happy": 50,
+     "farms": 7,
+     "markets": 2,
+     "wall": 2,
+     "home": {
+      "infantry": 25,
+      "cavalry": 0,
+      "siege": 2
+     },
+     "castles": [
+      "Napoleon",
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 51,
+      "cavalry": 1,
+      "siege": 3
+     },
+     "power": 251
+    }
+   }
+  },
+  {
+   "year": 9,
+   "type": "year",
+   "weather": 0.58,
+   "hard_winter": true
+  },
+  {
+   "year": 9,
+   "type": "diary",
+   "who": "suntzu",
+   "text": "Alexander brushes his horse and explains things to it, and the horse is not convinced. I am. A man who waits against his own nature is rotting from the inside, so I will send him a little more rumour to chew."
+  },
+  {
+   "year": 9,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "alexander",
+   "text": "I do not want your chair, it has never been anywhere interesting. Napoleon has nine hundred loaves and boasts of them, which seems a long way for you to go without looking."
+  },
+  {
+   "year": 9,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "napoleon",
+   "text": "Nine hundred loaves is a fine army, very quiet and no trouble to feed. Keep them close, for your neighbour's horses are getting thin."
+  },
+  {
+   "year": 9,
+   "type": "diary",
+   "who": "alexander",
+   "text": "The quiet man has sent ninety soldiers to guard a rock and left the rest to guard a wall, and walls do not count bread or ride horses. I go at noon, in front, with the purple up, so that no one can say afterwards it was luck or darkness. I have not slept and have never felt better."
+  },
+  {
+   "year": 9,
+   "type": "letter",
+   "who": "alexander",
+   "to": "suntzu",
+   "text": "You said your door was a long road. Bucephalus disagrees, so look up: I am the one in front."
+  },
+  {
+   "year": 9,
+   "type": "letter",
+   "who": "alexander",
+   "to": "napoleon",
+   "text": "Watch the rock as long as you like, I am going round it. Stand and applaud, or stand and envy, but stand off my door."
+  },
+  {
+   "year": 9,
+   "type": "diary",
+   "who": "napoleon",
+   "text": "A hard winter is promised, and for once I am the one who stays indoors with the bread. He has a hundred and forty-five soldiers for twenty people, so let him inspect the snow with them. Josephine, I am being patient; please admire it, because I cannot bear it much longer."
+  },
+  {
+   "year": 9,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "suntzu",
+   "text": "You won the hill without fighting me, so now try winning supper without farming. I wish you a long and very crowded winter."
+  },
+  {
+   "year": 9,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "alexander",
+   "text": "Daylight suits me, I look excellent in it. Let the winter eat his army first, and then we will find out which of us is the better Alexander."
+  },
+  {
+   "year": 9,
+   "type": "discord",
+   "who": "suntzu",
+   "target": "alexander"
+  },
+  {
+   "year": 9,
+   "type": "recruit",
+   "who": "suntzu",
+   "army": {
+    "infantry": 0,
+    "cavalry": 6,
+    "siege": 0
+   }
+  },
+  {
+   "year": 9,
+   "type": "feast",
+   "who": "suntzu"
+  },
+  {
+   "year": 9,
+   "type": "recruit",
+   "who": "alexander",
+   "army": {
+    "infantry": 0,
+    "cavalry": 4,
+    "siege": 0
+   }
+  },
+  {
+   "year": 9,
+   "type": "recruit",
+   "who": "napoleon",
+   "army": {
+    "infantry": 10,
+    "cavalry": 0,
+    "siege": 0
+   }
+  },
+  {
+   "year": 9,
+   "type": "march",
+   "who": "suntzu",
+   "to": "hill",
+   "army": {
+    "infantry": 5,
+    "cavalry": 0,
+    "siege": 0
+   },
+   "lead": false
+  },
+  {
+   "year": 9,
+   "type": "march",
+   "who": "alexander",
+   "to": "suntzu",
+   "army": {
+    "infantry": 0,
+    "cavalry": 15,
+    "siege": 0
+   },
+   "mode": "attack",
+   "lead": true,
+   "arrives": 9,
+   "forced": false
+  },
+  {
+   "year": 9,
+   "type": "battle",
+   "place": "suntzu",
+   "attacker": "alexander",
+   "defender": "suntzu",
+   "winner": "suntzu",
+   "A": 112,
+   "D": 140,
+   "before": [
+    {
+     "infantry": 0,
+     "cavalry": 34,
+     "siege": 0
+    },
+    {
+     "infantry": 19,
+     "cavalry": 18,
+     "siege": 0
+    }
+   ],
+   "lead": true,
+   "helpers": [],
+   "hard": true,
+   "wall": 3
+  },
+  {
+   "year": 9,
+   "type": "alexander_dies"
+  },
+  {
+   "year": 9,
+   "type": "fall",
+   "who": "alexander",
+   "by": null,
+   "how": "death",
+   "policy": null,
+   "loot": {
+    "gold": 11,
+    "food": 638,
+    "people": 30
+   }
+  },
+  {
+   "year": 9,
+   "type": "state",
+   "hill": "suntzu",
+   "hill_army": {
+    "infantry": 90,
+    "cavalry": 0,
+    "siege": 0
+   },
+   "transit": [],
+   "k": {
+    "suntzu": {
+     "alive": true,
+     "people": 9,
+     "gold": 200,
+     "food": 732,
+     "happy": 73,
+     "farms": 8,
+     "markets": 2,
+     "wall": 3,
+     "home": {
+      "infantry": 17,
+      "cavalry": 10,
+      "siege": 0
+     },
+     "castles": [
+      "Sun Tzu"
+     ],
+     "army": {
+      "infantry": 102,
+      "cavalry": 12,
+      "siege": 0
+     },
+     "power": 471
+    },
+    "genghis": {
+     "alive": false,
+     "people": 29,
+     "gold": 0,
+     "food": 0,
+     "happy": 62,
+     "farms": 5,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "castles": [
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "power": 0
+    },
+    "alexander": {
+     "alive": false,
+     "people": 30,
+     "gold": 0,
+     "food": 0,
+     "happy": 24,
+     "farms": 5,
+     "markets": 1,
+     "wall": 2,
+     "home": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "castles": [
+      "Alexander"
+     ],
+     "army": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "power": 0
+    },
+    "napoleon": {
+     "alive": true,
+     "people": 18,
+     "gold": 93,
+     "food": 1096,
+     "happy": 50,
+     "farms": 7,
+     "markets": 2,
+     "wall": 2,
+     "home": {
+      "infantry": 25,
+      "cavalry": 0,
+      "siege": 2
+     },
+     "castles": [
+      "Napoleon",
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 61,
+      "cavalry": 1,
+      "siege": 3
+     },
+     "power": 273
+    }
+   }
+  },
+  {
+   "year": 10,
+   "type": "year",
+   "weather": 0.63,
+   "hard_winter": false
+  },
+  {
+   "year": 10,
+   "type": "diary",
+   "who": "suntzu",
+   "text": "He came at noon, in front, in purple, exactly as he promised himself, and a wall does not care about colour. I had wished him to fall on another man's spears. Still, I kept the water hot, and now there is one cup left to fill."
+  },
+  {
+   "year": 10,
+   "type": "letter",
+   "who": "suntzu",
+   "to": "napoleon",
+   "text": "You are right that I farm badly, but I wait very well. There are five winters left, and I hope Josephine writes often."
+  },
+  {
+   "year": 10,
+   "type": "diary",
+   "who": "napoleon",
+   "text": "Alexander went round the rock and died in front of his men, and I did not applaud; I sat very still for almost a minute. Sun Tzu has left eighty-six soldiers admiring the view and hardly anyone at home, so tonight four cannon pay him a visit. Josephine, hold me in your thoughts, preferably the flattering ones."
+  },
+  {
+   "year": 10,
+   "type": "letter",
+   "who": "napoleon",
+   "to": "suntzu",
+   "text": "You asked me to keep my loaves close, so I am bringing some to your door, with four cannon to slice them. Do not get up."
+  },
+  {
+   "year": 10,
+   "type": "discord",
+   "who": "suntzu",
+   "target": "napoleon"
+  },
+  {
+   "year": 10,
+   "type": "recruit",
+   "who": "suntzu",
+   "army": {
+    "infantry": 0,
+    "cavalry": 3,
+    "siege": 0
+   }
+  },
+  {
+   "year": 10,
+   "type": "recruit",
+   "who": "napoleon",
+   "army": {
+    "infantry": 4,
+    "cavalry": 0,
+    "siege": 1
+   }
+  },
+  {
+   "year": 10,
+   "type": "march",
+   "who": "suntzu",
+   "to": "home",
+   "army": {
+    "infantry": 14,
+    "cavalry": 0,
+    "siege": 0
+   }
+  },
+  {
+   "year": 10,
+   "type": "march",
+   "who": "napoleon",
+   "to": "suntzu",
+   "army": {
+    "infantry": 21,
+    "cavalry": 0,
+    "siege": 2
+   },
+   "mode": "attack",
+   "lead": false,
+   "arrives": 10,
+   "forced": true
+  },
+  {
+   "year": 10,
+   "type": "battle",
+   "place": "suntzu",
+   "attacker": "napoleon",
+   "defender": "suntzu",
+   "winner": "suntzu",
+   "A": 61,
+   "D": 78,
+   "before": [
+    {
+     "infantry": 46,
+     "cavalry": 1,
+     "siege": 4
+    },
+    {
+     "infantry": 26,
+     "cavalry": 15,
+     "siege": 0
+    }
+   ],
+   "lead": false,
+   "helpers": [],
+   "hard": false,
+   "wall": 3
+  },
+  {
+   "year": 10,
+   "type": "collapse",
+   "who": "suntzu"
+  },
+  {
+   "year": 10,
+   "type": "hill_empty"
+  },
+  {
+   "year": 10,
+   "type": "fall",
+   "who": "suntzu",
+   "by": null,
+   "how": "collapse",
+   "policy": null,
+   "loot": {
+    "gold": 280,
+    "food": 784,
+    "people": 6
+   }
+  },
+  {
+   "year": 10,
+   "type": "state",
+   "hill": null,
+   "hill_army": {
+    "infantry": 0,
+    "cavalry": 0,
+    "siege": 0
+   },
+   "transit": [],
+   "k": {
+    "suntzu": {
+     "alive": false,
+     "people": 6,
+     "gold": 0,
+     "food": 0,
+     "happy": 79,
+     "farms": 8,
+     "markets": 2,
+     "wall": 3,
+     "home": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "castles": [
+      "Sun Tzu"
+     ],
+     "army": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "power": 0
+    },
+    "genghis": {
+     "alive": false,
+     "people": 29,
+     "gold": 0,
+     "food": 0,
+     "happy": 62,
+     "farms": 5,
+     "markets": 2,
+     "wall": 1,
+     "home": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "castles": [
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "power": 0
+    },
+    "alexander": {
+     "alive": false,
+     "people": 30,
+     "gold": 0,
+     "food": 0,
+     "happy": 24,
+     "farms": 5,
+     "markets": 1,
+     "wall": 2,
+     "home": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "castles": [
+      "Alexander"
+     ],
+     "army": {
+      "infantry": 0,
+      "cavalry": 0,
+      "siege": 0
+     },
+     "power": 0
+    },
+    "napoleon": {
+     "alive": true,
+     "people": 11,
+     "gold": 64,
+     "food": 1201,
+     "happy": 30,
+     "farms": 7,
+     "markets": 2,
+     "wall": 2,
+     "home": {
+      "infantry": 25,
+      "cavalry": 0,
+      "siege": 2
+     },
+     "castles": [
+      "Napoleon",
+      "Genghis Khan"
+     ],
+     "army": {
+      "infantry": 25,
+      "cavalry": 0,
+      "siege": 2
+     },
+     "power": 132
+    }
+   }
+  }
+ ],
+ "orders": [
+  {
+   "suntzu": {
+    "diary": "Four castles and one shiny hill, like four crows and a single crust. I will plant beans and read other people's diaries while they bleed for it.",
+    "letters": {
+     "genghis": "The hill sits unguarded, and I hear Napoleon measuring it for his cannon. I have no horses swift enough to argue; perhaps you do.",
+     "napoleon": "Horsemen love an empty hill, and the Khan's are already saddled. A man of your speed should not be second to it.",
+     "alexander": "Beyond that hill lies everything you have not yet reached. I am content with my garden, so go with my good wishes."
+    },
+    "tax": "normal",
+    "build": {
+     "farm": 2,
+     "market": 1
+    },
+    "recruit": {
+     "infantry": 10
+    },
+    "spy_on": "genghis"
+   },
+   "genghis": {
+    "diary": "Three neighbours with walls and fine manners, and one hill of gold that belongs to nobody. Nobody is a very weak owner. I ride today and ask them to kneel while they are still unpacking.",
+    "letters": {
+     "suntzu": "Scholar, submit and keep your head, your books and a good horse. I ask this once, politely.",
+     "alexander": "You want to go far. Submit, and you will ride farther under my banner than alone.",
+     "napoleon": "I hear you are a man of guns and large plans. Submit, keep the guns, and lose only the hat."
+    },
+    "tax": "normal",
+    "recruit": {
+     "cavalry": 18
+    },
+    "build": {
+     "market": 1
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 20,
+      "cavalry": 23,
+      "mode": "attack"
+     }
+    ]
+   },
+   "alexander": {
+    "diary": "The Gold Hill sits empty and three great men are still counting their sacks. Bucephalus was pawing the ground before I had finished my breakfast, and he is always right. Achilles did not wait to be invited.",
+    "letters": {
+     "genghis": "They tell me your riders never tire. Good, come and find me on the hill, in daylight, where we can both be seen.",
+     "napoleon": "I have taken the hill because it was the nearest thing worth taking. If you want it, come yourself and do not send a clerk.",
+     "suntzu": "Spy on me as much as you like, I will save you the trouble: I am going forward."
+    },
+    "tax": "normal",
+    "build": {
+     "farm": 1
+    },
+    "recruit": {
+     "infantry": 10,
+     "cavalry": 8
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 30,
+      "cavalry": 13,
+      "mode": "attack",
+      "lead": true
+     }
+    ]
+   },
+   "napoleon": {
+    "diary": "One hill, four ambitions, and I have already counted the boots it takes to stand on top. Josephine, I slept three hours and dreamed you did not write; write.",
+    "letters": {
+     "alexander": "I have read every campaign of yours and corrected them in the margins. Stay off my hill and we may discuss who is second in history.",
+     "genghis": "Your horses are superb and my guns are very loud, which horses dislike. Look south and east of me and we shall both eat well.",
+     "suntzu": "A wise man wins without fighting, so kindly do not fight me for the hill. I call that your victory."
+    },
+    "tax": "normal",
+    "build": {
+     "farm": 1
+    },
+    "recruit": {
+     "siege": 2,
+     "infantry": 12
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 32,
+      "cavalry": 5,
+      "siege": 2,
+      "mode": "attack"
+     }
+    ]
+   }
+  },
+  {
+   "suntzu": {
+    "diary": "Three dogs fought over one bone before the first harvest was in, and the boldest is already limping. My only wound this year is a blister from carrying stones.",
+    "letters": {
+     "genghis": "Napoleon stands on your hill with some twenty men and a very high opinion of himself. I cannot kneel today, my knees dislike the damp, but I can count his men for you.",
+     "napoleon": "I accept your victory on my behalf and will not fight you for the hill. The Khan, I fear, has made me no such promise.",
+     "alexander": "A wounded man who goes forward should know which way. The gold now wears a navy coat."
+    },
+    "tax": "normal",
+    "build": {
+     "wall": 1
+    },
+    "recruit": {
+     "infantry": 8
+    },
+    "spy_on": "napoleon"
+   },
+   "genghis": {
+    "diary": "The boy from the west bled on my gold, then the little gunner took it from him while he was still bleeding. I count twenty three men up there and I am bringing more horses than that.",
+    "letters": {
+     "napoleon": "Your guns are loud, yes. My horses will get used to them once the guns are mine.",
+     "alexander": "You came in daylight and led from the front, I respect that. When you tire of being wounded, there is a tent and a command for you under me.",
+     "suntzu": "You point and I ride, scholar, but I notice who did not come. My offer to you still stands, once."
+    },
+    "tax": "normal",
+    "recruit": {
+     "cavalry": 18
+    },
+    "build": {
+     "farm": 1
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 10,
+      "cavalry": 30,
+      "mode": "attack"
+     }
+    ]
+   },
+   "napoleon": {
+    "diary": "Alexander came to my hill, led from the front, and went home on a stretcher; I admired him and fired anyway. Josephine, tell me you heard, and tell me you were impressed.",
+    "letters": {
+     "alexander": "You led like a hero and I won like an engineer. Heal well, because I prefer beating you standing up.",
+     "genghis": "I keep the hat. Ride at my guns if you wish to count your horses afterwards.",
+     "suntzu": "Your warning about the Khan is noted and priced. If you have something better than warnings, send it, and leave my hill alone."
+    },
+    "tax": "normal",
+    "build": {
+     "market": 1
+    },
+    "recruit": {
+     "siege": 1,
+     "infantry": 15
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 15,
+      "cavalry": 2,
+      "siege": 1,
+      "mode": "attack"
+     }
+    ]
+   },
+   "alexander": {
+    "diary": "Wounded, carried off my own hill, and Patroclus of an arm will not lift past the shoulder. Bucephalus will not look at me, which is worse than the wound. A man who corrects my campaigns in the margins can correct this one.",
+    "letters": {
+     "napoleon": "That was a fine blow and I drink to the man who struck it. Now keep your pen ready, because I am sending you something new to correct.",
+     "genghis": "I beat you in daylight and was beaten in the same hour, so neither of us may boast. I do not ride under banners, I plant them."
+    },
+    "tax": "normal",
+    "recruit": {
+     "cavalry": 15
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 8,
+      "cavalry": 19,
+      "mode": "attack",
+      "lead": false
+     }
+    ]
+   }
+  },
+  {
+   "genghis": {
+    "diary": "I took the hill from the gunner and Alexander took it from me before the horses were watered. Good. A man like that I would rather feed than bury, but first he gets off my gold.",
+    "letters": {
+     "alexander": "Plant what you like, I will use it to tie my horses. Submit while you still have men to bring with you, and you will command mine.",
+     "suntzu": "Count them, then, and tell me true. Keep your word with me and your damp knees may stay unbent a while.",
+     "napoleon": "I can count my horses very well. Count your people, little gunner, there are fewer every time I hear."
+    },
+    "tax": "normal",
+    "recruit": {
+     "cavalry": 26
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 3,
+      "cavalry": 35,
+      "mode": "attack"
+     }
+    ]
+   },
+   "suntzu": {
+    "diary": "A hill that changes owners every year is not a treasure, it is a drain with a flag on it. They pour in men, and I count the splashes. Napoleon now writes his diary to his wife, which I find very useful and slightly embarrassing.",
+    "letters": {
+     "genghis": "Alexander holds your hill with only sixteen tired men. I did not come because I am slow, and slow men make poor company for you.",
+     "napoleon": "Something better than warnings: the boy on your hill has sixteen men and cannot lead them this year. Do with that what Josephine would most enjoy hearing.",
+     "alexander": "You hold the hill, which is splendid, but it is only a hill. The Khan has left his tents thinly watched and Napoleon is poorer than he writes."
+    },
+    "tax": "normal",
+    "build": {
+     "farm": 1
+    },
+    "recruit": {
+     "infantry": 17
+    },
+    "spy_on": "alexander"
+   },
+   "napoleon": {
+    "diary": "The Khan took my hill, Alexander took it from him, and now I take it from Alexander before he can sit down. The Khan has ten soldiers left; I have already measured his wall, Josephine, as tenderly as your wrist.",
+    "letters": {
+     "alexander": "Here is my correction, delivered by two cannon. Take it as a lesson, not a quarrel, because the Khan is thin and there is a better war for us both.",
+     "genghis": "You have my hat on your list and ten men to fetch it with. I advise a long holiday.",
+     "suntzu": "You keep your word and I keep count of who does. Let the Khan's troubles remain his own and we two need none."
+    },
+    "tax": "normal",
+    "recruit": {
+     "siege": 1,
+     "infantry": 12
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 28,
+      "cavalry": 2,
+      "siege": 2,
+      "mode": "attack"
+     }
+    ]
+   },
+   "alexander": {
+    "diary": "The hill is mine and it is Alexandria now, the first of them, a rock with a hole full of gold. Three times Genghis has had a sword at that slope and twice mine was the better. I am already bored of it and looking past it, which frightens me because there is not so very much past it.",
+    "letters": {
+     "napoleon": "I am standing up again, as requested. Grow strong and do not die to anyone dull, I am saving you.",
+     "genghis": "Your tent is a kind offer, and you fight well enough that I almost regret refusing it. Look to your gate, for when I come you will see me coming.",
+     "suntzu": "You tend a very tall wall for a man who is content with a garden. I have noticed it, and so has Bucephalus."
+    },
+    "tax": "normal",
+    "build": {
+     "wall": 1
+    },
+    "recruit": {
+     "cavalry": 9
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 0,
+      "cavalry": 9,
+      "mode": "attack",
+      "lead": false
+     }
+    ]
+   }
+  },
+  {
+   "napoleon": {
+    "diary": "The Khan sits on my hill with all his horses, which means nobody is sitting in his house. The guns walk all night and I shall be there before his supper; Josephine, keep mine warm.",
+    "letters": {
+     "genghis": "You are right, I have fewer people every year. I am going out to collect some.",
+     "suntzu": "I did something Josephine will enjoy, though not the thing you suggested. Stay behind your two walls and we remain excellent friends.",
+     "alexander": "I am glad you are standing, because I am busy being remarkable. Watch the Khan's gate and take notes."
+    },
+    "tax": "normal",
+    "recruit": {
+     "siege": 1,
+     "infantry": 11
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "genghis",
+      "infantry": 21,
+      "cavalry": 0,
+      "siege": 2,
+      "mode": "attack",
+      "forced_march": true
+     }
+    ],
+    "on_victory": "spare"
+   },
+   "alexander": {
+    "diary": "Genghis has twenty-three men sitting on my rock and nearly nobody at his own door. I will not creep there by night, I will ride up at noon with the sun on the purple and let his people see exactly who it is. Bucephalus ate two apples this morning, which he only does before something large.",
+    "letters": {
+     "genghis": "You told me to submit while I still had men. I am bringing them to your gate so you can count them yourself, at noon.",
+     "napoleon": "I accept your correction and your better war. I ride on the Khan, so look after your own cannon and leave my door alone.",
+     "suntzu": "You were right about the tents. I will thank you in person one day, probably on your side of that wall."
+    },
+    "tax": "normal",
+    "recruit": {
+     "cavalry": 8
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "genghis",
+      "infantry": 0,
+      "cavalry": 16,
+      "mode": "attack",
+      "lead": true
+     }
+    ],
+    "on_victory": "spare"
+   },
+   "genghis": {
+    "diary": "Napoleon was asked to kneel, he kept his hat, and now the founding peace is over. My tents stand almost empty behind me and the scholar has many soldiers, so I ride fast and try not to think about him.",
+    "letters": {
+     "suntzu": "My word, exactly: I will not ride against your castle this year if you do not march on my home or my hill this year. Break it and I will never forgive it.",
+     "alexander": "Stay behind your new wall and heal. I have a hat to collect first.",
+     "napoleon": "You advised a long holiday. I am taking it at your house."
+    },
+    "tax": "normal",
+    "recruit": {
+     "cavalry": 19
+    },
+    "marches": [
+     {
+      "from": "hill",
+      "to": "napoleon",
+      "cavalry": 20,
+      "mode": "attack"
+     },
+     {
+      "from": "home",
+      "to": "napoleon",
+      "cavalry": 14,
+      "mode": "attack"
+     }
+    ],
+    "on_victory": "spare"
+   },
+   "suntzu": {
+    "diary": "The Khan took all his horses up the hill and left the door of his house to the wind. My men leave tonight in the fog, and nobody will hear them, not even me.",
+    "letters": {
+     "genghis": "You asked me to count, so here it is: Napoleon and the boy both stare at your hill. A man who comes down from it for even one season will not get it back.",
+     "napoleon": "I let the Khan's troubles remain his own, and I am sure he has many. The hill looks tired after two assaults, should you care to try a third.",
+     "alexander": "Tell Bucephalus the wall is only for sleeping behind. Alexandria misses you, and the Khan is already scratching off the name."
+    },
+    "tax": "normal",
+    "recruit": {
+     "infantry": 15
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "genghis",
+      "infantry": 45,
+      "mode": "attack"
+     }
+    ],
+    "on_victory": "spare",
+    "spy_on": "genghis"
+   }
+  },
+  {
+   "suntzu": {
+    "diary": "Napoleon reached the Khan's door before my slower feet, so now forty-five of my men are walking toward a guest I did not invite. The hill, meanwhile, lies empty, and I never refuse a thing nobody is defending.",
+    "letters": {
+     "napoleon": "My congratulations on your new house, and my regards to Josephine. If you see some of my men near it, they came only to admire the Khan's carpets.",
+     "alexander": "Come in person by all means, and I will put the water on. First ask whether the man who swallowed the Khan has left his own door open."
+    },
+    "tax": "normal",
+    "build": {
+     "farm": 1
+    },
+    "recruit": {
+     "infantry": 20
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 15,
+      "cavalry": 5,
+      "mode": "attack"
+     }
+    ],
+    "on_victory": "spare",
+    "spy_on": "alexander"
+   },
+   "napoleon": {
+    "diary": "The Khan is mine, with seven farms and bread enough for two winters, so this winter I lay stone instead of marching. Sun Tzu has eighty-five men and very nice manners, and both keep me awake. Josephine, send stockings, mine are patriotic but thin.",
+    "letters": {
+     "suntzu": "The hill does look tired, so I am sending a few men to tuck it in. My walls, you will find, are wide awake.",
+     "alexander": "The Khan's house now flies my colours, so do not ride into it by mistake. Your door is safe this winter; let us both watch the man with eighty-five quiet soldiers."
+    },
+    "tax": "normal",
+    "build": {
+     "wall": 1
+    },
+    "recruit": {
+     "infantry": 12
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 6,
+      "cavalry": 0,
+      "siege": 0,
+      "mode": "attack"
+     }
+    ]
+   },
+   "alexander": {
+    "diary": "Napoleon reached the Khan's gate first, and I sat on my horse outside a house that had already been taken. I have never been second to a door before and I did not sleep, though the Iliad and the dagger did their best. The hill stands empty, so Alexandria shall have me back.",
+    "letters": {
+     "napoleon": "You were quicker, and I say so freely because you deserve it. Now there are fewer of us and more for the winner, so keep your cannon polished for me.",
+     "suntzu": "You have raised a very large army for a man who will not fight. Come out from the garden and let us both find out what it is for."
+    },
+    "tax": "normal",
+    "recruit": {
+     "cavalry": 7
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 0,
+      "cavalry": 18,
+      "mode": "attack",
+      "lead": false
+     }
+    ]
+   }
+  },
+  {
+   "suntzu": {
+    "diary": "Two years of walking to a house already sold, and my men come home with strong legs and no carpets. Water that goes the long way is still water. Now it goes uphill, all at once.",
+    "letters": {
+     "alexander": "You asked what the army is for. It is very good at sitting on hills.",
+     "napoleon": "Keep your walls awake, a tired wall is a sad thing. I have no wish to disturb them, only to tidy the hill you were tucking in."
+    },
+    "tax": "normal",
+    "recruit": {
+     "infantry": 18
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 60,
+      "mode": "attack"
+     }
+    ],
+    "spy_on": "napoleon"
+   },
+   "alexander": {
+    "diary": "Two great men came up my rock in one year and both went down it again. My riders have slept on stone too long and are talking about their mothers, so I am bringing them home before they bring themselves. I hate it, standing still feels like the edge of the world creeping toward me.",
+    "letters": {
+     "napoleon": "Two armies came to my hill and two went home lighter, and yours was the handsomer. Let us watch the quiet man together, and when he moves, do not be slow.",
+     "suntzu": "Put the water on. I never refuse an invitation, only the date."
+    },
+    "tax": "high",
+    "recruit": {
+     "cavalry": 17
+    },
+    "marches": [
+     {
+      "from": "hill",
+      "to": "home",
+      "infantry": 0,
+      "cavalry": 10,
+      "mode": "attack",
+      "lead": false
+     }
+    ]
+   },
+   "napoleon": {
+    "diary": "Alexander beat my six men with his eleven and I have decided it did not happen. Sun Tzu has twice as many soldiers as subjects, and boots cannot eat carpets, so I give a feast, drill the men and let his arithmetic ripen. Josephine, I sat at the head of the table and your chair was very rude to me, being empty.",
+    "letters": {
+     "suntzu": "Josephine returns your regards and asks who is feeding all those admirers. The carpets are on display behind two walls and two cannon.",
+     "alexander": "Enjoy the hill, I lend it to you until spring. Sun Tzu fears nothing from you while you watch me, which is exactly how he likes it."
+    },
+    "tax": "normal",
+    "feast": true,
+    "recruit": {
+     "infantry": 10
+    }
+   }
+  },
+  {
+   "suntzu": {
+    "diary": "The hill is mine and not one of my men got a scratch taking it. Now I do the hardest thing in war, which is nothing, behind a taller wall. Napoleon thinks my arithmetic will ripen; let us see whose fruit falls first.",
+    "letters": {
+     "alexander": "The water is on. It is a long road to my door, though, and I hear Napoleon has left a chair empty at his table.",
+     "napoleon": "Tell Josephine my admirers eat very politely. Alexander has just written that he never refuses an invitation, so I would count your cannon twice."
+    },
+    "tax": "normal",
+    "build": {
+     "wall": 1
+    },
+    "recruit": {
+     "infantry": 8
+    },
+    "discord": "napoleon",
+    "spy_on": "alexander"
+   },
+   "napoleon": {
+    "diary": "Ninety-five soldiers, forty subjects: the quiet man has built an army that is eating him, and I have counted his loaves twice. I cast a third cannon and wait, which for me is a form of torture. Josephine, write before I do something sudden.",
+    "letters": {
+     "alexander": "He holds the hill with most of his men and cannot bake enough to keep them. Sharpen everything; when I strike him, strike the same year and we settle our own quarrel afterwards.",
+     "suntzu": "Tidy the hill all you like, but count your bread while you are up there. I count it for you every night."
+    },
+    "tax": "high",
+    "recruit": {
+     "siege": 1,
+     "infantry": 5
+    }
+   },
+   "alexander": {
+    "diary": "Sun Tzu has sixty-four men lying about on Alexandria as if it were a bathhouse. I wanted to ride at them before breakfast, and I counted my own door instead, which is the most miserable thing a king can count. My granary is full and his mouths are many, so for once I will let the calendar fight beside me and tell nobody I enjoyed it.",
+    "letters": {
+     "napoleon": "I will not ride on you this year, and you have that openly from my own hand. Sun Tzu has put most of a nation on one rock, and I would love to watch your cannon find it.",
+     "suntzu": "A hundred and twenty men eat a great deal of garden. When they grow thin, you will find me fat, rested and standing where you can see me."
+    },
+    "tax": "normal",
+    "recruit": {
+     "cavalry": 7
+    },
+    "marches": []
+   }
+  },
+  {
+   "napoleon": {
+    "diary": "Forged orders in my own handwriting, and badly spelled: that is Sun Tzu, and I am offended twice. He has a hundred and twenty soldiers and twenty people to bake for them, so I pour wine, dress three cannon and let winter do my first volley. Josephine, if a letter says I stopped loving you, he wrote it.",
+    "letters": {
+     "suntzu": "Your admirers eat politely, but what do they eat? I have nine hundred loaves and I am not lending one.",
+     "alexander": "I take your word and give mine: no gun of mine turns on you this year. Watch his rock with me until the men on it get hungry, then we move."
+    },
+    "tax": "normal",
+    "feast": true,
+    "recruit": {
+     "infantry": 12
+    }
+   },
+   "suntzu": {
+    "diary": "Alexander says he will let the calendar fight beside him, and Napoleon counts my bread at night. I counted it too, and there is enough to bore them both to death. A bathhouse with sixty men in it wants a few more towels.",
+    "letters": {
+     "alexander": "I have counted my bread and can sit here until you are old, which I gather you dislike. Napoleon's door is nearer than your patience.",
+     "napoleon": "Thank you for counting at night, it saves me a clerk. Alexander keeps forty horses saddled, and they are not looking at bread."
+    },
+    "tax": "normal",
+    "recruit": {
+     "cavalry": 10
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 25,
+      "mode": "attack"
+     }
+    ],
+    "discord": "alexander",
+    "spy_on": "alexander"
+   },
+   "alexander": {
+    "diary": "Forty-nine under arms and I am sitting in my tent like Achilles, which I always said was his worst idea. Sun Tzu wants me away from my door and Napoleon wants me beside his, so I shall do neither one the favour yet. I brushed Bucephalus twice and explained it to him, and he was not convinced either.",
+    "letters": {
+     "napoleon": "Strike him when you are ready and strike hard, I will cheer louder than anyone. I settle quarrels in daylight, so you will know when ours begins.",
+     "suntzu": "You keep offering me Napoleon's chair, which tells me how badly you want to see mine empty. Keep the water hot."
+    },
+    "tax": "normal",
+    "recruit": {
+     "cavalry": 6
+    },
+    "marches": []
+   }
+  },
+  {
+   "suntzu": {
+    "diary": "Alexander brushes his horse and explains things to it, and the horse is not convinced. I am. A man who waits against his own nature is rotting from the inside, so I will send him a little more rumour to chew.",
+    "letters": {
+     "alexander": "I do not want your chair, it has never been anywhere interesting. Napoleon has nine hundred loaves and boasts of them, which seems a long way for you to go without looking.",
+     "napoleon": "Nine hundred loaves is a fine army, very quiet and no trouble to feed. Keep them close, for your neighbour's horses are getting thin."
+    },
+    "tax": "normal",
+    "feast": true,
+    "recruit": {
+     "cavalry": 6
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "hill",
+      "infantry": 5,
+      "mode": "attack"
+     }
+    ],
+    "discord": "alexander",
+    "spy_on": "alexander"
+   },
+   "napoleon": {
+    "diary": "A hard winter is promised, and for once I am the one who stays indoors with the bread. He has a hundred and forty-five soldiers for twenty people, so let him inspect the snow with them. Josephine, I am being patient; please admire it, because I cannot bear it much longer.",
+    "letters": {
+     "suntzu": "You won the hill without fighting me, so now try winning supper without farming. I wish you a long and very crowded winter.",
+     "alexander": "Daylight suits me, I look excellent in it. Let the winter eat his army first, and then we will find out which of us is the better Alexander."
+    },
+    "tax": "normal",
+    "recruit": {
+     "infantry": 10
+    }
+   },
+   "alexander": {
+    "diary": "The quiet man has sent ninety soldiers to guard a rock and left the rest to guard a wall, and walls do not count bread or ride horses. I go at noon, in front, with the purple up, so that no one can say afterwards it was luck or darkness. I have not slept and have never felt better.",
+    "letters": {
+     "suntzu": "You said your door was a long road. Bucephalus disagrees, so look up: I am the one in front.",
+     "napoleon": "Watch the rock as long as you like, I am going round it. Stand and applaud, or stand and envy, but stand off my door."
+    },
+    "tax": "normal",
+    "recruit": {
+     "cavalry": 4
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "suntzu",
+      "infantry": 0,
+      "cavalry": 34,
+      "mode": "attack",
+      "lead": true
+     }
+    ],
+    "on_victory": "spare"
+   }
+  },
+  {
+   "suntzu": {
+    "diary": "He came at noon, in front, in purple, exactly as he promised himself, and a wall does not care about colour. I had wished him to fall on another man's spears. Still, I kept the water hot, and now there is one cup left to fill.",
+    "letters": {
+     "napoleon": "You are right that I farm badly, but I wait very well. There are five winters left, and I hope Josephine writes often."
+    },
+    "tax": "normal",
+    "recruit": {
+     "cavalry": 3
+    },
+    "marches": [
+     {
+      "from": "hill",
+      "to": "home",
+      "infantry": 14,
+      "mode": "attack"
+     }
+    ],
+    "discord": "napoleon",
+    "spy_on": "napoleon"
+   },
+   "napoleon": {
+    "diary": "Alexander went round the rock and died in front of his men, and I did not applaud; I sat very still for almost a minute. Sun Tzu has left eighty-six soldiers admiring the view and hardly anyone at home, so tonight four cannon pay him a visit. Josephine, hold me in your thoughts, preferably the flattering ones.",
+    "letters": {
+     "suntzu": "You asked me to keep my loaves close, so I am bringing some to your door, with four cannon to slice them. Do not get up."
+    },
+    "tax": "normal",
+    "recruit": {
+     "siege": 1,
+     "infantry": 4
+    },
+    "marches": [
+     {
+      "from": "home",
+      "to": "suntzu",
+      "infantry": 55,
+      "cavalry": 1,
+      "siege": 4,
+      "mode": "attack",
+      "forced_march": true
+     }
+    ],
+    "on_victory": "spare"
+   }
+  }
+ ],
+ "winner": "napoleon"
+}
