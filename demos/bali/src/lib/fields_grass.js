@@ -26,7 +26,7 @@ export function meadow(t, W, out, low) {
 /** Mown pitches: a thin sheet just above the ground with mowing stripes and bare goal mouths. */
 export function turf(t, W, out) {
   const c = 4, X0 = t.x0 / c, Z0 = t.z0 / c, n = t.size / c, is = (i, j) => W.landAt(i * c, j * c) === LAND.pitch; let M, id;
-  const V = (i, j) => { const k = j * 1000 + i; let v = id.get(k); if (v === undefined) { const x = (X0 + i) * c, z = (Z0 + j) * c; let s = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) s += is(X0 + i + a, Z0 + j + b) ? 1 : 0; M.setAux(s / 9 * 255); id.set(k, v = M.v(x, W.heightAt(x, z) + (t.lod === 0 ? .025 : t.lod === 1 ? .12 : .4), z, ...W.normalAt(x, z, 3), x, z, 0x66863c)); } return v; };
+  const V = (i, j) => { const k = j * 1000 + i; let v = id.get(k); if (v === undefined) { const x = (X0 + i) * c, z = (Z0 + j) * c; let s = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) s += is(X0 + i + a, Z0 + j + b) ? 1 : 0; const r = W.nearestRoad(x, z, 8), edge = r ? r.edge - (r.e.flags & 8 ? 2.4 : 1.2) : 9; /* the sheet fades out before the pavement: the shader cuts it at .34 */ M.setAux(Math.max(0, Math.min(s / 9, .34 + edge * .2)) * 255); id.set(k, v = M.v(x, W.heightAt(x, z) + (t.lod === 0 ? .025 : t.lod === 1 ? .12 : .4), z, ...W.normalAt(x, z, 3), x, z, 0x66863c)); } return v; };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let s = 0; for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) if (is(X0 + i + a, Z0 + j + b)) s++; if (!s) continue; if (!M) { M = out.mesh('turf').at(); id = new Map(); } const a = V(i, j), b = V(i + 1, j), d = V(i, j + 1), e = V(i + 1, j + 1); M.face(a, d, e); M.face(a, e, b); }
   if (M) M.setAux();
 }
