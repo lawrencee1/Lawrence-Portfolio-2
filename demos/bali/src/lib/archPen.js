@@ -18,7 +18,7 @@ export class Pen {
   /** Choose surface and colour for what follows. */
   on(layer, color, glow = 0, moss = this.moss) { this.r = LIN[color >> 16 & 255]; this.g = LIN[color >> 8 & 255]; this.b = LIN[color & 255]; this.a0 = glow; this.a1 = moss; this.a3 = layer; return this; }
   v(x, y, z, nx, ny, nz, u, v) {
-    const m = this.m; if (m.n === m.cap) m._grow(); const i = m.n++, j = i * 3, k = i * 4, c = this.c, s = this.s;
+    const m = this.m; if (m.n === m.max) m._grow(); const i = m.n++, j = i * 3, k = i * 4, c = this.c, s = this.s;
     m.pos[j] = this.ox + x * c + z * s; m.pos[j + 1] = this.oy + y; m.pos[j + 2] = this.oz - x * s + z * c;
     m.nor[k] = (nx * c + nz * s) * 127; m.nor[k + 1] = ny * 127; m.nor[k + 2] = (nz * c - nx * s) * 127; m.uv[i * 2] = u; m.uv[i * 2 + 1] = v;
     m.col[k] = this.r; m.col[k + 1] = this.g; m.col[k + 2] = this.b; m.col[k + 3] = 255; m.aux[k] = this.a0; m.aux[k + 1] = this.a1; m.aux[k + 2] = this.rnd; m.aux[k + 3] = this.a3; return i;

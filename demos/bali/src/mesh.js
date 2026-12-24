@@ -3,15 +3,15 @@
 // Colours are 0xRRGGBB (sRGB, as you would write in CSS). UVs are in metres unless you pass your own, so textures keep their real size.
 const S2L = new Uint8Array(256); for (let i = 0; i < 256; i++) { const c = i / 255; S2L[i] = Math.round((c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4) * 255); }
 export class Mesh {
-  constructor() { this.cap = 1024; this.n = 0; this.pos = new Float32Array(3072); this.nor = new Int8Array(4096); this.uv = new Float32Array(2048); this.col = new Uint8Array(4096); this.aux = new Uint8Array(4096); this.idx = []; this.at(); this.setAux(); }
+  constructor() { this.max = 1024; this.n = 0; this.pos = new Float32Array(3072); this.nor = new Int8Array(4096); this.uv = new Float32Array(2048); this.col = new Uint8Array(4096); this.aux = new Uint8Array(4096); this.idx = []; this.at(); this.setAux(); }
   /** Local frame for everything that follows: origin and heading. Local +z points to (sin rot, cos rot). Pass scale to grow a whole assembly. */
   at(x = 0, y = 0, z = 0, rot = 0, scale = 1) { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(rot); this.s = Math.sin(rot); this.k = scale; this.rot = rot; return this; }
   /** Four spare 0..255 values per vertex for shaders (attribute "aux", 0..1). Convention: x = glow at night, y = sway in wind, z = random, w = free. */
   setAux(x = 0, y = 0, z = 0, w = 0) { this.a = [x, y, z, w]; return this; }
-  _grow() { const g = (a) => { const b = new a.constructor(a.length * 2); b.set(a); return b; }; this.pos = g(this.pos); this.nor = g(this.nor); this.uv = g(this.uv); this.col = g(this.col); this.aux = g(this.aux); this.cap *= 2; }
+  _grow() { const g = (a) => { const b = new a.constructor(a.length * 2); b.set(a); return b; }; this.pos = g(this.pos); this.nor = g(this.nor); this.uv = g(this.uv); this.col = g(this.col); this.aux = g(this.aux); this.max *= 2; }
   /** One vertex in local coordinates; returns its index. */
   v(x, y, z, nx, ny, nz, u, v, color = 0xffffff) {
-    if (this.n === this.cap) this._grow(); const i = this.n++, { c, s, k } = this; x *= k; y *= k; z *= k;
+    if (this.n === this.max) this._grow(); const i = this.n++, { c, s, k } = this; x *= k; y *= k; z *= k;
     this.pos[i * 3] = this.ox + x * c + z * s; this.pos[i * 3 + 1] = this.oy + y; this.pos[i * 3 + 2] = this.oz - x * s + z * c;
     this.nor[i * 4] = (nx * c + nz * s) * 127; this.nor[i * 4 + 1] = ny * 127; this.nor[i * 4 + 2] = (-nx * s + nz * c) * 127;
     this.uv[i * 2] = u; this.uv[i * 2 + 1] = v; this.col[i * 4] = S2L[color >> 16 & 255]; this.col[i * 4 + 1] = S2L[color >> 8 & 255]; this.col[i * 4 + 2] = S2L[color & 255]; this.col[i * 4 + 3] = 255; this.aux.set(this.a, i * 4); return i;

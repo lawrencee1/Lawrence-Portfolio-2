@@ -28,7 +28,7 @@ function flow(t, W, out) {
   m.setAux();
 }
 const STONE = [0x77736a, 0x8a857a, 0x6a675d, 0x5d5b52];
-function boulder(W, out, A, B, seed, f, r, detail) { const o = (r() < .5 ? -1 : 1) * (.55 + r() * .6), w = o < 0 ? A.L + (B.L - A.L) * f : A.R + (B.R - A.R) * f, x = A.x + (B.x - A.x) * f - A.dz * o * w, z = A.z + (B.z - A.z) * f + A.dx * o * w, q = .3 + r() * r() * 1.25, y = Math.max(W.heightAt(x, z), A.y - .35); if (W.roadDist(x, z, 3) < 1) return; const m = out.mesh('concrete'); m.setAux(110 + 130 * r(), 0, 0, 0); rock(m, x, y, z, q, seed + r() * 99, STONE[(r() * 4) | 0], q > .55 && detail ? 1 : 0); m.setAux(); m.at(); }
+function boulder(W, out, A, B, seed, f, r, detail) { const o = (r() < .5 ? -1 : 1) * (.55 + r() * .6), w = o < 0 ? A.L + (B.L - A.L) * f : A.R + (B.R - A.R) * f, x = A.x + (B.x - A.x) * f - A.dz * o * w, z = A.z + (B.z - A.z) * f + A.dx * o * w, q = .3 + r() * r() * 1.25, y = Math.max(W.heightAt(x, z), A.y - .35); if (W.roadDist(x, z, 3) < 1) return; const m = out.mesh('concrete'); m.setAux(110 + 130 * r(), 0, 0, 0); rock(m, x, y, z, q, seed + r() * 99, STONE[(r() * 4) | 0], q > .9 && detail ? 1 : 0); m.setAux(); m.at(); }
 function rocks(W, out, A, B, seed, fall, l) {
   const r = rng(seed), n = 2 + (r() < .5 + fall * .5 ? 1 : 0) + (r() < fall ? 2 : 0); for (let i = 0; i < n; i++) boulder(W, out, A, B, seed, r(), r, 1);
   if (fall > .55 && r() < .6) for (let i = -2; i <= 2; i++) { const o = i / 2.4 + (r() - .5) * .25, x = A.x - A.dz * o * (o < 0 ? A.L : A.R), z = A.z + A.dx * o * (o < 0 ? A.L : A.R), m = out.mesh('concrete'); if (W.roadDist(x, z, 3) < 1) continue; m.setAux(150, 0, 0, 0); rock(m, x, A.y - .12, z, .3 + r() * .5, seed * 7 + i, STONE[(r() * 4) | 0], 0); m.setAux(); m.at(); }
