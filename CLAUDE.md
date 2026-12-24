@@ -160,7 +160,11 @@ this site: https://lawrencenathan.vercel.app/demos/iron-echo/ (not linked from t
   changes, the page test prints the new hash to put there.
 - `vercel.json` blocks the camera on every other page and allows it for this folder only.
 - Tracking was tuned on rendered 3D people and a photo, not on real players. Do not claim an
-  accuracy figure for real people.
+  accuracy figure for real people. The arm depth comes from a small network
+  (`js/track/lift-weights.js`) trained on those rendered people.
+- A webcam fight uses its own rules (`camera: true` in `js/fight/combat.js`): a raised guard stops
+  every punch and a real dodge beats one. The owner asked for this after the first real test, so keep
+  the guard dependable and its signs clear. Fights open in first person; the View button or V switches.
 - Bundled code: three.js (MIT), MediaPipe Tasks Vision and its pose models (Apache 2.0), two fonts
   (OFL). Licence files sit beside them in `vendor/`.
 
