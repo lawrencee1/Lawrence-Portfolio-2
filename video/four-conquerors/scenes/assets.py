@@ -4,12 +4,14 @@ EYE=dict(suntzu='#7dffc8',genghis='#ffb040',alexander='#ffe278',napoleon='#96d7f
 def eyes_s(k,parent,z,y,r=.02,dx=.055):
     g=mat('eye'+k,EYE[k],emit=9)
     for s in(-1,1):ball(g,r,(s*dx,y,z),(1,.5,1.35),parent,seg=12)
-def soldier(k,weapon=True,march=0):
+def soldier(k,weapon=True,march=0,gait=None):
     """~1.15 tall robot trooper as a collection"""
-    old=CUR[0];c=coll(f'sol_{k}_{march}');CUR[0]=c;A=enamel('s1'+k,PAL[k][0]);Bm=enamel('s2'+k,PAL[k][1]);D=DARK();G=GOLD();St=STEEL();gl=mat('glass','#050608',rough=.1,coat=1);wh=mat('white','#f2ede2',rough=.45,coat=.5)
+    old=CUR[0];c=coll(f'sol_{k}_{march}' if gait is None else f'sol_{k}_g{gait:.2f}');CUR[0]=c;A=enamel('s1'+k,PAL[k][0]);Bm=enamel('s2'+k,PAL[k][1]);D=DARK();G=GOLD();St=STEEL();gl=mat('glass','#050608',rough=.1,coat=1);wh=mat('white','#f2ede2',rough=.45,coat=.5)
     m=march
     for s in(-1,1):
-        f=(s*.085,-.10*m*s,0.03+(.05 if m*s<0 else 0));between(D if k!='napoleon' else wh,(s*.08,0,.36),(f[0],f[1],.10),.045,.05);ball(Bm if k!='alexander' else G,.065,(f[0],f[1]-.02,f[2]),(.9,1.4,.7),seg=16)
+        f=(s*.085,-.10*m*s,0.03+(.05 if m*s<0 else 0))
+        if gait is not None:g_=gait+(0 if s<0 else pi);f=(s*.085,-.17*math.sin(g_),.03+.11*max(0,math.cos(g_)))
+        between(D if k!='napoleon' else wh,(s*.08,0,.36),(f[0],f[1],.10),.045,.05);ball(Bm if k!='alexander' else G,.065,(f[0],f[1]-.02,f[2]),(.9,1.4,.7),seg=16)
     lathe(A,[(.0,.30),(.13,.31),(.165,.40),(.16,.55),(.135,.66),(.05,.71)],seg=24);torus(G if k!='genghis' else mat('leather','#6b3c1d',rough=.55),.166,.014,(0,0,.42),seg=24,ms=6)
     if k=='napoleon':
         for s in(-1,1):tube(wh,[(s*.12,-.10,.66),(0,-.165,.55),(-s*.12,-.11,.44)],.014,smooth=False)
@@ -41,9 +43,9 @@ def soldier(k,weapon=True,march=0):
         else:
             between(A,(-.17,0,.62),(-.24,-.20,.62),.04,.035);bow(None,(-.25,-.22,.62),(0,0,.2),.55);between(A,(.17,0,.62),(.08,-.17,.62),.04,.035)
     CUR[0]=old;return c
-def horse(k,run=0,col=None,barding=None,coll_=True,parent=None):
+def horse(k,run=0,col=None,barding=None,coll_=True,parent=None,gait=None,tag=''):
     old=CUR[0]
-    if coll_:c=coll(f'horse_{k}_{run}');CUR[0]=c
+    if coll_:c=coll(f'horse_{k}_{run}{tag}');CUR[0]=c
     P=parent;H_=enamel('h'+k,col or dict(suntzu='#cfc6b2',genghis='#8a5a34',alexander='#1c1b20',napoleon='#d9d4ca')[k],r=.35);D=DARK();G=GOLD();mane=mat('mane'+k,dict(suntzu='#2a2a2a',genghis='#17120e',alexander='#0c0c0e',napoleon='#f3efe6')[k],rough=.6,sheen=.5);Bm=enamel('s1'+k,PAL[k][0])
     ball(H_,.30,(0,-.28,.98),(.95,1.15,1.05),P);ball(H_,.29,(0,.34,.98),(1,1.15,1.08),P);between(H_,(0,-.3,.98),(0,.36,.98),.28,.275,P)
     between(H_,(0,-.46,1.10),(0,-.80,1.58),.20,.13,P);ball(H_,.15,(0,-.81,1.60),parent=P);between(H_,(0,-.80,1.62),(0,-1.12,1.44),.135,.085,P);ball(H_,.095,(0,-1.12,1.44),(1,1,.95),P)
@@ -59,7 +61,9 @@ def horse(k,run=0,col=None,barding=None,coll_=True,parent=None):
     L=[((-.15,-.38),(0,-.40),(0,-.38)),((.15,-.38),(0,-.40),(0,-.38)),((-.15,.42),(0,.46),(0,.42)),((.15,.42),(0,.46),(0,.42))]
     gal=[(-.42,.62,-.62,.42),(-.30,.55,-.30,.22),(.30,.58,.62,.40),(.18,.52,.48,.26)]
     for i,((x,y),_,_) in enumerate(L):
-        if run:
+        if gait:
+            (ky,kz),(fy,fz)=gait[i];k_=(x,y+ky,kz);f=(x,y+fy,fz)
+        elif run:
             ky,kz,fy,fz=gal[i];k_=(x,y+ky*.55,kz+.02);f=(x,y+fy,fz-.10)
         else:k_=(x,y-.02,.52);f=(x,y,.06)
         between(H_,(x,y,.92),k_,.115,.065,P);ball(D,.07,k_,parent=P,seg=16);between(H_,k_,f,.055,.05,P);d=(Vector(f)-Vector(k_)).normalized();between(D,Vector(f)-d*.02,Vector(f)+d*.08,.055,.075,P)

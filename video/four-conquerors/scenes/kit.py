@@ -2,7 +2,7 @@ import bpy,bmesh,math,random,os
 from mathutils import Vector,Matrix,Euler,noise
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
-HERE=os.path.dirname(os.path.abspath(__file__));TEX=HERE+'/tex';os.makedirs(TEX,exist_ok=True)
+HERE=os.path.dirname(os.path.abspath(__file__));TEX=HERE+'/tex'
 pi=math.pi
 def srgb(h):
     h=h.lstrip('#');c=[int(h[i:i+2],16)/255 for i in(0,2,4)]
@@ -138,6 +138,7 @@ def cloth(m,w1,w2,h,parent=None,loc=(0,0,0),rot=(0,0,0),folds=5,depth=.05,sweep=
             if trim and(j>=nz-2 or i<1 or i>=nx-1):f.material_index=1
     o=from_bm(bm,[m,trim] if trim else m,parent,loc,rot,smooth=180);s=o.modifiers.new('sol','SOLIDIFY');s.thickness=.018;return o
 # ---------- faces -------------
+SMALL=[False]
 def face_tex(name,color,eye='open',brow=0,mouth='smile',pupil='round',lid=0,look=(0,0),browcol=None):
     p=f'{TEX}/face_{name}.png';W=1024;im=Image.new('RGB',(W,W),(0,0,0));d=ImageDraw.Draw(im);c=color;dim=tuple(int(x*.35) for x in c)
     for s in(-1,1):
@@ -173,9 +174,15 @@ def face_tex(name,color,eye='open',brow=0,mouth='smile',pupil='round',lid=0,look
     elif mouth=='open':d.ellipse((mx-55,my-50,mx+55,my+70),fill=c)
     elif mouth=='shout':d.chord((mx-120,my-150,mx+120,my+110),0,180,fill=c)
     elif mouth=='pout':d.arc((mx-90,my-5,mx+90,my+120),205,335,fill=c,width=28)
+    elif mouth=='t1':d.rounded_rectangle((mx-62,my-2,mx+62,my+42),22,fill=c)
+    elif mouth=='t2':d.ellipse((mx-78,my-30,mx+78,my+66),fill=c)
+    elif mouth=='t3':d.chord((mx-104,my-128,mx+104,my+112),0,180,fill=c);d.chord((mx-60,my+30,mx+60,my+100),0,180,fill=dim)
+    elif mouth=='o':d.ellipse((mx-46,my-34,mx+46,my+58),fill=c)
+    elif mouth=='none':pass
     elif mouth=='flat':d.line([(mx-75,my+20),(mx+75,my+20)],fill=c,width=28)
-    a=np.asarray(im).astype(float)/255;g=np.asarray(im.filter(ImageFilter.GaussianBlur(26))).astype(float)/255
-    yy=np.arange(W)[:,None,None];scan=.86+.14*((yy//7)%2)
+    if SMALL[0]:im=im.resize((512,512),Image.LANCZOS);W=512
+    a=np.asarray(im).astype(float)/255;g=np.asarray(im.filter(ImageFilter.GaussianBlur(26*W/1024))).astype(float)/255
+    yy=np.arange(W)[:,None,None];scan=.86+.14*((yy//(7 if W>600 else 4))%2)
     o=np.clip(a*scan+.5*g,0,1);Image.fromarray((o*255).astype('uint8')).save(p);return p
 def face_mat(name,path,strength=3.2,tint=(.004,.005,.008,1)):
     m=bpy.data.materials.new('face_'+name);m.use_nodes=True;N=m.node_tree.nodes;L=m.node_tree.links;b=next(n for n in N if n.type=='BSDF_PRINCIPLED')
