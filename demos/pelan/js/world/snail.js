@@ -97,8 +97,8 @@ export class Snail {
     this.eyes = [-1, 1].map(side => {
       const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.042, 1, 10).translate(0, 0.5, 0), skin), eye = new THREE.Group();
       stalk.castShadow = true;
-      const w = new THREE.Mesh(ball(20, 16), white); w.scale.setScalar(0.088);
-      const p = new THREE.Mesh(ball(16, 12), dark); p.scale.setScalar(0.06); p.position.set(-side * 0.006, 0.002, 0.04);
+      const w = new THREE.Mesh(ball(40, 30), white); w.scale.setScalar(0.088);
+      const p = new THREE.Mesh(ball(40, 30), dark); p.scale.setScalar(0.062); p.position.set(-side * 0.006, 0.002, 0.04);
       const h = new THREE.Mesh(ball(8, 6), glint); h.scale.setScalar(0.016); h.position.set(0.018, 0.028, 0.09);
       const h2 = new THREE.Mesh(ball(8, 6), glint); h2.scale.setScalar(0.008); h2.position.set(-0.018, -0.014, 0.094);
       const lid = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 10, 0, TAU, 0, Math.PI / 2), skin); lid.rotation.x = -1.2;
@@ -123,7 +123,7 @@ export class Snail {
     for (const [id, parts] of Object.entries(hats())) { const m = new THREE.Mesh(build(parts), hatMat); m.castShadow = true; m.visible = false; this.hats[id] = m; this.hatSpot.add(m); }
     this.lamp = new THREE.Mesh(ball(14, 10), new THREE.MeshBasicMaterial({ color: '#ffdf94' })); this.lamp.scale.set(0.088, 0.103, 0.088); this.lamp.position.set(0, 0.3, 0.04); this.hats.lantern.add(this.lamp);
     for (const [id, k] of [['leaf', 1.1], ['flower', 1.7], ['party', 1.35], ['lantern', 1.15]]) { this.hats[id].scale.setScalar(k); this.hats[id].position.z = -0.02; }
-    for (const id of ['leaf', 'flower']) { this.hats[id].position.set(0, 0.5, 0.06); this.back.add(this.hats[id]); } // these two grow out of the shell
+    for (const id of ['leaf', 'flower']) { this.hats[id].position.set(0, 0.29, 0.0); this.back.add(this.hats[id]); } // these two grow out of the shell
     this.glow = new THREE.PointLight('#ffb347', 0, 5, 1.6); this.glow.position.set(0, 0.35, 0.1); this.hatSpot.add(this.glow);
     this.inner.add(this.body, this.back, this.head);
     this.dress({ shell: 'cobalt', hat: 'none' });

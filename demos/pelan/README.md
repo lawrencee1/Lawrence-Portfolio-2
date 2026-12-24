@@ -23,6 +23,8 @@ node --test demos/pelan/tests/*.test.mjs
 | `js/ui/` | The five screens, the forms, the introduction, small page helpers |
 | `js/world/` | The 3D world: `mountain.js` (path and ground), `props.js` (plants, creatures, gates, clouds), `snail.js`, `sky.js`, `world.js` (camera and frame loop), `finds.js` (pocket items) |
 | `js/audio.js` | Sounds, made note by note |
+| `js/shells.js` | Shell colours, shared by the 3D view and the plain fallback |
+| `sw.js` | Opens the game offline. **Add every new file to its list** (a test checks this) |
 
 ## The rules in short
 

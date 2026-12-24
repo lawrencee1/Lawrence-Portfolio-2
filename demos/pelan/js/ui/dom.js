@@ -29,6 +29,11 @@ const P = {
   mind: '<path d="M19.500 14.300A8 8 0 1 1 10 4.300a6.400 6.400 0 0 0 9.500 10z"/>',
   craft: '<path d="M4.500 19.500l1-4.300L16 4.700a1.800 1.800 0 0 1 2.500 0l.8.8a1.800 1.800 0 0 1 0 2.500L8.800 18.500z"/><path d="M14 6.800l3.200 3.200"/>',
   people: '<path d="M4 6.500A1.500 1.500 0 0 1 5.500 5h13A1.500 1.500 0 0 1 20 6.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500V16h-1A1.500 1.500 0 0 1 4 14.500z"/><path d="M9 9.700h.01M12 9.700h.01M15 9.700h.01" stroke-width="2.600"/>',
+  sun: '<circle cx="12" cy="12" r="4.200"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400"/>',
+  shade: '<path d="M5 19c-1-8 4-14 14-14 .5 9.500-4.500 15-12 14"/><path d="M5 20.500C7 15 10 12 14 10"/>',
+  stream: '<path d="M3 8.500c3-3 6 3 9 0s6 3 9 0M3 15.500c3-3 6 3 9 0s6 3 9 0"/>',
+  ridge: '<path d="M3 18.500l5-8.500 3.500 4.500L16 6l5 12.500z"/>',
+  meadow: '<circle cx="12" cy="8.500" r="2"/><path d="M12 6.500c-1.500-4 1.500-4 0 0M14 8.500c4-1.500 4 1.500 0 0M10 8.500c-4-1.500-4 1.500 0 0M12 10.500V20M12 16c2 0 4-1 4.500-3"/>',
   drop: '<path d="M12 3.500c3.600 4.300 5.700 7.400 5.700 10.300A5.600 5.600 0 0 1 12 19.700a5.600 5.600 0 0 1-5.700-5.900C6.300 10.900 8.400 7.800 12 3.500z" fill="currentColor"/>',
   wind: '<path d="M3 9.500h10.500a2.700 2.700 0 1 0-2.600-3.400M3 14h14.500a2.700 2.700 0 1 1-2.600 3.400M3 18h6"/>',
   lock: '<rect x="5.500" y="11" width="13" height="8.500" rx="2.500"/><path d="M8.500 11V8.500a3.500 3.500 0 0 1 7 0V11"/>',
@@ -45,14 +50,14 @@ export const btn = (label, onclick, cls = 'btn', props = {}) => h('button', { ty
 export const plural = (n, one, many = one + 's') => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
 
 // A pop-up window. Resolves with the value given to close().
-export function ask(build, { cls = '', dismiss = true } = {}) {
+export function ask(build, { cls = '', dismiss = true, outside = dismiss } = {}) {
   return new Promise(done => {
     const back = document.activeElement, d = h('dialog', { class: 'card ' + cls }); let value;
     const close = v => { if (d.classList.contains('out')) return false; value = v; d.classList.add('out'); setTimeout(() => d.close(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160); return true; };
     add(d, [build(close)].flat());
     const title = d.querySelector('h2'); if (title) { title.tabIndex = -1; if (!d.querySelector('[autofocus]')) title.setAttribute('autofocus', ''); title.id = 'dlg' + Math.random().toString(36).slice(2, 7); d.setAttribute('aria-labelledby', title.id); }
     d.addEventListener('cancel', e => { e.preventDefault(); if (dismiss) close(); });
-    d.addEventListener('click', e => { if (dismiss && e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } });
+    d.addEventListener('click', e => { if (outside && e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } });
     d.addEventListener('close', () => { d.remove(); if (back?.isConnected) back.focus({ preventScroll: true }); done(value); document.dispatchEvent(new Event('windowclosed')); });
     document.body.append(d); d.showModal();
   });

@@ -53,7 +53,7 @@ export class World {
   setHour(h) { this.fixedHour = h; }
   setMist(x) { if (Math.abs(x - this.mist) > 0.01) { this.touch(); this.mist = x; } }
   touch() { this.busyTill = performance.now() + 2500; }
-  tour(p) { this.tourAt = clamp(p); }
+  tour(p) { this.tourAt = clamp(p); this.snail.wantTuck = p > 0.37 && p < 0.5 ? 1 : 0; this.mist = 0.55 * smooth(0.5, 0.55, p) * (1 - smooth(0.6, 0.68, p)); }
   sleep(on, now) { this.snail.sleep(on, now); this.napping = on; }
   cheer() { this.snail.cheer(); this.burst(); }
 
@@ -102,7 +102,7 @@ export class World {
     this.flies.frustumCulled = false; this.scene.add(this.flies);
   }
   makeNap() {
-    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 64; g.font = '52px "Bagel Fat One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('z', 32, 32);
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 64; g.font = '52px "Bagel Fat One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.lineJoin = 'round'; g.strokeStyle = '#1b2350'; g.strokeText('Z', 32, 34); g.fillStyle = '#fff'; g.fillText('Z', 32, 34);
     const map = new THREE.CanvasTexture(c); this.zs = [0, 1, 2].map(i => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0 })); s.userData.i = i; this.snail.group.add(s); return s; });
   }
 
@@ -112,15 +112,15 @@ export class World {
     const fit = this.h / Math.max(120, cy) , wide = clamp(cx / cy, 0.45, 2.2), room = fit * Math.max(1, 1.12 / wide); // keep the subject inside the part that is not covered
     const v = { a: u, r: 0, y: 0, look: new THREE.Vector3(), fov: 34, shadow: 5, near: 9, far: 60 };
     const orbit = (centre, angle, tilt, dist) => { v.eye = new THREE.Vector3(centre.x + Math.cos(angle) * Math.cos(tilt) * dist, centre.y + Math.sin(tilt) * dist, centre.z + Math.sin(angle) * Math.cos(tilt) * dist); v.look.copy(centre); };
-    const mid = new THREE.Vector3(p.x, p.y + 0.48, p.z);
-    if (this.mode === 'today') orbit(mid, u + 0.98 - this.spin, 0.13 + this.tilt * 0.6, 4.5 * room * this.zoom);
+    const mid = new THREE.Vector3(p.x, p.y + 0.48, p.z), nose = Math.PI / 2 - heading(u);
+    if (this.mode === 'today') orbit(mid, nose - 0.55 - this.spin, 0.13 + this.tilt * 0.6, 3.9 * room * this.zoom);
     if (this.mode === 'focus') { orbit(mid, u + 0.75 - this.spin + 0.12 * Math.sin(this.time.value * 0.05), 0.15 + this.tilt * 0.6, 4.6 * room * this.zoom); v.near = 5; v.far = 34; }
-    if (this.mode === 'shell') { orbit(new THREE.Vector3(p.x, p.y + 0.46, p.z), u + 0.32 - this.spin, 0.12 + this.tilt * 0.5, 3.6 * room * this.zoom); }
+    if (this.mode === 'shell') { orbit(new THREE.Vector3(p.x, p.y + 0.46, p.z), nose - 0.7 - this.spin, 0.12 + this.tilt * 0.5, 3.6 * room * this.zoom); }
     if (this.mode === 'climb') { orbit(new THREE.Vector3(0, 7.6, 0), u + 0.45 - this.spin, 0.26 + this.tilt * 0.6, 50 * fit * Math.max(1, 1.02 / wide) * this.zoom); v.shadow = 26; v.near = 60 * fit; v.far = 170 * fit; }
     if (this.mode === 'tour') {
       const t = this.tourAt, far = Math.sin(Math.PI * smooth(0.03, 0.2, t)) * 1.5 + 3.2 * smooth(0.12, 0.3, t) - 1.2 * smooth(0.5, 0.7, t), end = smooth(0.87, 1, t);
-      orbit(mid, u + lerp(0.95, 0.35, smooth(0, 0.3, t)) , lerp(0.1, 0.2, smooth(0, 0.3, t)), (4.1 + far) * room);
-      if (end > 0) { const e = v.eye.clone(), l = v.look.clone(), a = u + 0.5; orbit(new THREE.Vector3(0, 8.4, 0), a, 0.2, 47 * Math.max(1, 1.02 / wide)); const ang = Math.atan2(e.z, e.x), q = ang + wrapAngle(a - ang) * end, r = lerp(Math.hypot(e.x, e.z), Math.hypot(v.eye.x, v.eye.z), end * end); v.eye.set(Math.cos(q) * r, lerp(e.y, v.eye.y, end), Math.sin(q) * r); v.look.lerpVectors(l, v.look, end); v.shadow = lerp(5, 26, end); v.near = lerp(9, 60, end); v.far = lerp(60, 170, end); }
+      orbit(mid, nose - lerp(0.6, 0.85, smooth(0, 0.3, t)) , lerp(0.1, 0.2, smooth(0, 0.3, t)), (4.1 + far) * room);
+      if (end > 0) { const e = v.eye.clone(), l = v.look.clone(), a = u + 0.5; orbit(new THREE.Vector3(0, 8.4, 0), a, 0.2, 50 * fit * Math.max(1, 1.02 / wide)); const ang = Math.atan2(e.z, e.x), q = ang + wrapAngle(a - ang) * end, r = lerp(Math.hypot(e.x, e.z), Math.hypot(v.eye.x, v.eye.z), end * end); v.eye.set(Math.cos(q) * r, lerp(e.y, v.eye.y, end), Math.sin(q) * r); v.look.lerpVectors(l, v.look, end); v.shadow = lerp(5, 26, end); v.near = lerp(9, 60 * fit, end); v.far = lerp(60, 170 * fit, end); }
     }
     return v;
   }
@@ -144,10 +144,10 @@ export class World {
     this.was = this.shown;
     this.snail.moving = damp(this.snail.moving, Math.abs(gap) > 0.05 ? 1 : this.focusOn, 5, dt);
     const u = stepsToU(this.shown), s = this.snail.group;
-    onPath(u, trailOff(u), s.position); s.position.y += 0.02; s.rotation.set(-Math.atan(slope(u)), heading(u), 0, 'YXZ');
+    onPath(u, trailOff(u), s.position); s.position.y -= 0.03; s.rotation.set(-Math.atan(slope(u)), heading(u), 0, 'YXZ');
     this.snail.update(dt);
     this.trail.material.uniforms.end.value = Math.max(0, this.shown / MOUNTAIN * LENGTH - 0.25); this.trail.material.uniforms.time.value = t;
-    this.props.drifting(t, this.mode === 'climb' || this.mode === 'tour' ? this.cam?.a : undefined);
+    this.props.drifting(t, this.cam?.a);
     for (const id in this.props.stops) { const x = this.props.stops[id]; if (x.stop.kind === 'friend') { const near = clamp(1 - Math.abs(this.shown - x.stop.at) / 120); x.mesh.position.y = (id === 'awan' || id === 'lampu' ? 0.07 * Math.sin(t * 1.8) : 0.03 * near * Math.abs(Math.sin(t * 3.2))); x.mesh.scale.y = 1 + 0.02 * Math.sin(t * 2.1); } }
 
     // light
@@ -164,7 +164,7 @@ export class World {
     const dx = (this.cover.right - this.cover.left) / 2, dy = (this.cover.bottom - this.cover.top) / 2;
     this.camera.setViewOffset(this.w, this.h, dx, dy, this.w, this.h);
 
-    this.sky.setHour(hour, c.a);
+    this.sky.setHour(hour, c.a, Math.atan2(this.camera.position.z - c.look.z, this.camera.position.x - c.look.x));
     this.mistNow = damp(this.mistNow, this.mist, 1.4, dt);
     const m = this.mistNow, F = this.scene.fog; F.near = lerp(c.near, 0.5, m); F.far = lerp(c.far, 11, m); this.sky.uniforms.haze.value = m * 0.92;
     const face = this.scene.fog.color;
@@ -174,13 +174,13 @@ export class World {
     this.trail.material.uniforms.light.value = lerp(1, 0.8, this.sky.night);
 
     if (this.drops.visible) { const o = this._o ??= new THREE.Object3D(); let live = false; this.dropAt.forEach((d, i) => { d.t += dt; d.v.y -= 6.5 * dt; d.p.addScaledVector(d.v, dt); const size = d.s * smooth(1.25, 0.7, d.t); if (d.t < 1.25) live = true; o.position.copy(d.p); o.scale.setScalar(Math.max(1e-4, size)); o.updateMatrix(); this.drops.setMatrixAt(i, o.matrix); }); this.drops.instanceMatrix.needsUpdate = true; this.drops.visible = live; }
-    this.zs.forEach(z => { const f = (t * 0.32 + z.userData.i / 3) % 1, on = this.snail.tuck; z.position.set(0.18 + f * 0.35, 0.72 + f * 0.75, 0.05); z.scale.setScalar(0.12 + f * 0.16); z.material.opacity = on * Math.sin(f * Math.PI) * 0.95; z.visible = on > 0.05; });
+    this.zs.forEach(z => { const f = (t * 0.32 + z.userData.i / 3) % 1, on = this.snail.tuck; z.position.set(0.18 + f * 0.35, 0.72 + f * 0.75, 0.05); z.scale.setScalar(0.2 + f * 0.24); z.material.opacity = on * Math.sin(f * Math.PI) * 0.95; z.visible = on > 0.05; });
 
     // Shadows over the whole mountain barely move, so they are redrawn less often.
     const S = this.renderer.shadowMap; S.autoUpdate = !!this.whole || !!this.held; if (!S.autoUpdate && (this.beat = (this.beat || 0) + 1) % (c.shadow < 12 ? 2 : 4) === 0) S.needsUpdate = true;
     this.sky.follow(c.shadow > 12 ? this._mid ??= new THREE.Vector3(0, 6, 0) : s.position, c.shadow, this.camera, t);
     // The part behind the panel is never seen, so it is not drawn.
-    const hidden = this.whole ? 0 : Math.max(0, Math.min(this.cover.bottom, this.insets.bottom) - 60); this.renderer.setScissorTest(hidden > 0); if (hidden) this.renderer.setScissor(0, hidden, this.w, this.h - hidden);
+    const hidden = this.whole || this.mode === 'tour' ? 0 : Math.floor(Math.max(0, Math.min(this.cover.bottom, this.insets.bottom) - 60)); this.renderer.setScissorTest(hidden > 0); if (hidden) this.renderer.setScissor(0, hidden, this.w, this.h - hidden);
     this.renderer.render(this.scene, this.camera);
     this.onframe?.(this);
   }
@@ -216,7 +216,11 @@ export class World {
     this.renderer.setRenderTarget(old); this.renderer.setClearColor(color, alpha); s.remove(hold); rt.dispose();
     const c = document.createElement('canvas'), g = c.getContext('2d'), img = g.createImageData(size, size); c.width = c.height = size;
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const a = ((size - 1 - y) * size + x) * 4, b = (y * size + x) * 4, al = px[a + 3]; for (let k = 0; k < 3; k++) img.data[b + k] = al ? Math.min(255, px[a + k] * 255 / al) : 0; img.data[b + 3] = al; }
-    g.putImageData(img, 0, 0); return c;
+    g.putImageData(img, 0, 0);
+    // Crop to the thing itself, so flat and tall things fill their picture equally.
+    let x0 = size, y0 = size, x1 = 0, y1 = 0; for (let i = 3, n = 0; i < img.data.length; i += 4, n++) if (img.data[i] > 8) { const x = n % size, y = (n / size) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, k = size * 0.92 / Math.max(w, h), o = document.createElement('canvas'); if (w < 2 || h < 2) return c; o.width = o.height = size;
+    const q = o.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, x0, y0, w, h, (size - w * k) / 2, (size - h * k) / 2, w * k, h * k); return o;
   }
   // One still of the scene at a given size, for the postcard.
   capture(w, h) {

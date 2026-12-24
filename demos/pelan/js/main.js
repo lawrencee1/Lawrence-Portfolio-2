@@ -4,12 +4,12 @@ import { PATHS, STOPS, ITEMS, FINDS, REGIONS } from './content.js';
 import { sound } from './audio.js';
 import { SHELLS as shellPaint } from './shells.js';
 import { h, icon, btn, ask, toast, plural } from './ui/dom.js';
-import { today, hud } from './ui/today.js';
+import { today, hud, nextDay } from './ui/today.js';
 import { focus, clock } from './ui/focus.js';
 import { climb, reached } from './ui/climb.js';
 import { shell } from './ui/shell.js';
 import { log } from './ui/log.js';
-import { editQuestDialog } from './ui/quest.js';
+import { editQuestDialog, choices } from './ui/quest.js';
 import { intro, welcome } from './ui/welcome.js';
 
 const KEY = 'pelan.save.v1', SEEN = 'pelan.focus.seen';
@@ -31,7 +31,7 @@ const app = {
     this.day = G.dayKey(Date.now(), this.save.startHour);
     if (this.view !== 'app') { this.view = 'app'; this.build(); fresh = true; }
     const was = document.activeElement, key = was?.dataset?.key, inside = fresh || was === document.body || this.panel.contains(was), byKeys = !!was?.matches?.(':focus-visible'), top = this.panel.scrollTop, open = { today, focus, climb, shell, log }[this.tab];
-    this.timeEl = null;
+    this.timeEl = null; if (fresh) this.placed = null;
     this.body.replaceChildren(...open(this).flat().filter(Boolean)); this.hud.replaceChildren(...hud(this));
     root.dataset.tab = this.tab; root.dataset.running = String(!!this.save.focus && this.tab === 'focus');
     for (const b of this.nav.children) { b.setAttribute('aria-current', b.dataset.tab === this.tab ? 'page' : 'false'); }
@@ -62,9 +62,9 @@ const app = {
   },
   fit() { // tells the scene which part of the window is covered
     if (!this.world) return;
-    if (this.view === 'intro') return this.world.setInsets(wide.matches ? { left: innerWidth * 0.42, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 50, bottom: innerHeight * 0.44 });
+    if (this.view === 'intro') return this.world.setInsets(wide.matches ? { left: innerWidth * 0.42, right: 0, top: innerHeight * 0.24, bottom: 0 } : { left: 0, right: 0, top: 50, bottom: innerHeight * 0.44 });
     const p = root.querySelector('.panel')?.getBoundingClientRect(); if (!p) return;
-    this.world.setInsets(wide.matches ? { left: 0, right: innerWidth - p.left, top: 0, bottom: 0 } : { left: 0, right: 0, top: 64, bottom: Math.min(innerHeight - 150, innerHeight - p.top) });
+    this.world.setInsets(wide.matches ? { left: 0, right: innerWidth - p.left, top: 0, bottom: 0 } : { left: 0, right: 0, top: this.tab === 'log' ? 8 : 64, bottom: Math.min(innerHeight - 150, innerHeight - p.top) });
   },
 
   // Pictures of shells, extras and finds are drawn once and kept.
@@ -93,38 +93,46 @@ const app = {
 
   // Shows what happened, one thing at a time.
   async play(events) {
-    const said = [], opens = events.some(e => e.type === 'stop'), say = (text, o) => (opens ? said.push(text) : toast(text, o)); // a window hides messages, so they move into it
+    const said = [], opens = events.some(e => e.type === 'stop'), lines = [], say = (text, o) => (opens ? said.push(text) : o.art ? toast(text, o) : lines.push(text)); // a window hides messages, so they move into it
     for (const e of events) {
       if (e.type === 'quest') say(e.woke ? `${this.save.name} is awake. +${e.steps} steps for coming back` : `+${e.steps} steps${e.first ? ' with the first-of-the-day bonus' : ''}, +${e.dew} dew`, { kind: e.woke ? 'good' : '' });
       if (e.type === 'find') { sound.find(); say(`Found on the path: ${FINDS[e.find]}`, { kind: 'good', art: this.picture('find:' + e.find), ms: 4200 }); }
       if (e.type === 'full') { sound.full(); say(`All quests done today. +${e.steps} steps`, { kind: 'good' }); this.world?.cheer(); }
       if (e.type === 'ring') { this.world?.setRings(e.n); say(`Ring ${e.n}. The shell grew a little.`, { kind: 'good' }); }
     }
-    for (const e of events) if (e.type === 'stop') { await wait(this.calm ? 0 : 500); sound.stop(); await this.stop(e.stop, e.dew, true, said.splice(0)); }
+    if (lines.length) toast(lines.join('\n'), { kind: lines.length > 1 ? 'good' : '', ms: 2600 + lines.length * 700 });
+    for (const e of events) if (e.type === 'stop') { await wait(this.calm ? 0 : 500); sound.stop(); await this.stop(e.stop, e.dew, true, said.splice(0), e.had); }
     this.draw();
   },
-  async stop(x, dew, isNew, said = []) {
+  async stop(x, dew, isNew, said = [], had = false) {
     if (x.kind === 'gate') return isNew ? this.gate(x, said) : undefined;
     const also = said.length > 0 && h('ul', { class: 'also' }, said.map(t => h('li', null, t)));
-    const art = x.item ? this.picture(x.item) : x.find ? this.picture('find:' + x.find) : null;
+    const art = x.item ? this.picture(x.item) : x.find ? this.picture('find:' + x.find) : x.kind === 'friend' && this.world ? this.picture('friend:' + x.id) : null, gift = isNew && x.item && !had && x.kind !== 'summit';
     const v = await ask(close => [
-      art && h('div', { class: 'bigpic' }, art), h('h2', null, x.name), h('p', { class: x.kind === 'friend' ? 'speech' : '' }, x.kind === 'friend' ? `“${x.text}”` : x.text),
-      isNew && (x.item || x.find || dew > 0) && h('p', { class: 'gain' }, [x.item && ITEMS[x.item].name, x.find && FINDS[x.find], dew > 0 && `${dew} dew`].filter(Boolean).join(' and ')), also,
-      h('div', { class: 'row' }, x.kind === 'summit' && isNew && this.world && btn('Make a postcard', () => close('card'), 'btn soft'), isNew && x.item && !(x.kind === 'summit') && btn('Put it on', () => close('wear'), 'btn soft'), btn(isNew ? 'Keep going' : 'Close', () => close(), 'btn main', { autofocus: true })),
+      art && h('div', { class: 'bigpic' + (x.kind === 'friend' ? ' who' : '') }, art), gift && h('p', { class: 'where' }, x.name), h('h2', null, gift ? ITEMS[x.item].name : x.name), h('p', { class: x.kind === 'friend' ? 'speech' : '' }, x.kind === 'friend' ? `“${x.text}”` : x.text),
+      isNew && ((x.item && !gift && !had) || x.find || dew > 0) && h('p', { class: 'gain' }, [x.item && !gift && !had && ITEMS[x.item].name, x.find && FINDS[x.find], dew > 0 && `${dew} dew`].filter(Boolean).join(' and ')), also,
+      h('div', { class: 'row' }, x.kind === 'summit' && isNew && this.world && btn('Make a postcard', () => close('card'), 'btn soft'), btn(isNew ? 'Keep going' : 'Close', () => close(), gift ? 'btn soft' : 'btn main', { autofocus: !gift }), gift && btn('Put it on', () => close('wear'), 'btn main', { autofocus: true })),
     ], { cls: 'stop' });
     if (v === 'wear') { G.wear(this.save, x.item); this.keep(); this.world?.dress(this.save.wear); this.world?.cheer(); }
     if (v === 'card') await this.postcard();
   },
   async gate(x, said = []) {
     const region = x.id.slice(5), name = REGIONS.find(r => r.id === region);
-    const v = await ask(close => [h('h2', null, x.name), h('p', null, `${name.line} The path splits here. Which way?`), h('div', { class: 'ways' }, x.paths.map(p => btn([h('b', null, PATHS[p].name), h('span', null, PATHS[p].rule)], () => close(p), 'way'))), h('p', { class: 'fine' }, 'Your choice lasts until the next gate or the top.'), said.length > 0 && h('ul', { class: 'also' }, said.map(t => h('li', null, t)))], { cls: 'stop' });
+    const v = await ask(close => [h('h2', null, x.name), h('p', null, `${name.line} The path splits here. Which way?`), h('div', { class: 'ways' }, x.paths.map(p => btn([h('i', null, icon(p)), h('b', null, PATHS[p].name), h('span', null, PATHS[p].rule)], () => close(p), 'way p-' + p))), h('p', { class: 'fine' }, 'Your choice lasts until the next gate or the top.'), btn('Decide later', () => close(), 'link'), said.length > 0 && h('ul', { class: 'also' }, said.map(t => h('li', null, t)))], { cls: 'stop' });
     if (v) { G.choosePath(this.save, region, v); this.keep(); sound.find(); toast(`Path chosen: ${PATHS[v].name}`); this.draw(); }
   },
   async edit(q) { this.afterEdit(await editQuestDialog(this, q)); },
-  afterEdit(v) {
+  async afterEdit(v) {
     if (!v) return;
-    if (v.stop) { G.dropQuest(app.save, v.id, Date.now()); }
-    else if (v.id) G.editQuest(app.save, v.id, v.save, Date.now()); else G.addQuest(app.save, v.save, Date.now());
+    const now = Date.now(), s = app.save;
+    if (v.stop) {
+      const q = s.quests.find(q => q.id === v.id); if (!q) return;
+      const ok = await ask(close => [h('h2', null, 'Stop this quest?'), h('p', null, `"${q.title}" leaves your list. Everything you did stays in your log.`), h('div', { class: 'row' }, btn('Stop it', () => close(true), 'btn danger'), btn('Keep it', () => close(), 'btn main', { autofocus: true }))], { cls: 'stop' });
+      if (!ok) return; G.dropQuest(app.save, v.id, now);
+    } else {
+      const q = v.id ? G.editQuest(s, v.id, v.save, now) : G.addQuest(s, v.save, now);
+      if (q && !G.planned(q, app.day)) toast(`Saved. See you ${nextDay(q, app.day) === 'Tomorrow' ? 'tomorrow' : 'on ' + nextDay(q, app.day)}.`);
+    }
     app.keep(); app.draw();
   },
   // For the moments when starting is the hard part.
@@ -132,7 +140,7 @@ const app = {
     const s = this.save, left = G.questsOn(s, this.day).filter(q => !s.log[this.day]?.q[q.id]); let i = Math.floor(Math.random() * left.length);
     const pick = await ask(close => {
       const what = h('p', { class: 'just' }), draw = () => { what.textContent = left[i].tiny || left[i].title; }; draw();
-      return [h('h2', null, 'Just this.'), what, h('p', { class: 'fine' }, 'That is the whole job. You can stop right after.'), h('div', { class: 'row' }, left.length > 1 && btn('Another one', () => { i = (i + 1) % left.length; draw(); }, 'btn soft'), btn('Did it', () => close(left[i].id), 'btn main'))];
+      return [h('header', { class: 'cardtop' }, h('h2', null, 'Just this.'), btn(icon('close'), () => close(), 'round', { 'aria-label': 'Close' })), what, h('p', { class: 'fine' }, 'That is the whole job. You can stop right after.'), h('div', { class: 'row' }, left.length > 1 && btn('Another one', () => { i = (i + 1) % left.length; draw(); }, 'btn soft'), btn('Did it', () => close(left[i].id), 'btn main'))];
     }, { cls: 'stop' });
     if (pick) { const q = this.save.quests.find(q => q.id === pick); if (q) this.complete(pick, q.tiny ? 'tiny' : 'full', this.panel.querySelector(`.quest[data-id="${pick}"]`)); }
   },
@@ -144,19 +152,20 @@ const app = {
     const v = await ask(close => {
       const note = h('textarea', { rows: '2', maxlength: '240', placeholder: 'Mornings worked. Evenings did not.' });
       return [h('header', { class: 'cardtop' }, h('h2', null, 'Look back'), btn(icon('close'), () => close(), 'round', { 'aria-label': 'Close' })), h('p', null, 'Your last seven days. Change what did not fit.'),
-        h('ul', { class: 'looklist' }, plan.map(({ q, plan: n, did, hint }) => {
-          const opts = [['keep', 'Keep it'], ['shrink', 'Make it smaller'], ['grow', 'Make it bigger'], ['stop', 'Stop this quest']]; todo[q.id] = 'keep';
-          return h('li', null, h('b', null, q.title), h('span', null, n ? `${did} of ${plural(n, 'day')}` : 'Not planned yet'), hint !== 'keep' && h('small', null, hint === 'shrink' ? 'This may be too big for now.' : 'You did every one. Want it bigger? Keeping it is fine too.'),
-            h('select', { 'aria-label': `What to do with ${q.title}`, onchange: e => { todo[q.id] = e.target.value; } }, opts.map(([k, t]) => h('option', { value: k }, t))));
-        })), h('label', { class: 'field' }, h('span', { class: 'lab' }, 'What helped, or got in the way?'), note), btn('Done (+25 dew)', () => close({ note: note.value }), 'btn main wide')];
-    }, { cls: 'tall' });
+        h('ul', { class: 'looklist' }, plan.map(({ q, plan: n, did, hint, days }) => {
+          todo[q.id] = 'keep';
+          return h('li', { class: 'a-' + q.area }, h('b', null, q.title), h('span', null, n ? `${did} of ${plural(n, 'day')}` : 'Not planned yet'), h('span', { class: 'dots7', 'aria-hidden': 'true' }, days.map(d => h('i', { class: d }))),
+            hint !== 'keep' && h('small', null, hint === 'shrink' ? 'This may be too big for now.' : 'You did every one. Want it bigger? Keeping it is fine too.'),
+            choices(`What to do with ${q.title} ${q.id}`, [['keep', 'Keep'], ['shrink', 'Smaller'], ['grow', 'Bigger'], ['stop', 'Stop']], 'keep', x => { todo[q.id] = x; }, 'four slim'));
+        })), h('label', { class: 'field' }, h('span', { class: 'lab' }, 'What helped, or got in the way?'), note), h('div', { class: 'stickrow' }, btn('Done (+25 dew)', () => close({ note: note.value }), 'btn main wide'))];
+    }, { cls: 'tall', outside: false });
     if (!v) return;
     G.finishReview(this.save, v.note, Date.now()); this.keep();
     for (const { q } of plan) { // a change of size needs new words too, so the quest opens for editing
       const live = this.save.quests.find(x => x.id === q.id); if (!live || live.gone) continue; const at = sizes.indexOf(live.size), what = todo[q.id];
       if (what === 'stop') { G.dropQuest(this.save, q.id, Date.now()); this.keep(); }
-      if (what === 'shrink') this.afterEdit(await editQuestDialog(this, { ...live, ...(at ? { size: sizes[at - 1] } : live.tiny ? { title: live.tiny, tiny: '' } : {}) }, 'Make it smaller'));
-      if (what === 'grow') this.afterEdit(await editQuestDialog(this, { ...live, size: sizes[Math.min(2, at + 1)] }, 'Make it bigger'));
+      if (what === 'shrink') await this.afterEdit(await editQuestDialog(this, { ...live, ...(at ? { size: sizes[at - 1] } : live.tiny ? { title: live.tiny, tiny: '' } : {}) }, 'Make it smaller'));
+      if (what === 'grow') await this.afterEdit(await editQuestDialog(this, { ...live, size: sizes[Math.min(2, at + 1)] }, 'Make it bigger'));
     }
     sound.full(); this.draw(); toast('New week, same snail. +25 dew', { kind: 'good' });
   },
@@ -259,7 +268,7 @@ const app = {
         word.textContent = 'Good.'; sound.tiny(); await wait(700); close(true);
       }, 'btn main');
       return [h('h2', null, 'One small thing, now'), h('p', null, `Take one slow breath with ${this.save.name}. Ten seconds.`), ring, h('div', { class: 'row' }, btn('Skip', () => close(), 'btn quiet'), go)];
-    }, { cls: 'stop' });
+    }, { cls: 'stop', outside: false });
     if (!ok) return;
     const ev = G.gift(this.save, 40, Date.now()); this.keep(); this.world?.crawl(this.save.steps); this.world?.cheer(); this.float('+40'); toast('+40 steps to get you started', { kind: 'good' }); this.draw(); await this.play(ev);
   },
@@ -289,6 +298,7 @@ async function boot() {
   document.documentElement.dataset.night = String(app.hour() >= 19 || app.hour() < 5.5);
   const raw = store.get(KEY);
   if (raw && !G.readSave(raw, Date.now())) { store.set(KEY + '.old', raw); toast('Your saved climb could not be read. A copy is kept in this browser.', { ms: 9000 }); }
+  if (app.save.focus) app.tab = 'focus'; // straight back to a running timer
   try { if (app.save.ready) app.draw(true); else app.showIntro(); } catch (e) { rescue(e); return; }
   await document.fonts.load('20px "Bagel Fat One"').catch(() => {});
   try {

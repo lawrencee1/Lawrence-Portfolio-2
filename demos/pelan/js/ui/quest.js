@@ -23,7 +23,7 @@ export function questForm(q, { cues = true } = {}) {
     h('div', { class: 'field' }, h('span', { class: 'lab' }, 'How big is it?'), choices('Size', Object.entries(SIZES).map(([k, s]) => [k, s.name, s.hint]), v.size, x => { v.size = x; }, 'three')),
     h('div', { class: 'field' }, h('span', { class: 'lab' }, 'What is it for?'), choices('Area', Object.entries(AREAS).map(([k, a]) => [k, a.name, null, k]), v.area, x => { v.area = x; }, 'four')),
     h('div', { class: 'field' }, h('span', { class: 'lab' }, 'Which days?'), h('div', { class: 'days', role: 'group', 'aria-label': 'Days' }, [1, 2, 3, 4, 5, 6, 0].map(d => h('label', null, h('input', { type: 'checkbox', checked: v.days.includes(d), 'aria-label': DAY_NAMES[d], onchange: e => { v.days = e.target.checked ? [...new Set([...v.days, d])] : v.days.filter(x => x !== d); if (!v.days.length) { v.days = [d]; e.target.checked = true; oneDay.textContent = 'A quest needs at least one day.'; } else oneDay.textContent = ''; } }), h('span', { 'aria-hidden': 'true' }, DAY_LETTERS[d])))), oneDay));
-  return { el, value: () => { if (!v.title.trim()) { title.setAttribute('aria-invalid', 'true'); wrong.textContent = 'Write what you will do.'; title.focus(); return null; } return v; } };
+  return { el, draft: () => ({ ...v }), value: () => { if (!v.title.trim()) { title.setAttribute('aria-invalid', 'true'); wrong.textContent = 'Write what you will do.'; title.focus(); return null; } return v; } };
 }
 
 export function editQuestDialog(app, quest, heading) {
@@ -37,5 +37,5 @@ export function editQuestDialog(app, quest, heading) {
         quest?.id && btn('Stop this quest', () => close({ stop: true, id: quest.id }), 'btn quiet'),
         btn(quest?.id ? 'Save' : 'Add quest', () => { const v = f.value(); if (v) close({ save: v, id: quest?.id }); }, 'btn main')),
     ];
-  }, { cls: 'tall' });
+  }, { cls: 'tall', outside: false });
 }

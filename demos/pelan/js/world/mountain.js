@@ -115,7 +115,7 @@ export function makeMountain() {
     // The flat top, with a shallow bowl in the middle. Only the last loop needs it.
     const [rt, yt] = wallTop(u), last = u + TAU > U;
     for (let k = 1; k <= 5; k++) {
-      const s = k / 5, r = last ? rt * (1 - s) : rt, y = last ? yt - 0.55 * smooth(1.75, 1.1, r) : yt;
+      const s = k / 5, r = last ? [lerp(rt, 1.8, 0.5), 1.8, 1.45, 1.1, 0][k - 1] : rt, y = last ? yt - 0.03 - 0.55 * smooth(1.75, 1.1, r) : yt;
       pos.push(cos * r, y, sin * r);
       tint(MOUNTAIN, 'grass', c).lerp(tint(MOUNTAIN, 'path', d), Math.max(smooth(2.1, 1.5, r), smooth(1.9, 0.9, Math.hypot(cos * r - end.x, sin * r - end.z))));
       rgb.push(c.r, c.g, c.b);
@@ -163,7 +163,7 @@ export function makeTrail() {
     const u = stepsToU(i / SEG * MOUNTAIN);
     for (const side of [-1, 1]) {
       onPath(u, trailOff(u) + side * (0.13 + 0.025 * noise(i * 0.4, side * 5)), p);
-      pos.push(p.x, p.y + 0.035, p.z); len.push(i / SEG * LENGTH, side);
+      pos.push(p.x, p.y + 0.005, p.z); len.push(i / SEG * LENGTH, side);
     }
     if (i < SEG) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   }

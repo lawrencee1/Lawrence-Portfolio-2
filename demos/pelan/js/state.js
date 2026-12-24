@@ -175,13 +175,14 @@ function move(s, n, now, out, stay = false) {
     const key = `${s.mountain}:${stop.id}`;
     if (s.stops[key]) continue; // undoing and redoing a quest does not pay twice
     s.stops[key] = now;
+    const had = !!stop.item && s.own.includes(stop.item);
     let dew = stop.dew || 0;
     if (stop.item) {
       if (s.own.includes(stop.item)) dew += 60; else s.own.push(stop.item);
     }
     if (stop.find) s.finds[stop.find] = (s.finds[stop.find] || 0) + 1;
     s.dew += dew;
-    out.push({ type: 'stop', stop, dew });
+    out.push({ type: 'stop', stop, dew, had });
   }
   return s.steps - before;
 }
@@ -319,7 +320,7 @@ export function reviewReport(s, today) {
     const plan = days.filter(d => planned(q, d)).length, did = days.filter(d => s.log[d]?.q[q.id]).length;
     const rate = plan ? did / plan : null;
     const hint = rate === null ? 'keep' : rate < 0.5 ? 'shrink' : rate >= 0.99 && plan >= 5 && q.size !== 'l' ? 'grow' : 'keep';
-    return { q, plan, did, hint };
+    return { q, plan, did, hint, days: days.map(d => (s.log[d]?.q[q.id] ? 'did' : planned(q, d) ? 'open' : 'off')) };
   });
 }
 export function finishReview(s, note, now) {

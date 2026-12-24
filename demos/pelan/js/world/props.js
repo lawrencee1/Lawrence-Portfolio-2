@@ -61,7 +61,7 @@ function crystal(a, b) {
 
 // ---- the creatures ----
 const eye = (x, y, z, s = 0.05) => [[ball(12, 10), '#fffdf7', [x, y, z], s], [ball(10, 8), '#1c1430', [x, y, z + s * 0.5], s * 0.68], [ball(6, 5), '#ffffff', [x + s * 0.25, y + s * 0.35, z + s * 1.08], s * 0.2]];
-const CREATURES = {
+export const CREATURES = {
   gembol: () => build([[ball(18, 14), '#3b2a6b', [0, 0.2, 0], [0.22, 0.17, 0.27]], [ball(14, 10), '#5a45a0', [0, 0.27, -0.03], [0.17, 0.12, 0.21]], [ball(14, 10), '#2a1d50', [0, 0.18, 0.26], [0.14, 0.12, 0.12]], ...eye(-0.07, 0.24, 0.34), ...eye(0.07, 0.24, 0.34), [cone(6), '#2a1d50', [0, 0.25, 0.36], [0.03, 0.13, 0.03], [0.5, 0, 0]],
     ...[-1, 1].flatMap(s => [-0.12, 0.04, 0.18].map(z => [stick(1, 0.7, 5), '#2a1d50', [s * 0.32, 0, z], [0.02, 0.2, 0.02], [0, 0, s * 0.42]])), [rock(3, 2), '#b98548', [-0.62, 0.27, 0.22], [0.32, 0.38, 0.32]], [rock(8, 1), '#d6a563', [-0.7, 0.45, 0.36], 0.09]]),
   lampu: () => build([[ball(14, 10), '#f6e3c1', [0, 0.55, 0], [0.1, 0.1, 0.2], [-0.5, 0, 0]], [ball(14, 10), '#fff6e3', [0, 0.68, 0.14], 0.11], ...eye(-0.055, 0.7, 0.22, 0.048), ...eye(0.055, 0.7, 0.22, 0.048), ...[-1, 1].flatMap(s => [[ball(16, 10), '#ffb35c', [s * 0.26, 0.68, -0.04], [0.25, 0.19, 0.02], [0.1, s * 0.4, s * 0.35]], [ball(12, 8), '#e85d75', [s * 0.3, 0.7, -0.02], [0.09, 0.08, 0.025], [0.1, s * 0.4, s * 0.35]], [ball(14, 8), '#ffd48a', [s * 0.19, 0.47, -0.05], [0.16, 0.14, 0.02], [0.1, s * 0.4, 0]], [blade(0.2, 0.9, 5), '#c98a4b', [s * 0.04, 0.76, 0.16], 0.22, [0.2, s * 0.8, 0]]])]),
@@ -71,7 +71,9 @@ const CREATURES = {
   tua: () => build([[ball(20, 12), (x, y, z) => (noise(x * 3.5, y * 3.5, z * 3.5) > 0.05 ? '#7d6a35' : '#5d5a2c'), [0, 0.3, -0.05], [0.42, 0.33, 0.48]], [ball(20, 8), '#c9b27a', [0, 0.2, -0.05], [0.45, 0.09, 0.51]], [ball(14, 10), '#a5b36b', [0, 0.36, 0.5], [0.14, 0.13, 0.16]], [stick(1, 1.3, 8), '#95a35e', [0, 0.2, 0.34], [0.08, 0.2, 0.08], [0.6, 0, 0]], ...eye(-0.08, 0.41, 0.6, 0.042), ...eye(0.08, 0.41, 0.6, 0.042), ...[-1, 1].flatMap(s => [[ball(10, 8), '#95a35e', [s * 0.32, 0.08, 0.24], [0.1, 0.1, 0.13]], [ball(10, 8), '#95a35e', [s * 0.31, 0.08, -0.34], [0.1, 0.1, 0.12]], [ball(8, 6), '#e9e4cf', [s * 0.075, 0.462, 0.61], [0.04, 0.012, 0.02], [0, 0, s * -0.3]]]), [new THREE.TorusGeometry(0.05, 0.007, 6, 12, PI), '#4b5227', [0, 0.335, 0.655], 1, [0.1, 0, PI]]]),
 };
 
-function gate(a, b) {
+const smoothRock = s => { const g = rock(s, 4), P = g.attributes.position, N = g.attributes.normal, v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).normalize(); N.setXYZ(i, v.x, v.y, v.z); } return g; };
+function gate(a, b) { // one tall stone by the wall, an arm over the path, a low stone on the open side
+  return build([[smoothRock(2), a, [-1.0, 0.55, 0], [0.3, 1.1, 0.3]], [smoothRock(4), b, [-0.35, 1.36, 0], [0.98, 0.3, 0.32]], [smoothRock(9), b, [-1.12, 0.05, 0.2], 0.24], [stick(1, 1, 6), '#5b3a28', [0.36, 1.08, 0], [0.012, 0.2, 0.012]], [stick(1, 1, 10), '#c4392b', [0.36, 1.1, 0], [0.055, 0.025, 0.055]], [stick(1, 1, 10), '#c4392b', [0.36, 0.875, 0], [0.055, 0.025, 0.055]]]);
   return build([[rock(2, 2), a, [-1.0, 0.45, 0], [0.24, 0.85, 0.24]], [rock(6, 2), a, [1.0, 0.45, 0], [0.24, 0.85, 0.24]], [rock(4, 2), b, [0, 1.3, 0], [1.3, 0.3, 0.3]], [rock(9, 1), a, [-1.12, 0.05, 0.16], 0.24], [rock(5, 1), b, [1.18, 0.05, -0.12], 0.22], [ball(10, 8), '#fff1b8', [0, 1.2, 0.2], [0.11, 0.11, 0.05]], [ball(10, 8), '#fff1b8', [0, 1.2, -0.2], [0.11, 0.11, 0.05]]]);
 }
 const post = () => build([[stick(0.85, 1, 7), '#8a5a35', [0, 0, 0], [0.035, 0.5, 0.035]], [new THREE.BoxGeometry(1, 1, 1), '#e9c58c', [0.05, 0.46, 0], [0.34, 0.16, 0.035], [0, 0, 0.06]], [ball(8, 6), '#e23d4f', [0, 0.53, 0], 0.045]]);
@@ -96,16 +98,16 @@ export function leafMaterial(time, glow = 0) {
 // What grows where: [prop, place, how many per unit of path, smallest, largest]
 const PLANTING = {
   moss: [['grass', 'in', 3, 0.7, 1.4], ['grass', 'out', 2.2, 0.5, 0.95], ['grass', 'wall', 6, 0.8, 1.7], ['fern', 'in', 0.75, 0.8, 1.5], ['fern', 'wall', 1.5, 0.8, 2], ['daisy', 'wall', 1.2, 0.8, 1.4], ['daisy', 'in', 0.6, 0.8, 1.3], ['daisy', 'out', 0.7, 0.5, 0.9], ['stone', 'in', 0.5, 0.1, 0.28], ['stone', 'out', 0.3, 0.05, 0.12], ['redcap', 'in', 0.14, 0.3, 0.6]],
-  caps: [['redcap', 'in', 0.75, 0.5, 1.5], ['redcap', 'wall', 0.8, 0.5, 1.7], ['bluecap', 'in', 0.6, 0.5, 1.2], ['bluecap', 'wall', 0.6, 0.5, 1.4], ['redcap', 'out', 0.5, 0.18, 0.4], ['bluecap', 'out', 0.5, 0.15, 0.35], ['grassred', 'in', 2, 0.6, 1.2], ['grassred', 'wall', 3, 0.7, 1.5], ['grassred', 'out', 1.8, 0.5, 0.9], ['stone', 'in', 0.4, 0.1, 0.25]],
+  caps: [['redcap', 'in', 0.75, 0.5, 1.5], ['redshelf', 'wall', 1.1, 0.5, 1.5], ['bluecap', 'in', 0.6, 0.5, 1.2], ['blueshelf', 'wall', 0.9, 0.5, 1.3], ['redcap', 'out', 0.5, 0.18, 0.4], ['bluecap', 'out', 0.5, 0.15, 0.35], ['grassred', 'in', 2, 0.6, 1.2], ['grassred', 'wall', 3, 0.7, 1.5], ['grassred', 'out', 1.8, 0.5, 0.9], ['stone', 'in', 0.4, 0.1, 0.25]],
   terrace: [['rice', 'step', 15, 0.8, 1.25], ['rice', 'in', 2.6, 0.7, 1.2], ['rice', 'out', 1.8, 0.5, 0.85], ['poppy', 'out', 0.6, 0.6, 1], ['poppy', 'in', 0.5, 0.7, 1.1], ['stone', 'out', 0.3, 0.05, 0.12]],
-  bamboo: [['bamboo', 'in', 0.5, 0.7, 1.05], ['bamboo', 'wall', 0.45, 0.6, 1], ['fernblue', 'in', 0.8, 0.6, 1.2], ['fernblue', 'wall', 1, 0.7, 1.5], ['grassblue', 'out', 2.4, 0.5, 1], ['grassblue', 'in', 2, 0.6, 1.2], ['stone', 'in', 0.4, 0.1, 0.25]],
+  bamboo: [['bamboo', 'in', 0.8, 0.7, 1.05], ['fernblue', 'in', 0.8, 0.6, 1.2], ['fernblue', 'wall', 1, 0.7, 1.5], ['grassblue', 'out', 2.4, 0.5, 1], ['grassblue', 'in', 2, 0.6, 1.2], ['stone', 'in', 0.4, 0.1, 0.25]],
   cloud: [['crystal', 'in', 0.6, 0.6, 1.3], ['crystal', 'wall', 0.6, 0.6, 1.6], ['puff', 'wall', 0.35, 0.35, 0.7], ['bell', 'in', 1.1, 0.7, 1.2], ['bell', 'wall', 1.6, 0.7, 1.3], ['bell', 'out', 1.1, 0.5, 0.85], ['stonelilac', 'in', 0.8, 0.1, 0.35], ['stonelilac', 'out', 0.5, 0.05, 0.12]],
   crater: [['emberplant', 'in', 1, 0.6, 1.2], ['emberplant', 'wall', 1.3, 0.6, 1.5], ['emberplant', 'out', 1, 0.4, 0.75], ['stonedark', 'in', 1.2, 0.12, 0.45], ['stonedark', 'out', 0.6, 0.05, 0.14], ['stonedark', 'wall', 0.7, 0.15, 0.4], ['poppy', 'in', 0.5, 0.7, 1]],
 };
 
 export function makeProps(time) {
   const leaf = leafMaterial(time), solid = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), white = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#8f93c9', emissiveIntensity: 0.35 });
-  const kinds = {
+  const kinds = { redshelf: [mushroom(['#ffe0a3', '#ff9f45', '#f0602f', '#ff9f45', '#b23a5a'], '#fff3dc', 0.16), solid], blueshelf: [mushroom(['#d9fff2', '#57cdbd', '#2c8fa6', '#57cdbd', '#3a4f9a'], '#efe9ff', 0.14, 0.75), solid],
     grass: [tuft(9, ['#5d9440', '#a9cc6a'], 0.36, 0.022), leaf], grassred: [tuft(6, ['#a3623f', '#eeb072'], 0.3, 0.03, 4), leaf], grassblue: [tuft(7, ['#1f7d6a', '#7fdcab'], 0.36, 0.028, 6), leaf],
     fern: [fern(['#4c8a45', '#78b05a'], 6), leaf], fernblue: [fern(['#23836c', '#3fae86']), leaf],
     daisy: [flower('#fffaf0', '#ffc531'), leaf], poppy: [flower('#ff5a4a', '#5a1f35', 0.34, 4), leaf], bell: [flower('#8f7bf0', '#fff2b0', 0.26, 6), leaf],
@@ -131,7 +133,7 @@ export function makeProps(time) {
         const v = place === 'step' ? (Math.floor(r() * 5) + 0.18 + r() * 0.3) / 5 : 0.1 + r() * 0.78;
         onWall(u, v, p); onWall(u, Math.min(1, v + 0.03), q);
         const steep = (q.y - p.y) / (Math.hypot(q.x - p.x, q.z - p.z) + 1e-4);
-        if (place === 'wall' && kind !== 'puff') { const lean = clamp(Math.atan(steep) * (kind.includes('cap') || kind === 'bamboo' ? 0.45 : 0.8), 0, 1.15); o.rotation.set(lean, PI / 2 - u, 0, 'YXZ'); }
+        if (place === 'wall' && kind !== 'puff') { const lean = kind.includes('shelf') ? 0.35 : clamp(Math.atan(steep) * (kind.includes('cap') || kind === 'bamboo' ? 0.45 : 0.8), 0, 1.15); o.rotation.set(lean, PI / 2 - u, 0, 'YXZ'); }
         p.y -= 0.03;
       }
       o.position.copy(p); o.updateMatrix(); const M = o.matrix.clone(); M.part = Math.floor(u / 1.6); spots[kind].push(M);
@@ -140,6 +142,8 @@ export function makeProps(time) {
   // The meadow around the foot of the mountain, and the flat top.
   for (let n = 0; n < 700; n++) { const a = r() * TAU, d = 18.6 + r() * 9, k = r(); o.position.set(Math.cos(a) * d, -0.05, Math.sin(a) * d); o.rotation.set(0, r() * TAU, 0); o.scale.setScalar(0.8 + r() * 1.3); o.updateMatrix(); spots[k < 0.62 ? 'grass' : k < 0.8 ? 'daisy' : k < 0.94 ? 'fern' : 'stone'].push(o.matrix.clone()); if (k >= 0.94) spots.stone.at(-1).scale(new THREE.Vector3(0.25, 0.25, 0.25)); }
   for (let n = 0; n < 26; n++) { const a = n / 26 * TAU + r() * 0.2; o.position.set(Math.cos(a) * 1.72, TOP - 0.02, Math.sin(a) * 1.72); o.rotation.set(0, r() * TAU, 0); o.scale.setScalar(0.5 + r() * 0.6); o.updateMatrix(); spots[n % 3 ? 'emberplant' : 'stonedark'].push(o.matrix.clone()); if (!(n % 3)) spots.stonedark.at(-1).scale(new THREE.Vector3(0.3, 0.3, 0.3)); }
+
+  for (let i = 0; i < 6; i++) { const a = 18.85 + (i % 2) * 0.05, d = 2.15 + i * 0.36; if (i === 2 || i === 3) continue; o.position.set(Math.cos(a) * d, TOP, Math.sin(a) * d); o.rotation.set(0, i * 2, 0); o.scale.setScalar(0.12 + (i % 3) * 0.05); o.updateMatrix(); spots.stonedark.push(o.matrix.clone()); } // where the path meets the top
 
   const still = solid.clone(); const group = new THREE.Group(), tall = new Set(['redcap', 'bluecap', 'bamboo', 'crystal', 'fern', 'fernblue', 'stone', 'stonedark', 'stonelilac']);
   // One batch per stretch of path, so the far side of the mountain is skipped in close views.
@@ -161,9 +165,10 @@ export function makeProps(time) {
       g.rotation.y = PI / 2 - (u + 0.75); g.scale.setScalar(s.id === 'tua' ? 1.15 : 1.05);
     } else if (s.kind === 'gate') {
       mesh = new THREE.Mesh(gate(...caps[s.id.slice(5)]), still); onPath(u, 0, g.position); g.rotation.y = heading(u);
+      const lamp = new THREE.Mesh(ball(14, 10), new THREE.MeshBasicMaterial({ color: '#ffd98a' })); lamp.scale.set(0.11, 0.13, 0.11); lamp.position.set(0.36, 1, 0); g.add(lamp);
     } else if (s.kind === 'summit') {
-      mesh = new THREE.Mesh(build([[stick(0.8, 1, 8), '#fff4e0', [0, 0, 0], [0.04, 1.7, 0.04]], [ball(10, 8), '#ffd23f', [0, 1.72, 0], 0.08], ...Array.from({ length: 7 }, (_, i) => [new THREE.BoxGeometry(1, 1, 1), i % 2 ? '#ff5d8f' : '#2d4be0', [0.09 + i * 0.13, 1.45 - i * 0.012, 0.05 * Math.sin(i * 1.1)], [0.135, 0.42 - i * 0.05, 0.02], [0, 0.35 * Math.cos(i * 1.1), 0]])]), solid);
-      g.position.set(Math.cos(u + 1.5) * 2.1, TOP, Math.sin(u + 1.5) * 2.1); g.rotation.y = PI / 2 - u - 1.2;
+      mesh = new THREE.Mesh(build([[stick(0.8, 1, 8), '#fff4e0', [0, 0, 0], [0.04, 1.7, 0.04]], [ball(10, 8), '#ffd23f', [0, 1.72, 0], 0.08], [(() => { const f = new THREE.PlaneGeometry(1, 1, 24, 1).translate(0.5, 0, 0), P = f.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i); P.setXYZ(i, x, P.getY(i) * (1 - 0.72 * x), 0.09 * Math.sin(x * 7) * x); } f.computeVertexNormals(); return f; })(), (x) => Math.floor(x * 6.99) % 2 ? '#ff5d8f' : '#2d4be0', [0.03, 1.43, 0], [0.95, 0.46, 1]]]), solid);
+      g.position.set(Math.cos(u - 0.5) * 1.95, TOP - 0.05, Math.sin(u - 0.5) * 1.95); g.rotation.y = -(u + 0.6); g.scale.setScalar(0.78);
     } else { mesh = new THREE.Mesh(post(), still); onPath(u, -0.72, g.position); g.rotation.y = PI / 2 - (u + 0.6); }
     mesh.castShadow = mesh.receiveShadow = true; g.add(mesh); group.add(g);
     stops[s.id] = { group: g, mesh, u, stop: s };

@@ -18,5 +18,7 @@ vendored three.js. Served from the portfolio project at `/demos/pelan/` (short l
 - The three research notes in the introduction link to their sources. Do not add a claim without one, and do not say
   Pelan itself is proven. It is a game, not treatment.
 - Never break old saves: see "Saving" in the README.
+- Not tested yet on a real phone, with a real screen reader, or by a psychologist. Say so if asked.
+- The three research links could not be opened from the build session, only checked through search. Keep the wording cautious.
 - `noindex` stays on until the owner decides to make it public for search. Use relative file paths in the page.
 - `og.jpg` and the icons are pictures of the game itself. Remake them if the snail changes.

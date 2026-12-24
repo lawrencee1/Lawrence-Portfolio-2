@@ -16,7 +16,8 @@ export function intro(app, { back = false } = {}) {
   const cta = label => btn(back ? 'Back to the climb' : label, go, 'btn main big');
   const part = (cls, ...kids) => h('section', { class: 'part ' + cls }, h('div', { class: 'words' }, ...kids));
   const el = h('div', { class: 'intro', tabindex: '-1' },
-    h('header', { class: 'top' }, h('b', { class: 'logo' }, 'Pelan'), back && btn(icon('close'), go, 'round', { 'aria-label': 'Close' })),
+    h('b', { class: 'logo' }, 'Pelan'),
+    h('header', { class: 'top' }, back && btn(icon('close'), go, 'round', { 'aria-label': 'Close' })),
     part('hero', h('h1', null, 'Good habits at snail speed.'), h('p', { class: 'lead' }, 'Do a small thing in real life. A small snail climbs a big mountain.'), h('div', { class: 'row' }, cta('Start climbing'), h('span', { class: 'fine' }, 'Free. No account.')), h('p', { class: 'scroll', 'aria-hidden': 'true' }, 'Scroll to climb')),
     part('', h('h2', null, 'Real life is the controller.'), h('p', null, 'Choose one to three things you want to do more often. Walk, read, call a friend. Tick one off and you earn steps. Steps move the snail. That is the heart of it.')),
     part('', h('h2', null, 'Bad day? Try the tiny one.'), h('p', null, 'Give each quest a tiny version. One page. One sip. Three breaths. It moves the snail and it counts for the habit. Some days, nothing is fine too.')),
@@ -62,7 +63,7 @@ export function welcome(app) {
   const three = i => {
     const q = pick.quests[i], f = questForm(q), last = i === pick.quests.length - 1;
     show(3, h('h1', null, q.title || 'Your own quest'), h('p', null, pick.quests.length > 1 ? `Quest ${i + 1} of ${pick.quests.length}. When does it happen, and what is the tiny version?` : 'When does it happen, and what is the tiny version?'), f.el,
-      btn(last ? 'Start the climb' : 'Next quest', () => { const v = f.value(); if (!v) return; pick.quests[i] = { ...v, own: q.own, idea: q.idea }; last ? app.finishWelcome(pick) : three(i + 1); }, 'btn main wide'), btn('Back', () => { pick.quests[i] = { ...q, ...(f.value() || {}) }; i ? three(i - 1) : two(); }, 'link'));
+      btn(last ? 'Start the climb' : 'Next quest', () => { const v = f.value(); if (!v) return; pick.quests[i] = { ...v, own: q.own, idea: q.idea }; last ? app.finishWelcome(pick) : three(i + 1); }, 'btn main wide'), btn('Back', () => { pick.quests[i] = { ...q, ...f.draft() }; i ? three(i - 1) : two(); }, 'link'));
   };
   setTimeout(one);
   return box;
