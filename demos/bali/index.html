@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if(/\/bali$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)/* the files are relative, so the address needs its last slash */</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Keliling: ride a bike around Ubud, Bali</title>
+<meta name="description" content="A bike ride through the real streets of Ubud, Bali, in your browser. Palace, rice fields, temples and the ridge walk, with thirty things to find on the way.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b2140">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Keliling: ride a bike around Ubud, Bali">
+<meta property="og:description" content="Real streets, rice fields and temples, with thirty things to find on the way.">
+<meta property="og:image" content="https://lawrencenathan.vercel.app/demos/bali/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Riding a bike along the Campuhan ridge in morning mist">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="ui">
+  <!-- The first view: our own Ubud from the air, before any script runs. The flight in src/ui/intro.js starts from the same camera. -->
+  <div id="intro" class="intro loading">
+    <picture class="cover"><source media="(max-aspect-ratio: 1/1)" srcset="cover-tall.jpg"><img src="cover.jpg" alt="" fetchpriority="high" onerror="this.remove()"></picture>
+    <div class="brand"><h1><svg class="title" viewBox="0 -4 462 164" role="img" aria-label="Keliling"><g class="to"><path d="M26 12 V104"/><path d="M78 14 C70 14 66 20 70 25 M78 14 C74 40 54 56 28 59"/><path d="M42 57 C60 64 58 101 84 103 C92 103 95 97 90 93"/><path d="M106 82 H147 C148 62 139 52 126 52 C112 52 104 63 104 78 C104 95 113 104 127 104 C136 104 143 101 148 95"/><path d="M171 12 V89 C171 99 176 104 185 102"/><path d="M206 54 V89 C206 99 211 104 220 102"/><path d="M241 12 V89 C241 99 246 104 255 102"/><path d="M276 54 V89 C276 99 281 104 290 102"/><path d="M312 54 V104 M312 76 C314 60 324 52 335 52 C348 52 353 61 353 74 V89 C353 99 358 104 367 102"/><path d="M429 62 C424 55 416 52 408 52 C394 52 386 63 386 78 C386 93 394 103 407 103 C420 103 429 94 429 80 M429 54 V112 C429 130 419 139 402 139"/><path d="M402 139 C330 139 300 122 214 124 C140 126 96 150 22 138" class="tail-o"/></g><g class="tm"><path d="M26 12 V104"/><path d="M78 14 C70 14 66 20 70 25 M78 14 C74 40 54 56 28 59"/><path d="M42 57 C60 64 58 101 84 103 C92 103 95 97 90 93"/><path d="M106 82 H147 C148 62 139 52 126 52 C112 52 104 63 104 78 C104 95 113 104 127 104 C136 104 143 101 148 95"/><path d="M171 12 V89 C171 99 176 104 185 102"/><path d="M206 54 V89 C206 99 211 104 220 102"/><path d="M241 12 V89 C241 99 246 104 255 102"/><path d="M276 54 V89 C276 99 281 104 290 102"/><path d="M312 54 V104 M312 76 C314 60 324 52 335 52 C348 52 353 61 353 74 V89 C353 99 358 104 367 102"/><path d="M429 62 C424 55 416 52 408 52 C394 52 386 63 386 78 C386 93 394 103 407 103 C420 103 429 94 429 80 M429 54 V112 C429 130 419 139 402 139"/></g><g class="ti"><path d="M26 12 V104"/><path d="M78 14 C70 14 66 20 70 25 M78 14 C74 40 54 56 28 59"/><path d="M42 57 C60 64 58 101 84 103 C92 103 95 97 90 93"/><path d="M106 82 H147 C148 62 139 52 126 52 C112 52 104 63 104 78 C104 95 113 104 127 104 C136 104 143 101 148 95"/><path d="M171 12 V89 C171 99 176 104 185 102"/><path d="M206 54 V89 C206 99 211 104 220 102"/><path d="M241 12 V89 C241 99 246 104 255 102"/><path d="M276 54 V89 C276 99 281 104 290 102"/><path d="M312 54 V104 M312 76 C314 60 324 52 335 52 C348 52 353 61 353 74 V89 C353 99 358 104 367 102"/><path d="M429 62 C424 55 416 52 408 52 C394 52 386 63 386 78 C386 93 394 103 407 103 C420 103 429 94 429 80 M429 54 V112 C429 130 419 139 402 139"/></g><path class="tail-m" d="M402 139 C330 139 300 122 214 124 C140 126 96 150 22 138"/><path class="tail-p" pathLength="100" d="M402 139 C330 139 300 122 214 124 C140 126 96 150 22 138"/><g transform="translate(206 28)"><path class="tfl" d="M-5.1 -6.8a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0ZM0.8000000000000007 -3.4a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0ZM0.8000000000000007 3.4a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0ZM-5.1 6.8a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0ZM-11 3.4a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0ZM-11 -3.4a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0Z"/><path class="tfc" d="M-3.4 0a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z"/></g><g transform="translate(276 28)"><path class="tfl" d="M-5.1 -6.8a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0ZM0.8000000000000007 -3.4a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0ZM0.8000000000000007 3.4a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0ZM-5.1 6.8a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0ZM-11 3.4a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0ZM-11 -3.4a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0Z"/><path class="tfc" d="M-3.4 0a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z"/></g></svg></h1><p>Ride a bike around Ubud, Bali</p></div>
+    <p class="loadline" role="status">Fetching the map</p>
+    <noscript><p class="loadline">This ride needs JavaScript. Please switch it on and reload the page.</p></noscript>
+  </div>
+</div>
+<script type="module" src="src/ui/boot.js"></script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

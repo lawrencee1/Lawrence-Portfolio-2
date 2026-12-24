@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Keliling: sound check</title><meta name="robots" content="noindex"><style>body{font:14px system-ui;margin:20px;background:#f4efe4;color:#26221f}button{margin:2px;padding:6px 10px;border:1px solid #a8502f55;border-radius:6px;background:#fff}h2{font-size:15px;margin:18px 0 6px}</style></head><body>
+<h1>Sound check</h1><p>Press a button to hear one sound, or a whole mood of the music. Nothing here is a recording.</p><h2>Music</h2><div id="m"></div><h2>Single sounds</h2><div id="s"></div>
+<script type="module">
+// A page to listen to every sound alone, and window.render(spec) which mixes any place, hour and speed without a sound card (used to measure levels).
+import { World, fetchPack } from '../world.js'; import { build } from './index.js'; import { makeBank } from './bank.js'; import { MOODS } from './music.js';
+const bank = makeBank(true); let world, live;
+const fake = s => ({ hour: s.hour ?? 9, rain: s.rain || 0, mode: 'ride', world, modules: s.modules || {}, player: { pos: { x: s.x ?? 0, y: 0, z: s.z ?? 0 }, heading: (s.heading || 0) * Math.PI / 180, speed: s.speed || 0, surface: s.surface, pedalling: s.pedalling, braking: s.braking, bike: s.bike || 'onthel' } });
+/** spec: { secs, mood, hour, rain, x, z, heading, speed, surface, bike, mute: ['music','place','bike'], seed, events: [[2, 'bell']], speeds: [[t, v]] } -> { pcm: Float32Array[2], sr } */
+window.render = async s => {
+  await bank.ready; world ||= new World(await fetchPack('../../data/ubud.bin.gz')); const sr = 48000, ac = new OfflineAudioContext(2, Math.round(s.secs * sr), sr), ctx = fake(s), E = build(ac, ctx, bank, { seed: s.seed || 3 }), step = .1, p = ctx.player; E.forced = s.mood === 'auto' ? null : s.mood || 'ride';
+  for (const k of s.mute || []) for (const w of ['', 'W']) E.bus[k + w].gain.value = 0; let peakVoices = 0; const evs = [...(s.events || [])];
+  for (let t = 0; t < s.secs - step; t += step) { const f = () => { if (s.speeds) for (let i = 0; i + 1 < s.speeds.length; i++) { const [a, u] = s.speeds[i], [b, v] = s.speeds[i + 1]; if (t >= a && t < b) p.speed = u + (v - u) * (t - a) / (b - a); } p.pos.x += Math.sin(p.heading) * p.speed * step; p.pos.z += Math.cos(p.heading) * p.speed * step; p.pos.y = world.heightAt(p.pos.x, p.pos.z); while (evs.length && evs[0][0] <= t) { const [, k, v] = evs.shift(); k === 'near' ? E.near(v) : k === 'found' ? E.found() : k === 'thunder' ? E.scene.thunder(v) : E.signal(k, v || .3); } E.update(step); peakVoices = Math.max(peakVoices, E.gam.voices); }; if (t === 0) f(); else ac.suspend(t).then(() => { f(); ac.resume(); }); }
+  const t0 = performance.now(), b = await ac.startRendering(); return { pcm: [b.getChannelData(0), b.getChannelData(1)], sr, ms: performance.now() - t0, peakVoices, env: E.scene.e && Object.fromEntries(Object.entries(E.scene.e).filter(([, v]) => typeof v === 'number').map(([k, v]) => [k, +v.toFixed(2)])), beds: Object.keys(E.scene.beds) };
+};
+const engine = async () => { if (!live) { await bank.ready; world ||= new World(await fetchPack('../../data/ubud.bin.gz')); const ac = new AudioContext(), ctx = fake({}); live = { ac, E: build(ac, ctx, bank, { seed: Date.now() % 1e6 }) }; for (const w of ['place', 'placeW', 'bike', 'bikeW']) live.E.bus[w].gain.value = 0; } return live; };
+for (const m in MOODS) { const b = document.createElement('button'); b.textContent = m; b.onclick = async () => { const { ac, E } = await engine(); E.gam.hush(ac.currentTime); E.gam.want = E.forced = m; E.gam.plan = null; clearInterval(live.iv); live.iv = setInterval(() => E.update(.1), 100); }; document.querySelector('#m').append(b); }
+for (const n of bank.names) { const b = document.createElement('button'); b.textContent = n; b.onclick = async () => (await engine()).E.signal(n, .5, 1, 0, .1); document.querySelector('#s').append(b); }
+bank.ready.then(() => window.__ready = true);
+</script></body></html>

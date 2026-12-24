@@ -1,0 +1,16 @@
+[
+ {"id":"palace","kind":"landmark","name":"Puri Saren Agung (Ubud Palace)","x":44.7,"z":-32.9,"w":62,"d":78,"rot":-0.353},
+ {"id":"wantilan","kind":"landmark","name":"Wantilan Ubud","x":-24,"z":-31,"w":20,"d":26,"rot":-0.353},
+ {"id":"puradesa","kind":"landmark","name":"Pura Desa Ubud","x":-55,"z":-58,"w":30,"d":44,"rot":-0.353},
+ {"id":"market","kind":"landmark","name":"Pasar Seni Ubud (Ubud Art Market)","x":37,"z":45,"w":60,"d":40,"rot":2.788},
+ {"id":"saraswati","kind":"landmark","name":"Pura Taman Saraswati","x":-115.5,"z":-94,"w":42,"d":70,"rot":-0.353},
+ {"id":"lukisan","kind":"landmark","name":"Museum Puri Lukisan","x":-245,"z":-190,"w":90,"d":64,"rot":-0.353},
+ {"id":"dalemubud","kind":"landmark","name":"Pura Dalem Ubud","x":-683,"z":-270,"w":34,"d":46,"rot":0},
+ {"id":"gununglebah","kind":"landmark","name":"Pura Gunung Lebah","x":-870,"z":-333,"w":44,"d":70,"rot":0},
+ {"id":"blanco","kind":"landmark","name":"The Blanco Renaissance Museum","x":-899,"z":-155,"w":54,"d":56,"rot":-1.5708},
+ {"id":"neka","kind":"landmark","name":"Neka Art Museum","x":-944,"z":-1593,"w":56,"d":56,"rot":-1.5708},
+ {"id":"dalemagung","kind":"landmark","name":"Pura Dalem Agung Padangtegal","x":-445,"z":1320,"w":42,"d":48,"rot":0},
+ {"id":"monkeygate","kind":"landmark","name":"Sacred Monkey Forest Sanctuary","x":-212,"z":1375,"w":40,"d":40,"rot":1.5708},
+ {"id":"monkeybridge","kind":"landmark","name":"Monkey Forest dragon bridge and holy spring","x":-412,"z":1222,"w":26,"d":26,"rot":0.6,"level":false,"span":[-414.9,1219.4,6.5]},
+ {"id":"arjuna","kind":"landmark","name":"Arjuna Statue, Peliatan","x":964,"z":249,"w":9,"d":9,"rot":-1.5708,"level":false,"clear":[[949,238],[973,238],[973,260],[949,260]]}
+]
