@@ -57,7 +57,7 @@ S=[
 "Year five is a hard winter. Alexander takes the empty hill again and beats off Napoleon, then Sun Tzu. But his riders have slept on stone for too long. In year six he brings them home before they mutiny. The hill is empty for one season. Sun Tzu walks 60 men up it, and nobody is there to stop him.",
 [('suntzu','Letter to Alexander, year 6',"You asked what the army is for. It is very good at sitting on hills.")],
 "The first calm shot of the war. Steam from the teapot.",
-"Sun Tzu sitting on the Gold Hill with his jade soldiers and a teapot"),
+"Sun Tzu standing on the Gold Hill with his jade soldiers and a small tea table"),
 ('12','Years 7 and 8','The man who reads diaries',
 "Now Sun Tzu does the hardest thing in war, which is nothing. He builds his wall as high as it can go. He reads Alexander's diary. He slips forged orders into both of his rivals' camps, and their soldiers begin to desert. But he has a problem of his own. By year eight he has more than a hundred soldiers and only fifteen people left to feed them. His rivals can count too. They both decide to wait until he starves.",
 [('napoleon','Diary, year 8',"Forged orders in my own handwriting, and badly spelled: that is Sun Tzu, and I am offended twice. Josephine, if a letter says I stopped loving you, he wrote it."),
