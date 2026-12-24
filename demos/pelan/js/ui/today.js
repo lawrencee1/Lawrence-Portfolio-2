@@ -8,11 +8,11 @@ const TRAIL = 'M-10 30 C 40 14, 80 44, 130 28 S 220 12, 270 30 S 360 44, 420 26 
 export function questCard(app, q, day) {
   const s = app.save, got = s.log[day]?.q[q.id], pay = got || reward(s, q, 'full', day);
   const card = h('li', { class: `quest a-${q.area}${got ? ' done' : ''}`, 'data-id': q.id });
-  const tick = btn(icon('tick'), () => (got ? app.undo(q.id) : app.complete(q.id, 'full', card)), 'ticker', { 'aria-pressed': String(!!got), 'aria-label': got ? `Undo ${q.title}` : `Done: ${q.title}`, 'data-key': 'tick-' + q.id });
+  const tick = btn(icon('tick'), () => (got ? app.undo(q.id) : app.complete(q.id, 'full', card)), 'ticker', { 'aria-pressed': String(!!got), 'aria-label': `${q.title}, done`, 'data-key': 'tick-' + q.id });
   const slime = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   slime.setAttribute('viewBox', '0 0 550 60'); slime.setAttribute('preserveAspectRatio', 'none'); slime.setAttribute('class', 'slime'); slime.setAttribute('aria-hidden', 'true'); slime.innerHTML = `<path pathLength="1" d="${TRAIL}"/>`;
-  card.append(slime, tick, h('div', { class: 'what' }, h('h3', null, q.title), h('p', null, got ? (got.how === 'tiny' ? 'Tiny version done. That counts.' : 'Done.') : q.after ? `After ${q.after}` : 'Any time today'),
-    !got && q.tiny && btn([h('span', null, 'Tiny: '), q.tiny], () => app.complete(q.id, 'tiny', card), 'tiny', { 'aria-label': `Did the tiny version: ${q.tiny}`, 'data-key': 'tiny-' + q.id })),
+  card.append(slime, tick, h('div', { class: 'what' }, h('h2', { class: 'qname' }, q.title), h('p', null, got ? (got.how === 'tiny' ? 'Tiny version done. That counts.' : 'Done.') : q.after ? `After ${q.after}` : 'Any time today'),
+    !got && q.tiny && btn([h('span', null, 'Tiny: '), q.tiny], () => app.complete(q.id, 'tiny', card), 'tiny', { 'aria-label': `Tiny: ${q.tiny}. Mark as done`, 'data-key': 'tiny-' + q.id })),
     h('div', { class: 'side' }, h('span', { class: 'pay' }, `+${pay.steps}`, h('small', null, 'steps')), btn(icon('dots'), () => app.edit(q), 'round small', { 'aria-label': `Change ${q.title}`, 'data-key': 'edit-' + q.id })));
   return card;
 }

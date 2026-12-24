@@ -25,6 +25,8 @@ export class World {
     this.insets = { top: 0, right: 0, bottom: 0, left: 0 }; this.cover = { ...this.insets };
     this.mist = 0; this.mistNow = 0; this.focusOn = 0;
     this.cam = null; this.ratio = Math.min(2, devicePixelRatio || 1); this.slow = 0; this.running = true;
+    // With less motion the scene is a still picture. It is drawn only for a moment after something changes.
+    for (const k of ['crawl', 'place', 'setMode', 'setInsets', 'dress', 'sleep', 'cheer', 'setRings', 'tour', 'resize']) { const f = this[k]; this[k] = (...a) => { this.touch(); return f.apply(this, a); }; }
     this.hour = null; this.setHour();
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
     canvas.addEventListener('webglcontextrestored', () => { this.lost = false; });
@@ -43,7 +45,8 @@ export class World {
   setMode(mode) { if (mode !== this.mode) { this.mode = mode; this.spin = this.spinV = this.tilt = 0; this.zoom = 1; } }
   setInsets(i) { Object.assign(this.insets, i); if (!this.cam) Object.assign(this.cover, this.insets); }
   setHour(h) { this.fixedHour = h; }
-  setMist(x) { this.mist = x; }
+  setMist(x) { if (Math.abs(x - this.mist) > 0.01) { this.touch(); this.mist = x; } }
+  touch() { this.busyTill = performance.now() + 2500; }
   tour(p) { this.tourAt = clamp(p); }
   sleep(on, now) { this.snail.sleep(on, now); this.napping = on; }
   cheer() { this.snail.cheer(); this.burst(); }
@@ -121,7 +124,8 @@ export class World {
     if (!this.running || this.lost) return;
     if (this.focusOn && this.mode === 'focus' && !this.held && (this.odd = !this.odd)) return; // half speed during long focus sessions, to save battery
     const raw = Math.min(0.25, (now - (this.last || now)) / 1000), dt = Math.min(0.05, raw); this.last = now;
-    const t = (this.time.value += this.calm ? dt * 0.35 : dt);
+    if (this.calm && !this.held && !this.jump && !this.whole && performance.now() > (this.busyTill || 0)) return;
+    const t = (this.time.value += this.calm ? 0 : dt); this.snail.still = this.calm;
     this.adapt(raw);
 
     // walking
@@ -132,7 +136,7 @@ export class World {
     this.snail.moving = damp(this.snail.moving, Math.abs(gap) > 0.05 ? 1 : this.focusOn, 5, dt);
     const u = stepsToU(this.shown), s = this.snail.group;
     onPath(u, trailOff(u), s.position); s.position.y += 0.02; s.rotation.set(-Math.atan(slope(u)), heading(u), 0, 'YXZ');
-    this.snail.update(this.calm ? dt * 0.6 : dt);
+    this.snail.update(dt);
     this.trail.material.uniforms.end.value = Math.max(0, this.shown / MOUNTAIN * LENGTH - 0.25); this.trail.material.uniforms.time.value = t;
     this.props.drifting(t, this.mode === 'climb' || this.mode === 'tour' ? this.cam?.a : undefined);
     for (const id in this.props.stops) { const x = this.props.stops[id]; if (x.stop.kind === 'friend') { const near = clamp(1 - Math.abs(this.shown - x.stop.at) / 120); x.mesh.position.y = (id === 'awan' || id === 'lampu' ? 0.07 * Math.sin(t * 1.8) : 0.03 * near * Math.abs(Math.sin(t * 3.2))); x.mesh.scale.y = 1 + 0.02 * Math.sin(t * 2.1); } }

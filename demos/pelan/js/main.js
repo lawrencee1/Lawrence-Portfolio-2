@@ -2,6 +2,7 @@
 import * as G from './state.js';
 import { PATHS, STOPS, ITEMS, FINDS, REGIONS } from './content.js';
 import { sound } from './audio.js';
+import { SHELLS as shellPaint } from './shells.js';
 import { h, icon, btn, ask, toast, plural } from './ui/dom.js';
 import { today, hud } from './ui/today.js';
 import { focus, clock } from './ui/focus.js';
@@ -29,24 +30,28 @@ const app = {
   draw(fresh = false) {
     this.day = G.dayKey(Date.now(), this.save.startHour);
     if (this.view !== 'app') { this.view = 'app'; this.build(); fresh = true; }
-    const key = document.activeElement?.dataset?.key, top = this.panel.scrollTop, open = { today, focus, climb, shell, log }[this.tab];
+    const was = document.activeElement, key = was?.dataset?.key, inside = fresh || this.panel.contains(was), byKeys = !!was?.matches?.(':focus-visible'), top = this.panel.scrollTop, open = { today, focus, climb, shell, log }[this.tab];
     this.timeEl = null;
     this.body.replaceChildren(...open(this).flat().filter(Boolean)); this.hud.replaceChildren(...hud(this));
     root.dataset.tab = this.tab; root.dataset.running = String(!!this.save.focus && this.tab === 'focus');
     for (const b of this.nav.children) { b.setAttribute('aria-current', b.dataset.tab === this.tab ? 'page' : 'false'); }
     this.panel.scrollTop = fresh ? 0 : top;
-    if (key) this.panel.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+    // Redrawing must not throw the keyboard or a screen reader back to the top of the page.
+    if (!document.querySelector('dialog') && !this.nav.contains(was)) {
+      const next = key && this.panel.querySelector(`[data-key="${CSS.escape(key)}"]`), title = this.panel.querySelector('h1');
+      if (next) next.focus({ preventScroll: !byKeys }); else if (inside && title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
+    }
     this.stage(); this.fit();
   },
   build() {
-    this.body = h('div', { class: 'body' }); this.panel = h('main', { class: 'panel', tabindex: '-1' }, this.body); this.hud = h('div', { class: 'hud' });
+    this.body = h('div', { class: 'body' }); this.panel = h('main', { class: 'panel', tabindex: '0', 'aria-label': 'Pelan' }, this.body); this.hud = h('div', { class: 'hud' });
     this.nav = h('nav', { class: 'nav', 'aria-label': 'Screens' }, TABS.map(([k, name]) => btn([icon(k), h('span', null, name)], () => this.go(k), '', { 'data-tab': k, 'data-key': 'nav-' + k })));
     root.replaceChildren(this.hud, this.panel, this.nav); root.className = 'app'; new ResizeObserver(() => this.fit()).observe(this.panel);
   },
   stage() { // what the 3D scene should show for this screen
     const w = this.world, s = this.save; if (!w) return;
     w.setMode(this.view === 'intro' ? 'tour' : this.view === 'welcome' ? 'shell' : s.focus && this.tab !== 'climb' && this.tab !== 'shell' ? 'focus' : { log: 'climb', focus: 'today' }[this.tab] || this.tab);
-    w.setRings(G.rings(s.total).n); w.focusOn = s.focus && !s.focus.pausedAt ? 0.75 : 0; w.calm = this.calm;
+    w.setRings(G.rings(s.total).n); w.focusOn = s.focus && !s.focus.pausedAt ? 0.75 : 0; w.calm = this.calm; document.documentElement.dataset.calm = String(this.calm);
     w.sleep(this.view === 'app' && !s.focus && !s.log[this.day]?.focus && G.napDays(s, this.day) > 0 && G.questsOn(s, this.day).length > 0);
     $('pins').hidden = this.view !== 'app' || this.tab !== 'climb'; this.mist();
   },
@@ -66,7 +71,7 @@ const app = {
   picture(id) {
     const [kind, name] = id.split(':');
     if (kind === 'trail') return h('span', { class: 'swatch t-' + name });
-    if (name === 'none' || !this.world) return h('span', { class: 'swatch s-' + name });
+    if (name === 'none' || !this.world) return h('span', { class: `swatch s-${name} k-${kind}`, style: kind === 'shell' ? { '--a': shellPaint[name]?.[0], '--b': shellPaint[name]?.[1] } : {} });
     if (!this.pics.has(id)) this.pics.set(id, this.world.picture(kind, name).toDataURL());
     return h('img', { src: this.pics.get(id), alt: '', width: '96', height: '96', draggable: 'false' });
   },
@@ -88,29 +93,31 @@ const app = {
 
   // Shows what happened, one thing at a time.
   async play(events) {
+    const said = [], opens = events.some(e => e.type === 'stop'), say = (text, o) => (opens ? said.push(text) : toast(text, o)); // a window hides messages, so they move into it
     for (const e of events) {
-      if (e.type === 'quest') toast(e.woke ? `${this.save.name} is awake. +${e.steps} steps for coming back` : `+${e.steps} steps${e.first ? ' with the first-of-the-day bonus' : ''}, +${e.dew} dew`, { kind: e.woke ? 'good' : '' });
-      if (e.type === 'find') { sound.find(); toast(`Found on the path: ${FINDS[e.find]}`, { kind: 'good', art: this.picture('find:' + e.find), ms: 4200 }); }
-      if (e.type === 'full') { sound.full(); toast(`All quests done today. +${e.steps} steps`, { kind: 'good' }); this.world?.cheer(); }
-      if (e.type === 'ring') { this.world?.setRings(e.n); toast(`Ring ${e.n}. The shell grew a little.`, { kind: 'good' }); }
-      if (e.type === 'stop') { await wait(this.calm ? 0 : 500); sound.stop(); await this.stop(e.stop, e.dew, true); }
+      if (e.type === 'quest') say(e.woke ? `${this.save.name} is awake. +${e.steps} steps for coming back` : `+${e.steps} steps${e.first ? ' with the first-of-the-day bonus' : ''}, +${e.dew} dew`, { kind: e.woke ? 'good' : '' });
+      if (e.type === 'find') { sound.find(); say(`Found on the path: ${FINDS[e.find]}`, { kind: 'good', art: this.picture('find:' + e.find), ms: 4200 }); }
+      if (e.type === 'full') { sound.full(); say(`All quests done today. +${e.steps} steps`, { kind: 'good' }); this.world?.cheer(); }
+      if (e.type === 'ring') { this.world?.setRings(e.n); say(`Ring ${e.n}. The shell grew a little.`, { kind: 'good' }); }
     }
+    for (const e of events) if (e.type === 'stop') { await wait(this.calm ? 0 : 500); sound.stop(); await this.stop(e.stop, e.dew, true, said.splice(0)); }
     this.draw();
   },
-  async stop(x, dew, isNew) {
-    if (x.kind === 'gate') return isNew ? this.gate(x) : undefined;
+  async stop(x, dew, isNew, said = []) {
+    if (x.kind === 'gate') return isNew ? this.gate(x, said) : undefined;
+    const also = said.length > 0 && h('ul', { class: 'also' }, said.map(t => h('li', null, t)));
     const art = x.item ? this.picture(x.item) : x.find ? this.picture('find:' + x.find) : null;
     const v = await ask(close => [
       art && h('div', { class: 'bigpic' }, art), h('h2', null, x.name), h('p', { class: x.kind === 'friend' ? 'speech' : '' }, x.kind === 'friend' ? `“${x.text}”` : x.text),
-      isNew && (x.item || x.find || dew > 0) && h('p', { class: 'gain' }, [x.item && ITEMS[x.item].name, x.find && FINDS[x.find], dew > 0 && `${dew} dew`].filter(Boolean).join(' and ')),
+      isNew && (x.item || x.find || dew > 0) && h('p', { class: 'gain' }, [x.item && ITEMS[x.item].name, x.find && FINDS[x.find], dew > 0 && `${dew} dew`].filter(Boolean).join(' and ')), also,
       h('div', { class: 'row' }, x.kind === 'summit' && isNew && this.world && btn('Make a postcard', () => close('card'), 'btn soft'), isNew && x.item && !(x.kind === 'summit') && btn('Put it on', () => close('wear'), 'btn soft'), btn(isNew ? 'Keep going' : 'Close', () => close(), 'btn main', { autofocus: true })),
     ], { cls: 'stop' });
     if (v === 'wear') { G.wear(this.save, x.item); this.keep(); this.world?.dress(this.save.wear); this.world?.cheer(); }
     if (v === 'card') await this.postcard();
   },
-  async gate(x) {
+  async gate(x, said = []) {
     const region = x.id.slice(5), name = REGIONS.find(r => r.id === region);
-    const v = await ask(close => [h('h2', null, x.name), h('p', null, `${name.line} The path splits here. Which way?`), h('div', { class: 'ways' }, x.paths.map(p => btn([h('b', null, PATHS[p].name), h('span', null, PATHS[p].rule)], () => close(p), 'way'))), h('p', { class: 'fine' }, 'Your choice lasts until the next gate or the top.')], { cls: 'stop' });
+    const v = await ask(close => [h('h2', null, x.name), h('p', null, `${name.line} The path splits here. Which way?`), h('div', { class: 'ways' }, x.paths.map(p => btn([h('b', null, PATHS[p].name), h('span', null, PATHS[p].rule)], () => close(p), 'way'))), h('p', { class: 'fine' }, 'Your choice lasts until the next gate or the top.'), said.length > 0 && h('ul', { class: 'also' }, said.map(t => h('li', null, t)))], { cls: 'stop' });
     if (v) { G.choosePath(this.save, region, v); this.keep(); sound.find(); toast(`Path chosen: ${PATHS[v].name}`); this.draw(); }
   },
   async edit(q) { this.afterEdit(await editQuestDialog(this, q)); },
@@ -207,7 +214,7 @@ const app = {
   hour() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; },
 
   // ---- log ----
-  set(k, v) { const s = this.save; if (k === 'name') v = G.cleanText(v, 14) || s.name; if (k === 'startHour') G.setStartHour(s, v, Date.now()); else s[k] = v; this.keep(); if (k === 'sound') { sound.set(v); if (v) sound.tick(2); } this.draw(); },
+  set(k, v) { const s = this.save; if (k === 'name') v = G.cleanText(v, 14) || s.name; if (k === 'startHour') G.setStartHour(s, v, Date.now()); else s[k] = v; this.keep(); if (k === 'sound') { sound.set(v); if (v) sound.tick(2); } this.stage(); this.hud.replaceChildren(...hud(this)); },
   exportSave() { const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(this.save)], { type: 'application/json' })), download: `pelan-${this.day}.json` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Copy saved to your downloads.'); },
   importSave() {
     const f = h('input', { type: 'file', accept: 'application/json,.json' });
@@ -247,8 +254,8 @@ const app = {
   // The first reward comes from doing one real thing, right now.
   async breath() {
     const ok = await ask(close => {
-      const ring = h('div', { class: 'breath' }, h('i'), h('span', null, 'Ready?')), word = ring.querySelector('span'), go = btn('Start', async () => {
-        go.disabled = true; ring.classList.add('go'); for (const [t, ms] of [['Breathe in', 4000], ['And out', 6000]]) { word.textContent = t; ring.dataset.now = t; await wait(ms); }
+      const ring = h('div', { class: 'breath' }, h('i'), h('span', { role: 'status' }, 'Ready?')), word = ring.querySelector('span'), go = btn('Start', async () => {
+        if (ring.classList.contains('go')) return; go.setAttribute('aria-disabled', 'true'); ring.classList.add('go'); for (const [t, ms] of [['Breathe in', 4000], ['And out', 6000]]) { word.textContent = t; ring.dataset.now = t; await wait(ms); }
         word.textContent = 'Good.'; sound.tiny(); await wait(700); close(true);
       }, 'btn main');
       return [h('h2', null, 'One small thing, now'), h('p', null, `Take one slow breath with ${this.save.name}. Ten seconds.`), ring, h('div', { class: 'row' }, btn('Skip', () => close(), 'btn quiet'), go)];
@@ -258,14 +265,15 @@ const app = {
   },
 
   sync(jump) { const w = this.world, s = this.save; sound.set(s.sound); if (!w) return; w.dress(s.wear); w.setRings(G.rings(s.total).n); jump ? w.place(s.steps) : w.crawl(s.steps); },
-  // Pins on the mountain. They are real buttons, so they work with a keyboard too.
+  turn(way) { if (this.world) { this.world.touch(); this.world.spin += way * 0.7; this.world.spinV = 0; } },
+  // Pins on the mountain are a shortcut for touch and mouse. The Climb screen lists the same stops as buttons.
   pins() {
     const box = $('pins'), w = this.world, s = this.save; if (box.hidden) return;
     if (box.dataset.for !== `${s.mountain}:${s.steps}:${s.name}`) {
       box.dataset.for = `${s.mountain}:${s.steps}:${s.name}`; const n = G.nextStop(s);
-      box.replaceChildren(...STOPS.filter(x => reached(s, x) || x === n).map(x => reached(s, x) ? btn('', () => this.stop(x, 0, false), 'pin', { 'data-id': x.id, 'aria-label': x.name, title: x.name }) : h('span', { class: 'pin next', 'data-id': x.id }, '?')), h('span', { class: 'you' }, s.name));
+      box.replaceChildren(...STOPS.filter(x => (reached(s, x) && x.kind !== 'gate') || x === n).map(x => reached(s, x) ? btn('', () => this.stop(x, 0, false), 'pin', { tabindex: '-1', 'data-id': x.id, 'aria-label': x.name, title: x.name }) : h('span', { class: 'pin next', 'data-id': x.id }, '?')), h('span', { class: 'you' }, s.name));
     }
-    for (const p of box.children) { const at = p.dataset.id ? w.pin(p.dataset.id, 1.5) : w.snailPin(1.7); p.style.transform = `translate(${at.x.toFixed(1)}px,${at.y.toFixed(1)}px)`; p.classList.toggle('off', !at.front); p.tabIndex = at.front ? 0 : -1; }
+    for (const p of box.children) { const at = p.dataset.id ? w.pin(p.dataset.id, 1.5) : w.snailPin(1.7); p.style.transform = `translate(${at.x.toFixed(1)}px,${at.y.toFixed(1)}px)`; p.classList.toggle('off', !at.front); }
   },
 };
 

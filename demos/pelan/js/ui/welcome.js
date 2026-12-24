@@ -47,10 +47,12 @@ export function welcome(app) {
   const two = () => {
     const list = h('ul', { class: 'picks' }), next = btn('Next', () => three(0), 'btn main wide');
     const draw = () => {
+      const at = document.activeElement?.dataset?.title;
       const full = pick.quests.length >= 3;
       list.replaceChildren(...IDEAS.map(i => { const on = pick.quests.some(q => q.idea === i.title); return h('li', null, btn([icon(i.area), h('span', null, i.title), on && icon('tick')], () => { pick.quests = on ? pick.quests.filter(q => q.idea !== i.title) : [...pick.quests, { ...i, idea: i.title }]; draw(); }, `pick a-${i.area}${on ? ' on' : ''}`, { 'aria-pressed': String(on), disabled: full && !on, 'data-title': i.title })); }),
         ...pick.quests.filter(q => q.own).map(q => h('li', null, btn([icon(q.area), h('span', null, q.title || 'My own'), icon('tick')], () => { pick.quests = pick.quests.filter(x => x !== q); draw(); }, `pick a-${q.area} on`, { 'aria-pressed': 'true' }))),
-        h('li', null, btn([icon('plus'), h('span', null, 'My own')], () => { pick.quests.push({ own: true, title: '', area: 'mind', size: 's' }); draw(); }, 'pick own', { disabled: full })));
+        h('li', null, btn([icon('plus'), h('span', null, 'My own')], () => { pick.quests.push({ own: true, title: '', area: 'mind', size: 's' }); draw(); }, 'pick own', { disabled: full, 'data-title': 'own' })));
+      if (at) [...list.querySelectorAll('button')].find(b => b.dataset.title === at)?.focus({ preventScroll: true });
       next.disabled = !pick.quests.length; next.textContent = pick.quests.length ? `Next (${pick.quests.length} picked)` : 'Pick at least one';
     };
     draw();

@@ -1,15 +1,11 @@
 // The snail. The body is one tube, reshaped every frame, so it can stretch, look around and tuck in.
 import * as THREE from 'three';
 import { TAU, clamp, lerp, smooth, damp, seeded, build, ball, stick, cone, lathe, blade, col } from './kit.js';
+import { SHELLS } from '../shells.js';
 
 const RINGS = 34, SIDES = 18;
 const SKIN = col('#ffa995'), BELLY = col('#ffd9c2');
 
-const SHELLS = {
-  cobalt: ['#2d4be0', '#8fb4ff', 'band'], ember: ['#f4511e', '#ffd166', 'band'], plum: ['#7b2d8b', '#f6a5d8', 'band'],
-  spots: ['#0f8f88', '#ffe27a', 'spots'], stripe: ['#ff5d8f', '#fff4ec', 'stripe'], melon: ['#1f7a47', '#a6dd63', 'melon'],
-  petal: ['#5b2415', '#f0c169', 'petal'], terrazzo: ['#f7efe4', '#1f8a8a', 'terrazzo'], night: ['#151a4a', '#fdf3b4', 'night'], sunrise: ['#ff7b54', '#ffd56b', 'sunrise'],
-};
 export const shellColors = id => SHELLS[id] || SHELLS.cobalt;
 export const TRAILS = { silver: ['#ffffff', '#a9cdf0'], mint: ['#d8fff0', '#46d6a4'], rose: ['#ffe3ee', '#ff7fae'], gold: ['#fff5c4', '#f7b731'], rainbow: ['#ffffff', '#ffffff'] };
 
@@ -147,12 +143,12 @@ export class Snail {
   sleep(on, now = false) { this.wantTuck = on ? 1 : 0; if (now) this.tuck = this.wantTuck; }
 
   update(dt) {
-    const t = (this.time += dt);
+    const t = (this.time += this.still ? 0 : dt);
     this.tuck = damp(this.tuck, this.wantTuck, this.wantTuck > this.tuck ? 2.2 : 3.2, dt);
     this.hop = Math.max(0, this.hop - dt / 1.1);
-    if ((this.nextLook -= dt) < 0) { this.nextLook = 1.8 + Math.random() * 3.5; this.wantLook = this.moving > 0.3 ? (Math.random() - 0.5) * 0.4 : (Math.random() - 0.35) * 1.5; }
+    if (!this.still && (this.nextLook -= dt) < 0) { this.nextLook = 1.8 + Math.random() * 3.5; this.wantLook = this.moving > 0.3 ? (Math.random() - 0.5) * 0.4 : (Math.random() - 0.35) * 1.5; }
     this.look = damp(this.look, this.wantLook, 3.5, dt);
-    if ((this.blink -= dt) < -0.16) this.blink = 2 + Math.random() * 4;
+    if (this.still) this.blink = 1; else if ((this.blink -= dt) < -0.16) this.blink = 2 + Math.random() * 4;
 
     const awake = 1 - this.tuck, crawl = Math.sin(t * 5.2) * this.moving, breath = Math.sin(t * 1.7);
     const joy = Math.sin(this.hop * Math.PI) * (0.75 + 0.25 * Math.sin(t * 16)), lift = 0.02 * breath + 0.16 * joy + 0.02 * crawl, long = 1 + 0.07 * crawl - 0.04 * joy;
