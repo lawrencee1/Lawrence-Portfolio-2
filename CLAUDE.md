@@ -59,6 +59,7 @@ page, a question about a demo), read its rule file first:
 | Teduh Dental demo, https://teduh-dental-demo.vercel.app | `.claude/rules/demo-dentist.md` |
 | Sore Spot, https://sore-spot.vercel.app | `.claude/rules/demo-body.md` |
 | Iron Echo game, `/demos/iron-echo/` | `.claude/rules/demo-iron-echo.md` |
+| Always raining, `/demos/rain-colossus/` | `.claude/rules/demo-rain-colossus.md` |
 
 - Do not read whole: root `index.html`, `studio.html`, `clinics.html` (generated; read the
   template in `scripts/build/` instead), anything in a `vendor/` folder, and
