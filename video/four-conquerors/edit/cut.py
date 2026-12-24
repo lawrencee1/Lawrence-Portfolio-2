@@ -24,7 +24,7 @@ def load(sid,frames):
 def smooth(fr,loop):
     """12 to 24 fps. every output frame is taken a quarter step away from a rendered one, so all are equally sharp"""
     n=len(fr);src=(fr[-2:]+fr+fr[:3]) if loop else ([fr[0]]*2+fr+[fr[-1]]*3)
-    p=subprocess.Popen(['ffmpeg','-v','error','-threads','1','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W0}x{H0}','-r','12','-i','-','-vf',"format=yuv444p,minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none,select='mod(n,2)',format=rgb24",'-fps_mode','passthrough','-f','rawvideo','-'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+    p=subprocess.Popen(['ffmpeg','-v','error','-threads','1','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W0}x{H0}','-r','12','-i','-','-vf',"format=yuv444p,minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none:search_param=160,select='mod(n,2)',format=rgb24",'-fps_mode','passthrough','-f','rawvideo','-'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
     import threading
     def feed():
         for f in src:p.stdin.write(f.tobytes())
