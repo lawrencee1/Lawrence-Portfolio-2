@@ -3,6 +3,7 @@ import os,subprocess,sys,math
 import numpy as np
 from PIL import Image,ImageFilter,ImageDraw
 from cues import *
+from jumps import jumps
 OUT=B+'edit/shots/';os.makedirs(OUT,exist_ok=True);D=B+'out/anim/';W0,H0=1280,720
 ZOOM={'talk':.045,'talkA':.05,'talkB':.045,'talkC':.045,'talkD':.045,'talkG':.03,'talkN':.045,'still':.03,'nothing':.07,'hungry':.05,'wall':.05,'alone':.05,'home':.03,'jade':.03,'camp':.04,'bye':.035,'sulk':.035,'pace':.02,'pour':.03,'march':.0}
 def load(sid,frames):
@@ -31,6 +32,7 @@ def smooth(fr,loop):
         p.stdin.close()
     threading.Thread(target=feed).start();raw=p.stdout.read();a=np.frombuffer(raw,'u1').reshape(-1,H0,W0,3);o=4
     out=[a[min(len(a)-1,o+i)] for i in range(2*n)];k=n//2
+    for i,*_ in jumps(fr):out[2*i],out[2*i+1]=fr[i],fr[i+1]  # a sudden change stays a clean cut
     # check the timing: the two frames around rendered frame k must average to it better than their neighbours do
     q=lambda x:x[::8,::8].astype('f4');e=[float(np.abs((q(a[min(len(a)-1,o+2*k+j-1)])+q(a[min(len(a)-1,o+2*k+j)]))/2-q(fr[k])).mean()) for j in(-2,-1,0,1,2)]
     return out,int(np.argmin(e))-2,min(e)
