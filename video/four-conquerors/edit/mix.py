@@ -2,7 +2,7 @@
 import subprocess
 import numpy as np
 from cues import *
-SR=48000;N=int(TOTAL*SR);A=B+'audio/'
+TAG={'local':'_local','none':'_none'}.get(os.environ.get('NARR'),'');SR=48000;N=int(TOTAL*SR);A=B+'audio/'
 def rd(f):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,'f4').reshape(-1,2).copy()
 db=lambda x:10**(x/20)
 def act(a):
@@ -10,6 +10,7 @@ def act(a):
 voice=np.zeros((N,2),'f4')
 for s in plan.P:
     for c,st in SC[s]['clips'].items():
+        if os.environ.get('NARR')=='none' and c[0]=='n':continue
         a=rd(A+(f'local/{c}.wav' if c in LOC else f'raw/{c}.mp3'));a=a*db(-19.0-act(a));a=np.tanh(a*1.15)/1.15;i=int((OFF[s]+st)*SR);n=min(len(a),N-i);f=int(.01*SR);a[:f]*=np.linspace(0,1,f)[:,None];a[-f:]*=np.linspace(1,0,f)[:,None];voice[i:i+n]+=a[:n]
 # duck envelope from the voice
 h=480;k=N//h;e=np.sqrt((voice[:k*h,0].reshape(k,h)**2).mean(1));on=(e>.012).astype('f4');d=np.zeros(k);v=0
@@ -55,7 +56,7 @@ fx*=(1-duck*(1-db(-5)))
 mix=voice+music+fx
 if __name__=='__main__':
     for n,a in(('voice',voice),('music',music),('fx',fx)):print(n,f'peak {20*np.log10(abs(a).max()+1e-9):.1f} active {act(a):.1f}')
-    open(B+'edit/mix.f32','wb').write(mix.astype('f4').tobytes())
-    f=lambda x:subprocess.run(['ffmpeg','-hide_banner','-y','-f','f32le','-ar','48000','-ac','2','-i',B+'edit/mix.f32',*x],capture_output=True,text=True).stderr
+    open(B+f'edit/mix{TAG}.f32','wb').write(mix.astype('f4').tobytes())
+    f=lambda x:subprocess.run(['ffmpeg','-hide_banner','-y','-f','f32le','-ar','48000','-ac','2','-i',B+f'edit/mix{TAG}.f32',*x],capture_output=True,text=True).stderr
     r=f(['-af','loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json','-f','null','-']);j=json.loads(r[r.rindex('{'):r.rindex('}')+1]);print({k:j[k] for k in('input_i','input_tp','input_lra')})
-    g=-14-float(j['input_i']);print(f(['-af',f'volume={g}dB,alimiter=limit=0.86:attack=4:release=60:level=false','-c:a','pcm_s16le',B+'edit/mix.wav'])[-90:]);r=f(['-af',f'volume={g}dB,alimiter=limit=0.86:attack=4:release=60:level=false,ebur128=peak=true','-f','null','-']);print(r[r.rindex('Summary'):].replace('\n',' ')[:330])
+    g=-14-float(j['input_i']);print(f(['-af',f'volume={g}dB,alimiter=limit=0.86:attack=4:release=60:level=false','-c:a','pcm_s16le',B+f'edit/mix{TAG}.wav'])[-90:]);r=f(['-af',f'volume={g}dB,alimiter=limit=0.86:attack=4:release=60:level=false,ebur128=peak=true','-f','null','-']);print(r[r.rindex('Summary'):].replace('\n',' ')[:330])

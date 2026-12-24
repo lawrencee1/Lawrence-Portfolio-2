@@ -23,3 +23,5 @@ This folder is not part of the portfolio site.
   `fit.py` fits outside narration recordings (n01.wav to n17.wav) to the picture.
 - `WORKDIR` in these files stands for the working folder that holds the sound files and rendered frames.
   Those are too large for the repository.
+- New narration later: `./swap.sh folder out.mp4` fits the recordings, retimes the subtitles, remixes the sound and
+  joins the video again. No scene has to be rendered again, because the narrator is never on screen.
