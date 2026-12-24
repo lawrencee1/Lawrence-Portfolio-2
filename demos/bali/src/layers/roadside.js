@@ -86,6 +86,12 @@ export function drains(t, W, out) {
   m.setAux();
 }
 // ---------------------------------------------------------------- stairs
+/** Highest ground under a tread. The ground is flat triangles, so the top is on the outline or at a map point inside it. */
+function highest(W, e, s0, s1, h) {
+  let y = -1e9; const at = (s, o) => { const p = beside(W, e, s, 1, o - h); y = Math.max(y, W.heightAt(p[0], p[1])); return p; }, n = Math.ceil((s1 - s0) / .12), k = Math.ceil(h * 2 / .12);
+  for (let i = 0; i <= n; i++) for (const o of [-h, h]) at(s0 + (s1 - s0) * i / n, o); for (let i = 0; i <= k; i++) { at(s0, h * 2 * i / k - h); at(s1, h * 2 * i / k - h); }
+  const c = W.cell, m = beside(W, e, (s0 + s1) / 2, 1, -h), gx = W.x0 + Math.round((m[0] - W.x0) / c) * c, gz = W.z0 + Math.round((m[1] - W.z0) / c) * c; if (Math.hypot(gx - m[0], gz - m[1]) < Math.hypot(h, (s1 - s0) / 2)) y = Math.max(y, W.heightAt(gx, gz)); return y;
+}
 export function steps(t, W, out) {
   const m = out.mesh('concrete').at();
   for (const e of W.edgesIn(t.x0 - 4, t.z0 - 4, t.x1 + 4, t.z1 + 4)) {
@@ -93,7 +99,7 @@ export function steps(t, W, out) {
     let s = 0; while (s < e.len - .05) {
       const g0 = hts(s)[0], ahead = Math.abs(hts(Math.min(e.len, s + 1))[0] - g0) / Math.min(1, e.len - s || 1), run = clamp(ahead > .06 ? .165 / ahead : 1.1, .27, t.lod ? 2.2 : 1.1) * (t.lod ? 2 : 1), s1 = Math.min(e.len, s + run), mid = beside(W, e, (s + s1) / 2, 1, -h);
       if (inside(t, mid[0], mid[1]) && W.roadDist(mid[0], mid[1], 2, { maxCls: 8 }) > .15 + (s1 - s) / 2) {
-        const A = hts(s), B = hts(s1), y = Math.max(A[0], B[0]) + .02, lo = Math.min(A[1], B[1]) - .12, p = (q, o, y) => { const v = beside(W, e, q, 1, o - h); return [v[0], y, v[1]]; }, f = .96 + .08 * hash2(s, e.id), a = p(s, -h, y), b = p(s, h, y), d = p(s1, h, y), g = p(s1, -h, y); m.setAux(70 + 90 * hash2(e.id, s), 0, 0, f * 200);
+        const A = hts(s), B = hts(s1), y = highest(W, e, s, s1, h) + .025, lo = Math.min(A[1], B[1]) - .12, p = (q, o, y) => { const v = beside(W, e, q, 1, o - h); return [v[0], y, v[1]]; }, f = .96 + .08 * hash2(s, e.id), a = p(s, -h, y), b = p(s, h, y), d = p(s1, h, y), g = p(s1, -h, y); m.setAux(70 + 90 * hash2(e.id, s), 0, 0, f * 200);
         m.quad(a, b, d, g, c, [[-h, s], [h, s], [h, s1], [-h, s1]]); const a0 = p(s, -h, lo), b0 = p(s, h, lo), d0 = p(s1, h, lo), g0_ = p(s1, -h, lo), n = 0x857f72; m.quad(a0, b0, b, a, n); m.quad(d0, g0_, g, d, n); m.quad(b0, d0, d, b, n); m.quad(g0_, a0, a, g, n);
       } s = s1;
     }
@@ -137,7 +143,7 @@ function culvert(t, W, out, e, s, w, k, f, x, z) {
   }
   // head walls where the water goes in and comes out
   const P = w.P; for (const dir of [-1, 1]) {
-    let i = dir > 0 ? k + 1 : k, px = x, pz = z, go = 0; for (let g = 0; g < 14 && i >= 0 && i < w.n; g++, i += dir) { const qx = P[i * 3], qz = P[i * 3 + 2], l = Math.hypot(qx - px, qz - pz), n = Math.ceil(l / .7); let hit = false; for (let j = 1; j <= n && !hit; j++) { const X = px + (qx - px) * j / n, Z = pz + (qz - pz) * j / n, wy = P[i * 3 + 1]; go += l / n; if (go > 26) break; if (W.heightAt(X, Z) < wy + .15 && go > e.w / 2 + .4) { hit = true; if (W.buildingAt(X, Z, 1.2) >= 0 || W.roadDist(X, Z, 1) < .3) break; const dx = (qx - px) / l, dz = (qz - pz) / l, rot = Math.atan2(dx, dz), bx = X - dx * 1.6, bz = Z - dz * 1.6, top = Math.max(W.heightAt(bx, bz) + .25, wy + 1.7), wd = w.w + 2.4, r = .85; m.at(bx, 0, bz, rot); m.setAux(200, 0, 0, 60); m.box(0, (top + wy - 1.2) / 2, 0, wd, top - wy + 1.2, .5, 0x8c8779); m.setAux(120, 0, 0, 60); m.box(0, top + .07, .03, wd + .2, .16, .66, 0xa29c8d); m.setAux(0, 0, 255, 0); const y0 = wy - .5; for (let b = 0; b < 8; b++) { const a0 = Math.PI * b / 8, a1 = a0 + Math.PI / 8; m.tri([0, y0, .27], [Math.cos(a0) * r, wy + .2 + Math.sin(a0) * r * .9, .27], [Math.cos(a1) * r, wy + .2 + Math.sin(a1) * r * .9, .27], 0x0b0c0a); } m.quad([-r, y0, .268], [r, y0, .268], [r, wy + .2, .268], [-r, wy + .2, .268], 0x0b0c0a); } } if (hit || go > 26) break; px = qx; pz = qz; }
+    let i = dir > 0 ? k + 1 : k, px = x, pz = z, go = 0; for (let g = 0; g < 14 && i >= 0 && i < w.n; g++, i += dir) { const qx = P[i * 3], qz = P[i * 3 + 2], l = Math.hypot(qx - px, qz - pz), n = Math.ceil(l / .7); let hit = false; for (let j = 1; j <= n && !hit; j++) { const X = px + (qx - px) * j / n, Z = pz + (qz - pz) * j / n, wy = P[i * 3 + 1]; go += l / n; if (go > 26) break; if (W.heightAt(X, Z) < wy + .15 && go > e.w / 2 + .4) { hit = true; if (W.buildingAt(X, Z, 1.2) >= 0 || W.roadDist(X, Z, 1) < .3 || W.siteAt(X, Z, 3)) break; const dx = (qx - px) / l, dz = (qz - pz) / l, rot = Math.atan2(dx, dz), bx = X - dx * 1.6, bz = Z - dz * 1.6, top = Math.max(W.heightAt(bx, bz) + .25, wy + 1.3), wd = w.w + 2.4, r = .85; m.at(bx, 0, bz, rot); m.setAux(200, 0, 0, 60); m.box(0, (top + wy - 1.2) / 2, 0, wd, top - wy + 1.2, .5, 0x8c8779); m.setAux(120, 0, 0, 60); m.box(0, top + .07, .03, wd + .2, .16, .66, 0xa29c8d); m.setAux(0, 0, 255, 0); const y0 = wy - .5; for (let b = 0; b < 8; b++) { const a0 = Math.PI * b / 8, a1 = a0 + Math.PI / 8; m.tri([0, y0, .27], [Math.cos(a0) * r, wy + .2 + Math.sin(a0) * r * .9, .27], [Math.cos(a1) * r, wy + .2 + Math.sin(a1) * r * .9, .27], 0x0b0c0a); } m.quad([-r, y0, .268], [r, y0, .268], [r, wy + .2, .268], [-r, wy + .2, .268], 0x0b0c0a); } } if (hit || go > 26) break; px = qx; pz = qz; }
   }
   m.at(); m.setAux();
 }

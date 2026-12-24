@@ -53,11 +53,11 @@ function edges(r, out, near, W) {
   M.setAux();
 }
 function spill(out, x, z, y0, y1, d) {
-  const M = out.mesh('flow').at(x, 0, z, Math.atan2(d[1], -d[0])), w = .16, reach = bankOut(y0 - y1) + .02; // local +z points downhill
+  const M = out.mesh('flow').at(x, 0, z, Math.atan2(d[1], -d[0])), w = .1, reach = bankOut(y0 - y1) + .02; // local +z points downhill
   M.setAux(0, 0, 60, 0); M.strip([[w, y0 + .19, -.6], [w, y0 + .19, .02]], [[-w, y0 + .19, -.6], [-w, y0 + .19, .02]], 0xffffff);
   M.setAux(255, 0, 60, 0); M.strip([[w, y0 + .19, .02], [w * 1.1, y0 + .08, .16], [w * 1.3, y1 + .03, reach]], [[-w, y0 + .19, .02], [-w * 1.1, y0 + .08, .16], [-w * 1.3, y1 + .03, reach]], 0xffffff);
   M.setAux(140, 0, 60, 0); M.strip([[w * 2, y1 + .025, reach - .1], [w * 3, y1 + .025, reach + .7]], [[-w * 2, y1 + .025, reach - .1], [-w * 3, y1 + .025, reach + .7]], 0xffffff); M.setAux();
-  const s = out.mesh('stone').at(x, y0, z, M.rot); for (const q of [-1, 1]) s.box(q * .24, .1, -.12, .16, .3, .42, 0x7f7a6c);
+  const s = out.mesh('stone').at(x, y0, z, M.rot); for (const q of [-1, 1]) s.box(q * .18, .1, -.12, .15, .3, .42, 0x7f7a6c);
 }
 // ---------------------------------------------------------------- rice: long see-through cards in two crossing sets of rows
 function rows(r, W, out, holes, low) {

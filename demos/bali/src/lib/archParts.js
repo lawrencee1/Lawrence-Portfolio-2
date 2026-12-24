@@ -45,7 +45,7 @@ export function sheet(P, hw, hd, y, t, { col = 0x9a9a94, gable = false, wood = 0
 }
 /** Window: type 0 carved shutters, 1 louvres, 2 curtained casement, 3 dark sliding glass. Middle x, sill y. */
 export function window_(P, x, y, w, h, z, type, glow, det, trim = PARAS) {
-  if (det && z > -99) { const far = P.reach(x, z, y); det = far > 1 ? -1 : far ? Math.min(det, 1) : det; }
+  if (det) { const far = P.reach(x, z, y); det = far > 1 ? -1 : far ? Math.min(det, 1) : det; }
   P.on(S.window, 0xffffff, glow); P.pic(x - w / 2, x + w / 2, y, y + h, z + .025, (type & 1) * .5, (type & 1) * .5 + .5, (type >> 1) * .5, (type >> 1) * .5 + .5); if (!det) return; P.on(S.paras, trim); if (det < 0) { P.F(x - w / 2 - .09, x + w / 2 + .09, y - .1, y, z + .06); P.F(x - w / 2 - .09, x + w / 2 + .09, y + h, y + h + .13, z + .06); return; }
   P.box(x - w / 2 - .09, x + w / 2 + .09, y - .1, y, z, z + .12, 'BDRL'); P.box(x - w / 2 - .09, x + w / 2 + .09, y + h, y + h + .13, z, z + .14, det > 1 ? 'BU' : 'BURL'); if (det > 1) for (const s of [-1, 1]) P.box(x + s * (w / 2 + .045) - .045, x + s * (w / 2 + .045) + .045, y, y + h, z, z + .09, 'BUD' + (s > 0 ? '' : '')); }
 /** Door: carved = true for the gilded double door under a carved crest. Sill at y. */

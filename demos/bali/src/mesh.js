@@ -51,6 +51,12 @@ export class Mesh {
   cap(poly, y, color) { const f = typeof y === 'function' ? y : () => y, id = []; for (let i = 0; i < poly.length; i += 2) id.push(this.v(poly[i], f(poly[i], poly[i + 1]), poly[i + 1], 0, 1, 0, poly[i], poly[i + 1], color)); for (const [a, b, c] of earcut(poly)) this.face(id[a], id[b], id[c]); return this; }
   /** Straight or curved strip between two rows of points (left row, right row as seen walking forward), facing up. */
   strip(L, R, color, u0 = 0, u1 = 1) { let d = 0, p = null; for (let i = 0; i < L.length; i++) { if (i) d += Math.hypot(L[i][0] - L[i - 1][0], L[i][2] - L[i - 1][2]); const q = [this.v(...L[i], 0, 1, 0, u0, d, color), this.v(...R[i], 0, 1, 0, u1, d, color)]; if (p) { this.face(p[0], p[1], q[1]); this.face(p[0], q[1], q[0]); } p = q; } return this; }
+  /** Near tiles pass their box: heavy meshes are cut in quarters, so what is behind the rider or outside the close shadow is skipped, and big triangles come first, so the wide shadow can stop before the fine carving. */
+  split(t) {
+    const I = this.idx, P = this.pos, q = [[], [], [], []], small = [[], [], [], []], cx = (t.x0 + t.x1) / 2, cz = (t.z0 + t.z1) / 2, cut = I.length > 24000;
+    for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, d = (u, v) => (P[u] - P[v]) ** 2 + (P[u + 1] - P[v + 1]) ** 2 + (P[u + 2] - P[v + 2]) ** 2, k = cut ? (P[a] + P[b] + P[c] > cx * 3 ? 1 : 0) + (P[a + 2] + P[b + 2] + P[c + 2] > cz * 3 ? 2 : 0) : 0; (Math.max(d(a, b), d(b, c), d(c, a)) > .2 ? q : small)[k].push(I[i], I[i + 1], I[i + 2]); }
+    const T = this.n > 65535 ? Uint32Array : Uint16Array, parts = []; q.forEach((l, k) => { const m = small[k]; if (l.length + m.length) { const o = new T(l.length + m.length); o.set(l); o.set(m, l.length); parts.push({ idx: o, big: l.length }); } }); return parts;
+  }
   pack() { const n = this.n; return { pos: this.pos.slice(0, n * 3), nor: this.nor.slice(0, n * 4), uv: this.uv.slice(0, n * 2), col: this.col.slice(0, n * 4), aux: this.aux.slice(0, n * 4), idx: n > 65535 ? new Uint32Array(this.idx) : new Uint16Array(this.idx) }; }
 }
 export const nrm = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
@@ -74,5 +80,5 @@ export class Out {
   collide(x, z, w, d = 0, rot = 0, y0 = -1e3, y1 = 1e3) { this.cols.push(x, z, w, d, rot, y0, y1); }
   /** A lamp that shines at night: used for glow sprites and the nearest few real lights. */
   light(x, y, z, color = 0xffc070, power = 1) { this.lights.push(x, y, z, color, power); }
-  pack() { const m = {}, i = {}, buf = []; for (const k in this.meshes) if (this.meshes[k].idx.length) { m[k] = this.meshes[k].pack(); for (const a of Object.values(m[k])) buf.push(a.buffer); } for (const k in this.insts) { i[k] = new Float32Array(this.insts[k]); buf.push(i[k].buffer); } const cols = new Float32Array(this.cols), lights = new Float32Array(this.lights); buf.push(cols.buffer, lights.buffer); for (const k in this.tex) buf.push(this.tex[k].data.buffer); return [{ meshes: m, insts: i, cols, lights, tex: this.tex, data: this.data }, buf]; }
+  pack(near) { const m = {}, i = {}, buf = []; for (const k in this.meshes) if (this.meshes[k].idx.length) { m[k] = this.meshes[k].pack(); for (const a of Object.values(m[k])) buf.push(a.buffer); if (near) { m[k].parts = this.meshes[k].split(near); for (const p of m[k].parts) buf.push(p.idx.buffer); } } for (const k in this.insts) { i[k] = new Float32Array(this.insts[k]); buf.push(i[k].buffer); } const cols = new Float32Array(this.cols), lights = new Float32Array(this.lights); buf.push(cols.buffer, lights.buffer); for (const k in this.tex) buf.push(this.tex[k].data.buffer); return [{ meshes: m, insts: i, cols, lights, tex: this.tex, data: this.data }, buf]; }
 }

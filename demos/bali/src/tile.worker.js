@@ -10,5 +10,5 @@ self.onmessage = async ({ data: m }) => {
     if (only && !only.includes(name)) continue;
     const t = performance.now(); try { layer.build(m.tile, W, out, m.opts); } catch (e) { console.error(`layer ${name} failed on tile`, m.tile, e.stack || e); } cost[name] = performance.now() - t;
   }
-  const [p, buf] = out.pack(); self.postMessage({ type: 'tile', id: m.id, p, ms: performance.now() - t0, cost }, buf);
+  const [p, buf] = out.pack(m.tile.lod === 0 && m.tile); self.postMessage({ type: 'tile', id: m.id, p, ms: performance.now() - t0, cost }, buf);
 };

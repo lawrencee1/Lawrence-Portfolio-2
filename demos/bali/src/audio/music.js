@@ -5,7 +5,7 @@
 import { rng, mod, clamp, lerp, calm } from './dsp.js';
 import { pitch, KEYS } from './voices.js';
 // name: [level, place left -1 .. right 1, share sent to the reverb]
-const LINES = { jegogan: [.23, 0, .3], jublag: [.21, .12, .3], ugal: [.24, -.18, .28], polos: [.19, -.5, .26], sangsih: [.19, .5, .26], kpolos: [.105, -.7, .3], ksangsih: [.105, .7, .3], reyongL: [.14, -.35, .3], reyongR: [.14, .35, .3], trompong: [.25, .05, .4], gong: [.42, 0, .35], kempur: [.26, .25, .35], kemong: [.15, -.3, .45], kajar: [.065, .1, .2], kendang: [.2, -.05, .22], ricik: [.03, .3, .3], cengL: [.075, -.4, .25], cengR: [.075, .4, .25], gentorag: [.035, -.2, .5] };
+const LINES = { jegogan: [.23, 0, .3], jublag: [.21, .12, .3], ugal: [.24, -.18, .28], polos: [.19, -.5, .26], sangsih: [.19, .5, .26], kpolos: [.105, -.7, .3], ksangsih: [.105, .7, .3], reyongL: [.14, -.35, .3], reyongR: [.14, .35, .3], trompong: [.25, .05, .4], gong: [.42, 0, .35], kempur: [.26, .25, .35], kemong: [.15, -.3, .45], kajar: [.065, .1, .2], kendang: [.2, -.05, .22], ricik: [.03, .3, .3], cengL: [.2, -.4, .25], cengR: [.2, .4, .25], gentorag: [.035, -.2, .5] };
 const SOUND = { polos: 'pemade', sangsih: 'pemade', kpolos: 'kantil', ksangsih: 'kantil', reyongL: 'reyong', reyongR: 'reyong' }, SOFTENED = ['polos', 'sangsih', 'kpolos', 'ksangsih', 'reyongL', 'reyongR'];
 export const MOODS = {
   morning: { gain: 1.35, bpm: [56, 64], beats: 16, rest: [14, 30], lead: 'trompong', plan: r => [['i', 'solo', 1, .4], ['A', 'lead', 2, .45, 'g'], ['A', 'norot', 2, .42, 'g'], ['B', 'lead', 2, .5, 's'], ['B', 'telu', 2, .46, 'a'], ['A', 'lead', 2, .42, 'sg'], ...(r() < .5 ? [['B', 'norot', 2, .4, 's']] : []), ['A', 'lead', 1, .36, 'e']] },
@@ -76,8 +76,8 @@ export class Gamelan {
   cycle(sec) {
     const r = this.r, len = this.beats * 4, T = this.tunes[sec.k], next = this.tunes[this.plan[0]?.k || sec.k][0], sp = len / 8, ev = Array.from({ length: len }, () => []), put = (s, ...e) => { ev[s]?.push(e); }, tone = j => j < 8 ? T[j] : next, has = c => sec.o.includes(c), { tex } = sec, bare = tex === 'bare', solo = tex === 'solo', core = tex === 'core', night = this.mood === 'night', intro = sec.k === 'i';
     if (tex === 'march') { // gong - - - gong kempur - kempur, over interlocking hand cymbals; the quiet round leaves the cymbals out
-      const loud = sec.dyn > .5, B = this.braids[sec.k === 'A' ? 0 : 1], pots = sec.k === 'A' ? [1, 2, 3] : [2, 3, 4]; for (const [b, n, v] of [[0, 'gong', .95], [4, 'gong', .6], [5, 'kempur', .7], [7, 'kempur', .75]]) put(b * 4, n, n, v, { ring: 1 }); for (let b = 0; b < 8; b++) put(b * 4, 'kajar', 'kajar', .8);
-      for (let s = 0; s < len; s++) { const i = s % 8; if (loud) { if ('10110110'[i] === '1') put(s, 'cengL', 'ricik', i ? .5 : .8, { ring: 1 }); if ('01101101'[i] === '1') put(s, 'cengR', 'ricik', i === 3 ? .7 : .48, { ring: 1 }); } const c = B[s % 16]; if (c < 2) put(s, 'reyongL', pots[c], s % 4 ? .62 : .85); if (c > 0) put(s, 'reyongR', pots[c], .62); }
+      const loud = sec.dyn > .5, B = this.braids[sec.k === 'A' ? 0 : 1], pots = sec.k === 'A' ? [1, 2, 3] : [2, 3, 4]; for (const [b, n, v] of [[0, 'gong', .72], [4, 'gong', .42], [5, 'kempur', .62], [7, 'kempur', .68]]) put(b * 4, n, n, v, { ring: 1 }); for (let b = 0; b < 8; b++) put(b * 4, 'kajar', 'kajar', .8);
+      for (let s = 0; s < len; s++) { const i = s % 8; if (loud) { if ('10110110'[i] === '1') put(s, 'cengL', 'ricik', i ? .5 : .8, { ring: 1 }); if ('01101101'[i] === '1') put(s, 'cengR', 'ricik', i === 3 ? .7 : .48, { ring: 1 }); } const c = B[s % 16]; if (c < 2) put(s, 'reyongL', pots[c], s % 4 ? .95 : 1.2); if (c > 0) put(s, 'reyongR', pots[c], .95); }
       for (const [s, k, v] of pick(r, [[[0, 'dag', .8], [3, 'tut', .5], [6, 'dug', .6], [8, 'dag', .6], [11, 'tut', .5], [14, 'pak', .4], [16, 'dag', .7], [20, 'dug', .6], [23, 'tut', .5], [26, 'dug', .6], [28, 'dag', .7], [30, 'dag', .75]], [[0, 'dag', .8], [2, 'tut', .4], [4, 'dug', .6], [7, 'tut', .5], [10, 'dag', .6], [13, 'pak', .4], [16, 'dag', .75], [19, 'tut', .5], [22, 'dug', .6], [24, 'dag', .6], [27, 'tut', .5], [30, 'dag', .75]]])) put(s, 'kendang', k, v, { ring: 1 }); return ev;
     }
     // the cycle: gong, kempur, kemong
@@ -130,7 +130,7 @@ export class Gamelan {
   /** Suling: long tones that arrive late on the core tune, with turns, slides and breaths. */
   flute(put, tone, len, sp, sec) {
     const r = this.r, K = [5, 12]; let at = this.fluteAt ?? 8; if (sec.rep === 0 && r() < .3 && sec.k === 'A' && this.mood === 'golden') return; let j = 0;
-    while (j < 8) { const hold = pick(r, [1, 2, 2, 3]), a = close(tone(j), at, K), s = j * sp; if (r() < .13 && j) { j += 1; continue; } const n = close(tone(Math.min(8, j + hold)), a, K), dur = Math.min(hold, 8 - j) * sp;
+    while (j < 8) { const hold = pick(r, sp * this.step > 1.8 ? [1, 1, 2] : [1, 2, 2, 3]), a = close(tone(j), at, K), s = j * sp; if (r() < .13 && j) { j += 1; continue; } const n = close(tone(Math.min(8, j + hold)), a, K), dur = Math.min(hold, 8 - j) * sp;
       const orn = pick(r, ['slide', 'grace', 'turn', '']), late = .05 + r() * .16, run = r() < .55 && Math.abs(n - a) > 0 ? 3 : 0; put(s, 'suling', a, .62 + r() * .3, { dur: dur - run, orn, late }); if (run) { const d = Math.sign(n - a); [[3, a + d], [2, a + 2 * d], [1, n - d]].forEach(([k, x], i) => { if (r() < .85) put(s + dur - k, 'suling', clamp(x, ...K), .5, { dur: 1, orn: i ? '' : 'slide', late: .03 }); }); }
       at = lerp(n, 8, .2); j += hold; } this.fluteAt = at;
   }
@@ -145,7 +145,9 @@ class Suling {
   note(t, a, dur, vel, orn) {
     t = Math.max(t, this.ac.currentTime + .005, this.until || 0); if (this.n && t > this.off) this.end(this.off); if (!this.n) this.start(t); const { o, vd, env, b1 } = this.n, f = pitch(a) * 1.004; for (const p of [env.gain, vd.gain, o.frequency, b1.frequency]) p.cancelScheduledValues(t); const F = (x, w, tc) => { o.frequency.setTargetAtTime(x, w, tc); b1.frequency.setTargetAtTime(x, w, tc); };
     if (!this.f0) { for (const p of [o.frequency, b1.frequency]) p.setValueAtTime(orn === 'slide' ? pitch(a - 1) : f, t); } const long = dur > .5; env.gain.setTargetAtTime(vel * .55, t, .02); // the finger moves: a small dip, then the breath fills the tone
-    if (orn === 'grace' && long) { F(pitch(a + 1), t, .008); F(f, t + .085, .014); } else if (orn === 'slide') F(f, t + .02, long ? .07 : .03); else if (orn === 'turn' && dur > .9) { F(f, t, .012); const m = t + dur * .55; F(pitch(a + 1), m, .012); F(f, m + .09, .014); F(pitch(a - 1), m + .2, .014); F(f, m + .3, .02); } else F(f, t, .013);
+    if (orn === 'grace' && long) { F(pitch(a + 1), t, .008); F(f, t + .085, .014); } else if (orn === 'slide') F(f, t + .02, long ? .07 : .03); else F(f, t, .013);
+    if (dur > 1.1) for (let m = t + (orn === 'turn' ? .5 : .9) + this.r() * .5; m < t + dur - .7; m += .9 + this.r() * 1.3) { // long tones are never still: turns, dips and mordents
+      const k = this.r(); if (k < .4) { F(pitch(a + 1), m, .011); F(f, m + .09, .014); } else if (k < .65) { F(pitch(a + 1), m, .011); F(f, m + .09, .014); F(pitch(a - 1), m + .2, .014); F(f, m + .3, .02); } else if (k < .85) { F(pitch(a - 1), m, .03); F(f, m + .16, .04); } }
     env.gain.setTargetAtTime(vel, t + .05, .09); vd.gain.setTargetAtTime(3, t, .03); if (long) { vd.gain.setTargetAtTime(20 + this.r() * 10, t + .35, .35); env.gain.setTargetAtTime(vel * .8, t + dur * .6, dur * .25); } env.gain.setTargetAtTime(0, t + dur * .97, .06); this.until = t + dur * .9; this.off = t + dur + 1.5; this.f0 = f;
   }
   end(t) { const n = this.n; if (!n) return; n.env.gain.setTargetAtTime(0, t, .08); for (const k of ['o', 'v', 'n']) try { n[k].stop(t + 1); } catch { } n.o.onended = () => n.env.disconnect(); this.n = null; this.until = 0; }

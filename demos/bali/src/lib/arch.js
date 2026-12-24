@@ -40,7 +40,8 @@ export function signBand(b, W) { if (b.kind !== BKIND.shop) return null; const r
 const LIVED = new Set([LAND.yard, LAND.garden]);
 /** Distance from the road's edge to the middle of the wall. */
 export const wallSet = e => (e.flags & FLAG.sidewalk ? 1.9 : e.cls === ROAD.living_street ? .3 : .45) + .2;
-const OPEN = [-12, 2, 14]; // no compound walls this close to the statue at the palace crossroads (x, z, radius)
+const OPEN = [-12, 2, 14]; // no compound walls or family shrines this close to the statue at the palace crossroads (x, z, radius)
+const nearStatue = (x, z) => Math.hypot(x - OPEN[0], z - OPEN[1]) < OPEN[2];
 /** Compound walls along one road: [{pts: [[x,z],...], gates: [{x, z, rot, w, car}], h, style, seed, side}], one item per family compound.
  *  pts = middle line of the wall. Leave gate.w metres open at each gate (car = a wide metal car gate). gate.rot faces the road. style: 'brick' | 'plaster' | 'stone' | 'paras'. Cached. */
 export function wallRuns(e, W) {
@@ -50,7 +51,7 @@ export function wallRuns(e, W) {
   for (const side of [-1, 1]) {
     const at = s => { const p = W.along(e, s), nx = -p.dz * side, nz = p.dx * side; return { x: p.x + nx * off, z: p.z + nz * off, nx, nz, s }; };
     const clear = (p, pad) => {
-      if (Math.hypot(p.x - OPEN[0], p.z - OPEN[1]) < OPEN[2]) return false;
+      if (nearStatue(p.x, p.z)) return false;
       if (!W.inWorld(p.x, p.z, 4) || W.buildingAt(p.x, p.z, pad) >= 0 || W.siteAt(p.x, p.z, 1)) return false;
       const r = W.nearestRoad(p.x, p.z, 3, skip); if (r && r.edge < (r.e.cls >= 7 && r.e.cls !== 12 ? .75 : wallSet(r.e) - .08)) return false;
       const own = W.nearestRoad(p.x, p.z, 3, { skip: o => o !== e }); if (own && own.edge < off - e.w / 2 - .25) return false;   // inside of a sharp bend
@@ -92,7 +93,7 @@ export function yardShrines(x0, z0, x1, z1, W) {
 function pickShrine(x0, z0, W) {
   let best = null, bv = -1e9; const h = hash2(x0 + 3, z0 + 7); if (h < .12) return null;
   for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) {
-    const x = x0 + 4 + i * 4, z = z0 + 4 + j * 4, v = x - z + hash2(x, z) * 6; if (v < bv || W.landAt(x, z) !== LAND.yard || !W.isFree(x, z, 2.7) || W.roadDist(x, z, 5) < 4.9) continue;
+    const x = x0 + 4 + i * 4, z = z0 + 4 + j * 4, v = x - z + hash2(x, z) * 6; if (v < bv || nearStatue(x, z) || W.landAt(x, z) !== LAND.yard || !W.isFree(x, z, 2.7) || W.roadDist(x, z, 5) < 4.9) continue;
     if (W.buildingAt(x - 5, z + 5, 5) < 0 || W.slopeAt(x, z, 2) > .16) continue;   // a house of the same family close by, to the south-west
     bv = v; best = { x, z };
   }

@@ -5,7 +5,7 @@ const LEVEL = { music: .42, place: .8, bike: .62, signal: .7, echo: .9 };
 /** The whole graph on any audio context (the live one, or an offline one for checks). */
 export function build(ac, ctx, bank, { seed = 1, low = false } = {}) {
   const G = (v, to) => { const g = ac.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, soft = ac.createWaveShaper(), comp = ac.createDynamicsCompressor(), n = 1025, c = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const x = i / 512 - 1, a = Math.abs(x); c[i] = Math.sign(x) * (a < .7 ? a : .7 + .27 * Math.tanh((a - .7) / .27)); } soft.curve = c; soft.connect(ac.destination); comp.threshold.value = -17; comp.knee.value = 14; comp.ratio.value = 2.6; comp.attack.value = .012; comp.release.value = .28; const trim = G(.82, soft); comp.connect(trim); // the compressor adds its own make-up gain; trim takes it back
+  for (let i = 0; i < n; i++) { const x = i / 512 - 1, a = Math.abs(x); c[i] = Math.sign(x) * (a < .7 ? a : .7 + .27 * Math.tanh((a - .7) / .27)); } soft.curve = c; soft.connect(ac.destination); comp.threshold.value = -17; comp.knee.value = 14; comp.ratio.value = 2.6; comp.attack.value = .012; comp.release.value = .28; const trim = G(1, soft); comp.connect(trim); // the compressor adds its own make-up gain; trim sets the final level
   const master = G(1, comp), conv = ac.createConvolver(); conv.buffer = echo(ac, low ? .8 : 1.35); const back = G(LEVEL.echo, master); conv.connect(back); const bus = {}; for (const k of ['music', 'place', 'bike', 'signal']) { bus[k] = G(LEVEL[k], master); bus[k + 'W'] = G(LEVEL[k], conv); }
   const ear = new Ear(), score = G(1, bus.music), scoreW = G(1, bus.musicW), gam = new Gamelan(ac, bank, score, scoreW, { seed, mood: 'ride' }), scene = new Scene(ac, bank, bus.place, bus.placeW, ear, ctx, seed + 5), bike = new Bike(ac, bank, bus.bike, bus.bikeW, ctx); if (low) gam.density = .5;
   const E = { ac, bus, master, gam, scene, bike, ear, far: null, march: null, walk: null, look: .7, music: 1, forced: null };
@@ -27,11 +27,13 @@ export function build(ac, ctx, bank, { seed = 1, low = false } = {}) {
       // evenings near the palace a group rehearses: the score steps back and you hear them instead, from their place
       const s = ctx.world?.site('palace'), h = s ? ear.hear(s.x, s.z, 45) : null, reh = s && !E.forced ? during(ctx.hour, 18.7, 21.4, .25) * smooth(330, 200, h.d) : 0; E.far = band(E.far, reh > .02, 'rehearsal', h, reh * .62, now);
       // the procession on the main street carries its own gamelan; its place comes from the street life about twice a second, and when that stops the sound walks away
-      const P = E.walk; if (P && ctx.mode === 'ride' && now - P.t > 2.5) E.walk = null; const q = E.walk ? ear.hear(P.x, P.z, 12) : E.march?.h, near = E.walk ? smooth(64, 28, q.d) : 0; E.march = band(E.march, near > .01, 'march', q, near * .8, now); g *= 1 - .98 * near;
+      const P = E.walk; if (P && ctx.mode === 'ride' && now - P.t > 2.5) E.walk = null; const q = E.walk ? ear.hear(P.x, P.z, 12) : E.march?.h, near = E.walk ? smooth(64, 28, q.d) : 0; E.march = band(E.march, near > .01, 'march', q, near * 1.2, now); g *= 1 - .98 * near;
       g *= 1 - .97 * smooth(.05, .6, reh); if (ctx.mode === 'map') g *= .8;
       for (const b of [score, scoreW]) b.gain.setTargetAtTime(g * E.music, now, 1.6); E.scoreOn = g * E.music > .02;
     } E.plan();
   };
+  /** The street life says who is close: { kind, x, z, d }. Anything odd or missing is ignored. */
+  E.near = o => { if (!o || !Number.isFinite(o.x + o.z)) return; if (o.kind === 'procession') E.walk = { x: o.x, z: o.z, t: ac.currentTime }; else scene.near(o); };
   /** Notes are written ahead on the audio clock; called from a timer too, so slow frames never make a hole. */
   E.plan = () => { const now = ac.currentTime; if (planned) { const late = now - planned; E.look = clamp(Math.max(late * 1.8 + .3, E.look * .995), .7, 2.6); } planned = now; // slow machine: write further ahead
     if (E.scoreOn !== false) gam.schedule(now, now + E.look); E.far?.g.schedule(now, now + E.look); E.march?.g.schedule(now, now + E.look); };
@@ -50,6 +52,6 @@ export function create(ctx) {
   const wake = () => { A.start(); if (ac?.state === 'running') for (const k of G) removeEventListener(k, wake, true); }, G = ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']; for (const k of G) addEventListener(k, wake, true); bank = makeBank(); // sounds are prepared while the intro shows
   document.addEventListener('visibilitychange', () => level(.02)); ctx.on('mode', () => level(.2));
   const sig = (k, f) => ctx.on(k, v => { if (E && !st.muted && !down) f(v); }); sig('bell', () => { E.signal('bell', .34, 1, 0, .35); }); sig('bump', v => E.signal('bump', .3 * clamp(typeof v === 'number' ? v : v?.strength ?? (v?.speed / 8 || .7), .25, 1), .92 + Math.random() * .16, 0, .1)); sig('found', () => E.found()); sig('uiTick', v => E.signal(v === 'back' || v === 'close' ? 'tock' : 'tick', .12, 1, 0, .1)); sig('thunder', v => E.scene.thunder(v)); sig('lightning', v => E.scene.thunder(v)); sig('teleport', () => { E.scene.e = null; E.walk = null; });
-  sig('near', o => { if (o?.kind === 'procession' && Number.isFinite(o.x + o.z)) E.walk = { x: o.x, z: o.z, t: ac.currentTime }; else E.scene.near(o); });
+  sig('near', o => E.near(o));
   let last = 0; return { update() { const now = performance.now(), dt = clamp((now - last) / 1000, 0, .5); last = now; if (E && ac.state === 'running' && !down) E.update(dt); } }; // real time, because the game clock is capped on slow machines
 }

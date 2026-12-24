@@ -12,6 +12,7 @@ function surf(ctx, mat, key, s, extra = {}) {
 const PARS = `
 uniform highp sampler2DArray uTx; vec2 gDx,gDy; float gRough=.95,gH=0.,gPud=0.,gPx=.01; vec3 gN;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float sq(float x){return x*x;} // pow() of a negative number is undefined
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
 const mat2 TOWN=mat2(.9383,-.3457,.3457,.9383); // most streets run 20 degrees off north
 const mat2 TURN=mat2(.7986,.6018,-.6018,.7986);
@@ -38,7 +39,7 @@ vec2 ripples(vec2 p){vec2 g=vec2(0.);for(int k=0;k<2;k++){vec2 q=p*(2.6+float(k)
 /** Rain: darkens porous surfaces, then fills the low spots. flatness 0..1, low = 1 in hollows. */
 void rain(inout vec3 c,float flatness,float low,float porous){if(uWet<=.001)return;float w=smoothstep(0.,.45,uWet);c*=mix(1.,mix(.8,.5,porous),w);gRough=mix(gRough,mix(.34,.5,porous),w);gPud=smoothstep(.9-uWet*.27,.97-uWet*.27,low)*flatness*smoothstep(.15,.5,uWet);c=mix(c,c*.6+vec3(.012,.011,.008),gPud);gRough=mix(gRough,.045,gPud);gH*=1.-gPud*.97;}
 /** Bump from the height the colour step left in gH (metres). */
-vec3 bump(vec3 n,float k){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1);vec3 g=sign(det)*(dFdx(gH)*r1+dFdy(gH)*r2);return normalize(abs(det)*n-k*g);}
+vec3 bump(vec3 n,float k){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1);vec3 g=sign(det)*(dFdx(gH)*r1+dFdy(gH)*r2);vec3 r=abs(det)*n-k*g;float l=dot(r,r);return l>1e-24?r/sqrt(l):n;} // edge on, det is 0 and normalize() would give NaN
 vec3 wetNormal(vec3 n){if(gPud>.02){vec2 r=ripples(vWorld.xz)*(1.-smoothstep(.01,.05,gPx))*.35*smoothstep(.3,.8,uWet);n=normalize(mix(n,normalize((viewMatrix*vec4(r.x,1.,r.y,0.)).xyz),gPud));}return n;}
 /** Sky mirrored in water when the scene has no environment map. */
 vec3 skyMirror(vec3 n,float k){
@@ -59,7 +60,7 @@ function ground(ctx, node, T) {
       vec2 q=TOWN*P/vec2(3.7,5.3),pc=floor(q),pf=fract(q);float r=h21(pc);                       // mended patches
       if(r<.2){vec2 s=vec2(.16+.2*h21(pc+1.3),.12+.24*h21(pc+2.7)),e=(abs(pf-.5)-s)*vec2(3.7,5.3);float pd=max(e.x,e.y)+(N2.g-.5)*.12,in_=1.-smoothstep(-.03,.03+gPx,pd);c=mix(c,a.rgb*(r<.13?.78:1.5),in_*.85);c*=1.-.45*line(pd,.022);h+=in_*.006;}
       float ck=texture2D(uN,P/6.1).b*smoothstep(.47,.62,N1.g*.5+N0.a*.5);c*=1.-.62*ck;h-=ck*.006;
-      float tr=(exp(-pow((mid-.72)/.3,2.))+exp(-pow((mid-2.2)/.34,2.)))*step(mid,3.9);c*=1.-.13*tr;h*=1.-.5*tr;gRough=.93-.2*tr;c*=1.-.22*exp(-pow((mid-1.46)/.24,2.))*smoothstep(.35,.7,N1.r);
+      float tr=(exp(-sq((mid-.72)/.3))+exp(-sq((mid-2.2)/.34)))*step(mid,3.9);c*=1.-.13*tr;h*=1.-.5*tr;gRough=.93-.2*tr;c*=1.-.22*exp(-sq((mid-1.46)/.24))*smoothstep(.35,.7,N1.r);
       float du=smoothstep(-1.1,.05,d+(N2.r-.5)*.9);c=mix(c,${lin('#8d7c66')}*(.75+.5*a.a),du*.48);
       float worn=smoothstep(.28,.5,a.a*.35+N2.a*.65);                                              // paint
       float pt=max(line(mid,.06)*smoothstep(.49,.51,dash),line(d+.3,.05)*step(mid,3.95)*.8);c=mix(c,${lin('#d8d3c4')}*(.75+.35*a.a),pt*mix(.35,.92,worn));h+=pt*.001;
@@ -67,7 +68,8 @@ function ground(ctx, node, T) {
     }
     vec4 laneTop(vec2 P,float d,float kind,float s,vec4 N0,vec4 N1,vec4 N2){
       vec3 c;float h;vec2 q=TOWN*P;
-      if(kind>.75){vec4 a=textureGrad(uTx,vec3(q/${fl(M.blocks)},${L.blocks.slice(0, -1)}),TOWN*gDx/${fl(M.blocks)},TOWN*gDy/${fl(M.blocks)});vec2 g=abs(fract(q/5.6)-.5)*5.6;float band=1.-smoothstep(.2,.22+gPx,min(g.x,g.y));vec3 red=mix(${lin('#97665a')},${lin('#85604f')},N2.g)/${lin('#96938c')},grey=vec3(1.,.98,.93);c=a.rgb*mix(mix(grey,red,step(.66,h21(floor(q/5.6)))*(1.-.45*smoothstep(.05,.3,gPx))),grey*.84,band)*mix(.74,1.04,N1.r);h=a.a*.007;}
+      if(kind>.62&&kind<.88){vec4 a=textureGrad(uTx,vec3(q/${fl(M.slabs)},${L.slabs.slice(0, -1)}),TOWN*gDx/${fl(M.slabs)},TOWN*gDy/${fl(M.slabs)});c=a.rgb*mix(.8,1.1,N1.r)*(.9+.2*h21(floor(q/.4)));h=a.a*.005;}
+      else if(kind>.75){vec4 a=textureGrad(uTx,vec3(q/${fl(M.blocks)},${L.blocks.slice(0, -1)}),TOWN*gDx/${fl(M.blocks)},TOWN*gDy/${fl(M.blocks)});vec2 g=abs(fract(q/5.6)-.5)*5.6;float band=1.-smoothstep(.2,.22+gPx,min(g.x,g.y));vec3 red=mix(${lin('#97665a')},${lin('#85604f')},N2.g)/${lin('#96938c')},grey=vec3(1.,.98,.93);c=a.rgb*mix(mix(grey,red,step(.66,h21(floor(q/5.6)))*(1.-.45*smoothstep(.05,.3,gPx))),grey*.84,band)*mix(.74,1.04,N1.r);h=a.a*.007;}
       else if(kind>.25){vec4 a=textureGrad(uTx,vec3(q/${fl(M.kajeng)},${L.kajeng.slice(0, -1)}),TOWN*gDx/${fl(M.kajeng)},TOWN*gDy/${fl(M.kajeng)});c=a.rgb*mix(.82,1.08,N1.r);h=a.a*.008;}
       else{vec4 a=tx2(${L.concrete}P,${fl(M.concrete)},N1.a);c=a.rgb*mix(.72,1.05,N0.g*.5+N1.r*.5);float j=line((s-.5)*4.,.012);c*=1.-.6*j;h=a.a*.004-j*.006;float ck=texture2D(uN,P/5.3+.4).b*smoothstep(.5,.6,N1.g);c*=1.-.5*ck;h-=ck*.004;}
       float mo=smoothstep(-.75,.05,d+(N2.r-.5)*.8+(N1.a-.5)*.5);c=mix(c,${lin('#4c5233')}*(.5+.9*h*140.*.5),mo*.62);gRough=.9;return vec4(c,h);
@@ -89,7 +91,7 @@ function ground(ctx, node, T) {
     if(wp>.003){vec3 pc=mix(s.rgb*vec3(.62,.6,.55),mix(${lin('#55752f')},${lin('#7d9a45')},N1.r)*(.7+.35*N1.g+.25*vn(P/9.)),.35+.5*far);col=mix(col,pc,wp);gRough=mix(gRough,.7,wp);}
     // gorge walls: paras stone under moss
     float rk=smoothstep(.2,.36,slope+k*.08+(1.-smoothstep(0.,2.5,wat))*.1);vec3 rp=vec3(P.x,vWorld.y*1.15,P.y)/${fl(M.rock * 1.9)},rx=dFdx(rp),ry=dFdy(rp);float rs=smoothstep(.4,.6,abs(gN.x)/(abs(gN.x)+abs(gN.z)+1e-4)); // painted on from the south and from the east, whichever the wall faces
-    if(rk>.003){vec4 r=vec4(0.);if(rs<.999)r+=textureGrad(uTx,vec3(rp.xy,${L.rock.slice(0, -1)}),rx.xy,ry.xy)*(1.-rs);if(rs>.001)r+=textureGrad(uTx,vec3(rp.zy,${L.rock.slice(0, -1)}),rx.zy,ry.zy)*rs;float gr=smoothstep(.32,.58,N1.a*.5+N2.r*.5);vec3 rc=mix(r.rgb*mix(vec3(.8),vec3(1.15,1.08,.95),N1.r),${lin('#3f5a26')}*(.5+r.a),gr*.75);rc=mix(rc,mix(${lin('#243f1c')},${lin('#4a6a30')},vn(P/5.+vWorld.y*.2)),far*.8);col=mix(col,rc,rk);gH=mix(gH,r.a*.06,rk);}
+    if(rk>.003){vec4 r=vec4(0.);if(rs<.999)r+=textureGrad(uTx,vec3(rp.xy,${L.rock.slice(0, -1)}),rx.xy,ry.xy)*(1.-rs);if(rs>.001)r+=textureGrad(uTx,vec3(rp.zy,${L.rock.slice(0, -1)}),rx.zy,ry.zy)*rs;float rn=1.-smoothstep(.008,.05,gPx);if(rn>0.){vec2 rq=(rs>.5?rp.zy:rp.xy)*3.7+.31,ra=(rs>.5?rx.zy:rx.xy)*3.7,rb=(rs>.5?ry.zy:ry.xy)*3.7;vec4 r2=textureGrad(uTx,vec3(rq,${L.rock.slice(0, -1)}),ra,rb);r.rgb*=mix(1.,.45+r2.a*1.1,rn);r.a=mix(r.a,r.a*.6+r2.a*.4,rn);}float gr=smoothstep(.32,.58,N1.a*.5+N2.r*.5);vec3 rc=mix(r.rgb*mix(vec3(.8),vec3(1.15,1.08,.95),N1.r),${lin('#3f5a26')}*(.5+r.a),gr*.75);rc=mix(rc,mix(${lin('#243f1c')},${lin('#4a6a30')},vn(P/5.+vWorld.y*.2)),far*.8);col=mix(col,rc,rk);gH=mix(gH,r.a*.06,rk);}
     float bank=1.-smoothstep(-.2,2.2,wat+(N2.r-.5));col=mix(col,col*vec3(.5,.52,.45),bank*.8);gRough=mix(gRough,.82,bank);
     // foot of walls, verges, dirt paths
     col=mix(col,col*vec3(.55,.58,.48),ao*ao*.7);
@@ -98,10 +100,10 @@ function ground(ctx, node, T) {
     float porous=.9,soft=1.;
     // paving under and around the raised pavements
     float wk=edge(dW)*step(0.,dW+1.99);if(wk>.003){vec2 q=TOWN*P;vec4 a=textureGrad(uTx,vec3(q/${fl(M.slabs)},${L.slabs.slice(0, -1)}),TOWN*gDx/${fl(M.slabs)},TOWN*gDy/${fl(M.slabs)});col=mix(col,a.rgb*mix(.85,1.1,N1.r),wk);gH=mix(gH,a.a*.005,wk);porous=mix(porous,.7,wk);}
-    float pv=edge(dP+(N2.g-.5)*.12*(1.-step(.75,C.g)));if(pv>.003){vec4 r=laneTop(P,dP,C.g,C.r,N0,N1,N2);r.rgb*=1.-ao*.3;col=mix(col,r.rgb,pv);gH=mix(gH,r.a,pv);porous=mix(porous,.7,pv);}
+    float pv=edge(dP+(N2.g-.5)*.12*(1.-step(.6,C.g)));if(pv>.003){vec4 r=laneTop(P,dP,C.g,C.r,N0,N1,N2);r.rgb*=1.-ao*.3;col=mix(col,r.rgb,pv);gH=mix(gH,r.a,pv);porous=mix(porous,.7,pv);}
     float rd=edge(dR+(N2.g-.5)*.24*smoothstep(-.1,.1,dW)*(1.-pv));if(rd>.003){vec4 r=roadTop(P,dR,mid,C.r,N0,N1,N2);col=mix(col,r.rgb,rd);gH=mix(gH,r.a,rd);porous=mix(porous,.55,rd);}
     float wet=0.;if(uTile.w>.5){wet=(1.-smoothstep(-.4,.4,wat))*(1.-rd)*(1.-pv);col=mix(col,mix(${lin('#4c5236')},${lin('#6d6c48')},N2.r),wet);gRough=mix(gRough,.42,wet);}
-    if(rk<.99)rain(col,smoothstep(.985,.998,gN.y)*(1.-wet)*(1.-.75*max(wg,wj)*(1.-max(rd,max(pv,wk)))),(1.-N1.r)*.55+(1.-N2.a)*.45+.16*exp(-pow((dR+.35)/.3,2.)),porous);
+    if(rk<.99)rain(col,smoothstep(.985,.998,gN.y)*(1.-wet)*(1.-.75*max(wg,wj)*(1.-max(rd,max(pv,wk)))),(1.-N1.r)*.55+(1.-N2.a)*.45+.16*exp(-sq((dR+.35)/.3)),porous);
     diffuseColor.rgb=col;`,
     rough: ROUGH, normal: NORMAL('(1.-smoothstep(.02,.12,gPx))'), emissive: EMIT,
   }, { uA: { value: a }, uB: { value: b }, uC: { value: c }, uTile: { value: new THREE.Vector4(node.x, node.z, node.size, node.lod) } });
@@ -122,7 +124,7 @@ function pavement(ctx) {
     else if(kd<1.5){vec4 a=tx(${L.concrete}q,${fl(M.concrete)});c=a.rgb*tint*mix(.75,1.02,N2.r);gH=a.a*.004;float jt=line(fract(q.y/1.1)*1.1-.55,.008);c*=1.-.6*jt;
       if(vAux.y>.5){float st=step(.5,fract(q.y/2.2)),wear=smoothstep(.3,.55,a.a*.4+N2.a*.6);c=mix(c,mix(${lin('#26262a')},${lin('#d9d5c8')},st),mix(.35,.9,wear));}
       c=mix(c,${lin('#5b5340')},smoothstep(-.06,-.15,q.x)*.45);}
-    else if(kd<2.5){vec4 a=tx2(${L.asphalt}q,${fl(M.asphalt)},N1.a);float mid=abs(q.x);c=a.rgb*mix(1.,1.7,smoothstep(.3,.75,N0.r*.6+N1.a*.4));gH=a.a*.006;float tr=(exp(-pow((mid-.72)/.3,2.))+exp(-pow((mid-2.2)/.34,2.)))*vAux.y;c*=1.-.13*tr;gRough=.93-.2*tr;porous=.55;
+    else if(kd<2.5){vec4 a=tx2(${L.asphalt}q,${fl(M.asphalt)},N1.a);float mid=abs(q.x);c=a.rgb*mix(1.,1.7,smoothstep(.3,.75,N0.r*.6+N1.a*.4));gH=a.a*.006;float tr=(exp(-sq((mid-.72)/.3))+exp(-sq((mid-2.2)/.34)))*vAux.y;c*=1.-.13*tr;gRough=.93-.2*tr;porous=.55;
       float pt=line(mid,.06)*step(.5,fract(q.y/8.))*vAux.y;c=mix(c,${lin('#d8d3c4')},pt*mix(.35,.9,smoothstep(.28,.5,N2.a)));}
     else if(kd<3.5){float fr=max(abs(q.x-.21)-.17,abs(q.y-.3)-.26);c=mix(${lin('#6b655a')},${lin('#0c0c0b')},step(fr,0.)*step(abs(abs(q.x-.21)-.085),.066)*step(abs(fract(q.y/.075)-.5),.27));gH=0.;gRough=.85;}
     else if(kd<4.5){float n=floor(q.y/.62),r=h21(vec2(n,floor(P.x/40.)+floor(P.y/40.)*7.));vec4 a=tx(${L.concrete}q+r*3.,${fl(M.concrete)});vec2 f=vec2(q.x/.5,fract(q.y/.62));float gap=min(min(f.x,1.-f.x)*.5,min(f.y,1.-f.y)*.62);c=a.rgb*mix(.62,.98,r)*mix(.8,1.05,N2.r);gH=a.a*.004;float g=1.-smoothstep(.008,.014+gPx,gap);
