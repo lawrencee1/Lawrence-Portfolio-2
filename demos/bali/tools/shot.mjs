@@ -21,6 +21,7 @@ let code = 0; try {
   if (opt.page) { await pg.goto(base + opt.page); await pg.waitForFunction('window.__ready||window.__error', null, { timeout: 120000 }); await pg.waitForTimeout(+opt.wait || 300); await pg.screenshot({ path: path.join(out, `${opt.name || 'page'}.png`) }); console.log('wrote', path.join(out, `${opt.name || 'page'}.png`)); }
   else {
     const qs = new URLSearchParams({ shot: 1, q: opt.q }); for (const k of ['only', 'mods', 'hour', 'rain']) if (opt[k] !== undefined) qs.set(k, opt[k]); await pg.goto(`${base}index.html?${qs}`); await pg.waitForFunction('window.__ready||window.__error', null, { timeout: 120000 }); const err = await pg.evaluate('window.__error'); if (err) throw new Error(err);
+    if (opt.mods && !opt.mods.split(',').includes('ui')) await pg.addStyleTag({ content: 'body>*:not(#view){display:none!important}' });   // the loading cover is plain HTML, so hide it when the interface is not running
     for (const s of shots) { const t0 = Date.now(), info = await pg.evaluate(async s => { const W = window.__bali.world; if (s.cam) { const c = s.cam; c[1] += W.heightAt(c[0], c[2]); c[4] += W.heightAt(c[3], c[5]); } return window.__bali.still(s); }, s); const f = path.join(out, `${s.name}.png`); await pg.screenshot({ path: f }); console.log(f, `${((Date.now() - t0) / 1000).toFixed(1)}s`, JSON.stringify(info)); }
   }
   await b.close();

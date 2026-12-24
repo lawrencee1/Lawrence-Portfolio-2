@@ -18,7 +18,7 @@ export function roof(P, p, r, lod = 0, y = p.E) {
       const x = hw - p.ov, b = hd - p.ov, g = y + p.ov * p.t - .04, Y = y + hd * p.t - .04; P.on(...p.wall); P.tri(x, g, b, x, g, -b, x, Y, 0); P.tri(-x, g, -b, -x, g, b, -x, Y, 0); }
     else if (p.roof === 'tier') { // two-storey pavilion roof (wantilan): skirt, clerestory, top
       const k = Math.min(hd * .42, 4), t2 = .42; hip(P, hw, hd, y, t2, { col: p.col, cap: p.cap, sof: lod > 1 ? 0 : k, orn: lod ? 0 : 2, th: lod > 1 ? 0 : .1 }); const y2 = y + k * t2 + 1; P.on(S.wood, 0x4a3020); const a = hw - k - .1, b = hd - k - .1; P.F(-a, a, y2 - 1.4, y2 + .5, b); P.B(-a, a, y2 - 1.4, y2 + .5, -b); P.R(-b, b, y2 - 1.4, y2 + .5, a); P.L(-b, b, y2 - 1.4, y2 + .5, -a); hip(P, a + .9, b + .9, y2, .62, { col: p.col, cap: p.cap, sof: lod > 1 ? 0 : .9, orn: lod ? 0 : 3, th: lod > 1 ? 0 : .1 });
-    } else hip(P, hw, hd, y, t, { col: p.col, cap: p.cap, moss: p.moss, th: lod > 1 ? 0 : .1, sof: lod > 1 ? 0 : sof, orn: lod ? 0 : hd < 1.3 ? 1 : p.orn, wood: p.roofWood || 0x7a5a40 });
+    } else hip(P, hw, hd, lod ? y + .1 : y, t, { col: p.col, cap: p.cap, moss: p.moss, th: lod ? 0 : .1, sof: lod > 1 ? 0 : sof, orn: lod ? 0 : hd < 1.3 ? 1 : p.orn, wood: p.roofWood || 0x7a5a40 });
   }
 }
 /** Flat concrete roof with a parapet, and the things people keep up there. */
@@ -26,7 +26,7 @@ function flat(P, p, r, lod) {
   P.turn(0); const { x0, x1, z0, z1 } = r, u = p.u, y = p.H, modern = p.style === 'modern' && p.K !== BKIND.shop, h = modern ? .3 : .55 + u[13] * .5, w = x1 - x0, d = z1 - z0, t = .16; P.on(S.concrete, 0x9a968d, 0, p.moss); P.U(x0, x1, z0, z1, y + .03); if (lod > 1) return;
   if (modern) { P.on(S.plaster, p.paint); P.box(x0, x1, y - .12, y + h, z0, z1, 'UD'); P.on(S.plaster, shade(p.paint, .8)); P.D(x0, x1, z0, z1, y - .12); }
   P.on(...p.wall); const o = lod ? 'BD' : 'D'; if (!modern) { P.box(x0, x1, y, y + h, z1 - t, z1, lod ? 'D' : 'D'); P.box(x0, x1, y, y + h, z0, z0 + t, 'D'); P.box(x0, x0 + t, y, y + h, z0 + t, z1 - t, 'FBD'); P.box(x1 - t, x1, y, y + h, z0 + t, z1 - t, 'FBD'); } else { P.on(S.concrete, 0x9a968d, 0, p.moss); P.U(x0 + .2, x1 - .2, z0 + .2, z1 - .2, y + h + .01); } if (lod) return;
-  if (!modern) { P.on(S.paras, p.trim); P.box(x0 - .05, x1 + .05, y + h, y + h + .07, z1 - t - .04, z1 + .06, 'D'); P.box(x0 - .05, x0 + t + .04, y + h, y + h + .07, z0, z1 - t, 'DF'); P.box(x1 - t - .04, x1 + .05, y + h, y + h + .07, z0, z1 - t, 'DF'); }
+  if (!modern) { P.on(S.paras, p.trim); P.box(x0 - .05, x1 + .05, y + h, y + h + .07, z1 - t - .04, z1 + .06, ''); P.box(x0 - .05, x0 + t + .04, y + h, y + h + .07, z0, z1 - t, 'F'); P.box(x1 - t - .04, x1 + .05, y + h, y + h + .07, z0, z1 - t, 'F'); }
   const top = y + (modern ? h : .03), m = Math.min(w, d); if (m < 2.6) return;
   if (m > 12) { const n = Math.min(3, Math.round(w * d / 260)); for (let i = 0; i < n; i++) pavilion(P, p, x0 + w * (i + .5) / n, z0 + d * (.35 + .3 * ((i * 7 + p.rnd) % 3) / 2), Math.min(5.5, m * .36), Math.min(4.6, m * .32), top); }
   else if (m > 5 && u[9] > .45) { const bx = x0 + w * .72, bz = z0 + 1.7; P.on(...p.wall); P.box(bx - 1.2, bx + 1.2, top, top + 2.2, bz - 1.3, bz + 1.1, 'UD'); A.door(P, bx, top, .85, 1.95, bz + 1.1, false, 0); P.turn(0, bx, bz - .1); hip(P, 1.5, 1.5, top + 2.1, .55, { col: p.col, sof: 0, orn: 1 }); P.turn(0); }

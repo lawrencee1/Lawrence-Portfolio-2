@@ -14,11 +14,11 @@ export function meadow(t, W, out, low) {
   for (let z = t.z0 + C / 2; z < t.z1; z += C) for (let x = t.x0 + C / 2; x < t.x1; x += C) {
     const L = W.landAt(x, z), ridge = L === LAND.ridge || (L === LAND.grass && x > -1000 && x < -620 && z < -330 && z > -1400); if (!ridge && (!near || (L !== LAND.grass && L !== LAND.garden && L !== LAND.cemetery))) continue; M ||= out.mesh('fieldGrass').at();
     const pd = W.roadDist(x, z, 40, { maxCls: 20 }), R = rng((hash2(x, z) * 4e9) >>> 0), patch = noise2(x / 9, z / 9);
-    let n = ridge ? near ? pd < 9 ? 26 : pd < 20 ? 15 : 8 : pd < 20 ? 5 : 3 : L === LAND.cemetery ? 3 : 5; if (low) n = Math.ceil(n * .5); if (near && !ridge && patch < .3) n >>= 1;
+    let n = ridge ? near ? pd < 9 ? 26 : pd < 20 ? 15 : 8 : pd < 20 ? 8 : 5 : L === LAND.cemetery ? 3 : 5; if (low) n = Math.ceil(n * .5); if (near && !ridge && patch < .3) n >>= 1;
     for (let k = 0; k < n; k++) {
       const X = x + (R() - .5) * C, Z = z + (R() - .5) * C, w = (near ? .8 : 1.5) * (.8 + R() * .5), a = R() * Math.PI, dx = Math.cos(a) * w, dz = Math.sin(a) * w, e = pd < 7 ? Math.min(W.roadDist(X - dx, Z - dz, 5), W.roadDist(X + dx, Z + dz, 5), W.roadDist(X, Z, 5)) : 9, q = R(); if (e < (ridge ? .25 : .5)) continue;
       if (!ridge && !W.isFree(X, Z, .9)) continue; if (ridge && (W.siteAt(X, Z, 1.5) || (pd > 4 && W.buildingAt(X, Z, 1) >= 0))) continue; const y0 = W.heightAt(X - dx, Z - dz) - .05, y1 = W.heightAt(X + dx, Z + dz) - .05;
-      if (ridge) { const h = (.62 + .5 * patch + q * .4) * Math.min(1, .55 + e * .22) * (near ? 1 : .95), heads = patch * .8 + R() * .7 > .72; card(M, X - dx, y0, Z - dz, X + dx, y1, Z + dz, h * (heads ? 1.18 : 1), heads ? 5 : 8, shade(ALANG[(patch * 3.2 + R() * 1.8) | 0], .88 + q * .2), near ? (k % 3 ? 95 : 190) : 420, R(), undefined, undefined, true); }
+      if (ridge) { const h = (.62 + .5 * patch + q * .4) * Math.min(1, .55 + e * .22) * (near ? 1 : .95), heads = patch * .8 + R() * .7 > .72; card(M, X - dx, y0, Z - dz, X + dx, y1, Z + dz, h * (heads ? 1.18 : 1), heads ? 5 : 8, shade(ALANG[(patch * 3.2 + R() * 1.8) | 0], .88 + q * .2), near ? (k % 3 ? 95 : 420) : 420, R(), undefined, undefined, true); }
       else card(M, X - dx, y0, Z - dz, X + dx, y1, Z + dz, (L === LAND.cemetery ? .18 : .26) + q * .2, 7, LAWN[R() * 4 | 0], k % 2 ? 60 : 95, R(), undefined, undefined, true);
     } }
   if (near && M) M.setAux();

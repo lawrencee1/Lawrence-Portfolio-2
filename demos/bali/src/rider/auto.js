@@ -2,7 +2,7 @@
 // Steer left or right before a junction to choose the turn, hold the pedal to go faster, brake to stop and look around.
 import { FLAG } from '../world.js';
 import { clamp, wrap } from './physics.js';
-const STEP = 1.5;
+const STEP = 1.5, LINES = [0, .45, .9, 1.4, 2, 2.6, -.4, -.8];
 export class Auto {
   constructor(ctx, walls) { this.ctx = ctx; this.W = ctx.world; this.walls = walls; this.seen = new Map(); this.plan = null; this.wish = 0; this.shift = 0; this.wait = 0; this.tick = 0; this.turn = null; this.rand = 12345; this._core(); }
   _r() { this.rand = Math.imul(this.rand ^ this.rand >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0; return (this.rand >>> 0) / 4294967296; }
@@ -23,6 +23,13 @@ export class Auto {
     const r = this.raw, n = r.length; for (let i = 0; i < n; i++) { const a = r[Math.max(0, i - 2)], b = r[Math.min(n - 1, i + 2)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1, o = r[i].w < 2.4 ? r[i].w * .1 : Math.min(r[i].w * .24, 1.5); r[i].dx = (b.x - a.x) / l; r[i].dz = (b.z - a.z) / l; r[i].px = r[i].x + r[i].dz * o; r[i].pz = r[i].z - r[i].dx * o; }
     for (let t = 0; t < 4; t++) { let ax = r[0].px, az = r[0].pz; for (let i = 1; i + 1 < n; i++) { const x = r[i].px, z = r[i].pz; r[i].px = x * .5 + (ax + r[i + 1].px) * .25; r[i].pz = z * .5 + (az + r[i + 1].pz) * .25; ax = x; az = z; } }
   }
+  /** Metres that are free on a line s metres to the right of the lane (99 = nothing in the way). People are looked for where they will be by then. */
+  _free(s, ride, v, near, push, noWalls) {
+    const R = this.raw, y0 = ride.y + .3, y1 = ride.y + 1.5; for (let i = this.i, n = Math.min(R.length, i + 9); i < n; i++) { const p = R[i], k = i - this.i; if (!noWalls && Math.abs(s) > p.w * (s > 0 ? .75 : .2) + .02) return k ? k * STEP : 0; const x = p.px - p.dz * s, z = p.pz + p.dx * s; if (!noWalls && k && this.walls.blocked(x, z, .46, y0, y1)) return k * STEP; if (push) continue;
+      const t = Math.min(4, k * STEP / Math.max(v, 1.5)); for (const o of near) { const ox = o.x + (o.vx || 0) * t - x, oz = o.z + (o.vz || 0) * t - z, a = ox * p.dx + oz * p.dz, b = ox * -p.dz + oz * p.dx, q = (o.r || .4) + .52; if (Math.abs(a) < STEP / 2 + .35 && Math.abs(b) < q && (o.x - ride.x) * p.dx + (o.z - ride.z) * p.dz > -.2) return Math.max(0, k * STEP + a - (o.r || .4)); } } return 99;
+  }
+  /** Turn round and go back the way we came. */
+  _flip(ride) { const c = this.plan[this.raw[this.i].k]; this.start(ride); const l = this.plan[0]; if (l.e === c.e && l.dir === c.dir) { const r = this.W.nearestRoad(ride.x, ride.z, 30, { skip: e => e !== c.e }); if (!r) return; this.plan = []; this.raw = []; this.i = 0; this.shift = 0; this._add(c.e, -c.dir, r.s); this._grow(); } }
   /** Fills inp (steer, gas, brake, limit) and returns nothing; hand = what the person is pressing. */
   drive(dt, ride, spec, inp, hand) {
     if (!this.plan && !this.start(ride)) return; const r = this.raw; this.tick++;
@@ -33,10 +40,12 @@ export class Auto {
     const R = this.raw, v = Math.max(0, ride.v); let want = hand.gas > .3 ? (hand.sprint ? spec.sprint : spec.vmax) : Math.min(spec.motor ? 6.2 : 4.7, spec.vmax);
     // corners ahead
     for (let i = this.i + 1; i < Math.min(R.length - 3, this.i + 14); i++) { const a = R[i - 1], b = R[Math.min(R.length - 1, i + 2)], t = Math.abs(wrap(Math.atan2(b.dx, b.dz) - Math.atan2(a.dx, a.dz))) / (3 * STEP); if (t > .03) want = Math.min(want, Math.max(2.1, Math.sqrt(2.1 / t)) + Math.max(0, i - this.i - 3) * .45); }
-    // people, dogs and scooters ahead: slow down, then go around on the right
-    let gap = 99; const obs = this.ctx.modules.life?.obstacles, fx = Math.sin(ride.h), fz = Math.cos(ride.h); if (obs) for (const o of obs) { const dx = o.x - ride.x, dz = o.z - ride.z, a = dx * fx + dz * fz; if (a < .2 || a > 12) continue; const p = R[Math.min(R.length - 1, this.i + Math.round(a / STEP))], q = Math.hypot(o.x - p.px - (-p.dz) * this.shift, o.z - p.pz - p.dx * this.shift); if (q < (o.r || .4) + .55) gap = Math.min(gap, a - (o.r || .4) - .8); }
-    if (gap < 90) { want = Math.min(want, Math.max(0, gap - .6) * .9); this.wait += dt; } else this.wait = Math.max(0, this.wait - dt);
-    if (this.tick % 7 === 1) { let pick = 0; for (const s of this.wait > 1.6 ? [1.6, 2.3, 0] : [0, .45, .9, 1.4, 2, 2.6]) { let ok = true; for (let i = this.i + 1; i < Math.min(R.length, this.i + 8) && ok; i++) { const p = R[i]; if (s > p.w * .75) break; ok = !this.walls.blocked(p.px - p.dz * s, p.pz + p.dx * s, .46, ride.y + .3, ride.y + 1.5); } if (ok) { pick = s; break; } } this.goal = pick; } this.shift += clamp((this.goal || 0) - this.shift, -dt * .8, dt * .8);
+    // people, dogs and scooters: take the first line past them that is free (a little to the right, seldom to the left), otherwise wait behind
+    const near = this.near ||= []; near.length = 0; const obs = this.ctx.modules.life?.obstacles; if (obs) for (const o of obs) if (Math.abs(o.x - ride.x) < 17 && Math.abs(o.z - ride.z) < 17) near.push(o);
+    const push = this.wait > 5; if (this.tick % 5 === 1) { let pick = 0, far = -1; for (const s of LINES) { const f = this._free(s, ride, v, near, push) + (s === this.goal ? .8 : 0); if (f > far + .01) { far = f; pick = s; } if (f >= 90) break; } this.goal = pick; }
+    this.shift += clamp((this.goal || 0) - this.shift, -dt * (.7 + v * .12), dt * (.7 + v * .12)); const gap = push ? 99 : this._free(this.shift, ride, v, near, false, true); this.gap = gap; if (gap < 90) want = Math.min(want, Math.max(0, gap - 1.5) * .8); for (const o of near) if (Math.hypot(o.x - ride.x, o.z - ride.z) < 2.4 + (o.r || .4)) want = Math.min(want, 3.2);
+    // nobody waits for ever: ring the bell, then squeeze past at walking pace, then turn round
+    if (push) want = Math.min(want, 1.3); if (ride.v < .5 && !hand.brake) this.wait += dt; else this.wait = Math.max(0, this.wait - dt * (push ? .35 : 1.5)); if (this.wait > 2.5 && !this.rang) { this.rang = true; this.ctx.emit('bell'); } if (this.wait < .5) this.rang = false; if (this.wait > 11) { this.wait = 0; this._flip(ride); return; }
     // pure pursuit of a point ahead on the lane
     const Ld = clamp(1.9 + v * .7, 2.4, 8), n = Math.min(R.length - 1, this.i + Ld / STEP), i0 = Math.floor(n), f = n - i0, a = R[i0], b = R[Math.min(R.length - 1, i0 + 1)], px = a.px + (b.px - a.px) * f - a.dz * this.shift, pz = a.pz + (b.pz - a.pz) * f + a.dx * this.shift, al = wrap(Math.atan2(px - ride.x, pz - ride.z) - ride.h), kk = 2 * Math.sin(clamp(al, -1.5, 1.5)) / Math.max(1.5, Math.hypot(px - ride.x, pz - ride.z)); inp.steer = clamp(-kk / ride.kMax(spec), -1, 1);
     if (hand.brake) want = 0; inp.sprint = hand.sprint && hand.gas > .3; inp.back = false; inp.limit = clamp(want / (inp.sprint ? spec.sprint : spec.vmax), .02, 1); inp.gas = want > .3 ? 1 : 0; inp.brake = v > want + .5 ? clamp((v - want - .4) * .35, .1, 1) : want < .3 ? 1 : 0; if (inp.brake) inp.gas = 0;

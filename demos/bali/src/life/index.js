@@ -46,8 +46,8 @@ function models(ctx, env) {
   M.thing = (x, y, z, yaw, bit, paint) => M.things.paint(M.things.add(x, y, z, 1, yaw, 0, 0, bit, 0, 0, 0, 0), paint, 0xc9a24a, 0x7fae3a, 0xe8c840); M.glow = (...a) => M.lights.add(...a); M.begin = () => { for (const k of c) k.begin(); }; M.end = () => { for (const k of c) k.end(); M.lights.end(); }; return M;
 }
 export function create(ctx) {
-  const W = ctx.world, cam = ctx.camera, temples = W.sites.filter(s => /temple|pura|dalem|saraswati/.test(s.id)), low = ctx.quality.level === 'low', solid = new Solid(ctx), out = { obstacles: [], stats: { ms: 0 } }; let bell = false, jump = true, lastHour = ctx.hour, talk = 0, tick = 0, ready = null, ax = 0, az = 1, half = 1;
-  const env = { ctx, W, solid, rnd: rng(20), C: { x: 0, z: 0 }, cam: cam.position, hour: ctx.hour, night: 0, rain: 0, busy: 0, jump: true, riding: false, high: 0, view: low ? { person: 7, scooter: 16, car: 26, monkey: 7 } : ctx.quality.level === 'high' ? { person: 20, scooter: 45, car: 60, monkey: 18 } : { person: 13, scooter: 30, car: 42, monkey: 13 },
+  const W = ctx.world, cam = ctx.camera, temples = W.sites.filter(s => /temple|pura|dalem|saraswati/.test(s.id)), low = ctx.quality.level === 'low', solid = new Solid(ctx), out = { obstacles: [], stats: { ms: 0 } }; const most = low ? 15e4 : ctx.quality.level === 'high' ? 32e4 : 235e3; let bell = false, jump = true, lastHour = ctx.hour, talk = 0, tick = 0, ready = null, ax = 0, az = 1, half = 1;
+  const env = { ctx, W, solid, rnd: rng(20), C: { x: 0, z: 0 }, cam: cam.position, hour: ctx.hour, night: 0, rain: 0, busy: 0, jump: true, riding: false, high: 0, reach: 1, /* how far things are drawn: shrinks on very full streets, see update */ view: low ? { person: 7, scooter: 16, car: 26, monkey: 7 } : ctx.quality.level === 'high' ? { person: 20, scooter: 45, car: 60, monkey: 18 } : { person: 13, scooter: 30, car: 42, monkey: 13 },
     dist: (x, z) => Math.hypot(x - cam.position.x, z - cam.position.z, env.high),
     /** Roughly inside the picture? r = size of the thing. Close things always count, because their shadow may show. */
     sees: (x, z, r, d) => { const dx = x - cam.position.x, dz = z - cam.position.z, l = d ?? Math.hypot(dx, dz); return l < 7 + r || Math.abs(dx * az - dz * ax) - r * 1.5 < (dx * ax + dz * az + r) * half; },
@@ -55,15 +55,16 @@ export function create(ctx) {
     near: (kind, x, z) => { if (talk > 0) return; talk = .5; ctx.emit('near', { kind, x, z, d: Math.hypot(x - ctx.player.pos.x, z - ctx.player.pos.z) }); } };
   const M = models(ctx, env); env.traffic = new Traffic(env); env.walkers = new Walkers(env); env.wild = new Wild(env); ctx.on('bell', () => { bell = true; }); ctx.on('teleport', () => { jump = true; }); out.env = env; out.models = M;
   out.update = dt => {
-    const t0 = performance.now(), p = cam.position, e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, P = ctx.player.pos, ride = ctx.mode === 'ride' && !ctx.fixedCam; ax = -e[8] / l; az = -e[10] / l; half = Math.tan(Math.min(1.45, Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + .06)) / Math.max(.35, l); if (l < .35) half = 50;
+    const t0 = performance.now(), p = cam.position, e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, P = ctx.player.pos, ride = ctx.mode !== 'intro' && ctx.mode !== 'loading' && !ctx.fixedCam; ax = -e[8] / l; az = -e[10] / l; half = Math.tan(Math.min(1.45, Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + .06)) / Math.max(.35, l); if (l < .35) half = 50;
     env.high = Math.max(0, p.y - W.heightAt(p.x, p.z) - 6); env.riding = ride; const f = ride ? 0 : Math.min(90, env.high * 1.2), x = ride ? P.x : p.x + ax * f, z = ride ? P.z : p.z + az * f; if (Math.hypot(x - env.C.x, z - env.C.z) > 55 || Math.abs(ctx.hour - lastHour) > .7) jump = true; env.C.x = x; env.C.z = z; lastHour = ctx.hour;
     const H = env.hour = ctx.hour, R = env.rain = ctx.rain || 0; env.night = U.uNight.value; env.busy = rush(H) * (1 - .35 * R); env.ceremony = (H > 7 && H < 11) || (H > 15 && H < 20); env.procession = ((H > 8.4 && H < 10.6) || (H > 15.9 && H < 18.1)) && R < .5; env.jump = jump; talk -= dt;
     // in still pictures the walls arrive after the first frame, so the places beside the road are looked at once more
     const now = env.solidReady(x, z); env.solidFresh = now && ready !== null && ready !== solid.tile(x, z) && ctx.shot; ready = now ? solid.tile(x, z) : false;
     if (env.high > 420) { M.begin(); M.end(); out.obstacles.length = 0; return; }
+    if (jump) env.walkers.proc.update(0); /* so that nobody appears in the middle of the procession */
     env.traffic.update(dt, [...env.wild.blockers, ...env.walkers.cross, ...(env.walkers.proc.live ? env.walkers.proc.blockers : [])]); env.walkers.update(dt, bell); env.wild.update(dt, bell);
     M.begin(); env.traffic.draw(M); env.walkers.draw(M); env.wild.draw(M); M.end(); const O = out.obstacles; O.length = 0; env.traffic.obstacles(O, P.x, P.z); env.walkers.obstacles(O, P.x, P.z); env.wild.obstacles(O, P.x, P.z); jump = false; bell = false;
-    const ms = performance.now() - t0; out.stats.ms += (ms - out.stats.ms) * .05; out.stats.max = Math.max(ms, (out.stats.max || 0) * .995); if (tick++ % 30 === 0) out.stats.tris = M.all.reduce((a, c) => a + c.n * c.tris, 0), out.stats.draws = M.all.filter(c => c.n).length;
+    const ms = performance.now() - t0; out.stats.ms += (ms - out.stats.ms) * .05; out.stats.max = Math.max(ms, (out.stats.max || 0) * .995); if (tick++ % 30 === 0) out.stats.tris = M.all.reduce((a, c) => a + c.n * c.tris, 0), out.stats.draws = M.all.filter(c => c.n).length, env.reach = Math.min(1, Math.max(.5, env.reach + (out.stats.tris > most ? -.06 : out.stats.tris < most * .86 ? .03 : 0)));
   };
   return out;
 }

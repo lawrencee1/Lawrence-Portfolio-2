@@ -27,7 +27,7 @@ export class Traffic {
     const car = kind !== 'scooter', ok = car ? this.okC : this.okS; let dir = r() < .5 ? 1 : -1; if (!ok(e, dir)) dir = -dir; if (!ok(e, dir)) return null; const [L, w, h] = SIZE[kind];
     const v = { id: this.id++, kind, car, hw: w / 2, hl: L / 2, h, wb: car ? L * .29 : .62, v: 0, vmax: (car ? .82 : .94) + r() * .22, lane: r(), dodge: 0, want: 0, next: r() * .35, stuck: 0, spin: 0, steer: 0, brake: 0, roll: 0, pitch: 0, yaw: 0, ox: 0, oz: 0, x: 0, y: 0, z: 0, vx: 0, vz: 0, fx: 0, fz: 1, crew: [], bits: 0, ob: [] };
     v.tr = new Track(W, car ? this.nextC : this.nextS, (e, d) => this.lane(v, e)); v.tr.reset(e, dir, dir > 0 ? s : e.len - s); v.v = this.limit(v, e) * (jam ? .3 : .8);
-    this.locate(v); for (const o of this.V) if (Math.abs(o.x - v.x) + Math.abs(o.z - v.z) < 14) { const dx = o.x - v.x, dz = o.z - v.z, a = Math.abs(dx * v.fx + dz * v.fz), b = Math.abs(dz * v.fx - dx * v.fz); if (a < o.hl + v.hl + 1.6 && b < o.hw + v.hw + .15) return null; }
+    this.locate(v); for (const l of [this.V, this.blk || []]) for (const o of l) if (Math.abs(o.x - v.x) + Math.abs(o.z - v.z) < 14) { const dx = o.x - v.x, dz = o.z - v.z, a = Math.abs(dx * v.fx + dz * v.fz), b = Math.abs(dz * v.fx - dx * v.fz), c = Math.abs(o.fx * v.fx + o.fz * v.fz), n = Math.sqrt(Math.max(0, 1 - c * c)); if (a < o.hl * c + o.hw * n + v.hl + 1.6 && b < o.hw * c + o.hl * n + v.hw + .15) return null; }
     this.clothe(v, e); for (let i = car ? 3 : 1; i--;) v.ob.push({ x: 0, z: 0, r: car ? w * .56 : .46, vx: 0, vz: 0, kind: car && i !== 1 ? '' : kind }); this.V.push(v); return v;
   }
   /** Colours, riders and loads. */
@@ -54,7 +54,7 @@ export class Traffic {
     v.nx = (fx + rx) / 2; v.nz = (fz + rz) / 2; const l = Math.hypot(fx - rx, fz - rz) || 1; v.tyaw = l > .15 ? Math.atan2(fx - rx, fz - rz) : v.yaw; if (v.fresh !== 1) { v.fresh = 1; v.x = v.nx; v.z = v.nz; v.yaw = v.tyaw; } const W = this.W, hF = yF === yF ? yF : W.heightAt(fx, fz), hR = yR === yR ? yR : W.heightAt(rx, rz); v.y = (hF + hR) / 2; v.pitch = Math.atan2(hF - hR, l); v.fx = Math.sin(v.yaw); v.fz = Math.cos(v.yaw);
   }
   update(dt, blockers) {
-    const { env, W } = this, C = env.C; this.t += dt; const P = this.P, pl = env.ctx.player; P.x = pl.pos.x; P.z = pl.pos.z; P.fx = Math.sin(pl.heading); P.fz = Math.cos(pl.heading); P.v = pl.speed || 0; P.vx = P.fx * P.v; P.vz = P.fz * P.v; const riding = env.riding;
+    const { env, W } = this, C = env.C; this.t += dt; const P = this.P, pl = env.ctx.player; P.x = pl.pos.x; P.z = pl.pos.z; P.fx = Math.sin(pl.heading); P.fz = Math.cos(pl.heading); P.v = pl.speed || 0; P.vx = P.fx * P.v; P.vz = P.fz * P.v; const riding = env.riding; this.blk = blockers;
     if (env.jump) this.V.length = 0; if (env.jump || Math.hypot(C.x - this.poolAt[0], C.z - this.poolAt[1]) > 25 || Math.abs(env.busy - this.poolAt[2]) > .08) this.refill(C.x, C.z); const R = this.pool.R + 12;
     const goal = Math.min(this.cap, Math.round(this.pool.sum)); if (env.jump) { for (let i = 0; i < goal * 6 && this.V.length < goal; i++) this.spawn(C.x, C.z, true); } else if (this.V.length < goal) for (let i = 0; i < 3; i++) this.spawn(C.x, C.z, false);
     for (let i = this.V.length; i--;) { const v = this.V[i], d = Math.hypot(v.x - C.x, v.z - C.z); if (v.dead || d > R + 25 || (this.V.length > goal + 4 && d > 70 && !env.sees(v.x, v.z, 5))) { this.V[i] = this.V[this.V.length - 1]; this.V.pop(); } }
@@ -94,7 +94,7 @@ export class Traffic {
   /** Fill the instanced models. */
   draw(M) {
     const env = this.env, night = env.night, r = env.view, dim = Math.max(night, env.rain * .7); for (const v of this.V) {
-      const d = env.dist(v.x, v.z); if (d > 235 || !env.sees(v.x, v.z, v.car ? 6 : 3, d)) continue; const light = v.car ? (dim > .15 ? 1 : 0) : .22 + .78 * Math.min(1, dim * 3), pit = v.pitch + (v.nod || 0);
+      const d = env.dist(v.x, v.z); if (d > 235 * env.reach || !env.sees(v.x, v.z, v.car ? 6 : 3, d)) continue; const light = v.car ? (dim > .15 ? 1 : 0) : .22 + .78 * Math.min(1, dim * 3), pit = v.pitch + (v.nod || 0);
       if (v.car) { const i = CARS.indexOf(v.kind), near = d < r.car, c = near ? M.cars[i] : M.far; c.paint(c.add(v.x, v.y, v.z, 1, v.yaw, pit, v.roll, near ? 0 : 1 << i, v.spin, v.steer, light, v.brake), v.c[0], v.c[1], v.c[2], v.c[2]); }
       else { const c = d < r.scooter ? M.scooter : M.scooterFar; c.paint(c.add(v.x, v.y, v.z, 1, v.yaw, pit, v.roll, v.bits, v.spin, v.steer, light, v.brake), v.c[0], v.c[1], v.c[2], v.c[3]); for (const p of v.crew) { const cp = Math.cos(pit) * p.z; M.person(v.x + v.fx * cp, v.y + Math.sin(pit) * p.z, v.z + v.fz * cp, v.yaw, pit, v.roll, p.o, p.pose, 0, p.ph + this.t * 1.3, 0, d, p.o.gear); } }
       if (dim > .2) { const s = v.car ? .62 : 0, z = v.hl + .1, h = v.car ? .75 : 1.02; for (const q of v.car ? [-s, s] : [0]) M.glow(v.x + v.fx * z + v.fz * q, v.y + h, v.z + v.fz * z - v.fx * q, .3 + d * .005, 0, 0xfff0d0, .9 * dim, v.fx, v.fz); for (const q of v.car ? [-s, s] : [0]) M.glow(v.x - v.fx * (z - .05) + v.fz * q, v.y + .75, v.z - v.fz * (z - .05) - v.fx * q, .16 + d * .003 + v.brake * .12, 0, 0xff2412, (.4 + .6 * v.brake) * dim, -v.fx, -v.fz); if (d < 120) M.glow(v.x + v.fx * (z + 4.2), v.y + .07 + Math.sin(v.pitch) * (z + 4.2), v.z + v.fz * (z + 4.2), v.car ? 3.4 : 2.3, v.yaw + 10, 0xffe2b0, .34 * dim, Math.tan(v.pitch)); }

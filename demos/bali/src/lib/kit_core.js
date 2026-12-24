@@ -3,7 +3,7 @@
 export const S = { paras: 0, brick: 1, carved: 2, band: 3, wood: 4, prada: 5, gold: 6, poleng: 7, fibre: 8, slab: 9, weave: 10, relief: 11, grain: 12, karang: 13 };
 /** Friezes for `sq` steps: lotus petals, wave scroll, key pattern, beads. */
 export const LOTUS = 100, SCROLL = 101, KEY = 102, BEADS = 103;
-export const C = { brick: 0xa9573c, stone: 0x9a9283, stone2: 0x7f7b70, wood: 0x5b3a22, dark: 0x33241a, tile: 0x8f462b, ijuk: 0x2c2723, thatch: 0x8a7448, gold: 0xc9982f, red: 0x8e2417, green: 0x2f5a3a, yellow: 0xe8c840, white: 0xf2eee2, black: 0x1b1a19 };
+export const C = { brick: 0xa25d45, stone: 0x9a9283, stone2: 0x7f7b70, wood: 0x5b3a22, dark: 0x33241a, tile: 0x8f462b, ijuk: 0x2c2723, thatch: 0x8a7448, gold: 0xc9982f, red: 0x8e2417, green: 0x2f5a3a, yellow: 0xe8c840, white: 0xf2eee2, black: 0x1b1a19 };
 /** Darken (f < 1) or brighten a colour. */
 export const mul = (c, f) => { const q = s => Math.min(255, Math.round((c >> s & 255) * f)); return q(16) << 16 | q(8) << 8 | q(0); };
 export const mix = (a, b, t) => { const q = s => Math.round((a >> s & 255) * (1 - t) + (b >> s & 255) * t); return q(16) << 16 | q(8) << 8 | q(0); };

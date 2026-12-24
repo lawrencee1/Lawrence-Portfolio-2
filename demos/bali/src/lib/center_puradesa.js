@@ -8,7 +8,7 @@ export function puradesa(f) {
   const { out, lod, W } = f, yAt = (x, z) => W.heightAt(x, z), K = o => ({ ...o, lod }), wall = (pts, h) => { if (lod) { for (let i = 0; i + 1 < pts.length; i++) far.wall(f, ...pts[i], ...pts[i + 1], h); } else kit.wall(out, pts.map(q => f.w(...q)), yAt, K({ h, t: .42 })); };
   for (const [k, x, z, s] of [['frangipani', 5.4, 14.2, 1.05], ['frangipani', -5, 9.4, 1], ['frangipaniPink', 9.8, 6.6, .9], ['frangipani', 7.6, -1.6, 1], ['frangipani', -5.6, -1.4, 1], ['palm', -12.4, -16.6, .95], ['treeA', 12.2, 1, .6]]) f.tree(k, x, z, s);
   f.tree('banyan', -12, 21.4, .5, { rot: 2.2, y: f.g(-12, 21.4) }); wall([[-14, 18], [-14, -18.6], [14, -18.6], [14, 18]], 2.8);
-  const MERU = [[3.2, -15, 11, 3.2], [-2.6, -15.4, 7, 2.8], [-7.6, -15.6, 5, 2.5], [-11.4, -15.4, 3, 2.1]];
+  const MERU = [[3.2, -15, 7, 3.2], [-2.6, -15.4, 5, 2.8], [-7.6, -15.6, 3, 2.5], [-11.4, -15.4, 3, 2.1]];
   if (lod) { far.gate(f, 0, 3, 9.6, 13); far.gate(f, -2.6, 18, 2.8, 8.4); far.gate(f, 2.6, 18, 2.8, 8.4); far.wall(f, -14, 18, -4, 18, 3.2); far.wall(f, 4, 18, 14, 18, 3.2); for (const [x, z, n, s] of MERU) far.meru(f, x, z, s, n); far.box(f, 11, -15, 2.8, 2.8, 0, 7, PARAS); far.roof(f, 10.2, 11.4, 6, 9.6, 3.4, 2.4); far.roof(f, -10.4, -7, 6, 8.6, 3.2, 2.2, C.ijuk); far.box(f, -11, 13.6, 2.8, 2.8, 0, 9, 0x9a5a42); far.roof(f, -11, 13.6, 4.4, 4.4, 9, 2.4); return; }
   // ---- floors
   floor(f, -13.7, -18.2, 13.7, 2, .05, { drape: 5.5, c: mul(PARAS, .92) }); floor(f, -2, 4, 2, 22, .06, { drape: 1.5, c: NEW }); floor(f, -13.7, 3.6, 13.7, 6.2, .05, { drape: 5.5, c: PARAS }); floor(f, -14, 18.3, 14, 21.6, .045, { drape: 1.6, c: mul(NEW, .95) }); lawn(f, -13.6, 6.3, -2.1, 17.6); lawn(f, 2.1, 6.3, 13.6, 17.6);

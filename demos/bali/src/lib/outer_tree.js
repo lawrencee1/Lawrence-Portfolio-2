@@ -17,7 +17,7 @@ export function lump(g, x, y, z, rx, ry, rz, col, seed, { seg = 8, rings = 5, sw
   const [u0, v0, u1, v1] = rect(CELL.dense), P = []; for (let i = 0; i <= rings; i++) { const f = i / rings * Math.PI - Math.PI / 2, row = []; for (let j = 0; j <= seg; j++) { const t = (j % seg) / seg * 6.283, k = i === 0 || i === rings ? .85 : .78 + hash2(seed + i * 3.3, (j % seg) * 2.7 + seed) * .42, nx = Math.sin(t) * Math.cos(f), ny = Math.sin(f), nz = Math.cos(t) * Math.cos(f); g.setAux(0, sway * 255, 0, 120); row.push(g.v(x + nx * rx * k, y + ny * ry * k, z + nz * rz * k, nx * .85, ny * .75 + .3, nz * .85, j % 2 ? u1 : u0, i % 2 ? v1 : v0, shade(col, .62 + .38 * (ny * .5 + .5)))); } P.push(row); }
   for (let i = 0; i < rings; i++) for (let j = 0; j < seg; j++) { if (i) g.face(P[i][j], P[i][j + 1], P[i + 1][j + 1]); if (i < rings - 1) g.face(P[i][j], P[i + 1][j + 1], P[i + 1][j]); }
 }
-const BARK = 0x75685a;
+const BARK = 0x837464;
 /** Strangler fig (beringin). h = height, r = crown radius, trunk = trunk radius. ground(x,z) = height of the ground.
  *  hollow: {x, z, rot, w, h} leaves a walk-through opening in the roots. noroot(x,z) = true keeps hanging roots away from a spot (a path). */
 export function banyan(out, x, y, z, { h = 18, r = 11, trunk = 1.3, seed = 1, lod = 0, ground = () => y, roots = 1, noroot = () => false, green = 0xffffff, lift = .42, lean = [0, 0], dense = 1, collide = true } = {}) {

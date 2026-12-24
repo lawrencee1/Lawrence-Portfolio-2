@@ -7,17 +7,26 @@ const lin = h => { const c = new THREE.Color(h); return `vec3(${c.r.toFixed(4)},
 const names = Object.keys(LAYERS), L = Object.fromEntries(names.map((n, i) => [n, `${i}.,`])), M = LAYERS;
 /** patch() plus the surface stack (a texture array, which patch() cannot declare). */
 function surf(ctx, mat, key, s, extra = {}) {
-  const G = groundTextures(ctx); patch(mat, key, { ...s, fragmentPars: PARS + (s.fragmentPars || '') }, { uN: { value: G.nt }, ...extra }); const f = mat.onBeforeCompile; mat.onBeforeCompile = sh => { f(sh); sh.uniforms.uTx = { value: G.tx }; }; return mat;
+  const G = groundTextures(ctx); patch(mat, key, { ...s, fragmentPars: (ctx.quality.level === 'low' ? '#define LITE\n' : '') + PARS + (s.fragmentPars || '') }, { uN: { value: G.nt }, ...extra }); const f = mat.onBeforeCompile; mat.onBeforeCompile = sh => { f(sh); sh.uniforms.uTx = { value: G.tx }; }; return mat;
 }
 const PARS = `
 uniform highp sampler2DArray uTx; vec2 gDx,gDy; float gRough=.95,gH=0.,gPud=0.,gPx=.01; vec3 gN;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
 const mat2 TOWN=mat2(.9383,-.3457,.3457,.9383); // most streets run 20 degrees off north
 const mat2 TURN=mat2(.7986,.6018,-.6018,.7986);
 vec4 tx(float l,vec2 p,float m){return textureGrad(uTx,vec3(p/m,l),gDx/m,gDy/m);}
-vec4 tx2(float l,vec2 p,float m,float k){float w=smoothstep(.4,.6,k);vec4 a=tx(l,p,m);if(w<=0.)return a;vec2 q=TURN*p+.37;vec4 b=textureGrad(uTx,vec3(q/(m*1.31),l),TURN*gDx/(m*1.31),TURN*gDy/(m*1.31));return mix(a,b,w);}
+vec4 tx2(float l,vec2 p,float m,float k){
+#ifdef LITE
+  return tx(l,p,m);
+#endif
+  float w=smoothstep(.4,.6,k);vec4 a=tx(l,p,m);if(w<=0.)return a;vec2 q=TURN*p+.37;vec4 b=textureGrad(uTx,vec3(q/(m*1.31),l),TURN*gDx/(m*1.31),TURN*gDy/(m*1.31));return mix(a,b,w);}
 /** Blotches with no visible repeat: two layers at odd angles and scales. */
-vec4 blot(vec2 p){vec4 a=texture2D(uN,p/17.3+.31),b=texture2D(uN,TURN*p/26.7);return clamp((a+b-1.)*.75+.5,0.,1.);}
+vec4 blot(vec2 p){
+#ifdef LITE
+  return texture2D(uN,p/21.7);
+#endif
+  vec4 a=texture2D(uN,p/17.3+.31),b=texture2D(uN,TURN*p/26.7);return clamp((a+b-1.)*.75+.5,0.,1.);}
 /** From far away use blotches so large that their repeat never shows. */
 vec4 wide(vec2 p){return clamp((texture2D(uN,TURN*p/197.)+texture2D(uN,p.yx/271.)-1.)*.8+.5,0.,1.);}
 void setPx(vec2 p){gDx=dFdx(p);gDy=dFdy(p);gPx=max(max(length(gDx),length(gDy)),1e-4);}
@@ -27,7 +36,7 @@ float edge(float d){return clamp(.5-d/max(gPx,.02),0.,1.);}
 float hb(float w,float a,float b){return clamp(w*1.7-.35+(a-b)*.35,0.,1.);}
 vec2 ripples(vec2 p){vec2 g=vec2(0.);for(int k=0;k<2;k++){vec2 q=p*(2.6+float(k)*1.9)+float(k)*7.3,c=floor(q),f=fract(q)-.5;float h=h21(c),t=fract(uTime*(.8+h*.5)+h*7.);vec2 d=f-(vec2(h21(c+3.1),h21(c+8.7))-.5)*.45;float r=length(d);g+=d/max(r,.02)*sin((r-t*.45)*42.)*smoothstep(.1,0.,abs(r-t*.45))*(1.-t);}return g;}
 /** Rain: darkens porous surfaces, then fills the low spots. flatness 0..1, low = 1 in hollows. */
-void rain(inout vec3 c,float flatness,float low,float porous){if(uWet<=.001)return;float w=smoothstep(0.,.45,uWet);c*=mix(1.,mix(.8,.5,porous),w);gRough=mix(gRough,mix(.34,.5,porous),w);gPud=smoothstep(1.02-uWet*.62,1.1-uWet*.62,low)*flatness*smoothstep(.15,.5,uWet);c=mix(c,c*.6+vec3(.012,.011,.008),gPud);gRough=mix(gRough,.045,gPud);gH*=1.-gPud*.97;}
+void rain(inout vec3 c,float flatness,float low,float porous){if(uWet<=.001)return;float w=smoothstep(0.,.45,uWet);c*=mix(1.,mix(.8,.5,porous),w);gRough=mix(gRough,mix(.34,.5,porous),w);gPud=smoothstep(.9-uWet*.27,.97-uWet*.27,low)*flatness*smoothstep(.15,.5,uWet);c=mix(c,c*.6+vec3(.012,.011,.008),gPud);gRough=mix(gRough,.045,gPud);gH*=1.-gPud*.97;}
 /** Bump from the height the colour step left in gH (metres). */
 vec3 bump(vec3 n,float k){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1);vec3 g=sign(det)*(dFdx(gH)*r1+dFdy(gH)*r2);return normalize(abs(det)*n-k*g);}
 vec3 wetNormal(vec3 n){if(gPud>.02){vec2 r=ripples(vWorld.xz)*(1.-smoothstep(.01,.05,gPx))*.35*smoothstep(.3,.8,uWet);n=normalize(mix(n,normalize((viewMatrix*vec4(r.x,1.,r.y,0.)).xyz),gPud));}return n;}
@@ -58,7 +67,7 @@ function ground(ctx, node, T) {
     }
     vec4 laneTop(vec2 P,float d,float kind,float s,vec4 N0,vec4 N1,vec4 N2){
       vec3 c;float h;vec2 q=TOWN*P;
-      if(kind>.75){vec4 a=textureGrad(uTx,vec3(q/${fl(M.blocks)},${L.blocks.slice(0, -1)}),TOWN*gDx/${fl(M.blocks)},TOWN*gDy/${fl(M.blocks)});vec2 g=abs(fract(q/5.6)-.5)*5.6;float band=1.-smoothstep(.2,.22+gPx,min(g.x,g.y));vec3 red=mix(${lin('#97665a')},${lin('#85604f')},N2.g)/${lin('#96938c')},grey=vec3(1.,.98,.93);c=a.rgb*mix(mix(grey,red,step(.62,h21(floor(q/5.6)))),grey*.84,band)*mix(.74,1.04,N1.r);h=a.a*.007;}
+      if(kind>.75){vec4 a=textureGrad(uTx,vec3(q/${fl(M.blocks)},${L.blocks.slice(0, -1)}),TOWN*gDx/${fl(M.blocks)},TOWN*gDy/${fl(M.blocks)});vec2 g=abs(fract(q/5.6)-.5)*5.6;float band=1.-smoothstep(.2,.22+gPx,min(g.x,g.y));vec3 red=mix(${lin('#97665a')},${lin('#85604f')},N2.g)/${lin('#96938c')},grey=vec3(1.,.98,.93);c=a.rgb*mix(mix(grey,red,step(.66,h21(floor(q/5.6)))*(1.-.45*smoothstep(.05,.3,gPx))),grey*.84,band)*mix(.74,1.04,N1.r);h=a.a*.007;}
       else if(kind>.25){vec4 a=textureGrad(uTx,vec3(q/${fl(M.kajeng)},${L.kajeng.slice(0, -1)}),TOWN*gDx/${fl(M.kajeng)},TOWN*gDy/${fl(M.kajeng)});c=a.rgb*mix(.82,1.08,N1.r);h=a.a*.008;}
       else{vec4 a=tx2(${L.concrete}P,${fl(M.concrete)},N1.a);c=a.rgb*mix(.72,1.05,N0.g*.5+N1.r*.5);float j=line((s-.5)*4.,.012);c*=1.-.6*j;h=a.a*.004-j*.006;float ck=texture2D(uN,P/5.3+.4).b*smoothstep(.5,.6,N1.g);c*=1.-.5*ck;h-=ck*.004;}
       float mo=smoothstep(-.75,.05,d+(N2.r-.5)*.8+(N1.a-.5)*.5);c=mix(c,${lin('#4c5233')}*(.5+.9*h*140.*.5),mo*.62);gRough=.9;return vec4(c,h);
@@ -76,11 +85,11 @@ function ground(ctx, node, T) {
     float creep=smoothstep(.34,.7,N1.a*.5+N0.r*.3+N2.a*.2);wg=max(wg,creep*(1.-ao)*.92);
     if(wg>.003){vec4 g=tx2(${L.grass}P,${fl(M.grass)},N1.g);float w=hb(wg,g.a,hh);vec3 gc=g.rgb*mix(vec3(.72,.86,.7),vec3(1.18,1.1,.82),N0.g*.45+N1.r*.55)*tint;gc=mix(gc,gc*vec3(1.35,1.08,.7),smoothstep(.55,.8,N1.a)*.6);col=mix(col,gc,w);gH=mix(gH,g.a*.03,w);hh=mix(hh,g.a,w);}
     if(wj>.003){vec4 g=tx2(${L.litter}P,${fl(M.litter)},N1.a);float w=hb(wj,g.a,hh);vec3 jc=g.rgb*mix(vec3(.62,.66,.6),vec3(1.,1.02,.92),N1.r);float fern=smoothstep(.4,.58,N1.g*.4+N2.a*.6);vec4 u=tx(${L.grass}P*1.0,${fl(M.grass * 1.5)});jc=mix(jc,u.rgb*vec3(.55,.8,.5),fern*.85);
-      vec3 canopy=mix(${lin('#22421c')},${lin('#48702f')},smoothstep(.25,.75,N1.r*.7+N2.r*.3))*mix(.8,1.2,N0.r);jc=mix(jc,canopy,far*.9)*mix(vec3(1.),tint,.7);col=mix(col,jc,w);gH=mix(gH,g.a*.03,w);}
-    if(wp>.003){vec3 pc=mix(s.rgb*vec3(.62,.6,.55),mix(${lin('#55752f')},${lin('#7d9a45')},N1.r)*(.75+.5*N1.g),.35+.5*far);col=mix(col,pc,wp);gRough=mix(gRough,.7,wp);}
+      float mot=far>0.?vn(P/7.3)*.55+vn(TURN*P/3.4)*.3+vn(P/19.)*.15:.5;vec3 canopy=mix(${lin('#1c3817')},${lin('#4f7834')},smoothstep(.22,.8,mot))*mix(.75,1.2,N0.r);jc=mix(jc,canopy,far*.9)*mix(vec3(1.),tint,.7);col=mix(col,jc,w);gH=mix(gH,g.a*.03,w);}
+    if(wp>.003){vec3 pc=mix(s.rgb*vec3(.62,.6,.55),mix(${lin('#55752f')},${lin('#7d9a45')},N1.r)*(.7+.35*N1.g+.25*vn(P/9.)),.35+.5*far);col=mix(col,pc,wp);gRough=mix(gRough,.7,wp);}
     // gorge walls: paras stone under moss
     float rk=smoothstep(.2,.36,slope+k*.08+(1.-smoothstep(0.,2.5,wat))*.1);vec2 side=normalize(vec2(-gN.z,gN.x)+1e-4),ruv=vec2(dot(P,side),vWorld.y*1.15);vec2 rx=dFdx(ruv),ry=dFdy(ruv);
-    if(rk>.003){vec4 r=textureGrad(uTx,vec3(ruv/${fl(M.rock)},${L.rock.slice(0, -1)}),rx/${fl(M.rock)},ry/${fl(M.rock)});float gr=smoothstep(.42,.62,N1.a*.5+N2.r*.5);vec3 rc=mix(r.rgb*mix(vec3(.8),vec3(1.15,1.08,.95),N1.r),${lin('#3f5a26')}*(.5+r.a),gr*.75);rc=mix(rc,mix(${lin('#2a4a20')},${lin('#4a6a30')},N1.r),far*.7);col=mix(col,rc,rk);gH=mix(gH,r.a*.12,rk);}
+    if(rk>.003){vec4 r=textureGrad(uTx,vec3(ruv/${fl(M.rock * 1.9)},${L.rock.slice(0, -1)}),rx/${fl(M.rock * 1.9)},ry/${fl(M.rock * 1.9)});float gr=smoothstep(.32,.58,N1.a*.5+N2.r*.5);vec3 rc=mix(r.rgb*mix(vec3(.8),vec3(1.15,1.08,.95),N1.r),${lin('#3f5a26')}*(.5+r.a),gr*.75);rc=mix(rc,mix(${lin('#243f1c')},${lin('#4a6a30')},vn(P/5.+vWorld.y*.2)),far*.8);col=mix(col,rc,rk);gH=mix(gH,r.a*.06,rk);}
     float bank=1.-smoothstep(-.2,2.2,wat+(N2.r-.5));col=mix(col,col*vec3(.5,.52,.45),bank*.8);gRough=mix(gRough,.82,bank);
     // foot of walls, verges, dirt paths
     col=mix(col,col*vec3(.55,.58,.48),ao*ao*.7);
@@ -92,7 +101,7 @@ function ground(ctx, node, T) {
     float pv=edge(dP+(N2.g-.5)*.12*(1.-step(.75,C.g)));if(pv>.003){vec4 r=laneTop(P,dP,C.g,C.r,N0,N1,N2);r.rgb*=1.-ao*.3;col=mix(col,r.rgb,pv);gH=mix(gH,r.a,pv);porous=mix(porous,.7,pv);}
     float rd=edge(dR+(N2.g-.5)*.24*smoothstep(-.1,.1,dW)*(1.-pv));if(rd>.003){vec4 r=roadTop(P,dR,mid,C.r,N0,N1,N2);col=mix(col,r.rgb,rd);gH=mix(gH,r.a,rd);porous=mix(porous,.55,rd);}
     float wet=0.;if(uTile.w>.5){wet=(1.-smoothstep(-.4,.4,wat))*(1.-rd)*(1.-pv);col=mix(col,mix(${lin('#4c5236')},${lin('#6d6c48')},N2.r),wet);gRough=mix(gRough,.42,wet);}
-    if(rk<.99)rain(col,smoothstep(.985,.998,gN.y)*(1.-wet),(1.-N1.r)*.55+(1.-N2.a)*.45+.16*exp(-pow((dR+.35)/.3,2.)),porous);
+    if(rk<.99)rain(col,smoothstep(.985,.998,gN.y)*(1.-wet)*(1.-.75*max(wg,wj)*(1.-max(rd,max(pv,wk)))),(1.-N1.r)*.55+(1.-N2.a)*.45+.16*exp(-pow((dR+.35)/.3,2.)),porous);
     diffuseColor.rgb=col;`,
     rough: ROUGH, normal: NORMAL('(1.-smoothstep(.02,.12,gPx))'), emissive: EMIT,
   }, { uA: { value: a }, uB: { value: b }, uC: { value: c }, uTile: { value: new THREE.Vector4(node.x, node.z, node.size, node.lod) } });
@@ -142,14 +151,15 @@ function concrete(ctx) {
 // ---------------------------------------------------------------- flowing water
 function river(ctx) {
   const m = new THREE.MeshStandardMaterial({ roughness: .1, metalness: 0, transparent: true }); m.userData.cast = false; m.userData.order = 2;
-  return surf(ctx, m, 'river', { ...UV, fragmentPars: 'varying vec2 vUv2;float gFoam;', color: `
+  surf(ctx, m, 'river', { ...UV, fragmentPars: 'varying vec2 vUv2;float gFoam;', color: `
     vec2 q=vUv2;setPx(q);float rap=vAux.x,dep=vAux.y*1.5,t=uTime,ang=(texture2D(uN,q/23.).r-.5)*1.6;vec2 w=q+vec2(sin(q.y*.35)*.3+ang,0.);
     vec4 n1=texture2D(uN,vec2(w.x/3.4,(w.y-t*.85)/9.)),n2=texture2D(uN,vec2(w.x/1.7+.4,(w.y-t*1.35)/4.3)),n3=texture2D(uN,vec2(w.x/.9,(w.y-t*2.1)/2.1));
     gH=(n1.r*.05+n2.a*.035+n3.g*.012*(1.+rap))*(1.+rap*1.6);
     vec3 c=mix(${lin('#5f5b3c')},mix(${lin('#3f4629')},${lin('#29331f')},n1.a),smoothstep(.0,.55,dep));c=mix(c,${lin('#6e6442')},smoothstep(.55,.8,n1.r)*.2);
     float near=1.-smoothstep(.0,.22,dep),f=n2.a*.55+n3.r*.45;gFoam=smoothstep(.8-rap*.2,.92-rap*.17,f+n1.g*.08*rap)*(.2+.8*rap);gFoam=max(gFoam,near*smoothstep(.55,.7,f+.06*sin(t*1.7+q.y))*.55*smoothstep(.02,.08,dep));
-    c=mix(c,${lin('#dcdccb')},gFoam);diffuseColor.rgb=c;diffuseColor.a=max(smoothstep(.0,.16,dep)*.93,gFoam*.8*smoothstep(0.,.05,dep));gRough=mix(mix(.13,.42,smoothstep(.03,.35,gPx)),.7,gFoam);`,
+    c=mix(c,${lin('#dcdccb')},gFoam);diffuseColor.rgb=c;diffuseColor.a=max(smoothstep(.0,.16,dep)*.93,gFoam*.8*smoothstep(0.,.05,dep))*(1.-vAux.z);gRough=mix(mix(.13,.42,smoothstep(.03,.35,gPx)),.7,gFoam);`,
     rough: ROUGH, normal: `normal=bump(normal,.8*(1.-smoothstep(.02,.16,gPx)));if(uWet>.3){vec2 r=ripples(vWorld.xz)*(1.-smoothstep(.01,.06,gPx))*.3*uWet;normal=normalize(normal+(viewMatrix*vec4(r.x,0.,r.y,0.)).xyz);}`, emissive: 'totalEmissiveRadiance+=skyMirror(normal,.6*(1.-gFoam));' });
+  const f = m.onBeforeCompile; m.onBeforeCompile = sh => { f(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor*=.7;material.specularF90=.55;'); }; return m; // muddy water mirrors less
 }
 // ---------------------------------------------------------------- swimming pools and garden ponds, seen through to a tiled floor
 function pool(ctx) {

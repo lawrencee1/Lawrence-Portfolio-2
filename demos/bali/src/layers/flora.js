@@ -88,7 +88,13 @@ function understorey(t, W, out, q) {
     if (L === paddy) { if (p > .3 || count > max) continue; const r = W.nearestRoad(x, z, 2.2); if (r && r.edge > .25 && r.edge < 1.5) small(u < .7 ? 'alang' : u < .86 ? 'fern' : 'taro', x, z, rot, .45 + a * .45, 1, tint(x, z, a, b), -.04); }
   }
 }
+/** Trees that other layers placed by name (this layer runs last): give them their shadow up close, and move far ones into the shared far mesh. */
+function adopt(t, out) {
+  const g = c => Math.round(255 * Math.min(1, c) ** (1 / 2.2));
+  for (const k of Object.keys(TREES).concat('banyanTemple')) for (const n of t.lod ? [k, k + '1', k + '2'] : [k]) { const a = out.insts[n], q = TREES[k] ? k : 'banyan'; if (!a) continue; for (let i = 0; i < a.length; i += 11) t.lod ? farTree(out.mesh('floraFar'), q, a[i], a[i + 1], a[i + 2], a[i + 3], a[i + 4], a[i + 5], g(a[i + 6]) << 16 | g(a[i + 7]) << 8 | g(a[i + 8]), .5) : treeShade(out.mesh('floraShade'), q, a[i], a[i + 1], a[i + 2], a[i + 3], a[i + 4], a[i + 5]); if (t.lod) delete out.insts[n]; }
+}
 export function build(t, W, out, opts) {
+  adopt(t, out);
   const m = t.lod ? out.mesh('floraFar') : null, sh = t.lod ? null : out.mesh('floraShade');
   trees(W, t.x0, t.z0, t.x1, t.z1, t.lod, (k, x, z, rot, s, sy, col, edge) => {
     const y = W.heightAt(x, z) - .12; if (m) return farTree(m, k, x, y, z, rot, s, sy, col, hash(x * 10 | 0, z * 10 | 0, 5)); out.inst(k, x, y, z, rot, s, sy, col);

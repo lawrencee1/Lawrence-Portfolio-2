@@ -43,7 +43,7 @@ function cards(key) {
   const m = std({ side: THREE.DoubleSide, alphaTest: .42 }); ATLAS ||= atlas();
   patch(m, key, {
     vertexPars: 'varying vec2 vF;', fragmentPars: `varying vec2 vF;${WAVE}${NOISE}`,
-    vertex: `vF=uv;{float F=aux.w*510.,k=smoothstep(F*.62,F,length((uCam-position)*vec3(1.,2.4,1.)));transformed.y-=k*(aux.y*4.+.12);}`,
+    vertex: `vF=uv;{float F=aux.w*510.,k=smoothstep(F*.62,F,length((uCam-position)*vec3(1.,2.4,1.)));if(aux.x*15.9375<3.5)k=max(k,smoothstep(8.,17.,uCam.y-position.y));transformed.y-=k*(aux.y*4.+.12);}`,
     color: `float bd=floor(vAux.x*15.9375+.02),gw=wv(vWorld.xz),vy=clamp(vF.y,0.,1.);vec3 toC=uCam-vWorld;float dC=length(toC);
       float te=fract(vAux.x*15.9375)*1.0667,hd=mix(.35,1.,sqrt(clamp(4.*te*(1.-te),0.,1.)));vy=clamp(vF.y/hd,0.,1.);if(vF.y>hd)discard;vec2 tu=vec2(vF.x+(gw*.05+.02*sin(uTime*5.+vWorld.x*3.+vWorld.z*2.))*vy*vy,vy*(1.+.05*gw));vec4 tx=texture2D(uAtlas,vec2(tu.x,(bd+.012+min(tu.y,1.)*.95)/${BANDS}.));
       vec2 gx=dFdx(vF*vec2(1024.,128.)),gy=dFdy(vF*vec2(1024.,128.));tx.a*=1.+.28*max(0.,.5*log2(max(dot(gx,gx),dot(gy,gy))));
@@ -64,7 +64,7 @@ function paddy() {
       vec2 ce=fract(q)-.5+(vec2(fh(floor(q)),fh(floor(q)+7.))-.5)*.35;float hill=length(ce),c0=cr<.5?.028:cr<1.5?.42:cr<3.5?.93:cr<4.5?.34:cr<5.5?.0:cr<6.5?.6:.0;
       float rad=cr<.5?.17:cr<1.5?.34:cr<3.5?.62:.22,cov=mix(1.-pow(1.-c0,1./max(V.y,.06)),1.-smoothstep(rad*.6,rad*1.25,hill+(n3-.5)*.12),dt);
       vec3 can=diffuseColor.rgb*(1.+.16*gw)*(.86+.28*n1);can*=mix(1.,.8+.3*n3,dt);
-      float nearK=dt*(1.-smoothstep(10.,45.,length((uCam-vWorld)*vec3(1.,2.4,1.))));if(cr>.5&&cr<3.5)can*=1.-.45*nearK;
+      float nearK=dt*(1.-smoothstep(10.,45.,length((uCam-vWorld)*vec3(1.,2.4,1.))))*(1.-smoothstep(8.,17.,uCam.y-vWorld.y));if(cr>.5&&cr<3.5)can*=1.-.45*nearK;
       vec3 wetE=mix(vec3(.052,.043,.024),vec3(.085,.068,.038),n2),dryE=mix(vec3(.17,.115,.06),vec3(.26,.18,.095),n2)*(.8+.35*n3);
       vec3 base=cr<1.5||cr>6.5?wetE:cr<2.5?wetE*1.3:dryE;
       if(cr>3.5&&cr<4.5){base=mix(dryE*1.15,vec3(.46,.34,.15),.35+.5*smoothstep(.35,.75,n2+.4*(n3-.5)));can=diffuseColor.rgb*(.75+.5*n3);}
@@ -83,9 +83,9 @@ function bund() { // grass drawn from the atlas in overlapping rows down the ban
     color: `float s=vAux.x,k=vAux.w,b1=fn(vWorld.xz*1.1),b2=fn(vWorld.xz*6.+vWorld.y*5.),b3=fn(vWorld.xz*23.+vWorld.y*19.);
       vec3 g=diffuseColor.rgb*mix(vec3(1.),vec3(1.2,1.02,.68),b1*b1)*(.6+.5*b1);vec3 e=mix(vec3(.085,.058,.03),vec3(.17,.115,.06),b2)*(.6+.7*b3);
       float soil=clamp(smoothstep(.62,.95,s*.75+b1*.35+(b2-.5)*.5)*step(.1,k)*.9+smoothstep(.74,.82,b1*.6+b2*.45)*(1.-s)*.6,0.,1.);
-      float rw=max(fwidth(vF.x),fwidth(vF.y)),far=smoothstep(.012,.05,rw);vec3 c=mix(g*.36,e,max(soil,.25));vec2 gs=vec2(.8,-4.65/${BANDS}.),gx=dFdx(vF)*gs,gy=dFdy(vF)*gs;
-      for(int i=0;i<2;i++){float q=vF.y/.2+float(i)*.5+b2*.35,f=1.-fract(q);vec4 t=textureGrad(uAtlas,vec2(vF.x*.8+floor(q)*.373+float(i)*.21,(7.02+f*.93)/${BANDS}.),gx,gy);float v=t.r>.8?1.25:t.r*2.;c=mix(c,g*v*(.45+.75*f),smoothstep(.3,.6,t.a)*(1.-soil*.75));}
-      c=mix(c,mix(g*.82,e,soil*.8),far);diffuseColor.rgb=c*mix(1.,.78,s);` }, { uAtlas: { value: ATLAS } }); return m;
+      float rw=max(fwidth(vF.x),fwidth(vF.y)),far=smoothstep(.012,.05,rw);vec3 c=mix(g*.68,e,max(soil,.12));float wob=fn(vF.xx*vec2(1.3,.7))*1.1;vec2 gs=vec2(.8,-4.65/${BANDS}.),gx=dFdx(vF)*gs,gy=dFdy(vF)*gs;
+      for(int i=0;i<2;i++){float q=vF.y/.17+float(i)*.5+b2*.5+wob,f=1.-fract(q);vec4 t=textureGrad(uAtlas,vec2(vF.x*.8+floor(q)*.373+float(i)*.21,(7.16+f*.79)/${BANDS}.),gx,gy);float v=t.r>.8?1.9:t.r*t.r*5.2;c=mix(c,g*v*(.55+.85*f),smoothstep(.3,.6,t.a)*(1.-soil*.75));}
+      c=mix(c,mix(g*.95,e,soil*.8),far);diffuseColor.rgb=c*mix(1.,.78,s);` }, { uAtlas: { value: ATLAS } }); return m;
 }
 function flow() {
   const m = std({ roughness: .12 }); patch(m, 'flow', { fragmentPars: `varying vec2 vF;${NOISE}${SKY}float fF;`, vertexPars: 'varying vec2 vF;', vertex: 'vF=uv;',

@@ -23,7 +23,7 @@ const STONE = {
     else if(kd<140.){vec2 q=vTex/vec2(.17,.24);float r=floor(q.y);q.x+=h11(vec2(r,7.))*1.;vec2 c=floor(q),f=fract(q);float t=h11(c);float j=smoothstep(0.,.1,min(f.x,1.-f.x))*smoothstep(0.,.16,f.y);base*=mix(.9,(.62+.6*t)*mix(.45,1.,j),fade);base*=.75+.45*a2.r;oH=mix(oH,j*.6+f.y*-.35+.3,fade);}
     else if(kd<180.){vec2 q=floor(vTex/.085);float k=mod(q.x+q.y,2.);base=mix(vec3(.02),vec3(.74),k);base*=.8+.3*a1.g;base=mix(base,vec3(.3),(1.-fade)*.6);mossy*=.2;}
     else if(kd<230.){vec4 g=texture2D(tNoise,vec2(vTex.x*1.1+vTex.y*.03,vTex.y*.09));base*=.6+.75*g.b;base*=.85+.3*a2.r;}
-    else{vec4 g=texture2D(tNoise,vec2(vTex.x*.42,vTex.y*.07)),g2=texture2D(tNoise,vec2(vTex.x*1.4,vTex.y*.21));float br=g.b*.55+g2.b*.6;base*=.12+1.5*br*br+.35*br;base*=.75+.5*a2.g;oH=g.b*.6+g2.b*.6;mossy*=.9;}
+    else{vec4 g=texture2D(tNoise,vec2(vTex.x*.42,vTex.y*.07)),g2=texture2D(tNoise,vec2(vTex.x*1.4,vTex.y*.21));float br=g.b*.55+g2.b*.6;base*=.16+1.6*br*br+.42*br;base*=.75+.5*a2.g;oH=g.b*.6+g2.b*.6;mossy*=.9;}
     float ms=smoothstep(.52,.74,a2.r*.55+a1.g*.4+rise*.1+mossy*.42-.15)*step(.02,mossy);vec3 mc=mix(vec3(.022,.034,.01),vec3(.072,.084,.027),a1.a*.8+a2.g*.5-.15);
     base=mix(base,base*vec3(.5,.52,.46),smoothstep(.45,.75,a1.b*.7+mossy*.3)*.55*step(.02,mossy));base=mix(base,mc,ms*.9);base*=1.-.28*uWet;diffuseColor.rgb=base;`,
   normal: `{float hg=oH*.032*(1.-smoothstep(8.,45.,length(vViewPosition)));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(hg)*r1+dFdy(hg)*r2);normal=normalize(abs(dt)*normal-gr);}`,
@@ -57,7 +57,7 @@ function signSheet() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 /** Shaded leaves pick up far too much blue from the sky: hold blue under green on anything leafy. */
-const green = m => { const f = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { f(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'if(diffuseColor.g>diffuseColor.r*1.04&&diffuseColor.g>diffuseColor.b*1.25)outgoingLight.b=min(outgoingLight.b,outgoingLight.g*.55);\n#include <opaque_fragment>'); }; return m; };
+const green = m => { const f = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { f(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'if(diffuseColor.g>diffuseColor.r*1.04&&diffuseColor.g>diffuseColor.b*1.25)outgoingLight.b=min(outgoingLight.b,outgoingLight.g*.55);else if(diffuseColor.r>diffuseColor.b*1.25)outgoingLight.b=min(outgoingLight.b,outgoingLight.g*.84);\n#include <opaque_fragment>'); }; return m; };
 export const mats = {
   oStone: () => patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .93 }), 'oStone', STONE, { tNoise: { value: noise() } }),
   oLeaf: () => green(patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, map: leafSheet(), alphaTest: .42, side: THREE.DoubleSide }), 'oLeaf', {

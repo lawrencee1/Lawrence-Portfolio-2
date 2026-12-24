@@ -2,8 +2,10 @@
 import * as THREE from 'three';
 import { U, patch } from '../uniforms.js'; import { drawAtlas } from '../lib/flora_tex.js'; import { bakeFar } from '../lib/flora_far.js';
 let near, far, atlas;
+// A crown is never one solid shadow: a leaf in the shade of other leaves still gets a third of the sun, which also hides the straight edges of the simple shadow shapes.
+const DAPPLE = THREE.ShaderChunk.lights_fragment_begin.replace(/getShadow\( directionalShadowMap[^;]*?\)(?= : 1\.0;)/, q => `mix(LEAF_SHADE,1.,${q})`);
 /** Leaves should not mirror the blue sky: turn the standard material's reflections down, and back up in the rain. */
-const matte = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n{float q=mix(.22,.9,uWet);material.specularColor*=q;material.specularColorBlended*=q;material.specularF90=q;}'); }; return m; };
+const matte = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', DAPPLE).replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n{float q=mix(.22,.9,uWet);material.specularColor*=q;material.specularColorBlended*=q;material.specularF90=q;}'); }; return m; };
 /** The leaf, flower and bark atlas, painted once. */
 export function floraAtlas(ctx) {
   if (atlas) return atlas; const n = ctx.quality?.level === 'low' ? 1024 : 2048, t = atlas = new THREE.DataTexture(drawAtlas(n), n, n, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
@@ -25,7 +27,7 @@ export function floraMat(ctx) {
       float wp=dot(ib.xz,vec2(.083,.061)),k=aux.y*uWind.y*1.5,g1=sin(uTime*.8+wp),g2=sin(uTime*2.1+wp*3.+aux.z*6.3);
       vec3 wo=vec3(uWind.x,0.,uWind.z)*k*(.5+.6*g1+.3*g2)+vec3(uWind.z,.7,-uWind.x)*k*.2*sin(uTime*3.3+aux.z*9.+wp*5.);
       transformed+=(wo*im)/dot(im[0],im[0]);}`,
-    fragmentPars: GLOW,
+    fragmentPars: '#define LEAF_SHADE vAux.x*.32\n' + GLOW,
     // a little less blue in leaves, so shade under the sky stays green; leaves must not thin out in the small mip levels; crown cards seen edge-on would look like streaks, so they fade out
     color: `diffuseColor.a*=1.+fLod(vMapUv*${map.image.width}.)*.28;diffuseColor.rgb=mix(diffuseColor.rgb,fLeaf(diffuseColor.rgb),vAux.x);if(vAux.w>.5)diffuseColor.a*=smoothstep(.06,.3,abs(dot(normalize(cross(dFdx(vWorld),dFdy(vWorld))),normalize(vWorld-uCam))));`,
     rough: `roughnessFactor=mix(roughnessFactor,.42,uWet*.8);`,
@@ -56,7 +58,7 @@ export function farMat(ctx) {
       transformed=w;
       #endif
       }`,
-    fragmentPars: `varying vec2 vF,vK;varying vec3 vR3,vU3,vT3;` + GLOW,
+    fragmentPars: `#define LEAF_SHADE 0.\nvarying vec2 vF,vK;varying vec3 vR3,vU3,vT3;` + GLOW,
     color: `vec4 fT=texture2D(uFarMap,vF);fT.a*=1.+fLod(vF*vec2(${map.image?.width || map.width}.,${map.image?.height || map.height}.))*.3;float fC=texture2D(uFarMap,vF).a;if(fT.a<.5)discard;fT.rgb/=max(fC,.05);diffuseColor.rgb=fLeaf(diffuseColor.rgb*fT.rgb*fT.rgb);diffuseColor.a=1.;`,
     normal: `{vec3 nW=vR3*vK.x*.75+vec3(0.,.62,0.)+vU3*vK.y*.4+vT3*sqrt(max(.05,1.-dot(vK,vK)))*.6;normal=normalize((viewMatrix*vec4(nW,0.)).xyz);}`,
     emissive: `totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.12,1.1,.6)*uSunColor*(fThru(vWorld)+fBack(normal))*.8;`,

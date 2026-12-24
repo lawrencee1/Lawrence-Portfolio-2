@@ -9,7 +9,7 @@ const CARDS = { 0: [.3, .62, 0, 0x7a9c42], 1: [.52, .5, 1, 0x7b9f42], 2: [.78, .
 export function build(t, W, out, opts) {
   if (t.lod === 2) return far(t, W, out);
   const near = t.lod === 0, c = near ? 2 : 4, m = near ? 9 : 5, r = raster(W, t.x0, t.z0, 64, c, m), low = opts?.q === 'low';
-  if (r.any && r.plots.size) { tops(r, out, near ? 0 : .1); edges(r, out, near, W); if (near) { const keepOut = things(t, W, out, r, low); rows(r, out, keepOut, low); channels(t, W, out, r); verge(t, W, out, r, low); } else huts(t, W, out, r); }
+  if (r.any && r.plots.size) { tops(r, out, near ? 0 : .1); edges(r, out, near, W); if (near) { const keepOut = things(t, W, out, r, low); rows(r, W, out, keepOut, low); channels(t, W, out, r); verge(t, W, out, r, low); } else huts(t, W, out, r); }
   turf(t, W, out); meadow(t, W, out, low);
 }
 // ---------------------------------------------------------------- the flat plots
@@ -38,9 +38,10 @@ function edges(r, out, near, W) {
     const A = prof(ax, az, da), B = prof(bx, bz, db), rows = A.length, drop = Math.max(0, A[rows - 2][1] - A[rows - 1][1]); let pa = 0, pb = 0; const u0 = ax * da[0] + az * da[1];
     const pd = [0]; for (let i = 1; i < rows; i++) pd.push(pd[i - 1] + Math.hypot(A[i][0] - A[i - 1][0], A[i][1] - A[i - 1][1], A[i][2] - A[i - 1][2])); const cols = near ? [shade(g1, .8), g0, g0, flat ? shade(g1, .8) : drop > .5 ? shade(SOIL, .8 + .4 * h) : shade(HANG, .9)] : [g1, g0, shade(HANG, .85)];
     for (let i = 0; i + 1 < rows; i++) { if (!near && flat && i === 1) break; const q = [[A[i], cols[i], u0], [B[i], cols[i], u0 + len], [B[i + 1], cols[i + 1], u0 + len], [A[i + 1], cols[i + 1], u0]].map(([p, col, u], k) => { M.setAux(k > 1 && i === rows - 2 ? 255 : 0, 0, h * 255, flat ? 0 : Math.min(255, drop * 200)); return M.v(...p, u, pd[k > 1 ? i + 1 : i], col); }); M.face(q[0], q[1], q[3]); M.face(q[1], q[2], q[3]); }
-    if (!K) return; // short grass along the crest and at the foot of the bank
-    const mid = A[2], mb = B[2], fh = .2 + h * .16; card(K, mid[0], up + .1, mid[2], mb[0], up + .1, mb[2], fh, 7, shade(g0, .95), 78, h);
-    if (!flat) { const lo = A[3], lb = B[3], e = .45; card(K, lo[0] * e + mid[0] * (1 - e), lo[1] * e + mid[1] * (1 - e) - .06, lo[2] * e + mid[2] * (1 - e), lb[0] * e + mb[0] * (1 - e), lb[1] * e + mb[1] * (1 - e) - .06, lb[2] * e + mb[2] * (1 - e), .3, 7, shade(g0, .85), 56, h + .3); card(K, lo[0], lo[1], lo[2], lb[0], lb[1], lb[2], .24 + h * .16, 7, shade(g0, .8), 44, h + .6); if (drop > .35) { const f = .72; card(K, lo[0] * f + mid[0] * (1 - f), lo[1] * f + mid[1] * (1 - f) - .05, lo[2] * f + mid[2] * (1 - f), lb[0] * f + mb[0] * (1 - f), lb[1] * f + mb[1] * (1 - f) - .05, lb[2] * f + mb[2] * (1 - f), .34, 7, shade(g0, .78), 40, h + .83); } }
+    if (!K) return; // short grass along the crest and at the foot of the bank, only where it can be seen from a path before it fades
+    const rd = W.roadDist((ax + bx) / 2, (az + bz) / 2, 74), tuft = (...q) => { if (rd < q[9] - 4) card(K, ...q); };
+    const mid = A[2], mb = B[2], fh = .26 + h * .2; tuft(mid[0], up + .1, mid[2], mb[0], up + .1, mb[2], fh, 7, shade(g0, 1.05), 78, h); if (h > .35) tuft(A[1][0], up + .1, A[1][2], B[1][0], up + .1, B[1][2], fh * .8, 7, g0, 46, h + .45);
+    if (!flat) { const lo = A[3], lb = B[3], e = .45; tuft(lo[0] * e + mid[0] * (1 - e), lo[1] * e + mid[1] * (1 - e) - .06, lo[2] * e + mid[2] * (1 - e), lb[0] * e + mb[0] * (1 - e), lb[1] * e + mb[1] * (1 - e) - .06, lb[2] * e + mb[2] * (1 - e), .3, 7, shade(g0, .85), 56, h + .3); tuft(lo[0], lo[1], lo[2], lb[0], lb[1], lb[2], .24 + h * .16, 7, shade(g0, .8), 44, h + .6); if (drop > .35) { const f = .72; tuft(lo[0] * f + mid[0] * (1 - f), lo[1] * f + mid[1] * (1 - f) - .05, lo[2] * f + mid[2] * (1 - f), lb[0] * f + mb[0] * (1 - f), lb[1] * f + mb[1] * (1 - f) - .05, lb[2] * f + mb[2] * (1 - f), .34, 7, shade(g0, .78), 40, h + .83); } }
     // water spilling from a wet plot to the next one down
     const cu = lab[Rt] ? plots.get(lab[Rt]).crop : 9; if (hl > -1e8 && !flat && len > .8 && (cu === 0 || cu === 1 || cu === 7) && hash2(P[b * 2] + 3, P[b * 2 + 1]) < .085) spill(out, (A[2][0] + B[2][0]) / 2, (A[2][2] + B[2][2]) / 2, up, hl, da);
   };
@@ -57,7 +58,7 @@ function spill(out, x, z, y0, y1, d) {
   const s = out.mesh('stone').at(x, y0, z, M.rot); for (const q of [-1, 1]) s.box(q * .24, .1, -.12, .16, .3, .42, 0x7f7a6c);
 }
 // ---------------------------------------------------------------- rice: long see-through cards in two crossing sets of rows
-function rows(r, out, holes, low) {
+function rows(r, W, out, holes, low) {
   const { n, m, w, lab, P } = r, v = w + 1, by = new Map(), M = out.mesh('fieldGrass').at();
   for (let j = m; j < m + n; j++) for (let i = m; i < m + n; i++) { const q = j * w + i, l = lab[q]; if (!l) continue; let s = by.get(l); if (!s) by.set(l, s = []); const k = j * v + i; for (const [a, b, o, cut] of [[k, k + 1, q - w, j === m], [k + v, k + v + 1, q + w, j === m + n - 1], [k, k + v, q - 1, i === m], [k + 1, k + v + 1, q + 1, i === m + n - 1]]) if (lab[o] !== l || cut) s.push(P[a * 2], P[a * 2 + 1], P[b * 2], P[b * 2 + 1], lab[o] === l ? 0 : 1); }
   for (const [l, s] of by) {
@@ -66,9 +67,10 @@ function rows(r, out, holes, low) {
     for (let d = 0; d < 2; d++) { const th = p.th + d * Math.PI / 2, c = Math.cos(th), q = Math.sin(th), S = []; let lo = 1e9, hi = -1e9;
       for (let i = 0; i < s.length; i += 5) { const b0 = s[i + 1] * c - s[i] * q, b1 = s[i + 3] * c - s[i + 2] * q; S.push(s[i] * c + s[i + 1] * q, b0, s[i + 2] * c + s[i + 3] * q, b1, s[i + 4]); lo = Math.min(lo, b0, b1); hi = Math.max(hi, b0, b1); }
       for (let g = Math.ceil((lo + .3) / sp); g * sp < hi - .3; g++) { const b = g * sp, X = []; for (let i = 0; i < S.length; i += 5) if ((S[i + 1] > b) !== (S[i + 3] > b)) { const da = S[i + 2] - S[i], db = S[i + 3] - S[i + 1], a = S[i] + da * (b - S[i + 1]) / db; X.push([a, S[i + 4] ? Math.min(1.6, .36 * Math.hypot(da, db) / Math.abs(db)) : 0]); } X.sort((a, b) => a[0] - b[0]);
+        // rows that fade out before anyone on a path could see them are left out below
         const fade = (g & 3) === 0 ? 120 : (g & 3) === 2 ? 78 : 46, ph = (hash2(g + .5, d + p.rnd * 90) * 8) | 0;
         for (let i = 0; i + 1 < X.length; i += 2) { let list = [[X[i][0] + X[i][1], X[i + 1][0] - X[i + 1][1]]]; for (const o of near) { const oa = o.x * c + o.z * q, ob = o.z * c - o.x * q, e = o.r * o.r - (ob - b) ** 2; if (e > 0) { const f = Math.sqrt(e); list = list.flatMap(([a0, a1]) => a1 < oa - f || a0 > oa + f ? [[a0, a1]] : [[a0, oa - f], [oa + f, a1]]); } }
-          for (const [a0, a1] of list) if (a1 - a0 > .35) card(M, a0 * c - b * q, y - .03, a0 * q + b * c, a1 * c - b * q, y - .03, a1 * q + b * c, h, k[2], tint, fade * (low ? .6 : 1), 0, a0 / 2 + ph / 8, a1 / 2 + ph / 8); } } }
+          for (const [a0, a1] of list) if (a1 - a0 > .35 && (fade > 100 || W.nearestRoad((a0 + a1) / 2 * c - b * q, (a0 + a1) / 2 * q + b * c, Math.min(fade, 60) + (a1 - a0) / 2 - 4))) card(M, a0 * c - b * q, y - .03, a0 * q + b * c, a1 * c - b * q, y - .03, a1 * q + b * c, h, k[2], tint, fade * (low ? .6 : 1), 0, a0 / 2 + ph / 8, a1 / 2 + ph / 8); } } }
   }
 }
 // ---------------------------------------------------------------- shrines, huts, scarecrows, ducks and other things in the fields

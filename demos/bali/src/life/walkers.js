@@ -46,7 +46,7 @@ export class Walkers {
     const look = p.aware > 0 && d < 16 ? clamp(wrap(Math.atan2(-dx, -dz) - p.yaw), -1.15, 1.15) : 0; p.look += (look - p.look) * Math.min(1, dt * 5);
   }
   draw(M) {
-    const env = this.env; for (const p of this.L) { const d = env.dist(p.x, p.z); if (d > 165 || !env.sees(p.x, p.z, 2, d)) continue; const still = p.o.gear ? p.pose : p.snap ? POSE.photo : POSE.stand; M.person(p.x, p.y, p.z, p.yaw, 0, 0, p.o, still + 256 * p.pose, p.mix ?? 1, p.ph, p.look, d, p.o.gear); }
+    const env = this.env; for (const p of this.L) { const d = env.dist(p.x, p.z); if (d > 165 * env.reach || !env.sees(p.x, p.z, 2, d)) continue; const still = p.o.gear ? p.pose : p.snap ? POSE.photo : POSE.stand; M.person(p.x, p.y, p.z, p.yaw, 0, 0, p.o, still + 256 * p.pose, p.mix ?? 1, p.ph, p.look, d, p.o.gear); }
     this.spots.draw(M); this.proc.draw(M);
   }
   obstacles(out, x, z) { for (const p of this.L) if (Math.abs(p.x - x) < 26 && Math.abs(p.z - z) < 26) { const o = p.ob ||= { r: .26, kind: 'person' }; o.x = p.x; o.z = p.z; o.vx = Math.sin(p.yaw) * p.v; o.vz = Math.cos(p.yaw) * p.v; out.push(o); } this.spots.obstacles(out, x, z); this.proc.obstacles(out, x, z); }
@@ -70,14 +70,14 @@ export class Spots {
   people(S) {
     const r = rng(S.seed + 11), H = this.env.hour, L = [], add = (kind, dx, dz, yaw, pose, more) => { const c = Math.cos(S.out), n = Math.sin(S.out), x = S.x + dx * c + dz * n, z = S.z - dx * n + dz * c; L.push({ o: this.env.walkers.wear(kind, r), x, y: S.y + (more?.up || 0), z, yaw: S.out + yaw, pose, ph: r() * 9, look: 0, ...more }); }, day = H > 7 && H < 22;
     const local = () => r() < .5 ? 'localM' : 'localF', vis = () => r() < .5 ? 'visitorM' : 'visitorF', T = S.tour && H > 8 && H < 22.3; switch (S.kind) {
-      case 'talk': { if (!day) break; const n = r() < .55 ? 2 : 3, v = T && r() < .7, a0 = r() * 6; for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2, R = n === 2 ? .42 : .5; add(v ? vis() : local(), Math.sin(a) * R, Math.cos(a) * R * .8, a + Math.PI, [POSE.talk, POSE.hips, POSE.stand, POSE.fold][(r() * 4) | 0]); } break; }
+      case 'talk': { if (!day) break; const n = r() < .55 ? 2 : 3, v = T && r() < .7, a0 = n === 2 && !S.main ? Math.PI / 2 + (r() - .5) * .7 : r() * 6; for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2, R = n === 2 ? .42 : .5; add(v ? vis() : local(), Math.sin(a) * R, Math.cos(a) * R * .8, a + Math.PI, [POSE.talk, POSE.hips, POSE.stand, POSE.fold][(r() * 4) | 0]); } break; }
       case 'phone': if (day) { add(T ? vis() : local(), 0, 0, Math.PI + (r() - .5) * 2, POSE.phone); L[0].o.bits |= B('PHONE'); } break;
       case 'photo': if (T && H < 18.8) { add(vis(), 0, 0, Math.PI + (r() - .5) * 1.6, POSE.photo); L[0].o.bits |= B('PHONE'); if (r() < .6) add(vis(), .75, -.1, Math.PI + (r() - .5), POSE.stand); } break;
       case 'keeper': if (H > 8 && H < 21.5) { const st = r() < .6; add(r() < .6 ? 'shop' : local(), 0, .25, Math.PI + (r() - .5) * .7, st ? POSE.sit : POSE.hips); if (st) L[0].stool = r() < .6 ? THING.stool : THING.chair; } break;
       case 'sitters': if (H > 9 && H < 22.5) { const v = T; for (const s of [-1, 1]) { add(v ? vis() : local(), s * .62, .1, -s * Math.PI / 2, s > 0 ? POSE.sittalk : POSE.sit, { stool: THING.stool }); } L.table = 1; } break;
       case 'canang': if (H > 6 && H < 10.6) add('shop', 0, -.05, r() < .5 ? 0 : Math.PI, POSE.squat); L.canang = H > 6.4 && H < 20; break;
       case 'pecalang': if (this.env.ceremony) add('pecalang', 0, -.35, Math.PI + (r() - .5), r() < .5 ? POSE.signal : POSE.hips); else if (day) add('localM', 0, 0, Math.PI, POSE.fold); break;
-    } for (const p of L) p.y0 = p.y; return L;
+    } /* nobody stands in a wall, and nobody is left talking to one */ if (/talk|photo|sitters/.test(S.kind) && L.some(p => this.env.blocked(p.x, p.z, .12))) return []; for (const p of L) p.y0 = p.y; return L;
   }
   update(dt, bell) {
     const env = this.env, C = env.C, W = this.W; if (env.jump || this.tick-- <= 0) {
@@ -85,7 +85,7 @@ export class Spots {
       for (const S of this.on.keys()) if (!keep.has(S)) this.on.delete(S); this.animals = [...this.on.keys()].filter(S => !S.bad && 'dog hens cage cat'.includes(S.kind));
     } const P = env.ctx.player.pos; if (dt) for (const L of this.on.values()) for (const p of L) { p.ph += dt * 1.25; const d = Math.hypot(p.x - P.x, p.z - P.z); if (bell && env.riding && d < 12) p.aware = 2.2; if (p.aware > 0) p.aware -= dt; const k = p.aware > 0 || env.riding && d < 4.5 ? clamp(wrap(Math.atan2(P.x - p.x, P.z - p.z) - p.yaw), -1.1, 1.1) : 0; p.look += (k - p.look) * Math.min(1, dt * 4); }
   }
-  draw(M) { const env = this.env; for (const [S, L] of this.on) { const d = env.dist(S.x, S.z); if (d > 98 || !env.sees(S.x, S.z, 3, d)) continue; for (const p of L) { M.person(p.x, p.y, p.z, p.yaw, 0, 0, p.o, p.pose, 0, p.ph, p.look, d); if (p.stool && d < 70) M.thing(p.x - Math.sin(p.yaw) * .06, p.y, p.z - Math.cos(p.yaw) * .06, p.yaw, p.stool, [0xb0302a, 0x2f5f9a, 0xe6e2da, 0x3f8a5a][S.seed & 3]); } if (d < 60) { if (L.table) M.thing(S.x + Math.sin(S.out) * .1, S.y, S.z + Math.cos(S.out) * .1, S.out, THING.table, 0x8a5a34); if (L.canang) M.thing(S.x + Math.sin(S.out) * (L.length ? -.55 : .1) * (L[0]?.yaw === S.out ? -1 : 1), S.y, S.z + Math.cos(S.out) * (L.length ? -.55 : .1) * (L[0]?.yaw === S.out ? -1 : 1), S.seed, THING.canang, 0); } } }
+  draw(M) { const env = this.env; for (const [S, L] of this.on) { const d = env.dist(S.x, S.z); if (d > 98 * env.reach || !env.sees(S.x, S.z, 3, d)) continue; for (const p of L) { M.person(p.x, p.y, p.z, p.yaw, 0, 0, p.o, p.pose, 0, p.ph, p.look, d); if (p.stool && d < 70) M.thing(p.x - Math.sin(p.yaw) * .06, p.y, p.z - Math.cos(p.yaw) * .06, p.yaw, p.stool, [0xb0302a, 0x2f5f9a, 0xe6e2da, 0x3f8a5a][S.seed & 3]); } if (d < 60) { if (L.table) M.thing(S.x + Math.sin(S.out) * .1, S.y, S.z + Math.cos(S.out) * .1, S.out, THING.table, 0x8a5a34); if (L.canang) M.thing(S.x + Math.sin(S.out) * (L.length ? -.55 : .1) * (L[0]?.yaw === S.out ? -1 : 1), S.y, S.z + Math.cos(S.out) * (L.length ? -.55 : .1) * (L[0]?.yaw === S.out ? -1 : 1), S.seed, THING.canang, 0); } } }
   obstacles(out, x, z) { for (const L of this.on.values()) for (const p of L) if (Math.abs(p.x - x) < 22 && Math.abs(p.z - z) < 22) { out.push(p.ob ||= { x: p.x, z: p.z, r: .27, vx: 0, vz: 0, kind: 'person' }); } }
 }
 // ---------------------------------------------------------------- a small temple procession: pecalang, umbrellas, women with gebogan, families, and a beleganjur group. It walks west on Jalan Raya Ubud past the palace and Pura Desa.

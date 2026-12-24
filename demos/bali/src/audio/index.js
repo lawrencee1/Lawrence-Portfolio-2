@@ -13,7 +13,7 @@ export function build(ac, ctx, bank, { seed = 1, low = false } = {}) {
   E.pickMood = () => { const h = ctx.hour, e = scene.e; if (h >= 18.6 || h < 5) return 'night'; if (e && e.td < 34 && ctx.player.speed < 4) return 'night'; return h < 9.4 ? 'morning' : h < 16.4 ? 'ride' : 'golden'; };
   E.signal = (name, g, rate = 1, at = 0, wet = .3) => { const b = bank(name); if (!b) return; const s = ac.createBufferSource(), v = G(g, bus.signal), w = G(g * wet, bus.signalW); s.buffer = b; s.playbackRate.value = rate; s.connect(v); s.connect(w); s.start(ac.currentTime + at); s.onended = () => { v.disconnect(); w.disconnect(); }; };
   E.found = () => { const home = gam.home ?? 0; const up = [0, 1, 2, 3, 5].map(i => 1 + ((home + 4) % 5) + i); up.forEach((a, i) => { E.signal(`pemade${clamp(a, ...KEYS.pemade)}`, .17 + i * .015, 1, .02 + i * .105, .6); if (i > 1) E.signal(`kantil${clamp(a + 5, ...KEYS.kantil)}`, .07, 1, .03 + i * .105, .8); }); E.signal(`jublag${home}`, .2, 1, 0, .5); E.signal(`jublag${(home + 3) % 5}`, .13, 1, .54, .5); };
-  let moodT = 0, maybe = '', held = 0;
+  let planned = 0, moodT = 0, maybe = '', held = 0;
   E.update = dt => {
     ear.move(ctx, dt); const now = ac.currentTime; scene.update(dt); bike.update(dt); if ((moodT -= dt) < 0) {
       moodT = .5; const m = E.forced || E.pickMood(); if (m !== maybe) { maybe = m; held = 0; } else held += .5; if (E.forced || held > 6 || !gam.want) gam.setMood(m); // a mood has to last a few seconds before the players turn to it
@@ -26,7 +26,8 @@ export function build(ac, ctx, bank, { seed = 1, low = false } = {}) {
     } E.plan();
   };
   /** Notes are written ahead on the audio clock; called from a timer too, so slow frames never make a hole. */
-  E.plan = () => { const now = ac.currentTime; if (E.scoreOn !== false) gam.schedule(now, now + E.look); E.far?.g.schedule(now, now + E.look); };
+  E.plan = () => { const now = ac.currentTime; if (planned) { const late = now - planned; E.look = clamp(Math.max(late * 1.8 + .3, E.look * .995), .7, 2.6); } planned = now; // slow machine: write further ahead
+    if (E.scoreOn !== false) gam.schedule(now, now + E.look); E.far?.g.schedule(now, now + E.look); };
   return E;
 }
 export function create(ctx) {

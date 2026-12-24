@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { rng } from '../world.js';
 import { fbm } from '../lib/tex.js';
 // name: metres one repeat covers. The order is the layer number in the shader.
-export const LAYERS = { asphalt: 2.4, concrete: 3, blocks: 1.6, soil: 2.4, grass: 2, litter: 2.2, rock: 4, slabs: 1.6, kajeng: 4.8 };
+export const LAYERS = { asphalt: 1.9, concrete: 3, blocks: 1.6, soil: 2.4, grass: 2, litter: 2.2, rock: 4, slabs: 1.6, kajeng: 4.8 };
 const mod = (a, n) => ((a % n) + n) % n;
 let made;
 export function groundTextures(ctx) {
@@ -17,7 +17,7 @@ export function groundTextures(ctx) {
   const line = (x, y, x2, y2, w, c) => wrap(x, y, 40 * k, (a, b) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(a, b); g.lineTo(a + x2 - x, b + y2 - y); g.stroke(); });
   // each painter draws colour on g and may return its own height map; otherwise brightness is the height. post(i, rgb) may change pixels.
   const paint = {
-    asphalt: r => { fill('#42403d'); dots(r, 15000, .9, 2.6, ['#2d2c2b', '#383735', '#4d4b48', '#5c5954', '#6e6a62', '#363431'], .8); dots(r, 260, 1.5, 3, ['#8a857b', '#7a7469'], .6); return (i, d) => { const f = .9 + F2[i] * .2; d[0] *= f; d[1] *= f; d[2] *= f; }; },
+    asphalt: r => { fill('#42403d'); dots(r, 15000, .9, 2.6, ['#2d2c2b', '#383735', '#4d4b48', '#5c5954', '#6e6a62', '#363431'], .8); dots(r, 220, 1.2, 2.4, ['#827d73', '#736e64'], .5); return (i, d) => { const f = .9 + F2[i] * .2; d[0] *= f; d[1] *= f; d[2] *= f; }; },
     concrete: r => { fill('#a19c91'); g.globalAlpha = .1; for (let i = 0; i < 260; i++) { const x = r() * S, y = r() * S, t = r() * .5 - .25; line(x, y, x + Math.cos(t) * 38 * k, y + Math.sin(t) * 38 * k, (.6 + r() * 1.6) * k, r() < .5 ? '#7d786e' : '#c0bbb0'); } g.globalAlpha = 1; dots(r, 2600, .6, 1.8, ['#8b867b', '#b5b0a4', '#7c776c'], .55); dots(r, 90, 1.5, 3.5, ['#6a655b'], .5); return (i, d) => { const f = .8 + F1[i] * .14 + F3[i] * .24, m = Math.max(0, F3[i] - .56) * 1.6; d[0] = d[0] * f * (1 - m * .5); d[1] = d[1] * f * (1 - m * .35); d[2] = d[2] * f * (1 - m * .6); }; },
     soil: r => { fill('#7c6b57'); dots(r, 5200, .8, 3, ['#66563f', '#8f7e67', '#75644e', '#a08f77', '#574836'], .55); dots(r, 420, 1.5, 5, ['#a99c88', '#8d8171', '#6f6456', '#b7ab98'], .9); for (let i = 0; i < 170; i++) { const x = r() * S, y = r() * S, t = r() * 6.3, l = (4 + r() * 12) * k; line(x, y, x + Math.cos(t) * l, y + Math.sin(t) * l, 1.1 * k, r() < .5 ? '#4d3a27' : '#a58c62'); } for (let i = 0; i < 26; i++) leaf(r() * S, r() * S, (5 + r() * 6) * k, 4 * k, r() * 6, ['#8a6a34', '#6b4a26', '#77803a'][(r() * 3) | 0]); return (i, d) => { const f = .8 + F2[i] * .4; d[0] *= f; d[1] *= f; d[2] *= f * .98; }; },
     grass: r => { fill('#3c4a1e'); const c = ['#4d6a26', '#5f8030', '#3d5820', '#78963d', '#8ea34c', '#54702a', '#a3a45a', '#466325']; for (let i = 0; i < 9500 * (k < 1 ? .45 : 1); i++) { const x = r() * S, y = r() * S, t = r() * 6.3, l = (5 + r() * 11) * k, f = i / 9500; g.globalAlpha = .55 + .45 * f; line(x, y, x + Math.cos(t) * l, y + Math.sin(t) * l, (1 + r() * 1.1) * k, c[(r() * (f < .5 ? 3 : c.length)) | 0]); } g.globalAlpha = .9; for (let i = 0; i < 60; i++) leaf(r() * S, r() * S, (3 + r() * 4) * k, 3 * k, r() * 6, r() < .5 ? '#7d9a3c' : '#9a8a4a'); g.globalAlpha = 1; return (i, d) => { const f = .8 + F2[i] * .4; d[0] *= f; d[1] *= f; d[2] *= f; }; },
