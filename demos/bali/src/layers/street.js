@@ -48,8 +48,8 @@ function poles(S, list) {
   const { W, out, g } = S; for (const p of list) {
     footY(W, p);    const r = rng(p.seed), type = p.trafo ? 'poleTrafo' : p.big ? 'pole' : 'poleSmall', k = p.h / (p.big ? 9 : 7.2); out.inst(type, p.x, p.y, p.z, p.rot + Math.PI / 2, 1, k); out.collide(p.x, p.z, p.big ? .17 : .14); S.take(p.x, p.z, .35);
     if (p.lamp) { const y = p.y + (p.big ? 6.1 : 4.9) * k, s = p.big ? 1 : .62; out.inst('lampArm', p.x, y, p.z, p.rot, s); out.light(p.x + Math.sin(p.rot) * 1.72 * s, y + .4 * s, p.z + Math.cos(p.rot) * 1.72 * s, p.big ? 0xffd9a0 : 0xffc27a, p.big ? 1 : .6); }
-    if (r() < .34) { g.at(p.x, p.y, p.z, p.rot + (r() < .5 ? 1 : -1) * Math.PI / 2); g.setAux(0); const y = 1.15 + r() * .4, q = p.big ? .16 : .13, u = r() < .5 ? 'flyers0' : 'flyers1'; stand(g, u, 0, y, q, .3, .3); }
-    else if (p.big && r() < .3) { g.at(p.x, p.y, p.z, p.rot + Math.PI / 2 * (r() < .5 ? 1 : -1)); g.setAux(0); stand(g, r() < .7 ? 'road0' : 'road1', 0, 2.25, .17, .52, .52); }
+    if (r() < .34) { g.at(p.x, p.y, p.z, p.rot + (r() < .5 ? 1 : -1) * Math.PI / 2); g.setAux(0); const y = 1.15 + r() * .4, q = p.big ? .16 : .13, u = r() < .5 ? 'flyers0' : 'flyers1'; stand(g, u, 0, y, q, q * 1.5, q * 1.5); } // narrower than the pole, so nobody sees the mirrored back
+    else if (p.big && r() < .3) { g.at(p.x, p.y, p.z, p.rot + Math.PI / 2 * (r() < .5 ? 1 : -1)); g.setAux(0); const u = r() < .7 ? 'road0' : 'road1'; stand(g, u, 0, 2.25, .18, .52, .52); stand(g, u, 0, 2.25, .17, .52, .52, Math.PI, 0, 0x26282a); } // with a dark back
     if (S.rich) drops(S, p, r);
   }
 }
