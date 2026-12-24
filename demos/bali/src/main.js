@@ -37,6 +37,6 @@ async function start() {
       for (let i = 0, ok = 0; i < 1500 && ok < 3; i++) { frame(1 / 60); await new Promise(r => setTimeout(r, 25)); ok = tiles.idle ? ok + 1 : 0; } for (let i = 0; i < (spec.settle ?? 90); i++) frame(1 / 30); tiles.dirty = true; frame(0); const t0 = performance.now(); draw(); renderer.getContext().finish(); return { ms: Math.round(performance.now() - t0), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, texs: renderer.info.memory.textures, built: tiles.stats.built, cost: Object.fromEntries(Object.entries(tiles.stats.cost).map(([k, v]) => [k, Math.round(v)])) }; };
     window.__ready = true; return;
   }
-  let last = performance.now(); ctx.frames = 0; renderer.setAnimationLoop(now => { const dt = Math.min(.05, (now - last) / 1000); last = now; ctx.frames++; if (document.hidden) return; frame(ctx.mode === 'pause' ? 0 : dt); draw(); }); window.__ready = true;
+  let last = performance.now(); ctx.frames = 0; renderer.setAnimationLoop(now => { const dt = Math.min(.05, (now - last) / 1000); last = now; ctx.frames++; if (document.hidden) return; frame(ctx.mode === 'pause' ? 0 : dt); if (!ctx.covered) draw(); }); window.__ready = true;   // covered: the full map hides the world
 }
 start().catch(e => { ctx.fail(String(e?.stack || e)); });
