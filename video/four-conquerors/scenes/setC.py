@@ -107,7 +107,7 @@ def set14():
     def sz(f):
         def g(t,D,T):AL.location=(-3,-5,3);f(t,D,T)
         return g
-    return {k:(sz(f),b) for k,f,b in(('brush',brush,None),('alone',alone,None),('helmet',helmet,None),('leave',leave,None),('sun',sun,(.08,0,.92,1)),('last',last,None))}
+    return {k:(sz(f),b) for k,f,b in(('brush',brush,None),('alone',alone,None),('helmet',helmet,None),('leave',leave,None),('sun',sun,None),('last',last,None))}
 def set15():
     vis(flakes(),False);N=RIGS['napoleon'];CS=Crowd('sol_napoleon');P0=Vector((-.9,-.6,0));SP=bymat('snowp');SN=Snow((0,1.6,-1),(14,9,7),1500,.018);SF=Snow((0,-1.4,-1),(9,5,6),700,.013,seed=5);C0=[c for c in CANNONS]
     for o in SP:

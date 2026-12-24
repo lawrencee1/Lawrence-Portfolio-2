@@ -270,6 +270,6 @@ def set12():
         if u>8.2:S.face('happy');S.head(.10*math.sin(3*(u-8.2)),0,0)
     def exA(t,u):
         k=pulse(u,5.6,9.4,.4);S.arm(-1,vl(S.A[-1]['ha'],(-.44,-.50,1.24+.09*abs(math.sin(5.2*u))),k),hint=(-1,.2,-.6))
-    return dict(nothing=(nothing,None),forge=(forge,None),chess=(chess,None),talkA=(talker('q08a',((.45,-3.6,1.80),(.02,0,1.52),36,2.8,(-.1,-.3,1.7)),extra=exA),(.12,0,.92,1)),talkB=(talker('q08b',((-.75,-3.05,1.72),(-.10,0,1.58),40,2.8,(-.15,-.3,1.7))),(.10,0,.95,1)),talkC=(talker('q13a',((.75,-3.7,1.75),(.22,0,1.50),35,2.8,(-.1,-.3,1.7)),extra=exC),(.08,0,1,1)),talkD=(talker('q16a',((.05,-3.3,1.85),(-.10,0,1.58),36,2.8,(-.1,-.3,1.7)),extra=exD),(.10,0,.90,1)))
+    return dict(nothing=(nothing,None),forge=(forge,None),chess=(chess,None),talkA=(talker('q08a',((.45,-3.6,1.80),(.02,0,1.52),36,2.8,(-.1,-.3,1.7)),extra=exA),None),talkB=(talker('q08b',((-.75,-3.05,1.72),(-.10,0,1.58),40,2.8,(-.15,-.3,1.7))),None),talkC=(talker('q13a',((.75,-3.7,1.75),(.22,0,1.50),35,2.8,(-.1,-.3,1.7)),extra=exC),None),talkD=(talker('q16a',((.05,-3.3,1.85),(-.10,0,1.58),36,2.8,(-.1,-.3,1.7)),extra=exD),None))
 if __name__=='__main__':
     n=sys.argv[1];start(n);run(n,globals()['set'+n[1:]]())
