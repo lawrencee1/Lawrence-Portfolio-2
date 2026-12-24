@@ -4,11 +4,18 @@ import { FLAG, hash2 } from '../world.js';
 import { KIND, WALK, beside, clamp, inside, pavementAt } from './roadside.js';
 const GREY = 0xa8a296, DARK = 0x7f7a6e, STEEL = 0x2f4a3a, RUST = 0x5a4632, PLANK = 0x7a624a;
 export function bridges(t, W, out) {
+  if (t.lod < 2) for (const r of W.ramps) if (inside(t, r.x, r.z)) ramp(t, W, out, r);
   for (const e of W.edgesIn(t.x0, t.z0, t.x1, t.z1)) {
     if (!(e.flags & FLAG.bridge) || e.len < 3) continue; const c = W.along(e, e.len / 2); if (!inside(t, c.x, c.z) || W.siteAt(c.x, c.z, 2)) continue; // a landmark builder looks after its own bridge
     const B = profile(W, e); if (B.gap < .35) { if (t.lod < 2) curbs(W, out, e, B); continue; } if (t.lod === 2) { if (e.len > 25) far(W, out, e, B); continue; }
     if (/uspension/.test(W.roadName(e))) suspension(t, W, out, e, B); else if (e.w >= 2.6) road(t, W, out, e, B); else foot(t, W, out, e, B);
   }
+}
+/** A stone ramp from the end of a bridge down to a path (W.ramps): paved top, low walls, solid down to the ground. */
+function ramp(t, W, out, r) {
+  const e = r.e, m = out.mesh('concrete').at(), S = Array.from({ length: Math.ceil(r.run) + 1 }, (_, i, n = Math.ceil(r.run)) => r.run * i / n).map(s => r.end ? e.len - s : s).sort((a, b) => a - b), h = e.w / 2 + .35, y = s => r.y - .24 * (r.end ? e.len - s : s) + .02, B = { p: (s, o, k = 0) => { const q = beside(W, e, s, 1, o - e.w / 2); return [q[0], y(s) + k, q[1]]; } };
+  m.setAux(80, 0, 0, 90); band(m, S, B, -h, h, 0, 0x9d978b); for (const q of [-1, 1]) { const o = q * h; m.setAux(170, 0, 0, 60); side(m, S, B, o + q * .22, -3.4, .34, 0x7f7a6e, q); side(m, S, B, o, -.1, .34, GREY, -q); m.setAux(120, 0, 0, 90); band(m, S, B, Math.min(o, o + q * .22), Math.max(o, o + q * .22), .34, 0xb4aea1); if (t.lod === 0) for (const s of [S[0], S.at(-1)]) { at(m, B.p(s, o + q * .11), dirAt(B, s)); m.box(0, .1, 0, .34, 1, .34, 0xa8a296); m.at(); } rails(out, B, S, o + q * .11); }
+  m.setAux();
 }
 /** Deck height every metre or so: the mapped height, lifted where the bank is higher. y(s) = deck, g(s) = ground. */
 function profile(W, e) {
@@ -75,7 +82,7 @@ function foot(t, W, out, e, B) {
   footing(W, m, B, f0, h * 2 + .5, .9, .2, 0x8c8779); footing(W, m, B, f1, h * 2 + .5, .9, .2, 0x8c8779); ends(W, m, e, B, h); m.setAux();
 }
 /** Steps down to the path where the deck ends above the ground. */
-function ends(W, m, e, B, h) { for (const [s, dir] of [[0, -1], [e.len, 1]]) { const g = B.y(s) - B.g(s), n = Math.ceil((g - .06) / .18); if (n < 1) continue; const p = B.p(s, 0), r = dirAt(B, s); m.at(p[0], 0, p[2], r); m.setAux(120, 0, 0, 90); const y0 = B.g(s) - .5; for (let i = 0; i < n; i++) { const y = p[1] - (i + 1) * g / (n + 1); m.box(0, (y + y0) / 2, dir * (.16 + i * .3), h * 2, y - y0, .32, 0x9a9486); } m.at(); } m.setAux(); }
+function ends(W, m, e, B, h) { for (const [s, dir] of [[0, -1], [e.len, 1]]) { const g = B.y(s) - B.g(s), n = Math.ceil((g - .06) / .18), p = B.p(s, 0), r = dirAt(B, s); if (n < 1 || W.ramps.some(q => Math.hypot(q.x - p[0], q.z - p[2]) < 1)) continue; m.at(p[0], 0, p[2], r); m.setAux(120, 0, 0, 90); const y0 = B.g(s) - .5; for (let i = 0; i < n; i++) { const y = p[1] - (i + 1) * g / (n + 1); m.box(0, (y + y0) / 2, dir * (.16 + i * .3), h * 2, y - y0, .32, 0x9a9486); } m.at(); } m.setAux(); }
 // ---------------------------------------------------------------- the old suspension bridge beside the Campuhan road bridge
 /** Where the planks begin and end: the mapped line runs on to the middle of the street, the bridge stops at its pavement. */
 function shores(W, e) {

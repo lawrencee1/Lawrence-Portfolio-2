@@ -3,6 +3,7 @@
 export const LAND = { yard: 0, paddy: 1, jungle: 2, grass: 3, garden: 4, water: 5, pitch: 6, cemetery: 7, sanctuary: 8, ridge: 9, plaza: 10 };
 export const ROAD = { trunk: 0, primary: 1, secondary: 2, tertiary: 3, residential: 4, living_street: 5, service: 6, pedestrian: 7, track: 8, footway: 9, path: 10, steps: 11, unclassified: 12 };
 const SHUT = [[-114, -97], [-104, -125], [230, -573], [460, 1570]];
+const RAMP = [[-843, -296]], CLIMB = .24;          // paths that start at a bridge high above the ground: they get a stone ramp of this slope (find new ones with tools/bumps.mjs)
 export const FLAG = { bridge: 1, tunnel: 2, oneway: 4, sidewalk: 8, marked: 16, covered: 32 };
 export const BKIND = { house: 0, shop: 1, villa: 2, hotel: 3, bale: 4, hall: 5, shed: 6 };
 const T = { i2: Int16Array, u1: Uint8Array, i4: Int32Array, f4: Float32Array };
@@ -53,6 +54,7 @@ export class World {
     this._index();
     // paths on the map that run through a closed temple court: the gate and walls there stay solid, and the easy ride does not pick them (find new ones with tools/blocked.mjs)
     for (const [x, z] of SHUT) { const r = this.nearestRoad(x, z, 4, { skip: e => e.cls < 9 }); if (r) r.e.shut = true; }
+    this.ramps = []; for (const [x, z] of RAMP) { const r = this.nearestRoad(x, z, 4, { skip: e => e.flags & 1 }); if (!r) continue; const e = r.e, end = r.s > e.len / 2, m0 = this.along(e, end ? e.len : 0), at = s => this.along(e, end ? e.len - s : s); let run = 1; while (run < Math.min(24, e.len - 1)) { const m = at(run); if (this.heightAt(m.x, m.z) > m0.y - CLIMB * run) break; run += .25; } this.ramps.push(e.ramp = { e, end, x: m0.x, z: m0.z, y: m0.y, run }); }
   }
   // ---------------------------------------------------------------- spatial index (32 m cells)
   _index() {
@@ -104,9 +106,11 @@ export class World {
   along(e, s) { const D = e.D, P = e.P; let k = 0, h = e.n - 2; while (k < h) { const m = (k + h + 1) >> 1; D[m] <= s ? k = m : h = m - 1; } const l = D[k + 1] - D[k] || 1e-6, t = Math.min(1, Math.max(0, (s - D[k]) / l)), i = k * 3, dx = P[i + 3] - P[i], dz = P[i + 5] - P[i + 2]; return { x: P[i] + dx * t, y: P[i + 1] + (P[i + 4] - P[i + 1]) * t, z: P[i + 2] + dz * t, dx: dx / l, dz: dz / l }; }
   roadName(e) { return e && e.name >= 0 ? this.names[e.name] : ''; }
   /** Height a wheel rolls on: the road deck on bridges, otherwise the ground. y = current height, so you can also pass under a bridge. */
-  surfaceAt(x, z, y = 1e9) { const g = this.heightAt(x, z), r = this.nearestRoad(x, z, 1.2, { skip: e => !(e.flags & 1) }); if (!r || r.edge >= 1.2 || r.y <= g - .5 || y <= r.y - 2) return g;
+  /** Height of a stone ramp at a point beside or on it, or null. */
+  rampAt(x, z) { for (const p of this.ramps) { if ((x - p.x) ** 2 + (z - p.z) ** 2 > (p.run + 2) ** 2) continue; const r = this.nearestRoad(x, z, .35, { skip: e => e !== p.e }), s = r && (p.end ? p.e.len - r.s : r.s); if (r && s <= p.run) return p.y - CLIMB * s; } return null; }
+  surfaceAt(x, z, y = 1e9) { const p = this.rampAt(x, z); if (p !== null && y > p - 1.2) return Math.max(p, this.heightAt(x, z)); const g = this.heightAt(x, z), r = this.nearestRoad(x, z, 3, { skip: e => !(e.flags & 1) }); if (!r || r.y <= g - .5 || y <= r.y - 2) return g; const past = (r.k === 0 && r.t === 0) || (r.k === r.e.n - 2 && r.t === 1) ? Math.abs((x - r.x) * r.dirx + (z - r.z) * r.dirz) : 0; if (r.edge >= (past > .5 ? 3 : 1.2)) return g;
     if (r.e.cls >= 7 && r.y - g < 1) { const m = this.nearestRoad(x, z, .1, { maxCls: 6 }); if (m && m.edge < 0) return m.e.flags & 1 ? Math.max(g, m.y) : g; } // a foot bridge ends in a street: the street decides the height
-    return Math.max(g, r.y); }
+    return Math.max(g, r.y - past * .32); } // past its end the deck slopes down to the ground
   // ---------------------------------------------------------------- water
   nearestWater(x, z, max = 40, kinds) {
     let best = null, bd = max;
