@@ -78,8 +78,8 @@ def set08():
     fn=scenes.summit.last if hasattr(scenes.summit,'last') else None;G=RIGS['genghis'];gz=G.loc.z;P=(-.2,.2,gz);kings.alexander('angry',P,.05,pose='sword');A=RIGS['alexander'];kings.napoleon('smirk',P,.05,pose='point');N=RIGS['napoleon'];KK=dict(genghis=G,alexander=A,napoleon=N)
     F={'genghis':next(o for o in bpy.data.objects if o.name.startswith('flag') and abs(o.location.x-1.35)<.01)};fz=F['genghis'].location.copy()
     for k in('alexander','napoleon'):F[k]=assets.flag(k,tuple(fz),4.0,1.9,seed=1,rz=.1)
-    FT={k:tree_(f) for k,f in F.items()};CS=Crowd('sol_genghis');SN=Snow((0,-1,-1),(9,7,6),700,.02);cr=kings.paper_crane(None,(0,0,-50),(0,0,0),1.3);CRT=tree_(cr);AR=[];ar=mat('arrow','#6b3c1d',rough=.6);r=random.Random(3)
-    for i in range(10):e=empty('arw',(0,0,-50));between(ar,(-.32,0,0),(.32,0,0),.014,.014,e,seg=6,bevel=0);AR.append((e,r.uniform(-1.4,1.6),r.uniform(.7,3.0),r.uniform(0,1.6)))
+    FT={k:tree_(f) for k,f in F.items()};CS=Crowd('sol_genghis');SN=Snow((0,-1,-1),(9,7,6),700,.02);cr=kings.paper_crane(None,(0,0,-50),(0,0,0),1.3);CRT=tree_(cr);AR=[];ar=mat('arrow','#6b3c1d',rough=.6);ATM=mat('arrowtip','#c9d2da',metal=1,rough=.3);AFM=mat('arrowfl','#b3261e',rough=.8);r=random.Random(3)
+    for i in range(10):e=empty('arw',(0,0,-50));between(ar,(-.34,0,0),(.34,0,0),.018,.018,e,seg=6,bevel=0);between(ATM,(.33,0,0),(.50,0,0),.055,.002,e,seg=4,bevel=0);box(AFM,(.18,.016,.13),(-.29,0,0),parent=e,bevel=0);box(AFM,(.18,.13,.016),(-.29,0,0),parent=e,bevel=0);AR.append((e,r.uniform(-1.4,1.6),r.uniform(.7,3.0),r.uniform(0,1.6)))
     def on(k=None,flag_=None,cs=None,snow=0,crane=0,arr=0):
         for q,K in KK.items():K.show(q==k)
         for q in FT:vis(FT[q],q==flag_)

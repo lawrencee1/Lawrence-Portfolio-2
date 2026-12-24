@@ -7,7 +7,7 @@ from jumps import jumps
 OUT=B+'edit/shots/';os.makedirs(OUT,exist_ok=True);D=B+'out/anim/';W0,H0=1280,720
 ZOOM={'talk':.045,'talkA':.05,'talkB':.045,'talkC':.045,'talkD':.045,'talkG':.03,'talkN':.045,'still':.03,'nothing':.07,'hungry':.05,'wall':.05,'alone':.05,'home':.03,'jade':.03,'camp':.04,'bye':.035,'sulk':.035,'pace':.02,'pour':.03,'march':.0}
 # fast shots that get real in-between frames instead of made-up ones
-HALF={'s08_swap','s03_ride','s03_wide','s04_lead','s07_race','s07_clash','s13_charge','s13_front','s13_crash'}
+HALF={'s08_swap','s11_alex','s03_ride','s03_wide','s04_lead','s07_race','s07_clash','s13_charge','s13_front','s13_crash'}
 def load(sid,frames):
     d=D+sid+'/';bx=json.load(open(d+'box.json'))['box'] if os.path.exists(d+'box.json') else None
     if bx:

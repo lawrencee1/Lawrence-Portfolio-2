@@ -20,8 +20,8 @@ def set13():
     for i in range(4):p=G+nrm*7.6+side*(i-1.5)*2.0;CP.append(p);kings.cannon(None,(p.x,p.y,-.03),RZ,1.4)
     CN=CANNONS[i0:];BM=[Boom(c,20,1.0,seed=i+3) for i,c in enumerate(CN)];CO=[o for c in CN for o in tree_(c['e'])];i0=len(INSTS)
     for i in range(12):inst(soldier('napoleon'),(0,0,-50),RZ,1.3)
-    NS=INSTS[i0:];ar=mat('arrow2','#6b3c1d',rough=.6);fl=mat('fletch2','#b3261e',rough=.8);rr=random.Random(4);FA=[]
-    for i in range(22):e=empty('fa',(0,0,-50));between(ar,(-.34,0,0),(.34,0,0),.016,.016,e,seg=6,bevel=0);box(fl,(.13,.014,.09),(-.30,0,0),parent=e,bevel=0);FA.append((e,rr.uniform(-1,1),rr.uniform(-1,1),rr.uniform(0,1.5)))
+    NS=INSTS[i0:];ar=mat('arrow2','#6b3c1d',rough=.6);fl=mat('fletch2','#b3261e',rough=.8);tip2=mat('arrowtip2','#c9d2da',metal=1,rough=.3);rr=random.Random(4);FA=[]
+    for i in range(22):e=empty('fa',(0,0,-50));between(ar,(-.34,0,0),(.34,0,0),.018,.018,e,seg=6,bevel=0);between(tip2,(.33,0,0),(.50,0,0),.055,.002,e,seg=4,bevel=0);box(fl,(.18,.016,.13),(-.29,0,0),parent=e,bevel=0);box(fl,(.18,.13,.016),(-.29,0,0),parent=e,bevel=0);FA.append((e,rr.uniform(-1,1),rr.uniform(-1,1),rr.uniform(0,1.5)))
     def on(t,a=0,ca=0,n=0,snow=1,c=(0,0,-1),gr=0):
         M.show(a);CA.show(ca);N.show(n);vis(CO,n);vis([d['e'] for d in NS],n);vis(ground,gr);vis(fly,False);SN.show(snow);SN.at(t,c=c);CS.idle(t,amp=1.3)
         if not n:[b.at(-9) for b in BM]
