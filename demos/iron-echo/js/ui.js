@@ -75,12 +75,12 @@ const load = (key, base) => { try { return { ...base, ...JSON.parse(localStorage
 const save = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private window: keep going without saving */ } };
 const SETTINGS_KEY = 'iron-echo-settings', PROGRESS_KEY = 'iron-echo-progress';
 /** The fight view for a player who has not chosen one: 'behind' the robot, or 'first' for first person. */
-const DEFAULT_VIEW = 'behind';
+const DEFAULT_VIEW = 'first';
 const DEFAULTS = { quality: 'auto', smoothing: 0.35, volume: 0.8, muted: false, music: true, model: 'auto', camera: '', assist: 1, view: DEFAULT_VIEW };
 const VIEWS = { behind: 'Behind', first: 'First person' };
 const STATS = [['power', 'Power'], ['speed', 'Speed'], ['armour', 'Armour'], ['reach', 'Reach'], ['temper', 'Temper']];
 const DWELL_MS = 1100, ARM_MS = 900;
-const PUNCH = { jab: 'Jab', cross: 'Cross', hook: 'Hook', uppercut: 'Uppercut', body: 'Body' };
+const PUNCH = { jab: 'Jab', cross: 'Cross', hook: 'Hook', uppercut: 'Uppercut', body: 'Body shot' };
 const TIPS = [
   'Bring your fists back to your chin after every punch.',
   'Step to the side when the red arrows show. The punch goes past you.',
@@ -139,16 +139,18 @@ const CHEVRONS = '<svg viewBox="0 0 90 60" aria-hidden="true"><path d="M4 4h16l2
 /** What the player's defence is doing: a glove for each hand, a word between them, and lit edges of the picture while both are up. Only with the camera. */
 const GLOVE = '<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M20 50h30v13a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z"/><path d="M19 46c-3-4-5-9-5-16C14 14 23 5 36 5s22 9 22 21c0 9-3 15-7 20z"/><path class="thumb" d="M16 25C8 24 5 29 6 35c1 7 6 11 13 12l9-1c4-1 5-6 2-9-4-4-7-10-14-12z"/></svg>';
 const GUARD = `<i class="edge edge--l" aria-hidden="true"></i><i class="edge edge--r" aria-hidden="true"></i><div class="guard" data-r="guard" data-state="down" aria-hidden="true"><span class="glove glove--l">${GLOVE}</span><b data-r="guardWord">Hands up</b><span class="glove glove--r">${GLOVE}</span></div>`;
-const DODGE_WORD = { left: 'Slip left', right: 'Slip right', down: 'Duck', back: 'Lean back' };
+const DODGE_WORD = { left: 'Slipped left', right: 'Slipped right', down: 'Ducked', back: 'Leaned back' };
 const PUMP = `<svg class="pump" viewBox="0 0 80 90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="34" r="5" /><path d="M40 58v28" stroke-width="20"/><g class="pump-arms"><path d="M28 56L16 38l4-24M52 56l12-18-4-24"/></g></g></svg>`;
 const HANDS = '<p class="hands">Raise one hand to move the pointer. Hold it on a button to press it.</p>';
 /** Sound and full screen. Icons only, so they carry their names for screen readers and as tooltips. */
 const TOOLS = `<span class="tools"><button type="button" class="tool" data-act="mute" aria-label="Sound" title="Sound (M)"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 18h9l12-10v32L14 30H5z" fill="currentColor"/><path class="snd-on" d="M33 17q6 7 0 14M39 11q11 13 0 26"/><path class="snd-off" d="M33 18l11 12M44 18L33 30"/></svg></button>
 <button type="button" class="tool" data-act="full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="full-off" d="M8 18V8h11M29 8h11v10M40 30v10H29M19 40H8V30"/><path class="full-on" d="M19 7v11H8M40 18H29V7M29 41V30h11M8 30h11v11"/></svg></button></span>`;
 const TRIES = [
-  ['Lift your left hand', '<circle cx="38" cy="22" r="6"/><path d="M40 38v22" stroke-width="16"/><path d="M30 38L18 26V8M52 38l8 13-8 9"/>'],
-  ['Throw a punch', '<circle cx="24" cy="20" r="6"/><path d="M26 36v24" stroke-width="16"/><path d="M34 36h34M18 38l-6 12 12 2"/>'],
+  ['Fists up to block', '<circle cx="40" cy="20" r="6"/><path d="M40 38v24" stroke-width="16"/><path d="M29 40l-9 10 5-22M51 40l9 10-5-22"/>'],
+  ['Turn to slip a punch', '<circle cx="46" cy="22" r="6"/><path d="M44 38l-4 24" stroke-width="16"/><path d="M16 24q-8 14 4 26M12 44l8 7 5-9" stroke-width="6"/>'],
   ['Duck down', '<circle cx="40" cy="38" r="6"/><path d="M40 54v8" stroke-width="16"/><path d="M30 54l-8 6 10-8M50 54l8 6-10-8"/><path d="M40 6v16M32 15l8 8 8-8" stroke-width="6"/>'],
+  ['Punch straight out', '<circle cx="24" cy="20" r="6"/><path d="M26 36v24" stroke-width="16"/><path d="M34 36h34M18 38l-6 12 12 2"/>'],
+  ['Dip, then uppercut', '<circle cx="28" cy="22" r="6"/><path d="M28 40v22" stroke-width="16"/><path d="M38 42l12 10 6-18"/><path d="M70 40V12M62 20l8-9 8 9" stroke-width="6"/>'],
 ];
 const TIDE = `<svg class="tide-staff" viewBox="0 0 40 200" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<path d="M0 ${i * 20}h${i % 2 ? 24 : 40}v10H0z"/>`).join('')}</svg>`;
 
@@ -186,7 +188,7 @@ const T = {
   fight: `${GUARD}<div class="hud" data-r="hud">${sideFight('p', 'p')}<div class="clock plate" data-r="clockBox"><span class="clock-round" data-r="round"></span><b class="clock-time" data-r="clock"></b></div>${sideFight('f', 'f')}</div>
 <div class="mirror-note plate" data-r="mirrorNote" hidden><b>Mirror</b><span>Move. Your robot moves with you.</span></div>
 <div class="lane lane--l"><div class="combo" data-r="combo"><b data-r="comboN"></b><span>in a row</span></div><p class="say" data-r="sayL"></p></div><div class="lane lane--r"><p class="say" data-r="sayR"></p></div>
-<div class="tele tele--l" data-r="teleL"><div class="tele-in">${CHEVRONS}<b></b><i class="fuse"><i></i></i></div></div><div class="tele tele--r" data-r="teleR"><div class="tele-in">${CHEVRONS}<b></b><i class="fuse"><i></i></i></div></div>
+<div class="tele tele--l" data-r="teleL"><div class="tele-in">${CHEVRONS}<b></b><small></small><i class="fuse"><i></i></i></div></div><div class="tele tele--r" data-r="teleR"><div class="tele-in">${CHEVRONS}<b></b><small></small><i class="fuse"><i></i></i></div></div>
 <div class="banner" data-r="banner"><span data-r="bannerText"></span></div>
 <div class="down" data-r="down" hidden><b class="down-n" data-r="count"></b><div class="tide" data-r="tide"><i class="tide-water" data-r="water"></i>${TIDE}</div><div class="down-msg"><span data-r="pump">${PUMP}</span><p><b data-r="downHead"></b><span data-r="downText"></span></p></div></div>
 <div class="over" data-r="over" hidden><b data-r="overHead"></b><span data-r="overText"></span></div>
@@ -222,7 +224,7 @@ const EASE = 'cubic-bezier(.2,.8,.3,1)';
 const BIG_IN = [{ easing: EASE, transform: 'translate(-50%,-50%) scale(1.25)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.12 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.82 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }];
 const SAY_IN = [{ easing: EASE, transform: 'scale(1.35)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.12 }, { transform: 'scale(1)', opacity: 1, offset: 0.75 }, { transform: 'scale(1)', opacity: 0 }];
 const FADE = [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }];
-const THUD = [{ transform: 'translateX(-50%) scale(1.22)' }, { transform: 'translateX(-50%)' }], FLASH = [{ opacity: 1, width: '9rem' }, { opacity: .55, width: '2.2rem' }];
+const THUD = [{ transform: 'translateX(-50%) scale(1.1)' }, { transform: 'translateX(-50%)' }], FLASH = [{ opacity: 1, width: '9rem' }, { opacity: .55, width: '2.2rem' }];
 const TELE_IN = [{ easing: EASE, opacity: 0, transform: 'translateX(var(--from))' }, { opacity: 1, transform: 'none', offset: 0.12 }, { opacity: 1, transform: 'none', offset: 0.92 }, { opacity: 0, transform: 'none' }];
 const FUSE = [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }];
 const CAL = {
@@ -544,6 +546,8 @@ export class UI {
   telegraph(hand, ms = 500, punch) {
     const right = /^l/i.test(hand), el = right ? this.#el.teleR : this.#el.teleL;
     el.querySelector('b').textContent = PUNCH[punch] || 'Punch';
+    // Ducking into an uppercut or under a body shot does not help, so the sign says what does.
+    el.querySelector('small').textContent = !this.#cam ? '' : /upper|body/.test(punch) ? 'Slip or block' : 'Duck, slip or block';
     this.#play(el, this.#reduced.matches ? FADE : TELE_IN, Math.max(250, ms + 120));
     this.#play(el.querySelector('.fuse i'), FUSE, Math.max(200, ms));
   }

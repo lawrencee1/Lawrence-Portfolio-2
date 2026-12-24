@@ -190,7 +190,7 @@ function finishCalibration() {
 /** "It moves with you": a moment alone with the robot before anyone hits back. */
 function openMove() {
   if (!game.usingCamera) return openLadder();
-  alone('mirror', 0.12); game.tries = 0; game.moveTime = 0; show('move');
+  alone('mirror', 0.12); guarding.clear(); game.tries = 0; game.moveTime = 0; show('move');
 }
 function openLadder() { alone('mirror', 0.35); show('ladder', { roster: ROSTER, usingCamera: game.usingCamera }); }
 
@@ -321,9 +321,21 @@ function advice(s, real) {
   return slowFor > 3 ? 'More light, please. Your camera slows down in the dark' : null;
 }
 
-const STEP_LIMIT = 20, START_IN = 5, BACK_IN = 3, MOVE_LIMIT = 18;   // seconds
+const STEP_LIMIT = 20, START_IN = 5, BACK_IN = 3, MOVE_LIMIT = 30;   // seconds
 const out = (a, axis) => a.u[axis] * 0.52 + a.f[axis] * 0.48;       // how far the wrist is from the shoulder along an axis, -1..1
-const TRIED = [(p) => out(p.armL, 'y') > 0.05 && out(p.armL, 'y') - out(p.armR, 'y') > 0.35, (p) => Math.min(out(p.armL, 'z'), out(p.armR, 'z')) < -0.8, (p) => p.root.y < -0.12];
+/** The five moves of the warm-up, each ticked when the game has seen it the way a fight would. */
+const fist = (a) => a.u.y * 0.47 + a.f.y * 0.53, low = [0, 0];
+const TRIED = [
+  () => guarding.wall && !guarding.evading,
+  () => /left|right/.test(guarding.evading),
+  () => guarding.evading === 'down',
+  (p) => Math.min(out(p.armL, 'z'), out(p.armR, 'z')) < -0.8,
+  // One fist climbs from its lowest point of the last moment to the chin while the other stays: both together is a guard going up.
+  (p, dt) => {
+    const up = [p.armL, p.armR].map((a, i) => { const y = fist(a); low[i] = Math.min(y, low[i] + dt * 0.9); return y - low[i]; });
+    return [p.armL, p.armR].some((a, i) => up[i] > 0.42 && up[1 - i] < 0.18 && a.f.y > 0.5 && out(a, 'z') < -0.25);
+  },
+];
 
 /** Screens that move on by themselves, and a fight that waits for a player who walked off. */
 function attend(real) {
@@ -343,7 +355,7 @@ function attend(real) {
     if (game.still > START_IN + 1) calibrate(openMove);
   } else if (on === 'move') {
     game.moveTime += s.tracking ? real : real * 0.3;
-    if (s.tracking && game.moveTime > 0.8) for (let i = 0; i < 3; i++) if (!(game.tries & 1 << i) && TRIED[i](pose)) { game.tries |= 1 << i; ui.tried(i); audio.play('confirm', { strength: 0.6 }); if (game.tries === 7) later(1.8, openLadder); }
+    if (s.tracking && game.moveTime > 0.8) for (let i = 0; i < TRIED.length; i++) if (TRIED[i](pose, real) && !(game.tries & 1 << i)) { game.tries |= 1 << i; ui.tried(i); audio.play('confirm', { strength: 0.6 }); if (game.tries === 2 ** TRIED.length - 1) later(1.8, openLadder); }
     if (game.moveTime > MOVE_LIMIT && !raised) openLadder();
   } else if (on === 'pause' && game.away) {
     if (!s.tracking) game.back = 0; else if (!raised) game.back += real;
@@ -409,7 +421,7 @@ function tick(now, real, draw) {
   } else if (!fight && game.player) {
     game.player.applyPose(rig.mode === 'mirror' ? mirrored(pose) : pose, dt); mood.danger = 0;
     // Mirror shows the same signs, so that blocking and dodging can be learned in peace.
-    if (game.usingCamera && open && game.screen === 'fight') ui.defence(guarding.update(dt, game.player, flipped, null), true);
+    if (game.usingCamera && open && (game.screen === 'fight' || game.screen === 'move')) { guarding.update(dt, game.player, flipped); if (game.screen === 'fight') ui.defence(guarding, true); }
   }
 
   game.excitement += (0.25 - game.excitement) * (1 - Math.exp(-real * 0.35));
