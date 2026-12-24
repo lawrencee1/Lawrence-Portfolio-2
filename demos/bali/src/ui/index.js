@@ -26,6 +26,7 @@ export function create(ctx) {
   ctx.on('outfit', id => ui.set('outfit', id));   // also when it was changed with the O key
   // phones take the graphics away from a page that was left alone for long. The tiles are gone from memory by then, so load again and carry on; twice in a minute means the device cannot do it
   ctx.renderer.domElement.addEventListener('webglcontextlost', () => { if (ctx.shot) return; let was = 0; try { was = +sessionStorage.getItem('keliling.lost') || 0; sessionStorage.setItem('keliling.lost', Date.now()); } catch { } if (Date.now() - was < 60000) return ctx.fail('graphics lost twice'); const go = () => { if (!document.hidden) { if (ctx.mode === 'intro') location.reload(); else ui.reload(); } }; go(); document.addEventListener('visibilitychange', go); });
+  ctx.on('slow', () => { if (ctx.quality.level !== 'low') hud.tip('Is the ride slow here? Choose Low under Menu, Settings, Picture quality.', 10000); });
   ctx.on('auto', on => { if (ctx.mode === 'ride') hud.tip(on ? 'Auto ride is on. The bike follows the road.' : 'Auto ride is off. You steer.', 4000); });
   const quick = () => { const t0 = performance.now(), look = () => { const n = ctx.tiles, t = performance.now() - t0, near = n && [...n.nodes.values()].some(q => q.lod === 0 && q.state === 3); if (near || t > 14000) { intro.classList.add('gone'); setTimeout(() => intro.remove(), 700); } else { window.__boot?.set(.5 + Math.min(.45, t / 20000), 'Drawing the streets'); setTimeout(look, 100); } }; look(); };
   ctx.on('mode', ({ mode, was }) => {
