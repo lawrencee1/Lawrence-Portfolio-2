@@ -531,6 +531,7 @@ export class UI {
 
   /** gap = Fight.state.foe.gap or null. The sign leans to the side of the hand that should throw, and its bar runs out with the chance. */
   #strike(gap) {
+    if (gap && (gap.why === 'high' || gap.why === 'tired')) gap = null;   // small chances: a sign for each would be noise
     const L = this.#hud, E = this.#el, key = gap ? gap.hand + gap.punch + gap.target + gap.why : '';
     if (L.strike !== key) {
       L.strike = key; E.strike.classList.toggle('on', !!gap);
