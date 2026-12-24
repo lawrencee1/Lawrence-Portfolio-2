@@ -1,7 +1,7 @@
 // Where every tree and plant stands. Trees come from two jittered grids over the whole map plus rows along roads, fields and temples, always from the same seeds,
 // so all three detail levels show the same trees in the same places: real models up close (lod 0), pictures of them in one light mesh further away (lod 1 and 2).
 import { LAND, FLAG, noise2 } from '../world.js';
-import { TREES, farTree } from '../lib/flora_spec.js'; import { treeShade } from '../lib/flora_shapes.js'; import { channelSide } from '../lib/fields.js';
+import { TREES, farTree, tint } from '../lib/flora_spec.js'; import { treeShade } from '../lib/flora_shapes.js'; import { channelSide } from '../lib/fields.js'; import { wallSet } from '../lib/arch.js';
 const { yard, paddy, jungle, grass, garden, water, cemetery, sanctuary, ridge } = LAND;
 /** Repeatable 0..1 from whole numbers. */
 const hash = (i, j, k) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 974634777) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); h = Math.imul(h ^ h >>> 15, 1103515245); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
@@ -10,9 +10,7 @@ const FOREST = table({ treeA: 30, treeB: 23, treeC: 11, tulip: 4, palm: 11, palm
   YARD = table({ palm: 13, palmB: 5, palmC: 9, areca: 7, mango: 14, jackfruit: 9, frangipani: 12, frangipaniPink: 4, treeA: 8, banana: 8, cane: 4, papaya: 4, treeC: 3, traveller: 2, tulip: 1.5 }), LANE = table({ frangipani: 26, frangipaniPink: 9, palm: 12, palmC: 6, areca: 10, mango: 12, jackfruit: 8, treeA: 5, bougainPink: 6, bougainOrange: 3, bougainWhite: 2 }), LOW = table({ frangipani: 9, frangipaniPink: 4, bougainPink: 8, bougainOrange: 5, bougainWhite: 4, banana: 15, papaya: 8, cane: 11, shrub: 20, areca: 9, palmC: 4 }),
   HEDGEROW = table({ frangipani: 22, frangipaniPink: 8, bougainPink: 17, bougainOrange: 9, bougainWhite: 6, banana: 12, areca: 8, papaya: 5, cane: 7, palmC: 6 }), BUND = table({ palm: 48, palmB: 26, palmC: 12, banana: 7, papaya: 3, treeA: 4 }), STREET = table({ shade: 56, treeC: 12, frangipani: 14, mango: 9, treeA: 9 }), UNDER = table({ banana: 18, shrub: 58, cane: 8, treeA: 16 });
 const PAD = { giant: 2.7, banyan: 4, shade: .6, banana: 1.7, bamboo: 2.2, cane: 1.6, bougainPink: 1.5, bougainOrange: 1.5, bougainWhite: 1.5, shrub: 1.1, traveller: 1.4, papaya: .9, areca: .9 };
-const rgb = (r, g, b) => Math.min(255, r * 255) << 16 | Math.min(255, g * 255) << 8 | Math.min(255, b * 255);
-/** Never one flat green: brightness and warmth drift slowly over the land and jump a little from tree to tree. */
-const tint = (x, z, a, b, dark = 0) => { const w = noise2(x / 46, z / 46) * .6 + b * .4, l = .84 + .16 * a - dark; return rgb(l * (.84 + .2 * w), l * (.93 + .06 * w), l * (.98 - .26 * w)); };
+const grey = v => Math.round(v * 255) * 0x10101;
 let onMain = false;   // was the last road found by room() a bigger one? Those have their own row of street trees.
 /** Distance to the nearest road edge (up to 8 m) if a plant fits here, otherwise -1. */
 function room(W, x, z, pad) { if (!W.inWorld(x, z, 1) || (x > -872 && x < -860 && z > -300 && z < -286)) return -1;   // the box is the entrance steps of Pura Gunung Lebah, just outside its site
@@ -31,8 +29,11 @@ const near = (W, x, z, d, f) => f(W.landAt(x + d, z)) || f(W.landAt(x - d, z)) |
 function trees(W, x0, z0, x1, z1, lod, put) {
   const inside = (x, z) => x >= x0 && x < x1 && z >= z0 && z < z1;
   const add = (k, x, z, a, b, c, d, { size = 1, dark = 0, roadD, clear = 0 } = {}) => {
-    const t = TREES[k], pad = PAD[k] ?? Math.max(1.1, t.r * 3); let s = size * (.82 + .36 * a), sy = .92 + .18 * b; if (lod === 2 && t.h * s < 2.2) return; const e = roadD ?? room(W, x, z, Math.max(clear, pad * Math.min(1, s))); if (e < 0) return;
-    if (e < 2 && /frangi|mango/.test(k)) s = Math.max(s, 1.05); put(k, x, z, c * 6.283, s, sy, /bougain/.test(k) ? rgb(.92 + .08 * a, .92 + .08 * a, .92 + .08 * a) : tint(x, z, d, b, dark), e);
+    const t = TREES[k], pad = PAD[k] ?? Math.max(1.1, t.r * 3); let s = size * (.82 + .36 * a), sy = .92 + .18 * b;
+    // a bougainvillea stays on its own side of the compound wall, all of it
+    if (k.startsWith('bougain')) for (let n = 0; ; n++) { const q = W.nearestRoad(x, z, 5), o = q ? wallSet(q.e) + .2 + t.w * s - q.edge : 0; if (o < .01) break; if (n > 1) return; const l = q.edge + q.e.w / 2 || 1; x += (x - q.x) / l * (o + .02); z += (z - q.z) / l * (o + .02); roadD = undefined; }
+    if (lod === 2 && t.h * s < 2.2) return; const e = roadD ?? room(W, x, z, Math.max(clear, pad * Math.min(1, s))); if (e < 0) return;
+    if (e < 2 && /frangi|mango/.test(k)) s = Math.max(s, 1.05); put(k, x, z, c * 6.283, s, sy, /bougain/.test(k) ? grey(.92 + .08 * a) : tint(x, z, d, b, dark), e);
   };
   // --- grid 1, 10 m: the canopy. Grid 2, 7.5 m: small garden trees and the layer below the canopy.
   for (const [G, seed] of [[10, 0], [7.5, 40]]) for (let j = Math.floor(z0 / G) - 1; j <= Math.floor(z1 / G) + 1; j++) for (let i = Math.floor(x0 / G) - 1; i <= Math.floor(x1 / G) + 1; i++) {
@@ -65,7 +66,7 @@ function trees(W, x0, z0, x1, z1, lod, put) {
       for (const side of [-1, 1]) { const h = k => hash(e.id * 2 + (side > 0), n, k + 90), o = e.w / 2 + (main ? 1.05 + h(0) * .5 : 1.3 + h(0) * 1.6), x = q.x - q.dz * o * side, z = q.z + q.dx * o * side; if (!inside(x, z)) continue; const L = W.landAt(x, z);
         if (L === paddy || L === grass) { if (h(1) < (main ? .5 : .2 + .4 * noise2(q.x / 60, q.z / 60))) add(BUND(h(2)), x, z, h(3), h(4), h(5), h(6)); }
         else if (main && L === yard && h(1) < (leafy ? .5 : .3) && W.roadDist(x, z, 1.2) > .8 && W.buildingAt(x, z, .45) < 0 && !W.siteAt(x, z, 1.5)) { const k = STREET(h(2)); add(k, x, z, h(3), h(4), h(5), h(6), { size: k === 'shade' ? .86 : k === 'frangipani' ? 1.1 : .9, roadD: 1 }); }
-        else if (!main && L === yard && e.cls < 9 && h(1) < .55) { const k = HEDGEROW(h(2)), f = 1.75 + h(7) * .5; add(k, q.x - q.dz * (e.w / 2 + f) * side, q.z + q.dx * (e.w / 2 + f) * side, h(3), h(4), h(5), h(6), { size: k.startsWith('bougain') ? 1.32 : 1.05 }); } } // just behind the compound wall, spilling over it
+        else if (!main && L === yard && e.cls < 9 && h(1) < .55) { const k = HEDGEROW(h(2)), f = wallSet(e) + 1.1 + h(7) * .5; add(k, q.x - q.dz * (e.w / 2 + f) * side, q.z + q.dx * (e.w / 2 + f) * side, h(3), h(4), h(5), h(6), { size: k.startsWith('bougain') ? 1.18 : 1.05 }); } } // just behind the compound wall, spilling over it
     }
   }
   // --- frangipani around the outside of temples and landmarks, and a sacred banyan beside some temples (inside belongs to their builders)

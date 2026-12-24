@@ -1,7 +1,9 @@
 // Plant materials: "flora" for real plants up close, "floraFar" for the turning pictures that stand in for them from far away.
 import * as THREE from 'three';
 import { U, patch } from '../uniforms.js'; import { drawAtlas } from '../lib/flora_tex.js'; import { bakeFar } from '../lib/flora_far.js';
-let near, far, atlas;
+let near, far, atlas, baked; const waiting = [];
+/** fn(ctx) runs once the plant pictures are painted (the first tile asks for them). For src/sky/edge.js, which is made before any tile. */
+export const whenPainted = fn => { if (baked) fn(baked.ctx); else waiting.push(fn); };
 // A crown is never one solid shadow: a leaf in the shade of other leaves still gets half of the sun, which also hides the straight edges of the simple shadow shapes.
 const DAPPLE = THREE.ShaderChunk.lights_fragment_begin.replace(/getShadow\( directionalShadowMap[^;]*?\)(?= : 1\.0;)/, q => `mix(LEAF_SHADE,1.,${q})`);
 /** Leaves should not mirror the blue sky: turn the standard material's reflections down, and a little back up in the rain. Crown normals can point away from the eye, where the usual shine formula turns white, so shine fades out there. */
@@ -37,9 +39,12 @@ export function floraMat(ctx) {
     emissive: `totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.12,1.1,.6)*uSunColor*fLeafLight(vWorld,normal)*vAux.x;`,
   }));
 }
-export function farMat(ctx) {
-  if (far) return far; const { map, info, rows } = bakeFar(ctx, floraAtlas(ctx)), m = far = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .85 });
-  patch(m, 'floraFar', {
+export const farMat = ctx => far ||= farLook(ctx, 'floraFar');
+/** The far pictures with one more line of shader: `more` runs in the vertex shader when b (the root of the tree) and `transformed` are known. */
+export function farLook(ctx, key, more = '', extra = {}) {
+  if (!baked) { baked = { ...bakeFar(ctx, floraAtlas(ctx)), ctx }; queueMicrotask(() => { for (const f of waiting.splice(0)) f(ctx); }); }
+  const { map, info, rows } = baked, m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .85 });
+  patch(m, key, {
     vertexPars: `varying vec2 vF,vK;varying vec3 vR3,vU3,vT3;`,
     vertex: `{
       vec4 P=texelFetch(uFarInfo,ivec2(int(aux.x*255.+.5),0),0);
@@ -59,12 +64,13 @@ export function farMat(ctx) {
       #else
       transformed=w;
       #endif
+      ${more}
       }`,
     fragmentPars: `#define LEAF_SHADE 0.\nvarying vec2 vF,vK;varying vec3 vR3,vU3,vT3;` + GLOW,
     color: `vec4 fT=texture2D(uFarMap,vF);fT.a*=1.+fLod(vF*vec2(${map.image?.width || map.width}.,${map.image?.height || map.height}.))*.3;float fC=texture2D(uFarMap,vF).a;if(fT.a<.5)discard;fT.rgb/=max(fC,.05);diffuseColor.rgb=fLeaf(diffuseColor.rgb*fT.rgb*fT.rgb);diffuseColor.a=1.;`,
     normal: `{vec3 nW=vR3*vK.x*.75+vec3(0.,.62,0.)+vU3*vK.y*.4+vT3*sqrt(max(.05,1.-dot(vK,vK)))*.6;normal=normalize((viewMatrix*vec4(nW,0.)).xyz);}`,
     emissive: `totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.12,1.1,.6)*uSunColor*fLeafLight(vWorld,normal)*.8;`,
-  }, { uFarMap: { value: map }, uFarInfo: { value: info } }); matte(m);
+  }, { uFarMap: { value: map }, uFarInfo: { value: info }, ...extra }); matte(m);
   m.userData.cast = false; m.userData.receive = false; m.userData.map = map; return m;
 }
 /** Casts the tree shadows and is never seen itself. */
