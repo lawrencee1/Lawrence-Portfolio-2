@@ -33,13 +33,17 @@ function band(m, S, B, a, b, h, col, face = 1, h2 = h) { for (let i = 0; i + 1 <
 /** Upright face along the deck at offset o, from h0 to h1, seen from the +o side (out = 1) or the other (-1). */
 function side(m, S, B, o, h0, h1, col, out) { for (let i = 0; i + 1 < S.length; i++) { const s = S[i], q = S[i + 1], a = B.p(s, o, h0), b = B.p(q, o, h0), c = B.p(q, o, h1), d = B.p(s, o, h1), uv = [[s, h0], [q, h0], [q, h1], [s, h1]]; if (out > 0) m.quad(a, b, c, d, col, uv); else m.quad(b, a, d, c, col, [uv[1], uv[0], uv[3], uv[2]]); } }
 const rowsOf = (len, step, a = 0, b = len) => { const n = Math.max(1, Math.round((b - a) / step)); return Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n); };
+/** True where another road or path joins the bridge at p: no railing there, or the way would be shut. */
+const joins = (W, e, p) => { const r = W.nearestRoad(p[0], p[2], 6, { skip: q => q === e }); return !!r && r.edge < .15 && Math.abs(r.y - p[1]) < 1.6; };
+/** The rows S without the panels where a way joins: a list of unbroken runs. */
+const runs = (W, e, B, S, o) => { const out = []; let l = null; for (let i = 0; i + 1 < S.length; i++) { if ([.1, .5, .9].some(k => joins(W, e, B.p(S[i] + (S[i + 1] - S[i]) * k, o)))) { l = null; continue; } if (!l) out.push(l = [S[i]]); l.push(S[i + 1]); } return out; };
 /** Something to stop the bike along a railing. */
-function rails(out, B, S, o, w = .2) { for (let i = 0; i + 1 < S.length; i++) { const a = B.p(S[i], o), b = B.p(S[i + 1], o); out.collide((a[0] + b[0]) / 2, (a[2] + b[2]) / 2, Math.hypot(b[0] - a[0], b[2] - a[2]) + .1, w, Math.atan2(b[0] - a[0], b[2] - a[2]) - Math.PI / 2, Math.min(a[1], b[1]) - 1, Math.max(a[1], b[1]) + 1.2); } }
+function rails(out, B, R, o, w = .2) { const S = [R[0]]; for (let i = 1; i < R.length; i++) { const n = Math.ceil((R[i] - R[i - 1]) / 2.5); for (let k = 1; k <= n; k++) S.push(R[i - 1] + (R[i] - R[i - 1]) * k / n); } /* short pieces, or a long one cuts the corner of a bend */ for (let i = 0; i + 1 < S.length; i++) { const a = B.p(S[i], o), b = B.p(S[i + 1], o); out.collide((a[0] + b[0]) / 2, (a[2] + b[2]) / 2, Math.hypot(b[0] - a[0], b[2] - a[2]) + .1, w, Math.atan2(b[0] - a[0], b[2] - a[2]) - Math.PI / 2, Math.min(a[1], b[1]) - 1, Math.max(a[1], b[1]) + 1.2); } }
 const dirAt = (B, s) => { const a = B.p(s - .3, 0), b = B.p(s + .3, 0); return Math.atan2(b[0] - a[0], b[2] - a[2]); };
 /** Block of concrete across the deck from the ground up to h below the deck. */
 function footing(W, m, B, s, w, d, h, col, moss = 200) { const p = B.p(s, 0), r = dirAt(B, s), c = Math.cos(r), n = Math.sin(r); let lo = 1e9; for (const q of [-1, 1]) for (const v of [-1, 1]) lo = Math.min(lo, W.heightAt(p[0] + c * q * w / 2 + n * v * d / 2, p[2] - n * q * w / 2 + c * v * d / 2)); const top = p[1] - h, y0 = lo - .8; if (top - y0 < .3) return; m.at(p[0], 0, p[2], r); m.setAux(moss, 0, 0, 90); m.box(0, (top + y0) / 2, 0, w, top - y0, d, col); m.at(); m.setAux(); }
 // ---------------------------------------------------------------- bridges that lie on the ground: only a low kerb each side
-function curbs(W, out, e, B) { const m = out.mesh('concrete').at(); for (const s of [-1, 1]) { const o = s * (e.w / 2 + .12), S = rowsOf(e.len, 3); m.setAux(120, 0, 0, 90); side(m, S, B, o + .1, -.8, .42, GREY, 1); side(m, S, B, o - .1, -.8, .42, GREY, -1); band(m, S, B, o - .1, o + .1, .42, 0xc2bcae); for (const q of [0, e.len]) { const p = B.p(q, o); at(m, p, dirAt(B, q)); m.box(0, .1, 0, .3, 1.1, .3, 0xc9c3b5); } m.at(); rails(out, B, [0, e.len], o); } m.setAux(); }
+function curbs(W, out, e, B) { const m = out.mesh('concrete').at(); for (const s of [-1, 1]) { const o = s * (e.w / 2 + .12); for (const S of runs(W, e, B, rowsOf(e.len, 1.5), o)) { m.setAux(120, 0, 0, 90); side(m, S, B, o + .1, -.8, .42, GREY, 1); side(m, S, B, o - .1, -.8, .42, GREY, -1); band(m, S, B, o - .1, o + .1, .42, 0xc2bcae); for (const q of [S[0], S.at(-1)]) { const p = B.p(q, o); at(m, p, dirAt(B, q)); m.box(0, .1, 0, .3, 1.1, .3, 0xc9c3b5); } m.at(); rails(out, B, S.length > 6 ? S.filter((_, i) => i % 4 === 0 || i === S.length - 1) : [S[0], S.at(-1)], o); } } m.setAux(); }
 // ---------------------------------------------------------------- road bridges
 function road(t, W, out, e, B) {
   const hi = t.lod === 0, m = out.mesh('concrete').at(), pv = out.mesh('pavement').at(), h = e.w / 2, sw = e.flags & FLAG.sidewalk ? 1.15 : .35, ed = h + sw, S = rowsOf(e.len, hi ? 1.5 : 6), [f0, f1] = B.free(.9), depth = e.len > 90 ? 1.5 : e.len > 40 ? 1.15 : .7;
@@ -58,16 +62,16 @@ function road(t, W, out, e, B) {
 }
 /** Concrete posts with two painted pipes; carved end pillars. */
 function railing(hi, W, out, m, e, B, o, base) {
-  const n = Math.max(2, Math.round(e.len / (hi ? (e.len > 120 ? 3.6 : 2.2) : 10))), S = rowsOf(e.len, e.len / n), H = 1.02; m.setAux(100, 0, 0, 90);
+  const N = Math.max(2, Math.round(e.len / (hi ? (e.len > 120 ? 3.6 : 2.2) : 10))), H = 1.02; for (const S of runs(W, e, B, rowsOf(e.len, e.len / N), o)) { const n = S.length - 1; m.setAux(100, 0, 0, 90);
   S.forEach((s, i) => { const p = B.p(s, o, base), end = i === 0 || i === n, r = dirAt(B, s); at(m, p, r); if (end) { m.setAux(150, 0, 0, 60); m.box(0, .5, 0, .5, 1.5, .5, 0x9a9486); m.box(0, 1.3, 0, .62, .12, .62, 0xb7b1a3); m.taper(0, 1.36, 0, .44, .44, 1.75, .08, .08, 0x8f8a7e, false); m.setAux(100, 0, 0, 90); } else m.box(0, H / 2, 0, .2, H, .2, 0xd0cabc); }); m.at();
   if (!hi) { m.setAux(60, 0, 0, 90); for (const h of [.5, .92]) for (let i = 0; i < n; i++) bar(m, B.p(S[i], o, base + h), B.p(S[i + 1], o, base + h), .1, .16, 0xc9c3b5); } else { m.setAux(0, 0, 200, 90); for (const h of [.42, .78]) for (let i = 0; i < n; i++) bar(m, B.p(S[i], o, base + h), B.p(S[i + 1], o, base + h), .07, .07, 0x6f8a80); m.setAux(60, 0, 0, 90); for (let i = 0; i < n; i++) bar(m, B.p(S[i], o, base + H + .03), B.p(S[i + 1], o, base + H + .03), .24, .1, 0xd4cec0); }
-  rails(out, B, rowsOf(e.len, 8), o, .3); m.setAux();
+  rails(out, B, S.filter((_, i) => i % 3 === 0 || i === n), o, .3); } m.setAux();
 }
 // ---------------------------------------------------------------- footbridges
 function foot(t, W, out, e, B) {
   const hi = t.lod === 0, m = out.mesh('concrete').at(), h = e.w / 2 + .1, S = rowsOf(e.len, hi ? 1.5 : 4), wild = e.cls === 10, [f0, f1] = B.free(.5), th = wild ? .1 : .22, top = wild ? PLANK : 0xa8a296;
   m.setAux(wild ? 40 : 90, wild ? 255 : 0, 0, 90); band(m, S, B, -h, h, 0, top); m.setAux(wild ? 60 : 130, 0, 0, 90); for (const q of [-1, 1]) side(m, S, B, q * h, -th - .1, 0, wild ? 0x5f4a34 : DARK, q); band(m, S, B, -h, h, -th - .1, 0x5c5648, -1);
-  for (const q of [-1, 1]) { const P = rowsOf(e.len, 1.7), o = q * (h - .06), col = wild ? 0xa88f55 : 0x3f6f73; m.setAux(wild ? 40 : 0, wild ? 0 : 0, wild ? 0 : 200, 90); if (hi) for (const s of P) post(m, B.p(s, o), wild ? .09 : .06, 1, col, .25); for (const y of [.5, .98]) for (let i = 0; i + 1 < P.length; i++) bar(m, B.p(P[i], o, y), B.p(P[i + 1], o, y), .06, .06, col); rails(out, B, rowsOf(e.len, 6), o); }
+  for (const q of [-1, 1]) { const o = q * (h - .06), col = wild ? 0xa88f55 : 0x3f6f73; for (const P of runs(W, e, B, rowsOf(e.len, 1.7), o)) { m.setAux(wild ? 40 : 0, wild ? 0 : 0, wild ? 0 : 200, 90); if (hi) for (const s of P) post(m, B.p(s, o), wild ? .09 : .06, 1, col, .25); for (const y of [.5, .98]) for (let i = 0; i + 1 < P.length; i++) bar(m, B.p(P[i], o, y), B.p(P[i + 1], o, y), .06, .06, col); rails(out, B, P.filter((_, i) => i % 3 === 0 || i === P.length - 1), o); } }
   footing(W, m, B, f0, h * 2 + .5, .9, .2, 0x8c8779); footing(W, m, B, f1, h * 2 + .5, .9, .2, 0x8c8779); ends(W, m, e, B, h); m.setAux();
 }
 /** Steps down to the path where the deck ends above the ground. */
@@ -86,7 +90,7 @@ function suspension(t, W, out, e, B) {
     for (const [s, n] of [[a, anchors[0]], [b, anchors[1]]]) { const p = B.p(n, o * 1.15), g = W.heightAt(p[0], p[2]); bar(m, B.p(s, o, TH), [p[0], g + .55, p[2]], .07, .07, 0x3a3f3b); m.setAux(210, 0, 0, 60); m.at(p[0], g, p[2], dirAt(B, n)); m.box(0, .15, 0, .8, 1.3, 1.3, 0x8c8779); m.at(); metal(); }
     // steel lattice sides, chest high
     const R = rowsOf(e.len, hi ? 1.5 : 6, Math.max(.8, a - 7), Math.min(e.len - .4, b + 4)), r = q * (h + .06); for (const y of [.14, 1.12]) for (let i = 0; i + 1 < R.length; i++) bar(m, B.p(R[i], r, y), B.p(R[i + 1], r, y), .07, .07, STEEL);
-    if (hi) for (let i = 0; i < R.length; i++) { post(m, B.p(R[i], r), .07, 1.14, STEEL, .2); if (i + 1 < R.length) { bar(m, B.p(R[i], r, .16), B.p(R[i + 1], r, 1.1), .035, .035, STEEL); bar(m, B.p(R[i], r, 1.1), B.p(R[i + 1], r, .16), .035, .035, STEEL); } } rails(out, B, rowsOf(e.len, 6), r);
+    if (hi) for (let i = 0; i < R.length; i++) { post(m, B.p(R[i], r), .07, 1.14, STEEL, .2); if (i + 1 < R.length) { bar(m, B.p(R[i], r, .16), B.p(R[i + 1], r, 1.1), .035, .035, STEEL); bar(m, B.p(R[i], r, 1.1), B.p(R[i + 1], r, .16), .035, .035, STEEL); } } for (const l of runs(W, e, B, rowsOf(e.len, 1.5), r)) rails(out, B, l, r);
   }
   // towers: two lattice legs on stone feet, tied by a braced head beam
   for (const s of [a, b]) {

@@ -63,11 +63,11 @@ export function lit(f, glow, h, fn) {
   const M = f.out.meshes, s = M.stone, m = f.out.mesh('lmLit'), n = m.n, y0 = f.y; M.stone = m; fn(); if (s) M.stone = s; else delete M.stone;
   for (let i = n; i < m.n; i++) if (!m.aux[i * 4]) m.aux[i * 4] = glow * Math.max(.12, 1 - (m.pos[i * 3 + 1] - y0) / h);
 }
-/** Low clipped hedge or flower bed along a line, as a row of leafy tufts. */
+/** Low clipped hedge or flower bed along a line, as a row of small leaves, darker towards the ground. */
 export function hedge(f, x0, z0, x1, z1, { h = .55, c = 0x35571f, flowers = 0, step = .42, y = 0 } = {}) {
   const m = f.m('lmLeaf'), L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / step)), r = rng((f.x + x0) * 31 + z0 * 7 + 5);
   for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n + (r() - .5) * .14, z = z0 + (z1 - z0) * i / n + (r() - .5) * .14, k = h * (.8 + r() * .5), g = y + Math.max(0, f.g(x, z)); m.setAux(0, 18, 0, 0);
-    for (let q = 0; q < 7; q++) { const a = q * .9 + r() * .6, l = k * (.55 + r() * .5), ox = Math.cos(a), oz = Math.sin(a), w = l * .3, t = mix(c, 0x86a548, r() * .55), b = [x, g, z], e = [x + ox * l * .55, g + k * (.75 + r() * .5), z + oz * l * .55]; m.tri(b, [x + ox * l * .4 - oz * w, g + k * .5, z + oz * l * .4 + ox * w], e, t); m.tri(b, e, [x + ox * l * .4 + oz * w, g + k * .5, z + oz * l * .4 - ox * w], mul(t, .8)); }
+    for (let q = 0; q < 16; q++) { const a = q * 2.4 + r() * .7, e = (q + .3) / 16.3, up = e ** .7, o = Math.sqrt(1 - e * .9) * k * .5, ox = Math.cos(a), oz = Math.sin(a), l = k * (.27 + r() * .1), w = l * .5, C = [x + ox * o, g + k * (.1 + .86 * up), z + oz * o], t = mix(mul(c, .75 + .4 * e), 0x8fae4c, .06 + .5 * e + r() * .26), u = .35 + .5 * up, T = [C[0] + ox * l * (1 - u), C[1] + l * u, C[2] + oz * l * (1 - u)], B = [C[0] - ox * l * .3, C[1] - l * .7, C[2] - oz * l * .3]; m.tri(B, [C[0] - oz * w, C[1], C[2] + ox * w], T, t); m.tri(B, T, [C[0] + oz * w, C[1], C[2] - ox * w], mul(t, .82)); }
     if (flowers && r() < .7) for (let q = 0; q < 2; q++) { const a = r() * 6.3, X = x + Math.cos(a) * k * .3, Z = z + Math.sin(a) * k * .3, Y = g + k * (.95 + r() * .25), s = .06; m.tri([X - s, Y, Z], [X + s, Y, Z + s], [X, Y + s, Z - s], flowers); m.tri([X, Y, Z + s], [X + s, Y + s, Z], [X - s, Y, Z - s], mul(flowers, .85)); }
   }
 }

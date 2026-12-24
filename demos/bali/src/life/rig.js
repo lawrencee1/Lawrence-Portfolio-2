@@ -43,6 +43,7 @@ void life(inout vec3 p,inout vec3 n){
 void tint(){float s=aSlot,k=color.a*2.0078,pt=0.,q=iD.y;vec3 c;vM=vec3(.86,0.,0.);
   if(s<.5)c=pow(color.rgb,vec3(2.2));else if(s<1.5)c=un(iC.x);else if(s<2.5){c=un(iC.y);pt=mod(q,8.);}else if(s<3.5){c=un(iC.z);pt=mod(floor(q/8.),8.);}else if(s<4.5){c=un(iC.w);pt=mod(floor(q/64.),8.);}else if(s<5.5)c=un(iD.x);else if(s<6.5){c=un(iD.z);pt=mod(floor(q/512.),8.);if(bit(4))vM.x=.32;}
   else if(s<7.5){if(bit(20)){c=un(iC.y);pt=mod(q,8.);}else c=un(iC.x);}else if(s<8.5){if(bit(21)){c=un(iC.z);pt=mod(floor(q/8.),8.);}else c=un(iC.x);}else c=un(iD.w);
+  if(mod(q,8.)>6.5)vM.z=.13*(1.-uNight); // fur keeps a little light of its own, so that it reads in deep shade
   vC=c*k;vPU=vec3(uv,pt);}
 `;
 // Vehicles and small things: bone 1 = wheel, 2 = wheel that also steers, 3 = handlebar; w = [axle height, axle z]

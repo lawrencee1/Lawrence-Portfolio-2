@@ -6,7 +6,7 @@ const STEP = 1.5, LINES = [0, .45, .9, 1.4, 2, 2.6, -.4, -.8];
 export class Auto {
   constructor(ctx, walls) { this.ctx = ctx; this.W = ctx.world; this.walls = walls; this.seen = new Map(); this.plan = null; this.wish = 0; this.shift = 0; this.wait = 0; this.tick = 0; this.turn = null; this.rand = 12345; this._core(); }
   _r() { this.rand = Math.imul(this.rand ^ this.rand >>> 15, 0x2c1b3c6d) + 0x297a2d39 | 0; return (this.rand >>> 0) / 4294967296; }
-  ok(e) { return e.cls !== 11 && !(e.flags & FLAG.tunnel) && (e.cls <= 8 || e.cls === 12 || (e.w >= 1.5 && e.len > 25)) && e.len > .5; }
+  ok(e) { return !e.shut && e.cls !== 11 && !(e.flags & FLAG.tunnel) && (e.cls <= 8 || e.cls === 12 || (e.w >= 1.5 && e.len > 25)) && e.len > .5; }
   /** Streets that lead somewhere: take away dead ends again and again until none is left. */
   _core() { const W = this.W, deg = W.nodeEdges.map(l => l.filter(e => this.ok(e)).length), out = this.dead = new Set(), q = []; for (let i = 0; i < deg.length; i++) if (deg[i] === 1) q.push(i); while (q.length) { const n = q.pop(); if (deg[n] !== 1) continue; const e = W.nodeEdges[n].find(e => this.ok(e) && !out.has(e.id)); if (!e) continue; out.add(e.id); deg[n]--; const m = e.a === n ? e.b : e.a; if (--deg[m] === 1) q.push(m); } }
   start(ride) { const W = this.W, r = W.nearestRoad(ride.x, ride.z, 60, { skip: e => !this.ok(e) || this.dead.has(e.id) }) || W.nearestRoad(ride.x, ride.z, 600, { skip: e => !this.ok(e) }); if (!r) return false; const d = Math.sin(ride.h) * r.dirx + Math.cos(ride.h) * r.dirz >= 0 ? 1 : -1; this.plan = []; this.raw = []; this.i = 0; this.shift = 0; this._add(r.e, d, r.s); this._grow(); return true; }

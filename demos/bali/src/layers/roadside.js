@@ -134,7 +134,7 @@ function culvert(t, W, out, e, s, w, k, f, x, z) {
   const walls = []; // low parapets on both sides of the street; a path gets either two or none
   for (const side of [-1, 1]) {
     const s0 = Math.max(0, s - len), s1 = Math.min(e.len, s + len); if (s1 - s0 < 1.5) continue; const A = beside(W, e, s0, side, off), B = beside(W, e, s1, side, off), M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
-    if (W.buildingAt(M[0], M[1], .3) >= 0 || W.siteAt(M[0], M[1], 1)) continue; const o = crossed(W, e, M[0], M[1], 1); if (o && o.edge < .4) continue; walls.push([A, B, M]);
+    if (W.buildingAt(M[0], M[1], .3) >= 0 || W.siteAt(M[0], M[1], 1)) continue; const o = crossed(W, e, M[0], M[1], 1); if (o && o.edge < .4) continue; if ([0, .2, .4, .6, .8, 1].some(k => W.roadDist(A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, 1) < .05)) continue; /* a straight wall across a bend */ walls.push([A, B, M]);
   }
   if (motor || walls.length > 1) for (const [A, B, M] of walls) {
     const L = Math.hypot(B[0] - A[0], B[1] - A[1]), rot = Math.atan2(B[0] - A[0], B[1] - A[1]) - Math.PI / 2, g = [A, B, M].map(q => W.heightAt(...q)), y = Math.min(...g), yh = Math.max(...g);

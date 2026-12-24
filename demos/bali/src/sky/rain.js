@@ -6,7 +6,7 @@ export function makeRain(ctx) {
   const streak = new THREE.Mesh(Q(N, { seed }), mat(`attribute vec4 seed;varying float a;varying vec2 q;uniform float uTime,uAmt;uniform vec3 uWind;
     void main(){vec3 B=vec3(26.,17.,26.),f=vec3(uWind.x*uWind.y*3.6,-(10.5+seed.w*3.),uWind.z*uWind.y*3.6),p=seed.xyz*B+f*uTime;p=mod(p-cameraPosition+B*.5,B)-B*.5;float d=length(p.xz);vec3 up=normalize(f),v=normalize(p),s=normalize(cross(up,v));
       a=smoothstep(.6,2.,d)*smoothstep(13.,8.,d)*step(seed.w,uAmt*1.05)*(.5+.5*seed.x);q=position.xy;vec3 w=p-up*q.y*(.5+.45*seed.y)+s*q.x*(.0028+.0011*d);gl_Position=projectionMatrix*viewMatrix*vec4(w+cameraPosition,1.);}`,
-    'varying float a;varying vec2 q;uniform vec3 uCol;void main(){float e=a*(1.-q.x*q.x)*smoothstep(0.,.15,q.y)*smoothstep(1.,.5,q.y);gl_FragColor=vec4(uCol,e*.36);'));
+    'varying float a;varying vec2 q;uniform vec3 uCol;void main(){float e=a*clamp(1.-q.x*q.x,.3,1.)*smoothstep(0.,.15,q.y)*smoothstep(1.,.5,q.y);gl_FragColor=vec4(uCol,e*.36);'));
   const at = new THREE.InstancedBufferAttribute(new Float32Array(SN * 4), 4); at.setUsage(THREE.DynamicDrawUsage); const life = new Float32Array(SN).map(() => Math.random() * .3);
   const splash = new THREE.Mesh(Q(SN, { at }), mat(`attribute vec4 at;varying vec2 q;varying float k;void main(){k=at.w;q=vec2(position.x,position.y*2.-1.);vec3 p=at.xyz+vec3(q.x,0.,q.y)*(.03+.13*k);p.y+=.015;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);gl_Position.z-=.0006*gl_Position.w;}`,
     'varying vec2 q;varying float k;uniform vec3 uCol;uniform float uAmt;void main(){float r=length(q),e=smoothstep(.55,.85,r)*smoothstep(1.,.88,r)+smoothstep(.3,.0,r)*(1.-k)*.8;gl_FragColor=vec4(uCol,e*(1.-k)*.55*uAmt);'));

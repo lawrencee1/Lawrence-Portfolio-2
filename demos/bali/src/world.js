@@ -2,6 +2,7 @@
 // x = east, z = south, y = up. Origin = the Ubud Palace crossroads. North is -z.
 export const LAND = { yard: 0, paddy: 1, jungle: 2, grass: 3, garden: 4, water: 5, pitch: 6, cemetery: 7, sanctuary: 8, ridge: 9, plaza: 10 };
 export const ROAD = { trunk: 0, primary: 1, secondary: 2, tertiary: 3, residential: 4, living_street: 5, service: 6, pedestrian: 7, track: 8, footway: 9, path: 10, steps: 11, unclassified: 12 };
+const SHUT = [[-114, -97], [-104, -125], [230, -573], [460, 1570]];
 export const FLAG = { bridge: 1, tunnel: 2, oneway: 4, sidewalk: 8, marked: 16, covered: 32 };
 export const BKIND = { house: 0, shop: 1, villa: 2, hotel: 3, bale: 4, hall: 5, shed: 6 };
 const T = { i2: Int16Array, u1: Uint8Array, i4: Int32Array, f4: Float32Array };
@@ -48,6 +49,8 @@ export class World {
       o += cnt; this.waters.push({ id: i, kind: J.waterClasses[k], w: w / 10, n: cnt, P });
     }
     this._index();
+    // paths on the map that run through a closed temple court: the gate and walls there stay solid, and the easy ride does not pick them (find new ones with tools/blocked.mjs)
+    for (const [x, z] of SHUT) { const r = this.nearestRoad(x, z, 4, { skip: e => e.cls < 9 }); if (r) r.e.shut = true; }
   }
   // ---------------------------------------------------------------- spatial index (32 m cells)
   _index() {
