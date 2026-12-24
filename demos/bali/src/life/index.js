@@ -2,13 +2,14 @@
 import * as THREE from 'three';
 import { U } from '../uniforms.js';
 import { rng } from '../world.js';
-import { Crowd } from './rig.js';
+import { Crowd, VEIL } from './rig.js';
 import { personGeometry, personMat, gearGeometry, GEAR } from './people.js';
 import { scooterGeometry, scooterMat, carGeometry, farCarGeometry, carMat, thingGeometry, CARS } from './vehicles.js';
 import * as A from './animals.js';
 import { Traffic, rush } from './traffic.js';
 import { Walkers } from './walkers.js';
 import { Wild } from './wild.js';
+import { Market } from './market.js';
 // ---------------------------------------------------------------- what people and vehicles must not walk through: the colliders of the loaded tiles, in 6 m squares
 class Solid {
   constructor(ctx) { this.ctx = ctx; this.W = ctx.world; this.maps = new WeakMap(); }
@@ -47,7 +48,7 @@ function models(ctx, env) {
     cars: CARS.map(k => crowd(k, carGeometry(k), cm, 10)), far: crowd('carFar', farCarGeometry(), cm, 40), things: crowd('things', thingGeometry(), sm, 40), monkey: crowd('monkey', A.monkeyGeometry(1), mm, 18), monkeyFar: crowd('monkeyFar', A.monkeyGeometry(0), mm, 120), dog: crowd('dog', A.dogGeometry(lo ? 0 : 1), A.dogMat(), 14), cat: crowd('cat', A.catGeometry(lo ? 0 : 1), A.catMat(), 8),
     heron: crowd('heron', A.heronGeometry(), A.birdMat(A.BPIV.heron), 130), hen: crowd('hen', A.henGeometry(), A.birdMat(A.BPIV.hen), 40), duck: crowd('duck', A.duckGeometry(), A.birdMat(A.BPIV.duck), 70), swallow: crowd('swallow', A.swallowGeometry(), A.birdMat(A.BPIV.swallow), 20, flat), butterfly: crowd('butterfly', A.butterflyGeometry(), A.birdMat(A.BPIV.butterfly), 16, flat), kite: crowd('kite', A.kiteGeometry(), A.kiteMat(), 12, flat), lights: new Glow(s, 700) };
   M.person = (x, y, z, yaw, pitch, roll, o, pose, mix, ph, look, d, gear = 0) => { const hi = d < env.view.person && M.person1.n < M.person1.cap, C = hi ? M.person1 : M.person0; C.paint(C.add(x, y, z, o.s, yaw, pitch, roll, o.bits | gear, pose, mix, ph, look), o.skin, o.top, o.bot, o.acc, o.hair, o.pat, o.hat, o.shoe); if (gear & GEAR) { const G = hi ? M.gear1 : M.gear0; G.paint(G.add(x, y, z, o.s, yaw, pitch, roll, gear & GEAR, pose, mix, ph, look), 0, 0, 0, o.acc); } };
-  M.thing = (x, y, z, yaw, bit, paint) => M.things.paint(M.things.add(x, y, z, 1, yaw, 0, 0, bit, 0, 0, 0, 0), paint, 0xc9a24a, 0x7fae3a, 0xe8c840); M.glow = (...a) => M.lights.add(...a); M.begin = () => { for (const k of c) k.begin(); }; M.end = () => { for (const k of c) k.end(); M.lights.end(); }; return M;
+  M.thing = (x, y, z, yaw, bit, paint) => M.things.paint(M.things.add(x, y, z, 1, yaw, 0, 0, bit, 0, 0, 0, 0), paint, 0xc9a24a, 0x7fae3a, 0xe8c840); M.glow = (...a) => M.lights.add(...a); M.begin = () => { VEIL.k = 0; for (const k of c) k.begin(); }; M.end = () => { for (const k of c) k.end(); M.lights.end(); }; return M;
 }
 export function create(ctx) {
   const W = ctx.world, cam = ctx.camera, temples = W.sites.filter(s => /temple|pura|dalem|saraswati/.test(s.id)), low = ctx.quality.level === 'low', solid = new Solid(ctx), out = { obstacles: [], stats: { ms: 0 } }; const most = low ? 15e4 : ctx.quality.level === 'high' ? 32e4 : 235e3; let bell = false, jump = true, lastHour = ctx.hour, talk = 0, tick = 0, ready = null, ax = 0, az = 1, half = 1;
@@ -55,9 +56,15 @@ export function create(ctx) {
     dist: (x, z) => Math.hypot(x - cam.position.x, z - cam.position.z, env.high),
     /** Roughly inside the picture? r = size of the thing. Close things always count, because their shadow may show. */
     sees: (x, z, r, d) => { const dx = x - cam.position.x, dz = z - cam.position.z, l = d ?? Math.hypot(dx, dz); return l < 7 + r || Math.abs(dx * az - dz * ax) - r * 1.5 < (dx * ax + dz * az + r) * half; },
+    /** Like sees, for drawing: also dissolves what would hide the bike. hw, hl = half width and length along fx, fz. */
+    show: (x, z, r, d, hw = .3, hl = hw, fx = 0, fz = 1) => env.sees(x, z, r, d) && (VEIL.k = d < 13 + hl ? veil(x, z, hw, hl, fx, fz) : 0) < 15,
     blocked: (x, z, r, low) => W.buildingAt(x, z, r) >= 0 || solid.hit(x, z, r, low), solidReady: (x, z) => !!solid.tile(x, z), templeNear: (x, z, r) => temples.some(s => Math.abs(s.x - x) < r + s.w / 2 && Math.abs(s.z - z) < r + s.d / 2),
     near: (kind, x, z) => { if (talk > 0) return; talk = .5; ctx.emit('near', { kind, x, z, d: Math.hypot(x - ctx.player.pos.x, z - ctx.player.pos.z) }); } };
-  const M = models(ctx, env); env.walkers = new Walkers(env); env.traffic = new Traffic(env); env.wild = new Wild(env); ctx.on('bell', () => { bell = true; }); ctx.on('teleport', () => { jump = true; }); out.env = env; out.models = M;
+  /** 0 = solid, 15 = gone. Two reasons: right in front of the lens, or between the lens and the bike. Things beside the lens stay longer, as they are hardly in the picture. */
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, veil = (x, z, hw, hl, fx, fz) => {
+    if (env.high > 0 || cam.position.y - W.heightAt(x, z) > 5.5) return 0; const cx = cam.position.x, cz = cam.position.z, dx = x - cx, dz = z - cz, al = Math.abs(ax * fx + az * fz), ac = Math.abs(ax * fz - az * fx), F = Math.max(0, Math.abs(dx * ax + dz * az) - al * hl - ac * hw), S = Math.max(0, Math.abs(dz * ax - dx * az) - ac * hl - al * hw), P = ctx.player.pos, bx = P.x - cx, bz = P.z - cz, D = Math.hypot(bx, bz), g = env.riding ? Math.min(1, Math.max(.28, (D - .5) / 2.4)) : .6;
+    let k = 1 - smooth(1.95 * g, 2.75 * g, Math.hypot(F, S * 1.45)); if (env.riding && D > 1.4) { const ux = bx / D, uz = bz / D, a = Math.abs(ux * fx + uz * fz), c = Math.abs(ux * fz - uz * fx), s = dx * ux + dz * uz, e = a * hl + c * hw, t = Math.abs(dz * ux - dx * uz) - c * hl - a * hw, w = .12 + .38 * Math.min(1, Math.max(0, s) / D); if (s + e > 0) k = Math.max(k, (1 - smooth(w, w + .35, t)) * (1 - smooth(D - 1.15, D - .6, s - e))); } return Math.round(k * 15); };
+  env.veil = veil; const M = models(ctx, env); env.walkers = new Walkers(env); env.traffic = new Traffic(env); env.wild = new Wild(env); env.market = new Market(env); ctx.on('bell', () => { bell = true; }); ctx.on('teleport', () => { jump = true; }); out.env = env; out.models = M;
   out.update = dt => {
     const t0 = performance.now(), p = cam.position, e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, P = ctx.player.pos, ride = ctx.mode !== 'intro' && ctx.mode !== 'loading' && !ctx.fixedCam; ax = -e[8] / l; az = -e[10] / l; half = Math.tan(Math.min(1.45, Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + .06)) / Math.max(.35, l); if (l < .35) half = 50;
     env.high = Math.max(0, p.y - W.heightAt(p.x, p.z) - 6); env.riding = ride; const f = ride ? 0 : Math.min(90, env.high * 1.2), x = ride ? P.x : p.x + ax * f, z = ride ? P.z : p.z + az * f; if (Math.hypot(x - env.C.x, z - env.C.z) > 55 || Math.abs(ctx.hour - lastHour) > .7) jump = true; env.C.x = x; env.C.z = z; lastHour = ctx.hour;
@@ -66,8 +73,8 @@ export function create(ctx) {
     const now = env.solidReady(x, z); env.solidFresh = now && ready !== null && ready !== solid.tile(x, z) && ctx.shot; ready = now ? solid.tile(x, z) : false;
     if (env.high > 420) { M.begin(); M.end(); out.obstacles.length = 0; return; }
     env.walkers.proc.update(jump ? 0 : dt); /* first, so that nobody appears in the middle of the procession */
-    env.traffic.update(dt, [...env.wild.blockers, ...env.walkers.cross, ...(env.walkers.proc.live ? env.walkers.proc.blockers : [])]); env.walkers.update(dt, bell); env.wild.update(dt, bell);
-    M.begin(); env.traffic.draw(M); env.walkers.draw(M); env.wild.draw(M); M.end(); const O = out.obstacles; O.length = 0; env.traffic.obstacles(O, P.x, P.z); env.walkers.obstacles(O, P.x, P.z); env.wild.obstacles(O, P.x, P.z); jump = false; bell = false;
+    env.traffic.update(dt, [...env.wild.blockers, ...env.walkers.cross, ...(env.walkers.proc.live ? env.walkers.proc.blockers : [])]); env.walkers.update(dt, bell); env.wild.update(dt, bell); env.market.update(dt, bell);
+    M.begin(); env.traffic.draw(M); env.walkers.draw(M); env.wild.draw(M); env.market.draw(M); M.end(); const O = out.obstacles; O.length = 0; env.traffic.obstacles(O, P.x, P.z); env.walkers.obstacles(O, P.x, P.z); env.wild.obstacles(O, P.x, P.z); env.market.obstacles(O, P.x, P.z); jump = false; bell = false;
     const ms = performance.now() - t0; out.stats.ms += (ms - out.stats.ms) * .05; out.stats.max = Math.max(ms, (out.stats.max || 0) * .995); if (tick++ % 30 === 0) out.stats.tris = M.all.reduce((a, c) => a + c.n * c.tris, 0), out.stats.draws = M.all.filter(c => c.n).length, env.reach = Math.min(1, Math.max(.5, env.reach + (out.stats.tris > most ? -.06 : out.stats.tris < most * .86 ? .03 : 0)));
   };
   return out;

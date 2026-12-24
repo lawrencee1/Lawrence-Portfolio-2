@@ -1,6 +1,7 @@
 // The morning market in the yard behind the art market: sellers' places on ground cloths and low tables, with fruit, vegetables, flowers for offerings,
 // baskets and crates, some under big umbrellas. Everything is a handful of triangles, because there are many of them.
-import { S, mul, mix, block, blob, tube, sheet, rng } from './center.js';
+import { S, mul, mix, block, blob, tube, sheet, rng, Frame } from './center.js';
+import { Out } from '../mesh.js';
 const TARPS = [0x2f62a0, 0xd9762c, 0x3f7f55, 0x3a6fae, 0xb8433a], CRATES = [0xb23a2c, 0x2c5f9e, 0x3a7d4a, 0xd19a2c, 0x7a5a3a], SHADES = [[0xc23a30, 0xf0ead8], [0x2f7f5a, 0xe9d36a], [0x2f62a0, 0xf0ead8], [0xd9862c, 0xc23a30], [0x2f7f5a, 0x2f7f5a], [0x8a3f7a, 0xe9b04a]];
 /** Fruit and vegetables: colour, size. */
 const FRUIT = { mangosteen: [0x4a1f38, .062], snakefruit: [0x6b4022, .058], orange: [0xdb8a2a, .066], mango: [0x9fae3c, .078], dragon: [0xc22f62, .08], tomato: [0xc8321f, .058], lime: [0x6f9a35, .05], coconut: [0x6f8f3a, .12], papaya: [0xd19a35, .1], aubergine: [0x4b2a5c, .07], rambutan: [0xb52a24, .056] }, NAMES = Object.keys(FRUIT);
@@ -44,8 +45,8 @@ export function pitch(f, x, z, rot, kind, seed, shade = 0) {
   else if (kind === 'baskets') { baskets(m, -.68, .1, 0, 5, r, false); baskets(m, -.02, .3, 0, 2, r, true); baskets(m, .6, .12, 0, 3, r, false); baskets(m, 0, -.32, 0, 4, r, true); }
   else if (kind === 'crates') { crates(m, -.7, -.2, 0, 2, CRATES[r() * 5 | 0], r, any()); crates(m, -.06, -.24, 0, 3, CRATES[r() * 5 | 0], r, any()); crates(m, .6, -.2, 0, 1, CRATES[r() * 5 | 0], r, any()); for (let i = 0; i < 3; i++) blob(m, -.5 + i * .29, .11, .4, .13, .12, .13, mul(FRUIT.coconut[0], .8 + r() * .35), S.weave, 6, 3); sack(m, .95, .3, 0, 0xe9e2cc); }
   else { bench(m, p.m('lmPrint'), 0, .1, 1.9, .8, .42, cl()); m = p.m(); heap(m, -.58, .43, .2, .25, any(), r); l = p.m('lmLeaf'); m = p.m(); petals(m, l, .2, .43, .24, .21, 0xe88a1f, r); petals(m, l, .75, .43, .2, .19, 0xd94a86, r); bananas(m, -.14, .43, -.1, .2, r); greens(l, .4, .43, -.2, .9, .4, 0x6b9a3c, r); m = p.m(); crates(m, .5, -.56, 0, 2, CRATES[r() * 5 | 0], r, any()); }
-  { const q = p.m(), X = kind === 'table' ? -.4 : (r() - .5) * .8; q.a[3] = S.weave; q.taper(X, 0, -.86, .3, .3, .26, .24, .24, [0xb23a2c, 0x2c5f9e, 0x3a7d4a, 0xe6e2da][r() * 4 | 0]); } // the seller's stool
-  if (shade) { umbrella(p, (r() - .5) * .5, -.78, 0, shade, r, { R: 1.2 + r() * .15 }); }
+  { const q = p.m(), X = kind === 'table' ? -.4 : (r() - .5) * .8; q.a[3] = S.weave; q.taper(X, 0, -.86, .3, .3, .26, .24, .24, [0xb23a2c, 0x2c5f9e, 0x3a7d4a, 0xe6e2da][r() * 4 | 0]);  const [a, b] = p.w(X, -.86); f.seats?.push({ x: a, y: p.y, z: b, yaw: p.rot, kind, at: X, pole: NaN }); } // the seller's stool; the people of src/life/ sit there, see `seats`
+  if (shade) { const X = (r() - .5) * .5; umbrella(p, X, -.78, 0, shade, r, { R: 1.2 + r() * .15 }); if (f.seats) f.seats[f.seats.length - 1].pole = X; }
   p.col(0, -.12, 2.15, 1.55);
 }
 /** Lay out the yard: one row along the back of the market, two loose rows beside the lane. lane(x) = z of the middle of the public path; 1.75 m stays clear on both sides of it. */
@@ -57,3 +58,7 @@ export function morning(f, lane) {
   for (const [x, k] of [[2.4, 3], [5.9, 4], [12.7, 3], [16.4, 1], [20.3, 0], [24.2, 2], [-11, 0], [-15, 3], [-19, 2], [-23.4, 1]]) put(x, lane(x) - 2.6 - r() * .15, .07, k);
   for (const [x, k] of [[-15.4, 0], [-20.6, 1]]) put(x, lane(x) + 2.5 + r() * .1, Math.PI + .07, k);
 }
+/** The middle of the public path through the yard. */
+export const LANE = x => .35 + x * .0735;
+/** Where the sellers sit: runs the layout once and throws the drawing away, so the places always match the stools. { x, y, z, yaw, kind, at = stool and pole = umbrella pole, sideways in the seller's place } */
+export function seats(W, s) { const f = new Frame(new Out(), s.x, s.y ?? W.heightAt(s.x, s.z), s.z, s.rot, 0, W); f.seats = []; morning(f, LANE); return { f, seats: f.seats }; }

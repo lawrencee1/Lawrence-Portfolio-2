@@ -4,7 +4,7 @@
 import * as kit from './kit.js';
 import { guardian } from './center_guardian.js';
 import { S, C, LOTUS, SCROLL, KEY, PARAS, NEW, BRICK, mul, sq, block, leaf, stairs, carvedWall, pillar, lantern, floor, apron, lit, hedge, print, sheet, tiles, post, plinth, beams, far, rng } from './center.js';
-import { morning } from './center_goods.js';
+import { LANE, morning } from './center_goods.js';
 import { stall, sign, canang, chair, table, bag } from './center_things.js';
 const Q = Math.PI / 2, KINDS = ['bags', 'cloth', 'fruit', 'hats', 'carving', 'cloth', 'silver'], AWN = [0, 0xd9b24a, 0, 0xa8402c, 0, 0x3f6f58, 0xe8dcc0];
 
@@ -47,7 +47,7 @@ export function market(f) {
   const kinds = [0, 3, 1, 4, 2, 6]; for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const x = s * (8 + i * 3.75), k = kinds[(i + (s > 0 ? 0 : 2)) % 6]; stall(f, x, 17.5, 0, KINDS[k], i + (s > 0 ? 20 : 40), { awn: AWN[(i * 2 + (s > 0 ? 1 : 3)) % 7], w: 2.7 }); f.col(x, 17.5, 2.8, 1.6); }
   { const p = f.sub(-19, -12.4); plinth(p, 0, 0, 13.4, 9.4, .25, { solid: false }); const q = p.m(); for (let i = 0; i < 5; i++) for (const s of [-1, 0, 1]) { if (!s && i % 2) continue; post(q, (i / 4 - .5) * 12.6, s * 4.2, .25, s ? 3.1 : 4.3, .18, { gold: false }); p.post((i / 4 - .5) * 12.6, s * 4.2, .25); } beams(p.m(), 12.6, 8.4, 3.3, .22, { gold: false, c: 0x6b4526 }); tiles(p, 0, 0, 15, 11, 3.45, 2.7, { over: [12.6, 8.4] });
     [['fruit', -4.4, 1.6], ['fruit', -.8, 1.6], ['cloth', 3, 1.6], ['fruit', -4.4, -2], ['silver', -.8, -2], ['bags', 3, -2]].forEach(([k, x, z], i) => { stall(p, x, z, 0, k, 60 + i, { w: 2.8, d: 1.2, y: .25, back: k !== 'fruit' || i === 1, h: 2.2 }); p.col(x, z, 2.9, 1.3); }); for (const x of [-4, 0, 4]) p.lamp(x, 3, 0, 0xfff0d0, .8); }
-  morning(f, x => .35 + x * .0735); // the public lane, see the top of the file
+  morning(f, LANE); // the public lane, see the top of the file
   // ---- parking court
   { const m = f.m('lmPrint'), l = f.m(); l.a[3] = S.weave; for (let i = 0; i < 6; i++) l.quad([5.5 + i * 3, .07, -13.6], [5.62 + i * 3, .07, -13.6], [5.62 + i * 3, .07, -18.4], [5.5 + i * 3, .07, -18.4], 0xd8d4c8); const r = rng(77), P = [0xb0262a, 0x20262c, 0xe8e6e0, 0x2a4a7a, 0x5a5f63, 0x9a7a3a]; for (let i = 0; i < 16; i++) f.inst(['scooterA', 'scooterB', 'scooterC'][r() * 3 | 0], -5.4 + i * .82 - (i > 7 ? 0 : 0), .05, -7.4 + (r() - .5) * .16, .25 + (r() - .5) * .1, 1, 1, P[r() * 6 | 0]); f.col(.8, -7.4, 13.4, 2); for (const [i, c] of [[0, 0xe8e6e0], [2, 0x3a3f45], [3, 0x8a1f24]]) { f.inst('carVan', 7.1 + i * 3, .05, -16, i % 2 ? Math.PI : 0, 1, 1, c); f.col(7.1 + i * 3, -16, 1.9, 4.3); } 
     kit.wall(out, [[12.6, -3.7], [28.8, -3.7]].map(q => f.w(...q)), yAt, { h: 1.1, t: .3, pillar: 4, lod }); hedge(f, 13, -4.5, 28, -4.5, { h: .6, flowers: 0xe8508c }); sign(f, 'parking', 10.6, 1.7, -3.7, 1.9, .5, Math.PI, { both: true }); void m; }
