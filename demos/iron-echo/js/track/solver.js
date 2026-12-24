@@ -10,6 +10,7 @@
 //    foreshortened. It is drawn relative to the line of sight, not to the camera's axis or to gravity.
 import { makePose } from '../pose.js';
 import { Track, Clock, smooth } from './filter.js';
+import { Lift } from './lift.js';
 
 const NOSE = 0, EAR = 7, SH = 11, EL = 13, WR = 15, PINKY = 17, INDEX = 19, HIP = 23, KNEE = 25, ANKLE = 27;
 const N = 33, ROOT = 33, L = 0, R = 1;
@@ -226,7 +227,7 @@ export class PoseSolver {
     this._stat = { tracking: false, quality: 0, hint: null, legsVisible: false, ageMs: Infinity };
     this.cal = {}; for (const k of [...WIDE_KEYS, ...GUARD_KEYS]) this.cal[k] = new Float64Array(CAL_MAX);
     this.calN = 0;
-    this.body = {};
+    this.body = {}; this.lift = new Lift();
     this._forget();
     this._defaults();
   }
@@ -268,6 +269,7 @@ export class PoseSolver {
     if (!frame.world || !frame.image || !this._read(frame, aspect)) { this._miss(dt); return; }
     this.misses = 0; this.tGood = t;
     this._place(dt);
+    this.lift.see(this, t); this.lifted = this.lift.ready && this._cal.step === 'done';
     this._trunk(t);
     this._arm(L, t, dt); this._arm(R, t, dt);
     this._leg(L, t, dt); this._leg(R, t, dt);
@@ -402,7 +404,7 @@ export class PoseSolver {
       this.look = Math.atan2(M[s0 + 2] - M[s1 + 2], M[s0] - M[s1]) + this.side;   // against the line of sight, like the other two
       this.slim = Math.hypot(A[SH * 2] - A[SH * 2 + 2], A[SH * 2 + 1] - A[SH * 2 + 3]) * zm * Math.cos(this.side) / body.W;
       this.nose = (I[0] - (I[SH * 2] + I[SH * 2 + 2]) / 2) / Math.max(0.02, Math.abs(I[SH * 2] - I[SH * 2 + 2]));
-      const yaw = this._yaw() - this.side;
+      const yaw = this.lifted ? this.lift.yaw - body.side : this._yaw() - this.side;
       this.yawQ = this.yawQ === undefined || this.misses > 6 ? yaw : this.yawQ + (yaw - this.yawQ) * mix(0.4, 1, smooth(Math.abs(yaw - this.yawQ), 0.08, 0.3));
       const off = Math.sin(this.yawQ) * body.W / 2;
       for (let k = 0; k < 2; k++) {
@@ -539,8 +541,10 @@ export class PoseSolver {
     // depth is held tight while the picture is still, and for a moment after a movement it may settle
     arm.loose = Math.max(move - FUSE.dead * calm, arm.loose * Math.exp(-dt / FUSE.linger));
     const near = FUSE.still + FUSE.free * arm.loose;
-    const lenU = body.u[side], lenF = body.f[side], zj = P[S + 2], home = this._atHome(side);
-    if (elbow > 0.3) {
+    const lenU = body.u[side], lenF = body.f[side], zj = P[S + 2], home = this._atHome(side), learned = this.lifted && elbow > 0.3 && wrist > 0.3, net = this.lift.out[side], all = lenU + lenF;
+    if (learned) {
+      const z = zj + net[0] * all; P[E] = A[e * 2] * z; P[E + 1] = A[e * 2 + 1] * z; P[E + 2] = z; arm.q[0] = z - zj;
+    } else if (elbow > 0.3) {
       // the model reads the slope of the upper arm well, though it draws the arm too short
       const j = s * 3, k = lenU / (norm(M[E] - M[j], M[E + 1] - M[j + 1], M[E + 2] - M[j + 2]) || 1);
       // with both arms straight out they lie across the line of sight, though the model points them at the camera
@@ -566,6 +570,11 @@ export class PoseSolver {
     this._dir(S, E, d3); arm.u.correct(d3, t, mix(2, 1, elbow) * calm, wokeU);
 
     if (wrist > 0.3) {
+      let going = 0;            // 0..1: this is a punch on its way out
+      if (learned) {
+        const z = zj + net[1] * all; P[W] = A[w * 2] * z; P[W + 1] = A[w * 2 + 1] * z; P[W + 2] = z; arm.q[1] = z - P[E + 2];
+        arm.len[1] = norm(P[W] - P[E], P[W + 1] - P[E + 1], arm.q[1]); arm.rise = this._rise(side); going = arm.front = smooth(-net[1], 0.52, 0.74);
+      } else {
       // The model draws nearly every forearm pointing half way at the camera, so its depth is not used.
       // One that looks short points at the camera; one that looks long lies flat, and a fist in front of
       // the face or chest is about a hand's breadth clear of it, never inside. The front fist is with the
@@ -580,9 +589,9 @@ export class PoseSolver {
       const front = arm.front = this._cal.step === 'wide' ? 0 : smooth((root(lenS) - qb) / qa / lenS + 0.3 * raised - body.back[side], FUSE.short[0], FUSE.short[1]);
       // an elbow that comes up from the guard is a punch on its way, before the forearm looks short, unless both
       // come up together (a high guard)
-      const rise = this._rise(side), going = clamp((rise - arm.rise) / dt * FUSE.ahead, 0, 0.04); arm.rise = rise;
-      const punch = ahead * smooth(rise + going - Math.max(0, this._rise(1 - side)) * smooth(this.arms[1 - side].front, 1, 0.6), ...(this._cal.step === 'done' ? FUSE.rise : FUSE.unsure));
-      const pointed = this._cal.step !== 'done' ? front : front * smooth(rise + going, FUSE.lift[0], FUSE.lift[1]);
+      const rise = this._rise(side), soon = clamp((rise - arm.rise) / dt * FUSE.ahead, 0, 0.04); arm.rise = rise;
+      const punch = ahead * smooth(rise + soon - Math.max(0, this._rise(1 - side)) * smooth(this.arms[1 - side].front, 1, 0.6), ...(this._cal.step === 'done' ? FUSE.rise : FUSE.unsure));
+      const pointed = this._cal.step !== 'done' ? front : front * smooth(rise + soon, FUSE.lift[0], FUSE.lift[1]);
       const known = home * (1 - punch), lead = Math.max(pointed * (1 - known), punch); lenS = mix(lenS, lenF, punch);
       const over = smooth(Math.abs(I[w * 2] - mx) * perH, body.W * 0.9, body.W * 0.55) * smooth((my - I[w * 2 + 1]) * perH, 0.42, 0.28);
       const across = (1 - steep) * smooth((I[e * 2 + 1] - I[s * 2 + 1]) * perH / lenU, 0.55, 0.25);   // a hook
@@ -595,7 +604,8 @@ export class PoseSolver {
       if (arm.stuck > 0.15) { q = fresh.q; arm.stuck = 0; }
       arm.q[1] = q;
       const z = ze + q; P[W] = A[w * 2] * z; P[W + 1] = A[w * 2 + 1] * z; P[W + 2] = z;
-      arm.len[1] = norm(P[W] - P[E], P[W + 1] - P[E + 1], q);
+      arm.len[1] = norm(P[W] - P[E], P[W + 1] - P[E + 1], q); going = Math.max(pointed, punch);
+      }
       const cs = Math.cos(body.side), sn = -Math.sin(body.side);
       this._dir(E, W, d3);
       const fx = d3[0], fy = d3[1], fz = d3[2];                       // forearm as measured, before filtering
@@ -605,7 +615,7 @@ export class PoseSolver {
       d3[0] /= far; d3[1] /= far; d3[2] /= far;
       arm.w.remember(); arm.r.remember();
       arm.w.update(d3, t, doubt, woke); arm.r.update(this.one, t, doubt, woke);
-      arm.r.ceil = far + mix(FUSE.run[0], FUSE.run[1], Math.max(pointed, punch));   // without proof of a punch the fist does not run ahead of the picture
+      arm.r.ceil = far + mix(FUSE.run[0], FUSE.run[1], going);   // without proof of a punch the fist does not run ahead of the picture
       arm.w.link(); arm.r.link();
       // knuckles: how far the hand is cocked from the forearm. The model's guess is noisy, so it counts half.
       const a = (INDEX + side) * 3, b = (PINKY + side) * 3;

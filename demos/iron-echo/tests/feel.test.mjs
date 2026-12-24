@@ -51,6 +51,55 @@ test('mode changes are smooth and never fly through a robot', () => {
     });
   }
 });
+/** A first person fight, with a note of what the camera asks the player's robot to show. */
+const inside = (h, aspect = 16 / 9, reduced = false) => {
+  const s = setup(h, aspect); s.rig = new CameraRig(s.cam, { reduced }); s.rig.mode = 'fight'; s.rig.view = 'first';
+  s.hidden = false; s.player.lookOut = (on) => { s.hidden = on; }; return s;
+};
+const headTop = (s) => { const H = s.foe.volumes.head, p = H.c.clone(); p.y += H.r; return p.project(s.cam); };
+test('first person: the opponent stays in the picture and under the health bars', () => {
+  for (const h of [2.3, 2.6, 2.85, 3.2]) for (const aspect of [16 / 9, 4 / 3, 21 / 9, 390 / 844]) {
+    const s = inside(h, aspect); run(s, 1.5);
+    for (const slip of [-1, 0, 1]) for (const duck of [0, 1]) {
+      s.player.slip = slip; s.player.duck = duck; run(s, 1.2); const n = headTop(s), label = `foe ${h}, aspect ${aspect.toFixed(2)}, slip ${slip}, duck ${duck}: ${n.x.toFixed(2)} ${n.y.toFixed(2)}`;
+      assert.ok(n.z < 1 && Math.abs(n.x) < 0.8 && n.y > 0 && n.y < (aspect < 1 ? 0.5 : 0.61), label);
+    }
+  }
+});
+test('first person: a slip and a duck move the eye with the head, and the aim stays level', () => {
+  const s = inside(2.6); run(s, 1.5); const from = s.cam.position.clone(), head = s.player.volumes.head.c.clone(), seen = headTop(s).x;
+  s.player.slip = 1; run(s, 1); const moved = s.player.volumes.head.c.x - head.x;
+  assert.ok(Math.abs(s.cam.position.x - from.x - moved) < 0.02 && moved > 0.2, `slip ${moved}`);
+  assert.ok(headTop(s).x < seen - 0.03, 'the opponent moves across the picture'); assert.ok(Math.abs(s.cam.rotation.reorder('YXZ').z) < 0.08, 'hardly any roll');
+  s.player.slip = 0; s.player.duck = 1; run(s, 1); assert.ok(from.y - s.cam.position.y > 0.35, 'duck');
+});
+test('first person: gloves held right up to the face never reach the lens', () => {
+  const s = inside(2.6); run(s, 1);
+  for (const z of [0.1, -0.05, -0.2, -0.35]) for (const y of [-0.3, 0, 0.15]) {
+    const pose = s.player.pose, P = s.player.volumes; s.player.pose = () => { pose(); for (const [k, x] of [['fistL', -0.16], ['fistR', 0.16]]) P[k].c.copy(P.head.c).add(V(x, y, z)); };
+    run(s, 1); for (const k of ['fistL', 'fistR']) assert.ok(s.cam.position.distanceTo(P[k].c) > P[k].r + 0.1, `${k} at ${y} ${z}`); s.player.pose = pose;
+  }
+});
+test('first person: only in a fight, and everything is put back on the way out', () => {
+  const s = inside(2.6); run(s, 1); assert.ok(s.rig.inside && s.hidden && s.cam.near === 0.05);
+  for (const m of ['down', 'victory', 'mirror', 'title']) {
+    s.rig.mode = m; run(s, 1 / 60); assert.ok(!s.rig.inside && !s.hidden, `${m}: robot whole at once`); assert.equal(s.cam.near, 0.1);
+    assert.ok(s.cam.position.distanceTo(s.player.volumes.head.c) > 1, `${m}: a clean cut, not a flight out of the head`);
+    s.rig.mode = 'fight'; run(s, 0.5); assert.ok(s.rig.inside && s.hidden, `back from ${m}`);
+  }
+  const last = s.cam.position.clone(); let step = 0;                    // V in the middle of a fight
+  for (const v of ['behind', 'first', 'behind']) { s.rig.view = v; run(s, 0.6, 1 / 60, () => { step = Math.max(step, s.cam.position.distanceTo(last)); last.copy(s.cam.position); }); assert.equal(s.hidden, v === 'first', v); }
+  assert.ok(step < 0.45, `no jump: ${step.toFixed(2)} m in one frame`);
+  s.rig.view = 'first'; run(s, 1); s.rig.dispose?.(); assert.ok(!s.hidden, 'dispose');
+});
+test('first person: a blow turns the view for a moment, much less with reduced motion', () => {
+  const turn = (reduced) => {
+    const s = inside(2.6, 16 / 9, reduced); s.rig.sway = 0; run(s, 2); const q = s.cam.quaternion.clone(); let most = 0;
+    s.rig.impact({ type: 'hit', who: 'foe', strength: 1, dir: V(1, 0, 0.3).normalize(), point: V(0, 2, 1) }); run(s, 1.5, 1 / 60, () => { most = Math.max(most, q.angleTo(s.cam.quaternion)); });
+    assert.ok(q.angleTo(s.cam.quaternion) < 0.01, 'settles'); return most;
+  };
+  const full = turn(false), calm = turn(true); assert.ok(full > 0.03 && full < 0.25, `full ${full.toFixed(3)}`); assert.ok(calm < full * 0.5, `calm ${calm.toFixed(3)}`);
+});
 test('shake and punch-in settle, and do not depend on the frame rate', () => {
   const at = [];
   for (const dt of [1 / 30, 1 / 60, 1 / 144]) {

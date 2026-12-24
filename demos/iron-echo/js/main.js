@@ -58,13 +58,13 @@ let modules;
 try {
   modules = await Promise.all([
     import('../vendor/three/three.bundle.min.js'), import('./pose.js'), import('./track/solver.js'), import('./track/tracker.js'), import('./track/overlay.js'), import('./track/virtual.js'),
-    import('./robots/rig.js'), import('./robots/designs.js'), import('./stage/stage.js'), import('./stage/arena.js'), import('./stage/fx.js'), import('./stage/camera.js'), import('./fight/combat.js'), import('./fight/roster.js')]);
+    import('./robots/rig.js'), import('./robots/designs.js'), import('./stage/stage.js'), import('./stage/arena.js'), import('./stage/fx.js'), import('./stage/camera.js'), import('./fight/combat.js'), import('./fight/roster.js'), import('./track/moves.js'), import('./fight/defence.js')]);
 } catch (e) { failed('Some files did not load. Check your connection, then load the page again.', e); }
-const [THREE, { makePose }, { PoseSolver }, { Tracker }, { drawOverlay }, { VirtualSource, ScriptedSource, ATTRACT_SCRIPT }, { Robot }, { DESIGNS }, { Stage }, { Arena }, { Fx }, { CameraRig }, { Fight }, { ROSTER }] = modules;
+const [THREE, { makePose }, { PoseSolver }, { Tracker }, { drawOverlay }, { VirtualSource, ScriptedSource, ATTRACT_SCRIPT }, { Robot }, { DESIGNS }, { Stage }, { Arena }, { Fx }, { CameraRig }, { Fight }, { ROSTER }, { Moves }, { Defence }] = modules;
 function failed(message, e) { ui.show('error', { title: 'The game could not start', message, fatal: true }); throw e; }
 
 const video = $('cam');
-const solver = new PoseSolver();
+const solver = new PoseSolver(), moves = new Moves();
 await breathe();
 let stage, arena;
 try { stage = new Stage($('view')); await breathe(); arena = new Arena(stage); } catch (e) { failed('This browser could not open 3D graphics. Close other tabs, or try a current version of Chrome, Edge, Firefox or Safari.', e); }
@@ -100,6 +100,7 @@ for (const [k, v] of Object.entries(ui.settings)) applySetting(k, v);
 
 function applySetting(key, value) {
   if (key === 'quality') stage.setQuality(value);
+  else if (key === 'view') { if (game.screen === 'fight') rig.view = value; }
   else if (key === 'smoothing') solver.options.smoothing = +value;
   else if (key === 'assist') { if (game.fight) game.fight.assist = +value; }
   else if (key === 'model') { if (game.usingCamera) tracker.setModel(value); }
@@ -136,7 +137,8 @@ const ndc = new THREE.Vector3();
 function panOf(p) { return THREE.MathUtils.clamp(ndc.copy(p).project(stage.camera).x * 0.7, -1, 1) || 0; }
 
 /* ---------- screens ---------- */
-function show(name, data) { game.screen = name; game.data = data; game.still = 0; ui.show(name, data); }
+/** The fight is seen the way the player chose; every other screen films the robots from outside. */
+function show(name, data) { game.screen = name; game.data = data; game.still = 0; rig.view = name === 'fight' ? ui.settings.view : 'behind'; ui.show(name, data); }
 /** Runs fn after some seconds of play. Stops with the game, so nothing starts behind a pause or a camera error. */
 function later(seconds, fn) { game.wait = { t: seconds, fn }; }
 /** The player's robot alone on the deck, `x` to the side to leave room for a menu. */
@@ -152,7 +154,7 @@ async function startCamera() {
   show('loading', { message: 'Waking up the tracker' });
   const ok = await openTracker();
   if (!ok || ticket !== game.camTicket) return;
-  dropVirtual(); game.usingCamera = true; game.source = solver;
+  dropVirtual(); game.usingCamera = true; game.source = solver; moves.clear(); game.fight?.useCamera(true);
   ui.cameras(await tracker.listCameras());
   if (ticket !== game.camTicket) return;
   game.saved = false;
@@ -162,7 +164,7 @@ async function startCamera() {
 function startKeyboard() {
   game.camTicket++; tracker.stop();
   game.usingCamera = game.calibrating = false; lastFrame = null; ui.handsFree(null);
-  dropVirtual(); virtual = new VirtualSource(document.body); game.source = virtual;
+  dropVirtual(); virtual = new VirtualSource(document.body); game.source = virtual; game.fight?.useCamera(false);
   if (game.live) resume(); else openLadder();
 }
 function dropVirtual() { virtual?.dispose(); virtual = null; }
@@ -180,7 +182,7 @@ function skipStep() {
   if (game.calibrating) finishCalibration(); else openMove();
 }
 function finishCalibration() {
-  game.calibrating = false; ui.countdown(0);
+  game.calibrating = false; ui.countdown(0); moves.clear();
   if (solver.calibration.step === 'done') { game.saved = true; try { localStorage.setItem(CAL_KEY, JSON.stringify(solver.exportCalibration())); } catch { /* private window */ } }
   audio.play('calibrated');
   const go = game.afterCalibration || openMove; game.afterCalibration = null; go();
@@ -205,7 +207,7 @@ function startMode(mode, foeId) {
   audio.play('horn'); music(trackFor('fight'));
   const build = () => {
     spawn('player', 'halyard', 0.8); spawn('foe', game.foeId, -0.8);
-    const fight = game.fight = new Fight({ player: game.player, foe: game.foe, foeId: game.foeId, assist: +(ui.settings.assist ?? 1), practice: mode === 'practice' });
+    const fight = game.fight = new Fight({ player: game.player, foe: game.foe, foeId: game.foeId, assist: +(ui.settings.assist ?? 1), practice: mode === 'practice', camera: game.usingCamera });
     rig.mode = 'fight';
     later(3.2, () => { show('fight', { mode, foe }); if (fight.state.phase === 'intro') fight.startRound(); });
   };
@@ -226,13 +228,14 @@ function resume() {
   if (!game.live) return;
   game.paused = game.away = false; game.lost = 0; audio.muffle(0);
   if (game.fight?.state.phase === 'rest') return show('rest', { state: game.fight.state });   // between rounds: the break goes on
-  game.screen = 'fight'; game.data = { mode: game.mode, resumed: true };
+  game.screen = 'fight'; game.data = { mode: game.mode, resumed: true }; rig.view = ui.settings.view;
   ui.show('fight', game.data);
   if (game.fight?.state.phase === 'fighting') { game.hold = game.usingCamera ? 1.4 : 0.5; if (game.usingCamera) ui.callout('Fists up', 'big'); }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(game.usingCamera); });
 
 /* ---------- fight events ---------- */
+const DODGED = { down: 'Ducked it', back: 'Out of reach' };
 const LABEL = { jab: 'Jab', cross: 'Cross', hook: 'Hook', uppercut: 'Uppercut', body: 'Body shot' };
 const PAINT = { halyard: 0x2f7d6b, bollard: 0xe0a81c, tern: 0xe8e4d8, dredge: 0x9c3a22 };
 const lastBlow = new THREE.Vector3(0, 0, -1);
@@ -260,9 +263,9 @@ function onEvent(e) {
     case 'block':
       (mine ? game.foe : game.player).react('arms', e.dir, e.strength * 0.7);
       fx.sparks(e.point, e.dir, e.strength * 0.4); audio.play('block', { strength: e.strength, pan });
-      rig.impact(e); if (!mine) ui.callout('Blocked', 'block');
+      rig.impact(e); if (!mine) { ui.callout('Blocked', 'block'); ui.guarded(); }
       break;
-    case 'dodge': if (e.who === 'foe') { ui.callout('Slipped it', 'dodge'); game.excitement = Math.min(1, game.excitement + 0.1); } break;
+    case 'dodge': if (e.who === 'foe') { ui.callout(DODGED[e.how] || 'Slipped it', 'dodge'); ui.callout('Hit back', 'heavy'); audio.play('whoosh', { strength: 0.5 }); game.excitement = Math.min(1, game.excitement + 0.1); } break;
     case 'down': {
       const r = mine ? game.foe : game.player;   // `who` threw the last punch
       r.fall(lastBlow); if (!mine) audio.muffle(0.6); rig.focus = r; rig.mode = 'down'; rig.impact(e);
@@ -363,6 +366,7 @@ function mirrored(p) {
   return o;
 }
 
+const guarding = new Defence();
 const camView = { player: null, foe: null }, mood = { excitement: 0, danger: 0 };
 const trackView = { state: '', quality: 0, fps: 0, latencyMs: 0, hint: null, legsVisible: false };
 let then = performance.now(), uiTick = 0;
@@ -383,7 +387,8 @@ function tick(now, real, draw) {
   // A punch is over in a tenth of a second. On a slow screen the fight takes two or three steps per picture, or it would miss half of them.
   const source = game.source && game.screen !== 'title' ? game.source : attract, parts = game.fight ? Math.min(3, Math.max(1, Math.round(real * 60))) : 1;
   const at = (i) => now - real * 1000 * (1 - i / parts);
-  source.sample(at(1), pose);
+  const look = (t) => { source.sample(t, pose); if (source === solver) moves.apply(pose); };
+  look(at(1));
   if (game.usingCamera) attend(real);
 
   const fight = game.fight, open = !game.paused && ui.screen === game.screen;   // false while a pause, an error or the camera setup covers the game
@@ -392,16 +397,20 @@ function tick(now, real, draw) {
     if (game.hold > 0) { game.hold -= real; game.player.applyPose(pose, dt); }
     else {
       for (let i = 1; i <= parts && game.fight === fight && !(game.hold > 0); i++) {
-        if (i > 1) source.sample(at(i), pose);
+        if (i > 1) look(at(i));
         for (const e of fight.update(dt / parts, at(i), pose)) onEvent(e);
       }
       const s = fight.state;
-      if (game.screen === 'fight') ui.hud(s);
+      if (game.screen === 'fight') { ui.hud(s); if (s.phase === 'fighting' && game.usingCamera) ui.defence(s.player); }
       game.player.setDamage(1 - s.player.health / 100); game.foe.setDamage(1 - s.foe.health / 100);
       if (s.phase === 'down') (s.downWho === 'foe' ? game.foe : game.player).rise(s.riseProgress);
       mood.danger = s.phase === 'fighting' ? Math.max(0, 1 - s.player.health / 45) : 0;
     }
-  } else if (!fight && game.player) { game.player.applyPose(rig.mode === 'mirror' ? mirrored(pose) : pose, dt); mood.danger = 0; }
+  } else if (!fight && game.player) {
+    game.player.applyPose(rig.mode === 'mirror' ? mirrored(pose) : pose, dt); mood.danger = 0;
+    // Mirror shows the same signs, so that blocking and dodging can be learned in peace.
+    if (game.usingCamera && open && game.screen === 'fight') ui.defence(guarding.update(dt, game.player, flipped, null), true);
+  }
 
   game.excitement += (0.25 - game.excitement) * (1 - Math.exp(-real * 0.35));
   mood.excitement = game.excitement;
@@ -411,7 +420,7 @@ function tick(now, real, draw) {
     fx.trail(game.player, dt); audio.motor(Math.min(1, Math.max(v.fistL.v.length(), v.fistR.v.length()) / 7));
   }
   if (game.foe) fx.trail(game.foe, dt);
-  rig.update(real, camView); fx.update(dt); arena.update(dt, now / 1000, mood); audio.update(real, mood);
+  rig.update(real, camView); fx.close = rig.inside; fx.update(dt); arena.update(dt, now / 1000, mood); audio.update(real, mood);
   if (draw) stage.render(real);
 
   if ((uiTick += real) > 0.05) {

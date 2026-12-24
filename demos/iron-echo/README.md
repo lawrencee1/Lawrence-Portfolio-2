@@ -36,6 +36,7 @@ Keyboard and mouse:
 | W A S D | Step |
 | Space | Block |
 | R | Get up after a knockdown |
+| V | Switch the view in a fight: behind your robot, or first person |
 | Esc | Pause |
 | F | Full screen |
 | M | Sound on or off (in a keyboard fight M is a hook, so use the sound button) |

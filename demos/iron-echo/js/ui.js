@@ -74,7 +74,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0
 const load = (key, base) => { try { return { ...base, ...JSON.parse(localStorage.getItem(key) || '{}') }; } catch { return { ...base }; } };
 const save = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private window: keep going without saving */ } };
 const SETTINGS_KEY = 'iron-echo-settings', PROGRESS_KEY = 'iron-echo-progress';
-const DEFAULTS = { quality: 'auto', smoothing: 0.35, volume: 0.8, muted: false, music: true, model: 'auto', camera: '', assist: 1 };
+/** The fight view for a player who has not chosen one: 'behind' the robot, or 'first' for first person. */
+const DEFAULT_VIEW = 'behind';
+const DEFAULTS = { quality: 'auto', smoothing: 0.35, volume: 0.8, muted: false, music: true, model: 'auto', camera: '', assist: 1, view: DEFAULT_VIEW };
+const VIEWS = { behind: 'Behind', first: 'First person' };
 const STATS = [['power', 'Power'], ['speed', 'Speed'], ['armour', 'Armour'], ['reach', 'Reach'], ['temper', 'Temper']];
 const DWELL_MS = 1100, ARM_MS = 900;
 const PUNCH = { jab: 'Jab', cross: 'Cross', hook: 'Hook', uppercut: 'Uppercut', body: 'Body' };
@@ -133,6 +136,10 @@ ${words.map((w, i) => `<path class="order-part" data-i="${i}" d="${sector(i)}"/>
 })();
 
 const CHEVRONS = '<svg viewBox="0 0 90 60" aria-hidden="true"><path d="M4 4h16l20 26-20 26H4l20-26zM32 4h16l20 26-20 26H32l20-26zM60 4h10l18 26-18 26H60l18-26z" fill="currentColor"/></svg>';
+/** What the player's defence is doing: a glove for each hand, a word between them, and lit edges of the picture while both are up. Only with the camera. */
+const GLOVE = '<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M20 50h30v13a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z"/><path d="M19 46c-3-4-5-9-5-16C14 14 23 5 36 5s22 9 22 21c0 9-3 15-7 20z"/><path class="thumb" d="M16 25C8 24 5 29 6 35c1 7 6 11 13 12l9-1c4-1 5-6 2-9-4-4-7-10-14-12z"/></svg>';
+const GUARD = `<i class="edge edge--l" aria-hidden="true"></i><i class="edge edge--r" aria-hidden="true"></i><div class="guard" data-r="guard" data-state="down" aria-hidden="true"><span class="glove glove--l">${GLOVE}</span><b data-r="guardWord">Hands up</b><span class="glove glove--r">${GLOVE}</span></div>`;
+const DODGE_WORD = { left: 'Slip left', right: 'Slip right', down: 'Duck', back: 'Lean back' };
 const PUMP = `<svg class="pump" viewBox="0 0 80 90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="34" r="5" /><path d="M40 58v28" stroke-width="20"/><g class="pump-arms"><path d="M28 56L16 38l4-24M52 56l12-18-4-24"/></g></g></svg>`;
 const HANDS = '<p class="hands">Raise one hand to move the pointer. Hold it on a button to press it.</p>';
 /** Sound and full screen. Icons only, so they carry their names for screen readers and as tooltips. */
@@ -170,12 +177,13 @@ const T = {
 <div class="slot slot--pip slot--big" data-slot="move"></div><p class="hint" data-r="moveHint"></p><div class="fight-btns">${HANDS}${btn('ready', 'To the league', 'btn--main finish')}</div>`,
 
   ladder: `<header class="lad-head"><div><h2>Breakwater League</h2><p class="sub-line" data-r="ladSub"></p></div><div class="slot slot--head" data-slot="ladder"></div><div class="row">${btn('recalibrate', 'Set up camera again', 'btn--small', false)}${btn('camera', 'Play with webcam', 'btn--small no-cam', false)}${btn('settings', 'Settings', 'btn--small', false)}${TOOLS}</div></header>
-<div class="boards" data-r="boards"></div><div class="modes"><button type="button" class="mode" data-act="practice" data-hand><b>Practice</b><span data-r="pracText"></span></button><button type="button" class="mode" data-act="mirror" data-hand><b>Mirror</b><span>No opponent. Move and watch your robot copy you.</span></button></div>`,
+<div class="boards" data-r="boards"></div><div class="modes"><button type="button" class="mode" data-act="practice" data-hand><b>Practice</b><span data-r="pracText"></span></button><button type="button" class="mode" data-act="mirror" data-hand><b>Mirror</b><span>No opponent. Move and watch your robot copy you.</span></button>
+<button type="button" class="mode mode--view" data-act="view" data-hand aria-label="View in a fight: behind or first person"><b>View</b><span class="pick"><i>Behind</i><i>First person</i></span></button></div>`,
 
   versus: `<div class="vs vs--p"><span class="vs-art" data-r="vsPArt"></span><b data-r="vsPName"></b><span data-r="vsPTitle"></span></div><div class="vs vs--f"><span class="vs-art" data-r="vsFArt"></span><b data-r="vsFName"></b><span data-r="vsFTitle"></span></div>
 <div class="vs-hub"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#2b1c08"/><circle cx="50" cy="50" r="46" fill="url(#brass)"/><circle cx="50" cy="50" r="35" fill="${INK}"/></svg><b>vs</b></div><p class="vs-line" data-r="vsLine"></p>`,
 
-  fight: `<div class="hud" data-r="hud">${sideFight('p', 'p')}<div class="clock plate" data-r="clockBox"><span class="clock-round" data-r="round"></span><b class="clock-time" data-r="clock"></b></div>${sideFight('f', 'f')}</div>
+  fight: `${GUARD}<div class="hud" data-r="hud">${sideFight('p', 'p')}<div class="clock plate" data-r="clockBox"><span class="clock-round" data-r="round"></span><b class="clock-time" data-r="clock"></b></div>${sideFight('f', 'f')}</div>
 <div class="mirror-note plate" data-r="mirrorNote" hidden><b>Mirror</b><span>Move. Your robot moves with you.</span></div>
 <div class="lane lane--l"><div class="combo" data-r="combo"><b data-r="comboN"></b><span>in a row</span></div><p class="say" data-r="sayL"></p></div><div class="lane lane--r"><p class="say" data-r="sayR"></p></div>
 <div class="tele tele--l" data-r="teleL"><div class="tele-in">${CHEVRONS}<b></b><i class="fuse"><i></i></i></div></div><div class="tele tele--r" data-r="teleR"><div class="tele-in">${CHEVRONS}<b></b><i class="fuse"><i></i></i></div></div>
@@ -183,7 +191,7 @@ const T = {
 <div class="down" data-r="down" hidden><b class="down-n" data-r="count"></b><div class="tide" data-r="tide"><i class="tide-water" data-r="water"></i>${TIDE}</div><div class="down-msg"><span data-r="pump">${PUMP}</span><p><b data-r="downHead"></b><span data-r="downText"></span></p></div></div>
 <div class="over" data-r="over" hidden><b data-r="overHead"></b><span data-r="overText"></span></div>
 <p class="hint" data-r="hint"></p><div class="slot slot--pip" data-slot="fight"></div><dl class="keys" data-r="keys" hidden></dl>
-<div class="fight-btns">${btn('quit', 'Finish', 'btn--main finish')}${TOOLS}${btn('pause', 'Pause', 'btn--small', false)}</div>`,
+<div class="fight-btns">${btn('quit', 'Finish', 'btn--main finish')}<button type="button" class="btn btn--small btn--view" data-act="view" title="Behind or first person (V)"><span>View: <b data-r="viewWord"></b></span></button>${TOOLS}${btn('pause', 'Pause', 'btn--small', false)}</div>`,
 
   rest: `<div class="panel rest"><div><h2 data-r="restHead">Rest</h2><p class="tip" data-r="restTip"></p><div class="row">${btn('next', 'Next round', 'btn--main btn--xl')}</div></div>
 <div class="rest-side"><div class="rest-clock" data-r="restClockBox"><b data-r="restClock"></b><span>seconds</span></div><table class="table" data-r="restTable"></table></div></div><div class="foot"><div class="slot slot--pip" data-slot="rest"></div>${HANDS}</div>`,
@@ -199,6 +207,7 @@ const seg = (key, label, opts) => `<fieldset class="set"><legend>${label}</legen
 const range = (key, label, a, b) => `<label class="set"><span class="set-name">${label}</span><span class="slide"><small>${a}</small><input type="range" min="0" max="1" step="0.05" data-set="${key}"><small>${b}</small></span></label>`;
 const SETTINGS = `<form method="dialog"><header><h2>Settings</h2><button class="btn btn--small" value="close"><span>Close</span></button></header>
 <div class="set-grid">${seg('quality', 'Picture quality', [['auto', 'Auto'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']])}
+${seg('view', 'View in a fight', [['behind', 'Behind'], ['first', 'First person']])}
 ${range('smoothing', 'Robot movement', 'Fastest', 'Smoothest')}
 ${seg('assist', 'Hit assist', [['0', 'Off'], ['0.5', 'Light'], ['1', 'Full']])}
 ${range('volume', 'Volume', 'Off', 'Loud')}
@@ -213,6 +222,7 @@ const EASE = 'cubic-bezier(.2,.8,.3,1)';
 const BIG_IN = [{ easing: EASE, transform: 'translate(-50%,-50%) scale(1.25)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.12 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.82 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }];
 const SAY_IN = [{ easing: EASE, transform: 'scale(1.35)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.12 }, { transform: 'scale(1)', opacity: 1, offset: 0.75 }, { transform: 'scale(1)', opacity: 0 }];
 const FADE = [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }];
+const THUD = [{ transform: 'translateX(-50%) scale(1.22)' }, { transform: 'translateX(-50%)' }], FLASH = [{ opacity: 1, width: '9rem' }, { opacity: .55, width: '2.2rem' }];
 const TELE_IN = [{ easing: EASE, opacity: 0, transform: 'translateX(var(--from))' }, { opacity: 1, transform: 'none', offset: 0.12 }, { opacity: 1, transform: 'none', offset: 0.92 }, { opacity: 0, transform: 'none' }];
 const FUSE = [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }];
 const CAL = {
@@ -226,9 +236,9 @@ const ERRORS = {
   files: 'The tracker did not load', crashed: 'Tracking stopped', unknown: 'The camera did not start',
 };
 // The strip in the fight is short. The pause screen shows `ui.controls`, which can be replaced with CONTROLS from virtual.js.
-const KEYS = [['Click', 'Left punch'], ['Right click', 'Right punch'], ['Hold click', 'Hook'], ['Shift click', 'Uppercut'], ['Mouse', 'Lean and duck'], ['Space', 'Block'], ['W A S D', 'Step'], ['Esc', 'Pause']];
+const KEYS = [['Click', 'Left punch'], ['Right click', 'Right punch'], ['Hold click', 'Hook'], ['Shift click', 'Uppercut'], ['Mouse', 'Lean and duck'], ['Space', 'Block'], ['W A S D', 'Step'], ['V', 'View'], ['Esc', 'Pause']];
 const TOUCH = [['Tap left side', 'Left punch'], ['Tap right side', 'Right punch'], ['Hold', 'Hook'], ['Slide down', 'Duck']];
-const CONTROLS = [['Click', 'Left and right punch'], ['Hold click', 'Hook, when you let go'], ['Shift click', 'Uppercut'], ['J K', 'Left and right punch'], ['N M', 'Left and right hook'], ['U I', 'Left and right uppercut'], ['Mouse', 'Lean, duck, lean back'], ['Space', 'Block'], ['W A S D', 'Step'], ['R', 'Get back up'], ['F', 'Full screen']];
+const CONTROLS = [['Click', 'Left and right punch'], ['Hold click', 'Hook, when you let go'], ['Shift click', 'Uppercut'], ['J K', 'Left and right punch'], ['N M', 'Left and right hook'], ['U I', 'Left and right uppercut'], ['Mouse', 'Lean, duck, lean back'], ['Space', 'Block'], ['W A S D', 'Step'], ['R', 'Get back up'], ['V', 'View: behind or first person'], ['F', 'Full screen']];
 
 export class UI {
   #el = {}; #screens = {}; #h; #screen = ''; #cam = false; #foe = { id: '', name: 'Opponent' }; #you = 'Halyard';
@@ -264,7 +274,7 @@ export class UI {
     const page = document.documentElement, full = () => page.classList.toggle('is-full', !!(document.fullscreenElement || document.webkitFullscreenElement));
     page.classList.toggle('can-full', !!(document.fullscreenEnabled || document.webkitFullscreenEnabled));
     for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, full);
-    this.#fillSettings(); this.#muted();
+    this.#fillSettings(); this.#muted(); this.#view();
   }
   #video = null; #dialog; #cursor; #ring; #pipBox; #pipWord; #pipMs;
 
@@ -511,6 +521,25 @@ export class UI {
     if (kind === 'warn') this.#say(text);
   }
 
+  /** Fight.state.player or a Defence, every frame. flip: face to face, as in Mirror, the robot's right hand is on the player's left. */
+  defence(d, flip = false) {
+    const L = this.#hud, E = this.#el, l = !!d.hands[flip ? 1 : 0], r = !!d.hands[flip ? 0 : 1], now = performance.now();
+    let way = d.evading || ''; if (flip) way = way === 'left' ? 'right' : way === 'right' ? 'left' : way;
+    // A dodge is over in a blink. Its word stays up long enough to be read from across the room.
+    if (way) { L.way = way; L.wayT = now + 420; } else if (now < (L.wayT || 0)) way = L.way;
+    const state = way ? 'dodge' : d.wall ? 'up' : l || r ? 'half' : 'down';
+    const word = way ? DODGE_WORD[way] : d.wall ? 'Guard up' : l ? 'Raise right' : r ? 'Raise left' : 'Hands up';
+    const key = state + word + (l ? 1 : 0) + (r ? 1 : 0); if (L.guard === key) return; L.guard = key;
+    E.guard.dataset.state = state; E.guard.dataset.way = way; this.#text('guardWord', word);
+    E.guard.classList.toggle('is-l', l || (d.wall && !way)); E.guard.classList.toggle('is-r', r || (d.wall && !way));
+    this.#screens.fight.classList.toggle('is-walled', state === 'up');
+  }
+  /** The guard has just stopped a punch. */
+  guarded() {
+    this.#play(this.#el.guard, this.#reduced.matches ? FADE : THUD, 320);
+    for (const e of this.#screens.fight.querySelectorAll('.edge')) this.#play(e, FLASH, 420);
+  }
+
   /** Warns of a punch. hand = the opponent's own hand ('L' or 'R'), so 'R' lights the LEFT of the screen. punch is optional. */
   telegraph(hand, ms = 500, punch) {
     const right = /^l/i.test(hand), el = right ? this.#el.teleR : this.#el.teleL;
@@ -625,6 +654,7 @@ export class UI {
       case 'skip': return h.onSkipCalibration?.();
       case 'ready': return h.onReady?.();
       case 'mute': this.settings.muted = !this.settings.muted; save(SETTINGS_KEY, this.settings); this.#muted(); return h.onSetting?.('muted', this.settings.muted);
+      case 'view': this.settings.view = this.settings.view === 'first' ? 'behind' : 'first'; save(SETTINGS_KEY, this.settings); this.#fillSettings(); this.#view(); this.#say(`View: ${VIEWS[this.settings.view]}`); return h.onSetting?.('view', this.settings.view);
       case 'full': return this.#full();
       case 'pause': return h.onPause?.();
       case 'resume': return h.onResume?.();
@@ -641,6 +671,11 @@ export class UI {
     this.#dialog.showModal();
   }
   #muted() { document.documentElement.classList.toggle('is-mute', !!this.settings.muted); for (const b of this.root.querySelectorAll('[data-act=mute]')) b.setAttribute('aria-pressed', String(!this.settings.muted)); }
+  /** Shows the chosen fight view on the buttons that switch it. */
+  #view() {
+    const first = this.settings.view === 'first'; document.documentElement.classList.toggle('is-first', first); this.#text('viewWord', VIEWS[first ? 'first' : 'behind']);
+    this.root.querySelector('.mode--view').setAttribute('aria-label', `View in a fight: ${VIEWS[first ? 'first' : 'behind']}. Press to switch`);
+  }
   #full() {
     const d = document, e = d.documentElement, on = d.fullscreenElement || d.webkitFullscreenElement;
     try { (on ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (e.requestFullscreen || e.webkitRequestFullscreen).call(e, { navigationUI: 'hide' }))?.catch?.(() => {}); } catch { /* not allowed here: the window stays as it is */ }
@@ -650,6 +685,7 @@ export class UI {
     const typing = /^(SELECT|TEXTAREA)$/.test(e.target?.tagName);
     if (!e.ctrlKey && !e.metaKey && !e.altKey && !typing) {
       if (e.code === 'KeyF') return this.#act('full');
+      if (e.code === 'KeyV' && !this.#dialog.open && (this.#screen === 'ladder' || (this.#screen === 'fight' && this.#mode !== 'mirror'))) return this.#act('view');
       if (e.code === 'KeyM' && (this.#cam || this.#screen !== 'fight')) return this.#act('mute');      // in a keyboard fight M is the right hook
     }
     if (e.key !== 'Escape' || this.#dialog.open) return;
@@ -659,7 +695,7 @@ export class UI {
   #set(i) {
     const k = i.dataset.set, v = i.value, val = v === 'true' ? true : v === 'false' ? false : k === 'smoothing' || k === 'volume' || k === 'assist' ? +v : v;
     if (this.settings[k] === val) return;
-    this.settings[k] = val; save(SETTINGS_KEY, this.settings); this.#h.onSetting?.(k, val);
+    this.settings[k] = val; save(SETTINGS_KEY, this.settings); if (k === 'view') this.#view(); this.#h.onSetting?.(k, val);
   }
   #fillSettings() {
     for (const i of this.#dialog.querySelectorAll('[data-set]')) {

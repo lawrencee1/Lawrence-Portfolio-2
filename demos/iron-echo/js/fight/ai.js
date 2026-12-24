@@ -83,7 +83,7 @@ class Hand {
     // the punch in flight, reused
     this.kind = 'j'; this.def = PUNCH.j; this.stage = 'none';   // none | wind | strike | back
     this.t = 0; this.wind = .5; this.strike = .15; this.recover = .35; this.lock = .2;
-    this.feint = false; this.locked = false; this.touched = false;
+    this.feint = false; this.locked = false; this.touched = false; this.miss = 0;
     this.from = new V3(); this.back = new V3(); this.end = new V3(); this.err = new V3();
     this.aim = new V3();                                        // world point the punch was launched at
     this.spot = new V3(); this.stand = new V3();                // same, and the target itself, from the player's own feet
@@ -96,8 +96,10 @@ const T = new V3(), W = new V3(), C = new V3(), S = new V3(), H = new V3(), e3 =
 const CALM = new Set(['intro', 'rest', 'cheer']);
 
 export class Brain {
-  constructor(foeId, rng = Math.random, { practice = false } = {}) {
+  constructor(foeId, rng = Math.random, { practice = false, warn = null } = {}) {
     this.id = foeId; this.rng = rng; this.practice = practice;
+    /** For a player in front of a camera: longer warnings, and punches aimed at where they usually stand (RULES.warn). */
+    this.warn = warn;
     const t = this.tune = fighter(foeId).tune;
     this.combos = t.combos.map((c) => parseCombo(c)).concat((t.phase2?.extra ?? []).map((c) => parseCombo(c, 2)));
     this.hands = [new Hand(0), new Hand(1)];
@@ -161,8 +163,9 @@ export class Brain {
   onLanded(side) { this.hands[side].touched = true; this.heat = Math.min(1, this.heat + .22); }
   onBlocked(side) { this.hands[side].touched = true; this.openT = Math.max(this.openT, .18); }
   onWhiff(side) {
-    this.openT = Math.max(this.openT, this.tune.whiff); this.queue = null;
-    this.hands[side].recover *= 1.35; this.wait = Math.max(this.wait, this.tune.whiff + .15);
+    const whiff = this.tune.whiff + (this.warn?.open ?? 0);
+    this.openT = Math.max(this.openT, whiff); this.queue = null;
+    this.hands[side].recover *= 1.35; this.wait = Math.max(this.wait, whiff + .15);
   }
   /** The player's punch was slipped or stopped cold: a fighter with nerve answers it. */
   onAnswer(chance) {
@@ -363,10 +366,11 @@ export class Brain {
 
   launch(h, m, chained, view) {
     const t = this.tune, rng = this.rng, tempo = (this.phase2 ? 1 / t.phase2.tempo : 1) * (this.practice ? 1.3 : 1) * (view.steam < .2 ? 1.12 : 1);
-    h.kind = m.kind; h.def = PUNCH[m.kind]; h.feint = m.feint; h.stage = 'wind'; h.t = 0; h.locked = h.touched = false;
+    h.kind = m.kind; h.def = PUNCH[m.kind]; h.feint = m.feint; h.stage = 'wind'; h.t = 0; h.locked = h.touched = false; h.miss = 0;
     h.strike = t.strike[m.kind] * Math.min(1.15, tempo);
     // `tele` is the whole warning, first twitch to impact.
     h.wind = Math.max(.35, t.tele[m.kind] * tempo * (chained ? t.chain : 1)) - (m.feint ? .08 : 0);
+    if (this.warn && !m.feint) h.wind = h.wind * this.warn.scale + this.warn.add * (chained ? .55 : 1);
     h.recover = t.recover * (m.kind === 'j' ? .85 : 1);
     h.lock = h.wind * t.lock;
     h.from.copy(h.fist);
@@ -398,8 +402,10 @@ export class Brain {
     out.copy(b.c);
     // Finish on the near face of the target, so stepping back half a pace makes it fall short.
     H.subVectors(view.self.volumes.chest.c, b.c).setY(0).normalize();
-    out.y += b.r * h.def.high;
-    return out.addScaledVector(H, b.r * h.def.near);
+    out.y += b.r * h.def.high; out.addScaledVector(H, b.r * h.def.near);
+    // It punches at the spot the player boxes from. Following every lean would make dodging a guess at its timing.
+    if (this.warn && view.dodge) out.addScaledVector(view.dodge, -1);
+    return out;
   }
 
   punches(dt, view) {
@@ -418,7 +424,11 @@ export class Brain {
           if (view.other.volumes.head.c.y < view.otherHeadY - .13 * view.other.scale) this.habitDuck = Math.min(1.5, this.habitDuck + .4);
           h.spot.subVectors(h.aim, view.other.group.position);
         }
-      } else h.aim.addVectors(h.spot, view.other.group.position);   // the feet are ours to move, not the player's fault
+      } else {
+        h.aim.addVectors(h.spot, view.other.group.position);   // the feet are ours to move, not the player's fault
+        // Beaten by a dodge: let the glove be seen to miss.
+        if (this.warn && h.stage === 'strike' && !h.touched) { h.miss = Math.min(1, h.miss + dt * 9 * (view.evades?.(h.side) ? 1 : 0)); if (h.miss) h.aim.addScaledVector(view.past, -h.miss); }
+      }
       // Pull-back point follows the shoulder, which is turning away with the torso.
       h.back.set(s * def.wind[0], def.wind[1], def.wind[2]).multiplyScalar(k).add(h.shoulder);
       toLocal(T, h.aim, pos, yaw);

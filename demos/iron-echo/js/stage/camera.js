@@ -30,6 +30,16 @@ const AXES = ['x', 'y', 'z'];
 const wobble = (t, seed) => 0.5 * Math.sin(t * 1.0 + seed * 12.9) + 0.32 * Math.sin(t * 2.17 + seed * 78.2) + 0.18 * Math.sin(t * 4.31 + seed * 37.7);
 
 const YAW = 50, PITCH = 16;      // fight view on an ordinary screen: behind the player's right shoulder, far enough round to see both pairs of fists
+/** First person. The lens sits a little behind and above the robot's face, so its own gloves are in the picture in an ordinary guard. */
+const EYE = {
+  back: 0.36, up: 0.15,          // metres from the middle of the head, on an ordinary screen
+  backTall: 0.52, upTall: 0.2,   // the same on an upright phone, which sees far less to the sides
+  fov: 68, fovTall: 84,          // vertical, degrees
+  bar: 0.55,                     // how high in the picture the top of the opponent's head may reach: under the health bars
+  barTall: 0.44,                 // the same on an upright phone, where the bars reach lower
+  clear: 0.3,                    // free air kept between the lens and the player's own gloves and forearms
+  near: 0.05, cutIn: 0.42,       // lens: nearest thing it draws, and seconds to move in or out of the head
+};
 // Scratch
 const mid = V(), fwd = V(), right = V(), want = V(), look = V(), eye = V(), a = V(), b = V(), bx = V(), by = V(), bz = V(), lean = V(), cylA = { a: 0, r: 0, y: 0 }, cylB = { a: 0, r: 0, y: 0 };
 const pad = { c: V(), r: 0.3 };                   // the player's near shoulder, a ball like the other volumes
@@ -48,6 +58,7 @@ export class CameraRig {
   constructor(camera, options = {}) {
     this.camera = camera;
     this.mode = 'title';
+    this.view = options.view ?? 'behind';   // the fight shot: 'behind' the player's robot, or 'first' (person). Read every frame, so it may change at any time
     this.reduced = options.reduced ?? (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false);
     this.sway = options.sway ?? 1;          // how much the camera ducks and slips with the player (0..1)
     this.blendTime = options.blendTime ?? 1.25;
@@ -56,12 +67,15 @@ export class CameraRig {
     this.minHeight = 0.32;
     this.maxRadius = Infinity;              // clamp from the ring centre, if the arena needs one
     this.t = 0; this.modeT = 0; this._mode = null; this.trauma = 0; this.shakeT = 0;
-    this.pos = new Spring3(); this.aim = new Spring3(); this.fov = new Spring1(40); this.kick = new Spring1(0); this.shove = new Spring3(); this.standP = new Spring3(); this.standF = new Spring3();
+    this.pos = new Spring3(); this.aim = new Spring3(); this.fov = new Spring1(40); this.kick = new Spring1(0); this.shove = new Spring3(); this.rock = new Spring3(); this.standP = new Spring3(); this.standF = new Spring3();
     this.fromPos = V(); this.fromAim = V(); this.fromVel = V(); this.fromFov = 40; this.blend = 1; this.blendFor = 1;
     this.yaw = 26; this.pitch = 6; this.yawFix = new Spring1(0); this.pitchFix = new Spring1(0); this.dist = new Spring1(5);
     this.headRest = new WeakMap(); this.leanS = new Spring3(); this.roll = new Spring1(0); this._cut = true;
     this.outPos = V(); this.outAim = V(0, 1.4, 0); this.outFov = 40; this.shiftS = { x: new Spring1(0), y: new Spring1(0) };
     this.orbit = 0.55;
+    this.inside = false; this.hiding = null; this.near = camera.near;
+    this.eyeYaw = new Spring1(0); this.eyePitch = new Spring1(0); this.eyeBack = new Spring1(0);
+    this.arms = [{ key: 'L', fist: 'fistL', fore: 'foreL', side: -1, open: new Spring1(0) }, { key: 'R', fist: 'fistR', fore: 'foreR', side: 1, open: new Spring1(0) }];
   }
 
   /** Impact shake. amount 0..1 adds up; the picture moves with its square, so small hits stay small. */
@@ -75,37 +89,64 @@ export class CameraRig {
   /** Extra: the whole recipe for a Fight event. `who` is the attacker, so a foe's hit is one the player takes: that one is felt. */
   impact(e) {
     const taken = e.who === 'foe', s = e.strength ?? 0;
+    if (taken && this.inside && e.dir) this._rock(e.dir, e.type === 'hit' ? 0.35 + 0.65 * s : 0.3 * s);
     if (e.type === 'hit') {
       this.shake(taken ? 0.34 + (e.heavy ? 0.42 : 0.26) * s : (e.heavy ? 0.2 : 0.06) + 0.2 * s); if (!taken) this.punchIn(e.heavy ? 0.4 + 0.4 * s : 0.2 * s); this.shoveBy(e.dir, (taken ? 1 : 0.35) * s);
     } else if (e.type === 'block') { this.shake((taken ? 0.14 : 0.04) + 0.12 * s); if (e.dir && taken) this.shoveBy(e.dir, 0.3 * s); }
     else if (e.type === 'down') this.shake(0.7);
   }
 
+  /** First person: the blow turns the head for a moment, the way it was going. */
+  _rock(dir, amount) {
+    const k = amount * (this.reduced ? 5 : 34) * DEG, m = this.camera.matrixWorld.elements, side = dir.x * m[0] + dir.y * m[1] + dir.z * m[2], back = dir.x * m[8] + dir.y * m[9] + dir.z * m[10];
+    this.rock.v.x += k * (2.6 * dir.y + 1.8 * back); this.rock.v.y -= k * 4.5 * side; this.rock.v.z -= k * 3 * side;
+  }
+
   update(dt, { player, foe = null }) {
     const cam = this.camera; this.t += dt; this.modeT += dt;
     const wide = smoothstep(cam.aspect, 0.5, 1.45);                     // 0 = upright phone, 1 = ordinary screen
-    if (this.mode !== this._mode) this._enter(player, foe);
+    const inside = this.mode === 'fight' && this.view === 'first' && !!foe;
+    if (this.mode !== this._mode) { if (inside || this.inside) this._cut = true; this._enter(player, foe); }    // a clean cut between the robot's own eyes and a camera across the ring
+    else if (inside !== this.inside) this._step();
+    this.inside = inside;
     this._track(player, dt); if (foe) this._track(foe, dt);
 
-    this[{ title: '_title', mirror: '_mirror', fight: foe ? '_fight' : '_mirror', down: '_down', victory: '_victory' }[this.mode] || '_title'](player, foe, dt, wide);
+    this[inside ? '_first' : { title: '_title', mirror: '_mirror', fight: foe ? '_fight' : '_mirror', down: '_down', victory: '_victory' }[this.mode] || '_title'](player, foe, dt, wide);
     // Each mode has left its wish in want, look, this.wantFov and this.ease.
     want.y = Math.max(want.y, this.minHeight);
     const flat = Math.hypot(want.x, want.z); if (flat > this.maxRadius) { want.x *= this.maxRadius / flat; want.z *= this.maxRadius / flat; }
     if (this._fresh) { this.pos.set(want); this.aim.set(look); this.fov.x = this.wantFov; this.fov.v = 0; this._fresh = false; }
-    else { this.pos.to(want, this.ease, dt); this.aim.to(look, this.ease * 0.75, dt); this.fov.to(this.wantFov, this.ease, dt); }
+    else { this.pos.to(want, this.ease, dt); this.aim.to(look, inside ? this.ease : this.ease * 0.75, dt); this.fov.to(this.wantFov, inside ? 0.3 : this.ease, dt); }
 
     this.outPos.copy(this.pos.x); this.outAim.copy(this.aim.x); this.outFov = this.fov.x;
-    if (this.blend < 1) this._fly(dt, player, foe);
+    if (this.blend < 1) { if (this.dolly) this._slide(dt); else this._fly(dt, player, foe); }
     this._place(dt);
+    // The robot's own head and chest are in the way of a lens inside them. On the way in and out they show until the lens gets there.
+    this._hide(player, inside && this.blend === 1 || this.dolly && this.blend < 1 && this.outPos.distanceTo(player.volumes.head.c) < 0.95);
   }
 
   // ------------------------------------------------------------------------------------------
   _enter(player, foe) {
     const first = this._mode === null || this._cut;
     this._mode = this.mode; this.modeT = 0; this._fresh = true; this._cut = false; this._who = null; this.turn = 0;
-    if (first) { this.blend = 1; return; }
+    this.dolly = false; if (first) { this.blend = 1; return; }
     this.fromPos.copy(this.outPos); this.fromAim.copy(this.outAim); this.fromFov = this.outFov; this.fromVel.copy(this.pos.v).clampLength(0, 2);
     this.blend = 0; this.blendFor = this.blendTime * (this.mode === 'down' ? 0.75 : 1);
+  }
+  /** The view was switched in the middle of a fight: straight into the head, or straight out of it. */
+  _step() {
+    this._fresh = true; this.dolly = true; this.blend = this.reduced ? 1 : 0; this.blendFor = EYE.cutIn;
+    this.fromPos.copy(this.outPos); this.fromAim.copy(this.outAim); this.fromFov = this.outFov;
+  }
+  _slide(dt) {
+    this.blend = Math.min(1, this.blend + dt / this.blendFor); const k = smoothstep(this.blend, 0, 1);
+    this.outPos.lerpVectors(this.fromPos, this.outPos, k); this.outAim.lerpVectors(this.fromAim, this.outAim, k); this.outFov = lerp(this.fromFov, this.outFov, k);
+  }
+  /** Takes the player's head and chest out of the picture (not out of the shadow), and puts them back. */
+  _hide(player, on) {
+    const who = on ? player : null; if (this.hiding === who) return;
+    this.hiding?.lookOut?.(false); who?.lookOut?.(true); this.hiding = who;
+    this.camera.near = on ? EYE.near : this.near; this.camera.updateProjectionMatrix();
   }
   /** Fly from the old shot to the new one round the ring, never through the robots. */
   _fly(dt, player, foe) {
@@ -124,14 +165,14 @@ export class CameraRig {
   /** Final transform: aim, framing shift, lean, shove, shake, lens. */
   _place(dt) {
     const cam = this.camera, calm = this.reduced ? 0.12 : 1;
-    this.shove.to(ZERO, 0.16, dt); this.kick.to(0, 0.13, dt);
+    this.shove.to(ZERO, 0.16, dt); const rock = this.rock.to(ZERO, 0.16, dt); this.kick.to(0, 0.13, dt);
     cam.position.copy(this.outPos).add(this.shove.x);
     cam.up.copy(UP); cam.lookAt(this.outAim);
-    const fov = clamp(this.outFov + this.kick.x, 12, 80), tanV = Math.tan(degToRad(fov) / 2);
+    const fov = clamp(this.outFov + this.kick.x, 12, 96), tanV = Math.tan(degToRad(fov) / 2);
     const sx = this.shiftS.x.to(this.framing.x, 0.5, dt), sy = this.shiftS.y.to(this.framing.y, 0.5, dt);
     this.trauma = Math.max(0, this.trauma - dt * 1.55); this.shakeT += dt * (15 + 13 * this.trauma);
     const s = this.trauma * this.trauma * calm, t = this.shakeT;
-    euler.set(wobble(t, 1) * s * 1.9 * DEG - Math.atan(sy * tanV), wobble(t, 2) * s * 1.7 * DEG + Math.atan(sx * tanV * cam.aspect), wobble(t, 3) * s * 2.6 * DEG + this.roll.x);
+    euler.set(rock.x + wobble(t, 1) * s * 1.9 * DEG - Math.atan(sy * tanV), rock.y + wobble(t, 2) * s * 1.7 * DEG + Math.atan(sx * tanV * cam.aspect), wobble(t, 3) * s * 2.6 * DEG + rock.z + this.roll.x);
     cam.quaternion.multiply(qShake.setFromEuler(euler));
     cam.translateX(wobble(t, 4) * s * 0.035); cam.translateY(wobble(t, 5) * s * 0.035);
     if (Math.abs(cam.fov - fov) > 1e-3) { cam.fov = fov; cam.updateProjectionMatrix(); }
@@ -185,6 +226,58 @@ export class CameraRig {
     look.copy(mid).addScaledVector(right, slip * 0.1 * g); look.y += lean.y * 0.1 * g;
     this.roll.to(-slip * 0.055 * g, 0.2, dt);
     this.wantFov = fov; this.ease = 0.2;
+  }
+  /** Out of the robot's own eyes. The place follows the player's head one to one, the aim stays calmly on the opponent. */
+  _first(player, foe, dt, wide) {
+    const P = player.volumes, F = foe.volumes, H = P.head.c, calm = this.reduced ? 0.8 : 0.42;
+    a.lerpVectors(foe.group.position, F.head.c, 0.5); if (this._fresh) { this.standP.set(player.group.position); this.standF.set(a); }
+    const at = this.standP.to(player.group.position, calm, dt), foeAt = this.standF.to(a, calm, dt);
+    fwd.subVectors(foeAt, at).setY(0); if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1); fwd.normalize();
+    right.crossVectors(fwd, UP);
+    const fov = lerp(EYE.fovTall, EYE.fov, wide), tv = Math.tan(degToRad(fov) / 2);
+
+    // Gloves held close come right up to the lens: back away from them.
+    want.copy(H).addScaledVector(fwd, -lerp(EYE.backTall, EYE.back, wide)); want.y += lerp(EYE.upTall, EYE.up, wide);
+    let back = 0;
+    for (const k of this.arms) {
+      const g = P[k.fist], arm = P[k.fore];
+      back = Math.max(back, room(want, g.c, g.r + EYE.clear), room(want, arm.a, arm.r + EYE.clear), room(want, b.lerpVectors(arm.a, arm.b, 0.5), arm.r + EYE.clear));
+    }
+    want.addScaledVector(fwd, -this.eyeBack.to(Math.min(back, 0.45), this._fresh ? 1e-4 : 0.1, dt));
+
+    // Slipping moves the opponent across the picture, because the aim only follows part of the way.
+    a.subVectors(foeAt, want); const far = Math.max(a.dot(fwd), 0.6), aside = Math.atan2(a.dot(right), far);
+    const yaw = this.eyeYaw.to(aside * 0.38, this._fresh ? 1e-4 : 0.2, dt);
+    // The opponent's head stays under the health bars. Looking up is quicker than looking down: in a duck a tall one rises fast.
+    const top = Math.atan2(Math.max(this._rest(foe).top, F.head.c.y + F.head.r) + (foe.crown || 0) + 0.05 - want.y, clamp(b.subVectors(F.head.c, want).dot(fwd), 0.6, far));
+    const tilt = Math.max(top - Math.atan(lerp(EYE.barTall, EYE.bar, wide) * tv), -18 * DEG), pitch = this.eyePitch.to(tilt, this._fresh ? 1e-4 : tilt > this.eyePitch.x ? 0.11 : 0.22, dt);
+    const ahead = 2.4 * Math.cos(pitch); look.copy(want).addScaledVector(fwd, ahead * Math.cos(yaw)).addScaledVector(right, ahead * Math.sin(yaw)); look.y += 2.4 * Math.sin(pitch);
+
+    if (player.drawArm) this._arms(player, P, F.head, yaw, pitch, tv, dt);
+    this._lean(player, dt); this.roll.to(-lean.dot(right) * (this.reduced ? 0.04 : 0.12), 0.16, dt);
+    this.wantFov = fov; this.ease = 0.045;
+  }
+  /**
+   * How the player's own arms are drawn in first person. Two liberties, for this picture only:
+   * a tight guard sits right on the line to the opponent's face, so the arms turn out a few degrees and the gloves frame it (a glove that
+   * is punching goes exactly where it goes); and the upper arms come in from outside the picture, not from a shoulder hanging in the air.
+   */
+  _arms(player, P, face, yaw, pitch, tv, dt) {
+    b.subVectors(face.c, want); const far = Math.max(b.dot(fwd), 0.5), aside = b.dot(right) / far, chin = (b.y - face.r) / far;
+    // The view direction in the flat, and the planes at the bottom and the sides of the picture.
+    const low = Math.atan(tv) - pitch, wide = Math.atan(tv * this.camera.aspect), sl = Math.sin(low), cl = Math.cos(low), sw = Math.sin(wide), cw = Math.cos(wide);
+    bz.copy(fwd).multiplyScalar(Math.cos(yaw)).addScaledVector(right, Math.sin(yaw)); bx.crossVectors(bz, UP);
+    for (const k of this.arms) {
+      const g = P[k.fist]; a.subVectors(g.c, want); const d = a.dot(fwd); let need = 0;
+      if (d > 0.15 && d < far) need = clamp(g.r * 1.1 + face.r * 0.9 * d / far - k.side * (a.dot(right) - aside * d), 0, 0.24) * smoothstep(a.y + g.r * 1.2 - chin * d, 0, 0.12);
+      need *= (1 - smoothstep(g.ext, 0.68, 0.86)) * (1 - smoothstep(g.v.length(), 1.4, 3.2)) / 0.42;
+      k.open.to(need, need < k.open.x ? 0.09 : 0.2, dt);
+      // Move the drawn shoulder down and back, just far enough to leave through the bottom or the side.
+      player.shoulderAt(k.key, a).sub(want); const ahead = a.dot(bz), out = 0.26;
+      const down = Math.max(0, ahead * sl + a.y * cl + out) / (sl + cl), side = Math.max(0, ahead * sw - k.side * a.dot(bx) * cw + out) / sw;
+      const move = Math.min(down, side, 0.6); a.copy(bz).multiplyScalar(-move); a.y -= move;
+      player.drawArm(k.key, k.open.x * -k.side, a);
+    }
   }
   _hidden(e, P, F) {
     let h = 0;
@@ -276,10 +369,12 @@ export class CameraRig {
     const d = this._height(player) - this._height(foe); if (this._who && Math.abs(d) < 0.12) return this._who;   // no flicker while they are level
     return d < 0 ? player : foe;
   }
-  dispose() { this.headRest = new WeakMap(); }
+  dispose() { this.hiding?.lookOut?.(false); this.hiding = null; this.headRest = new WeakMap(); }
 }
 
 function robotDown(r) { const d = r.down; return typeof d === 'number' ? d > 0 : !!d; }
+/** How much further back (along fwd) a lens at e must go to stay r away from point p. */
+function room(e, p, r) { bx.subVectors(p, e); const f = bx.dot(fwd), side = bx.lengthSq() - f * f; return side < r * r ? Math.sqrt(r * r - side) - f : 0; }
 /** Distance from mid at which world point q sits inside the given half-tangents, camera axes bx by bz. */
 function fit(q, th, tv) { q.sub(mid); return q.dot(bz) + Math.max(Math.abs(q.dot(bx)) / th, Math.abs(q.dot(by)) / tv); }
 function polar(p, c, out) { const x = p.x - c.x, z = p.z - c.z; out.a = Math.atan2(x, z); out.r = Math.hypot(x, z); out.y = p.y; }

@@ -140,7 +140,8 @@ class Stage { constructor(canvas); scene; camera; renderer; render(dt); resize()
               slowmo(scale, seconds); get timeScale() }
 class Arena { constructor(stage); update(dt, t, {excitement:0..1}); flash(strength) }     // flash = lightning or flashbulbs
 class Fx { constructor(scene); sparks(point, dir, strength); steam(point, dir, strength); shock(point, strength); oil(point, dir); update(dt); clear() }
-class CameraRig { constructor(camera); mode = 'title'|'mirror'|'fight'|'down'|'victory'; update(dt, {player:Robot, foe:Robot|null}); impact(e); shake(amount); punchIn(amount) }   // impact(e) takes a 'hit', 'block' or 'down' event and does both
+class CameraRig { constructor(camera); mode = 'title'|'mirror'|'fight'|'down'|'victory'; update(dt, {player:Robot, foe:Robot|null}); impact(e); shake(amount); punchIn(amount); view = 'behind'|'first'; inside }   // `view` is read live and only counts in mode 'fight': 'first' looks out of the player's own robot. `inside` is true while it does; main.js passes it on as `fx.close`, which softens flashes near the lens. While inside, the rig calls the player robot's `lookOut(on)`, `shoulderAt(side, out)` and `drawArm(side, open, shift)`: they change what is drawn, never `volumes`.
+// impact(e) takes a 'hit', 'block' or 'down' event and does both
 class AudioEngine { async unlock(); play(name, {strength=1, pan=0}); music(name|null); set volume(v); set muted(b); update(dt, {excitement, danger}) }
 // play names: 'jab','heavy','block','whoosh','servo','step','bell','count','fall','steam','thunder','horn','click','confirm','cheer','calibrated'
 // music names: 'title','fight','final','rest'
@@ -160,7 +161,7 @@ class UI {
   tried(i)                      // ticks one of the three things to try on the 'move' screen
   quiet()                       // clears every passing sign
   sceneReady()                  // the 3D picture is up
-  settings                      // {quality, smoothing, volume, music, model, camera, assist}, saved in localStorage
+  settings                      // {quality, smoothing, volume, music, model, camera, assist, view}, saved in localStorage
   pip                           // <canvas> the overlay is drawn into
 }
 ```

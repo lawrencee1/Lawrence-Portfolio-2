@@ -274,6 +274,7 @@ export class Fx {
   /** options.reduced: softer flashes (defaults to the system's reduced motion setting). options.light: flash light scale. */
   constructor(scene, options = {}) {
     this.scene = scene; this.time = 0; this.warm = 3;
+    this.close = false;                                                  // true while the camera sits inside a robot: flashes near the lens are softened
     this.reduced = options.reduced ?? (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false);
     this.lightScale = options.light ?? 1;
     this.lampData = [new THREE.Vector4(), new THREE.Vector4()]; this.lampColor = [new THREE.Color(), new THREE.Color()];
@@ -328,6 +329,7 @@ export class Fx {
     const s = this.flashes, d = s.data, birth = this.time + delay, o = s.next(birth + life);
     d[o] = at.x; d[o + 1] = at.y; d[o + 2] = at.z; d[o + 3] = birth; d[o + 4] = size; d[o + 5] = life; d[o + 6] = kind; d[o + 7] = Math.random();
     d[o + 8] = r; d[o + 9] = g; d[o + 10] = b; d[o + 11] = strength * (this.reduced && kind !== WAVE ? 0.3 : 1);
+    if (this.close && kind !== WAVE) { d[o + 4] *= 0.5; d[o + 11] *= 0.5; }
   }
   _stain(x, z, size, life, delay = 0) {
     const s = this.stains, d = s.data, birth = this.time + delay, o = s.next(birth + life);
@@ -337,7 +339,7 @@ export class Fx {
     const i = this.lampNext; this.lampNext ^= 1;
     this.lamps[i].position.copy(at); if (dir) this.lamps[i].position.addScaledVector(dir, -0.55);
     this.lamps[i].position.y += 0.1; this.lamps[i].color.setHex(color);
-    this.lampPeak[i] = peak * this.lightScale * (this.reduced ? 0.35 : 1); this.lampAge[i] = 0;
+    this.lampPeak[i] = peak * this.lightScale * (this.reduced ? 0.35 : 1) * (this.close ? 0.45 : 1); this.lampAge[i] = 0;
     this._lamps(0);
   }
   _lamps(dt) {

@@ -173,8 +173,9 @@ export function coarseIndex(pos, idx, cell) {
 export function addCoarse(mesh, low) {
   const g = mesh.geometry, ix = g.index, full = ix.count, all = new ix.array.constructor(full + low.length); all.set(ix.array); all.set(low, full);
   g.setIndex(new THREE.BufferAttribute(all, 1)); g.setDrawRange(0, full); mesh.userData.full = full; mesh.userData.low = low.length;
-  mesh.onBeforeShadow = coarse; mesh.onAfterShadow = whole; mesh.onBeforeRender = (r, s, cam) => (cam.userData.coarse ? coarse : whole)(r, mesh); return mesh;
+  mesh.onBeforeShadow = coarse; mesh.onAfterShadow = whole; mesh.onBeforeRender = (r, s, cam) => (cam.userData.coarse ? coarse : mesh.userData.unseen ? none : whole)(r, mesh); return mesh;
 }
 function coarse(r, mesh) { mesh.geometry.setDrawRange(mesh.userData.full, mesh.userData.low); }
+function none(r, mesh) { mesh.geometry.setDrawRange(0, 0); }                       // userData.unseen: keeps its shadow and its place in the wet deck, but not in the picture
 function whole(r, mesh) { mesh.geometry.setDrawRange(0, mesh.userData.full); }
 export const additive = (uniforms, vertexShader, fragmentShader, extra) => new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, ...extra });

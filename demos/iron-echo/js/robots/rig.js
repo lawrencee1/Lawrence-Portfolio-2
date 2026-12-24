@@ -197,6 +197,7 @@ export class Robot {
     this.at = { waist: V(), neck: V(), head: V(), skull: V(), chest: V(), belly: V(), shoulder: joint(), elbow: joint(), wrist: joint(), fist: joint(), hip: joint(), knee: joint(), ankle: joint() };
     this.roll = { L: { u: DOWN.clone(), x: X.clone(), ready: false }, R: { u: DOWN.clone(), x: X.clone(), ready: false } };
     this.bearing = { L: {}, R: {} }; this.kneeSide = { L: -1, R: 1 }; this.kneeWas = { L: V(NaN), R: V(NaN) };
+    this.armAt = { L: { q: Q(), p: V(), f: Q() }, R: { q: Q(), p: V(), f: Q() } };   // the arms as posed, before drawArm
     this.twist = { L: 0, R: 0 }; this.extend = { L: 0, R: 0 };
     this.rel = joint(); this.relV = joint(); this.relReady = false;
     this.legUp = { L: 0, R: 0 }; this.swinging = 0;
@@ -291,6 +292,7 @@ export class Robot {
       foot: fit(B.footL, -d.footLen * 0.24, -d.ankleH, -d.footLen * 0.68, d.footLen * 0.24, d.ankleH * 0.4, d.footLen * 0.32, 1.25),
     };
     this.box.waist = B.waist.children.length ? fit(B.waist, -r * 0.7, -0.1, -r * 0.7, r * 0.7, 0.1, r * 0.7) : null;
+    this.crown = Math.max(0, this.box.head.c.y + this.box.head.h.y - 2 * d.headR);     // how far a cap or a visor stands above the head's ball
     const f = this.box.foot; f.c.x = 0;
     this.sole = d.ankleH;
     this.toeZ = Math.max(f.h.z - f.c.z, d.footLen * 0.4); this.heelZ = Math.max(f.h.z + f.c.z, d.footLen * 0.12);
@@ -320,6 +322,7 @@ export class Robot {
     const body = this.mode === 'live' ? this.live : this.#downed(dt);
     this.#solve(body, dt, this.mode === 'live');
     this.#track(pose, dt);
+    for (const k of SIDES) { const A = this.armAt[k], u = this.bones['upper' + k]; A.q.copy(u.quaternion); A.p.copy(u.position); A.f.copy(this.bones['fore' + k].quaternion); }
     this.fresh = false;
 
     const st = this.state;
@@ -383,6 +386,30 @@ export class Robot {
   }
 
   rise(progress) { if (this.down) this.wantProg = clamp(Number.isFinite(progress) ? progress : 0, 0, 1); }
+
+  /** Extra: true while the camera looks out of this robot's eyes. Head, chest and shoulder plates leave the picture; the arms and every shadow stay. */
+  lookOut(on) {
+    const mark = (o) => { if (o === this.bones.upperL || o === this.bones.upperR) return; if (o.isMesh) o.userData.unseen = on; o.children.forEach(mark); };
+    mark(this.bones.chest);
+    if (!on) for (const k of SIDES) this.drawArm(k, 0, a5.set(0, 0, 0));
+  }
+  /** Extra: the shoulder joint in the world. */
+  shoulderAt(k, out) { return out.copy(this.at.shoulder[k]).applyMatrix4(this.group.matrixWorld); }
+  /**
+   * Extra, for the picture seen through this robot's eyes: draws an arm turned about the upright by `open` radians, with its shoulder end moved
+   * by `shift` (world). The upper arm stretches to meet the elbow; forearm and glove are untouched. Lasts until the next applyPose, `volumes` do not move.
+   */
+  drawArm(k, open, shift) {
+    const B = this.bones, up = B['upper' + k], fore = B['fore' + k], A = this.armAt[k], len = this.dims.upperArm;
+    if (!A.mesh) { A.mesh = up.children.find((o) => o.isMesh) || new THREE.Object3D(); A.rams = (this.visual.rams || []).filter((r) => r.child === fore); A.lug = A.rams.map((r) => r.a.y); }
+    q1.copy(this.gq).multiply(B.pelvis.quaternion).multiply(B.chest.quaternion).conjugate(); a1.copy(shift).applyQuaternion(q1);
+    q2.setFromAxisAngle(Y, open).multiply(A.q);                                      // the arm as it would be, turned out
+    a2.set(0, -1, 0).applyQuaternion(q2); a3.copy(a2).multiplyScalar(len).sub(a1);   // its direction, and the way from the moved shoulder to the elbow
+    const reach = Math.max(a3.length(), 0.05), more = reach - len; swing(q3, a2, a3.divideScalar(reach), X);
+    up.position.copy(A.p).add(a1); up.quaternion.copy(q3).multiply(q2);
+    fore.position.y = -reach; fore.quaternion.copy(up.quaternion).conjugate().multiply(q2).multiply(A.f); A.mesh.scale.y = reach / len;
+    for (let i = 0; i < A.rams.length; i++) { const r = A.rams[i]; r.a.y = r.cyl.position.y = A.lug[i] - more; r.update(); }
+  }
 
   /** Extra: straight back to a clean standing robot (new round, rematch). */
   reset() {
