@@ -139,6 +139,9 @@ const CHEVRONS = '<svg viewBox="0 0 90 60" aria-hidden="true"><path d="M4 4h16l2
 /** What the player's defence is doing: a glove for each hand, a word between them, and lit edges of the picture while both are up. Only with the camera. */
 const GLOVE = '<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M20 50h30v13a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z"/><path d="M19 46c-3-4-5-9-5-16C14 14 23 5 36 5s22 9 22 21c0 9-3 15-7 20z"/><path class="thumb" d="M16 25C8 24 5 29 6 35c1 7 6 11 13 12l9-1c4-1 5-6 2-9-4-4-7-10-14-12z"/></svg>';
 const GUARD = `<i class="edge edge--l" aria-hidden="true"></i><i class="edge edge--r" aria-hidden="true"></i><div class="guard" data-r="guard" data-state="down" aria-hidden="true"><span class="glove glove--l">${GLOVE}</span><b data-r="guardWord">Hands up</b><span class="glove glove--r">${GLOVE}</span></div>`;
+/** Where the opponent is open right now, and the punch that belongs there. */
+const STRIKE = `<div class="strike" data-r="strike" aria-hidden="true"><i class="strike-l">${CHEVRONS}</i><b data-r="strikeWord"></b><i class="strike-r">${CHEVRONS}</i><span class="strike-time" data-r="strikeTime"></span></div>`;
+const LOOK = { hurt: 'Hurt', tired: 'Tired', open: 'Open', slowed: 'Slow' };
 const DODGE_WORD = { left: 'Slipped left', right: 'Slipped right', down: 'Ducked', back: 'Leaned back' };
 const PUMP = `<svg class="pump" viewBox="0 0 80 90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="34" r="5" /><path d="M40 58v28" stroke-width="20"/><g class="pump-arms"><path d="M28 56L16 38l4-24M52 56l12-18-4-24"/></g></g></svg>`;
 const HANDS = '<p class="hands">Raise one hand to move the pointer. Hold it on a button to press it.</p>';
@@ -183,9 +186,9 @@ const T = {
 <button type="button" class="mode mode--view" data-act="view" data-hand aria-label="View in a fight: behind or first person"><b>View</b><span class="pick"><i>Behind</i><i>First person</i></span></button></div>`,
 
   versus: `<div class="vs vs--p"><span class="vs-art" data-r="vsPArt"></span><b data-r="vsPName"></b><span data-r="vsPTitle"></span></div><div class="vs vs--f"><span class="vs-art" data-r="vsFArt"></span><b data-r="vsFName"></b><span data-r="vsFTitle"></span></div>
-<div class="vs-hub"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#2b1c08"/><circle cx="50" cy="50" r="46" fill="url(#brass)"/><circle cx="50" cy="50" r="35" fill="${INK}"/></svg><b>vs</b></div><p class="vs-line" data-r="vsLine"></p>`,
+<div class="vs-hub"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#2b1c08"/><circle cx="50" cy="50" r="46" fill="url(#brass)"/><circle cx="50" cy="50" r="35" fill="${INK}"/></svg><b>vs</b></div><div class="vs-line"><p data-r="vsLine"></p><p class="vs-tip" data-r="vsTip"></p></div>`,
 
-  fight: `${GUARD}<div class="hud" data-r="hud">${sideFight('p', 'p')}<div class="clock plate" data-r="clockBox"><span class="clock-round" data-r="round"></span><b class="clock-time" data-r="clock"></b></div>${sideFight('f', 'f')}</div>
+  fight: `<i class="daze" data-r="daze" aria-hidden="true"></i>${GUARD}${STRIKE}<div class="hud" data-r="hud">${sideFight('p', 'p')}<div class="clock plate" data-r="clockBox"><span class="clock-round" data-r="round"></span><b class="clock-time" data-r="clock"></b></div>${sideFight('f', 'f')}</div>
 <div class="mirror-note plate" data-r="mirrorNote" hidden><b>Mirror</b><span>Move. Your robot moves with you.</span></div>
 <div class="lane lane--l"><div class="combo" data-r="combo"><b data-r="comboN"></b><span>in a row</span></div><p class="say" data-r="sayL"></p></div><div class="lane lane--r"><p class="say" data-r="sayR"></p></div>
 <div class="tele tele--l" data-r="teleL"><div class="tele-in">${CHEVRONS}<b></b><small></small><i class="fuse"><i></i></i></div></div><div class="tele tele--r" data-r="teleR"><div class="tele-in">${CHEVRONS}<b></b><small></small><i class="fuse"><i></i></i></div></div>
@@ -371,7 +374,7 @@ export class UI {
     this.#el.vsPArt.innerHTML = portrait(player.id || 'halyard'); this.#el.vsFArt.innerHTML = portrait(foe.id);
     this.#text('vsPName', this.#you); this.#text('vsPTitle', player.title || 'The Buoy Tender');
     this.#text('vsFName', foe.name || 'Opponent'); this.#text('vsFTitle', foe.title || '');
-    this.#text('vsLine', mode === 'practice' ? 'Practice. Take your time.' : foe.line || '');
+    this.#text('vsLine', mode === 'practice' ? 'Practice. Take your time.' : foe.line || ''); this.#text('vsTip', foe.tip || '');
     this.#screens.versus.querySelector('.vs--f').dataset.foe = foe.id;
     for (const e of [this.#el.vsPName, this.#el.vsFName]) e.classList.toggle('is-long', e.textContent.length > 9);
   }
@@ -402,7 +405,7 @@ export class UI {
     this.#restState = state;
     const n = state.round || 1;
     this.#text('restHead', `Round ${n} done`);
-    this.#text('restTip', tip || TIPS[(n - 1 + this.#roster.findIndex((r) => r.id === this.#foe.id) + TIPS.length) % TIPS.length]);
+    this.#text('restTip', tip || state.advice?.text || TIPS[(n - 1 + this.#roster.findIndex((r) => r.id === this.#foe.id) + TIPS.length) % TIPS.length]);
     this.#el.restTable.innerHTML = this.#rows([['Health left', Math.round(state.player?.health ?? 0), Math.round(state.foe?.health ?? 0)], ...this.#statRows(state.stats).slice(0, 2), ...(state.score?.player ? [['Points', state.score.player, state.score.foe]] : [])]);
     const tick = () => {
       const c = this.#restState.clock, on = this.#restState.phase === 'rest' && Number.isFinite(c) && c > 0;
@@ -412,7 +415,7 @@ export class UI {
     tick(); clearInterval(this.#timers.rest); this.#timers.rest = setInterval(tick, 200);
   }
 
-  _result({ winner, how, foe = this.#foe, stats, last, score = this.#state?.score }) {
+  _result({ advice, winner, how, foe = this.#foe, stats, last, score = this.#state?.score }) {
     const won = winner === 'player', draw = !winner || winner === 'draw';
     if (won && this.#mode === 'league' && foe.id && !this.progress.beaten.includes(foe.id)) { this.progress.beaten.push(foe.id); save(PROGRESS_KEY, this.progress); }
     this.#el.resArt.innerHTML = portrait(won ? 'halyard' : foe.id);
@@ -420,7 +423,7 @@ export class UI {
     this.#text('resHead', draw ? 'A draw' : won ? 'You won' : 'You lost');
     const nextUp = this.#roster[this.#roster.findIndex((r) => r.id === foe.id) + 1];
     const by = how === 'knockout' ? 'by knockout' : `on points${score?.player && score.player !== score.foe ? `, ${Math.max(score.player, score.foe)}\u00a0to\u00a0${Math.min(score.player, score.foe)}` : ''}`;
-    this.#text('resText', won ? `You beat ${foe.name} ${by}.${last ? ' That was the last machine on the barge.' : nextUp ? ` ${nextUp.name} is next.` : ''}` : draw ? `Level with ${foe.name} ${by}.` : `${foe.name} won ${by}.`);
+    this.#text('resText', won ? `You beat ${foe.name} ${by}.${last ? ' That was the last machine on the barge.' : nextUp ? ` ${nextUp.name} is next.` : ''}` : draw ? `Level with ${foe.name} ${by}.` : `${foe.name} won ${by}.${advice ? ` ${advice}` : ''}`);
     this.#el.resTable.innerHTML = this.#rows(this.#statRows(stats), 'Fight record');
     this.#el.resBtns.innerHTML = won ? btn('next', last ? 'Back to the league' : 'Next opponent', 'btn--main btn--xl') + btn('retry', 'Box again') + (last ? '' : btn('quit', 'Back to the league'))
       : btn('retry', 'Box again', 'btn--main btn--xl') + btn('quit', 'Back to the league');
@@ -457,8 +460,11 @@ export class UI {
       L.clock = c; this.#text('clock', free ? String(c) : `${(c / 60) | 0}:${String(c % 60).padStart(2, '0')}`);
       E.clockBox.classList.toggle('is-late', !free && c <= 10 && s.phase === 'fighting');
     }
-    const open = !!s.foe?.open && s.phase === 'fighting';
-    if (L.open !== open) { L.open = open; E.fOpen.classList.toggle('on', open); }
+    const look = s.phase === 'fighting' ? LOOK[s.foe?.look] || (s.foe?.open ? 'Open' : '') : '';
+    if (L.look !== look) { L.look = look; E.fOpen.classList.toggle('on', !!look); if (look) this.#text('fOpen', look); }
+    this.#strike(s.phase === 'fighting' ? s.foe?.gap : null);
+    const daze = s.phase === 'fighting' ? Math.round(Math.min(1, s.player?.hurt || 0) * 5) / 5 : 0;
+    if (L.daze !== daze) { L.daze = daze; E.daze.style.opacity = daze; }
     const combo = s.combo > 1 ? s.combo : 0;
     if (L.combo !== combo) {
       E.combo.classList.toggle('on', combo > 0);
@@ -523,14 +529,31 @@ export class UI {
     if (kind === 'warn') this.#say(text);
   }
 
+  /** gap = Fight.state.foe.gap or null. The sign leans to the side of the hand that should throw, and its bar runs out with the chance. */
+  #strike(gap) {
+    const L = this.#hud, E = this.#el, key = gap ? gap.hand + gap.punch + gap.target + gap.why : '';
+    if (L.strike !== key) {
+      L.strike = key; E.strike.classList.toggle('on', !!gap);
+      if (gap) {
+        const side = gap.hand === 'R' ? 'Right' : 'Left';
+        this.#text('strikeWord', gap.target === 'body' ? `${side} to the body` : `${side} ${gap.punch}`);
+        E.strike.dataset.hand = gap.hand; E.strike.classList.toggle('is-big', gap.why === 'dodge' || gap.why === 'hurt');
+      }
+    }
+    const left = gap ? Math.ceil(gap.left * 20) / 20 : 0;
+    if (gap && L.strikeLeft !== left) { L.strikeLeft = left; E.strikeTime.style.transform = `scaleX(${left})`; }
+  }
+  /** The opponent dropped the punch it was warning of. */
+  telegraphOff(hand) { const el = /^l/i.test(hand) ? this.#el.teleR : this.#el.teleL; for (const a of el.getAnimations({ subtree: true })) if (!(a instanceof CSSTransition)) a.cancel(); }
+
   /** Fight.state.player or a Defence, every frame. flip: face to face, as in Mirror, the robot's right hand is on the player's left. */
   defence(d, flip = false) {
     const L = this.#hud, E = this.#el, l = !!d.hands[flip ? 1 : 0], r = !!d.hands[flip ? 0 : 1], now = performance.now();
     let way = d.evading || ''; if (flip) way = way === 'left' ? 'right' : way === 'right' ? 'left' : way;
     // A dodge is over in a blink. Its word stays up long enough to be read from across the room.
     if (way) { L.way = way; L.wayT = now + 420; } else if (now < (L.wayT || 0)) way = L.way;
-    const state = way ? 'dodge' : d.wall ? 'up' : l || r ? 'half' : 'down';
-    const word = way ? DODGE_WORD[way] : d.wall ? 'Guard up' : l ? 'Raise right' : r ? 'Raise left' : 'Hands up';
+    const state = way ? 'dodge' : d.wall ? (d.worn ? 'half' : 'up') : l || r ? 'half' : 'down';
+    const word = way ? DODGE_WORD[way] : d.wall ? (d.worn ? 'Arms tired' : 'Guard up') : l ? 'Raise right' : r ? 'Raise left' : 'Hands up';
     const key = state + word + (l ? 1 : 0) + (r ? 1 : 0); if (L.guard === key) return; L.guard = key;
     E.guard.dataset.state = state; E.guard.dataset.way = way; this.#text('guardWord', word);
     E.guard.classList.toggle('is-l', l || (d.wall && !way)); E.guard.classList.toggle('is-r', r || (d.wall && !way));

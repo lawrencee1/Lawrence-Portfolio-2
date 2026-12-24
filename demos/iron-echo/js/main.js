@@ -242,6 +242,7 @@ const LABEL = { jab: 'Jab', cross: 'Cross', hook: 'Hook', uppercut: 'Uppercut', 
 const PAINT = { halyard: 0x2f7d6b, bollard: 0xe0a81c, tern: 0xe8e4d8, dredge: 0x9c3a22 };
 const lastBlow = new THREE.Vector3(0, 0, -1);
 
+const foeName = () => ROSTER.find((r) => r.id === game.foeId).name;
 function onEvent(e) {
   const pan = e.point ? panOf(e.point) : 0, mine = e.who === 'player';
   switch (e.type) {
@@ -258,7 +259,7 @@ function onEvent(e) {
         audio.play('cheer', { strength: 0.4 + e.strength * 0.4 });
       }
       stage.hitFx?.((mine ? 0.25 : 0.7) * e.strength);
-      if (mine) ui.callout(LABEL[e.punch] || 'Hit', e.heavy ? 'heavy' : 'hit');
+      if (mine) ui.callout(e.tag === 'perfect' ? `Perfect ${(LABEL[e.punch] || 'hit').toLowerCase()}` : LABEL[e.punch] || 'Hit', e.heavy || e.tag === 'perfect' ? 'heavy' : 'hit');
       game.excitement = Math.min(1, game.excitement + 0.08 + e.strength * 0.2);
       break;
     }
@@ -267,16 +268,25 @@ function onEvent(e) {
       fx.sparks(e.point, e.dir, e.strength * 0.4); audio.play('block', { strength: e.strength, pan });
       rig.impact(e); if (!mine) { ui.callout('Blocked', 'block'); ui.guarded(); }
       break;
-    case 'dodge': if (e.who === 'foe') { ui.callout(DODGED[e.how] || 'Slipped it', 'dodge'); ui.callout('Hit back', 'heavy'); audio.play('whoosh', { strength: 0.5 }); game.excitement = Math.min(1, game.excitement + 0.1); } break;
+    case 'dodge': if (e.who === 'foe') { ui.callout(DODGED[e.how] || 'Slipped it', 'dodge'); audio.play('whoosh', { strength: 0.5 }); game.excitement = Math.min(1, game.excitement + 0.1); } break;
     case 'down': {
       const r = mine ? game.foe : game.player;   // `who` threw the last punch
       r.fall(lastBlow); if (!mine) audio.muffle(0.6); rig.focus = r; rig.mode = 'down'; rig.impact(e);
       stage.slowmo(0.25, reduced ? 0.1 : 0.5); arena.flash(0.8); audio.play('cheer', { strength: 1 }); audio.play('thunder', { strength: 0.6 });
       game.excitement = 1; break;
     }
-    case 'winded': ui.callout(mine ? 'Out of steam. Breathe' : `${ROSTER.find((r) => r.id === game.foeId).name} is out of steam`, 'warn'); break;
+    case 'cancel': ui.telegraphOff(e.hand); break;
+    case 'hurt':
+      if (e.hurt === 'foe') { ui.callout(`${foeName()} is hurt`, 'big'); audio.play('cheer', { strength: 0.8 }); game.excitement = 1; }
+      else { ui.callout('Hurt. Cover up', 'warn'); audio.muffle(0.35); }
+      break;
+    case 'steady': if (mine === false) audio.muffle(0); break;
+    case 'strain': ui.callout('Arms tired. Slip or duck', 'warn'); break;
+    case 'read': ui.callout(`${foeName()} reads your ${(LABEL[e.punch] || 'punch').toLowerCase()}`, 'warn'); break;
+    case 'slowed': ui.callout(`${foeName()} slows down`, 'warn'); break;
+    case 'winded': ui.callout(mine ? 'Out of steam. Breathe' : `${foeName()} is out of steam`, 'warn'); break;
     case 'count': audio.play('count', { strength: 0.4 + e.n * 0.06, n: e.n }); break;
-    case 'up': rig.mode = 'fight'; audio.muffle(0); ui.callout(e.who === 'player' ? 'You are up' : `${ROSTER.find((r) => r.id === game.foeId).name} is up`, 'big'); audio.play('cheer', { strength: 0.8 }); break;
+    case 'up': rig.mode = 'fight'; audio.muffle(0); ui.callout(e.who === 'player' ? 'You are up' : `${foeName()} is up`, 'big'); audio.play('cheer', { strength: 0.8 }); break;
     case 'bell': audio.play('bell', { strength: e.start ? 1 : 0.4 }); if (!e.start && game.fight.state.phase === 'rest') { show('rest', { state: game.fight.state }); music('rest'); } break;
     case 'ready': if (game.screen === 'rest') next(); break;
     case 'phase': ui.callout('She is not done', 'warn'); audio.play('horn'); arena.flash(0.8); game.excitement = 1; break;
@@ -287,7 +297,7 @@ function onEvent(e) {
       const fight = game.fight, id = game.foeId;
       later(3.6, () => {
         game.live = false;
-        show('result', { winner: e.winner, how: e.how, foe: ROSTER.find((r) => r.id === id), stats: fight.state.stats, last: id === ROSTER.at(-1).id });
+        show('result', { winner: e.winner, how: e.how, foe: ROSTER.find((r) => r.id === id), stats: fight.state.stats, advice: e.winner === 'player' ? '' : fight.state.advice?.text, last: id === ROSTER.at(-1).id });
         music('title');
       });
       break;

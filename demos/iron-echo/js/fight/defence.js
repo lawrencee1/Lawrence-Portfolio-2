@@ -28,8 +28,8 @@ export function cover(robot, busy = null, each = null) {
 }
 
 export class Defence {
-  constructor() { this.hands = [false, false]; this.share = [0, 0]; this.away = new V3(); this.clear(); }
-  clear() { this.guard = this.wallT = this.evadeT = this.evade = 0; this.wall = false; this.evading = ''; this.usual = null; this.hands.fill(false); this.away.set(0, 0, 0); }
+  constructor() { this.hands = [false, false]; this.share = [0, 0]; this.away = new V3(); this.pace = new V3(); this.was = new V3(); this.clear(); }
+  clear() { this.guard = this.wallT = this.evadeT = this.evade = 0; this.wall = false; this.evading = ''; this.usual = null; this.hands.fill(false); this.away.set(0, 0, 0); this.pace.set(0, 0, 0); }
 
   /** After the pose has been applied to the robot. */
   update(dt, robot, pose, busy = null) {
@@ -37,7 +37,9 @@ export class Defence {
     this.guard = cover(robot, busy, this.share);
     for (let i = 0; i < 2; i++) this.hands[i] = this.share[i] > DEFENCE.hand[this.hands[i] ? 1 : 0];
     this.wallT = this.guard > (this.wall ? off : on) ? DEFENCE.hold : this.wallT - dt; this.wall = this.wallT > 0;
-    headOf(pose, a); this.usual ??= a.clone();
+    headOf(pose, a); if (!this.usual) { this.usual = a.clone(); this.was.copy(a); }
+    // how fast the head is going, for weight that is falling away or walking on to something
+    if (dt > 0) this.pace.lerp(d.subVectors(a, this.was).divideScalar(dt), ease(14, dt)); this.was.copy(a);
     const m = this.away.subVectors(a, this.usual), far = m.length();
     this.usual.addScaledVector(m, ease(far < .07 ? 1.2 : .22, dt));              // standing somewhere else becomes the usual place
     const side = Math.abs(m.x) / D.side, down = -m.y / D.down, back = m.z / D.back, most = Math.max(side, down, back);

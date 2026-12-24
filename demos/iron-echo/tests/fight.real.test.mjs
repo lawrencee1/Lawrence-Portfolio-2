@@ -91,12 +91,12 @@ test('one punch counts once all the way from the synthetic webcam through the re
     hookL: (t, p) => hook(p, 0, pulse(t % 1000, 100, 240, 30, 280)), hookR: (t, p) => hook(p, 1, pulse(t % 1000, 100, 260, 30, 300)), guard() {},
   };
   for (const foeId of FOES) for (const [name, motion] of Object.entries(moves)) {
-    const cam = new Human.Webcam({ seed: 7 }), solver = new PoseSolver(), fight = new Fight({ player: new Robot(DESIGNS.halyard), foe: new Robot(DESIGNS[foeId]), foeId, seed: 4 }), seen = { swing: 0, hit: 0, block: 0 };
+    const cam = new Human.Webcam({ seed: 7 }), solver = new PoseSolver(), fight = new Fight({ player: new Robot(DESIGNS.halyard), foe: new Robot(DESIGNS[foeId]), foeId, seed: 4, camera: true }), seen = { swing: 0, hit: 0, block: 0 };
     solver.beginCalibration(); let t = Human.play(solver, cam, (_, p) => copyPose(p, wide()), { ms: 2200 }); t = Human.play(solver, cam, () => {}, { from: t, ms: 2600 }); fight.startRound();
     const each = (now, pose) => { fight.brain.wait = fight.brain.defWait = 9; fight.brain.stepOut = false; fight.state.foe.health = fight.state.player.steam = 100; for (const e of fight.update(DT, now, pose)) if (e.who === 'player' && e.type in seen) seen[e.type]++; };
     t = Human.play(solver, cam, () => {}, { from: t, ms: 1500, hz: 60, each }); Human.play(solver, cam, motion, { from: t, ms: 12000, hz: 60, each });
     const n = seen.hit + seen.block, note = `${name} at ${foeId}: ${seen.swing} swings, ${seen.hit} hits and ${seen.block} blocks from 12`;
-    if (name === 'guard') assert.equal(seen.swing + n, 0, note); else assert.ok(n >= 6 && n <= 14 && seen.swing <= 17, note);
+    if (name === 'guard') assert.equal(seen.swing + n, 0, note); else assert.ok(n >= 8 && n <= 13 && seen.swing >= 11 && seen.swing <= 13, note);
   }
 });
 
@@ -142,7 +142,7 @@ test('the balance: who beats whom', { skip: process.env.TABLE === '0' }, () => {
   for (const foeId of FOES) for (const [name, Man] of Object.entries(men)) {
     const sum = { win: 0, sec: 0, rounds: 0, thrown: 0, hits: 0, blocks: 0, dodges: 0, damage: 0, downs: 0, 'foe per min': 0, 'foe hits': 0, 'foe damage': 0, 'foe downs': 0 };
     for (let i = 0; i < N; i++) {
-      const { state: s, seconds } = bout({ Fight, foeId, man: new Man(makeRng(99 + i * 31)), seed: 1000 + i * 7919 }), p = s.stats.player, f = s.stats.foe;
+      const { state: s, seconds } = bout({ Fight, foeId, man: new Man(makeRng(99 + i * 31)), seed: 1000 + i * 7919, camera: name === 'webcam' }), p = s.stats.player, f = s.stats.foe;
       sum.win += s.winner === 'player' ? 100 : 0; sum.sec += seconds; sum.rounds += s.round; sum.thrown += p.thrown; sum.hits += p.landed; sum.blocks += p.blocked; sum.dodges += p.dodged; sum.damage += p.damage; sum.downs += p.knockdowns;
       sum['foe per min'] += f.thrown / seconds * 60; sum['foe hits'] += f.landed; sum['foe damage'] += f.damage; sum['foe downs'] += f.knockdowns;
     }

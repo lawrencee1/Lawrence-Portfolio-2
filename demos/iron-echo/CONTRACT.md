@@ -32,6 +32,7 @@ Copy: plain, short English, no em-dashes, no hype.
 | `js/stage/stage.js`, `js/stage/arena.js` | renderer, post effects, adaptive resolution, lights, the barge, sea, rain, crowd |
 | `js/stage/fx.js`, `js/stage/camera.js`, `js/audio.js` | sparks and steam, camera rig, all sound (synthesised) |
 | `js/fight/defence.js` | what the player does to not get hit: which gloves are up, is the head off its usual place |
+| `js/fight/openings.js` | what a mistake leaves open and which punch belongs there; the tip between rounds |
 | `js/fight/combat.js`, `js/fight/ai.js`, `js/fight/roster.js` | hits, damage, rounds, opponent brains |
 | `index.html`, `styles.css`, `js/ui.js` | page, menus, HUD |
 | `js/main.js` | integration (written last by the lead) |
@@ -138,6 +139,13 @@ class Fight {
 //  | 'block' {who, target, strength, point, dir} | 'dodge' {who, how: 'left'|'right'|'down'|'back'|undefined} | 'telegraph' {who:'foe', punch, hand, ms} | 'down' {who} | 'count' {n} | 'up' {who}
 //  | 'bell' {start} | 'round' {n} | 'over' {winner, how:'knockout'|'points'}      who = the attacker, 'player'|'foe'
 //  | 'winded' {who}            // ran out of steam: guard is weak until it builds up again
+//  | 'cancel' {hand}         // the opponent dropped the punch it was warning of: take the sign away
+//  | 'hurt' {who, hurt, ms} | 'steady' {who}      // a fighter wobbles, and has recovered. hurt = who it is
+//  | 'strain' {who} | 'read' {hand, punch} | 'slowed' {who}     // tired arms from blocking; the opponent expects your next punch; its legs are gone
+// 'hit' also has tag: 'perfect' | 'counter' | 'caught' | 'early' | 'weak' | ... and 'block' has worn (the guard is up but out of steam)
+// state.foe.gap = null | {side, hand:'L'|'R', target:'head'|'body', punch, why:'dodge'|'hurt'|'block'|'body'|'jab'|'high'|'tired', left:1..0}
+//   sides and hands are the PLAYER's. ui.hud shows it as the amber strike sign.
+// state.foe.look = '' | 'hurt' | 'tired' | 'open' | 'covering' | 'slowed'; state.player.hurt 0..1, state.player.worn; state.advice = {key, text} at rest
 // The player's fists are read on the real clock, not the slowed one, and at 60 Hz or finer: main.js gives the fight two or three
 // steps per picture on a slow screen. The `proven` rules in combat.js (life, hook, sweep, again) apply to the player only: they
 // keep camera flicker and gloves carried round by a turning body from counting as punches.
@@ -170,6 +178,7 @@ class UI {
   callout(text, kind)           // 'hit'|'heavy'|'block'|'dodge'|'warn'|'big'
   telegraph(hand, ms, punch)    // which side the punch comes from, what it is and what helps against it
   defence(d, flip)              // the two gloves, 'Guard up' and lit edges, every frame with the camera. d = state.player or a Defence
+  telegraphOff(hand)            // the opponent dropped that punch
   guarded()                     // the guard has just stopped a punch: the sign jumps and the edges flash
   countdown(n)                  // big number on the current screen, 0 hides it
   tried(i)                      // ticks one of the five moves to try on the 'move' screen
