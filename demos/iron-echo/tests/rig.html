@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8"><title>Rig contact sheet</title>
+<style>body{margin:0;background:#1b2024;color:#dfe5e3;font:12px system-ui}canvas{display:block}#cells{position:relative}#cells span{position:absolute;padding:3px 6px;background:#0008}</style>
+<!-- ?set=poses|fall|rise|step|react  &design=halyard|bollard|tern|dredge|dummy  &view=front|back|both  &w=960&h=540&only=jab,cross  &dir=back|left|right|front -->
+<div id="cells"><canvas id="c"></canvas></div>
+<script type="module">
+import * as THREE from '../vendor/three/three.bundle.min.js';
+import { Robot } from '../js/robots/rig.js';
+import { makePose } from '../js/pose.js';
+import { dummyDesign, POSES } from './rig-dummy.mjs';
+
+const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d;
+const W = +get('w', 960), H = +get('h', 540), set = get('set', 'poses'), view = get('view', 'both');
+let design = dummyDesign();
+if (get('design', 'dummy') !== 'dummy') try { design = (await import('../js/robots/designs.js')).DESIGNS[get('design')] ?? design; } catch (e) { console.warn('designs.js not ready', e.message); }
+const DIRS = { back: [0, 0, 1], front: [0, 0, -1], left: [-1, 0, 0.25], right: [1, 0, 0.25], hook: [-0.7, 0, 0.6] };
+const dir = new THREE.Vector3(...DIRS[get('dir', 'back')]).normalize();
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setScissorTest(true); renderer.setClearColor(0x252c31);
+const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xdfefff, 0x4a4038, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(2, 5, -3); scene.add(sun);
+const rim = new THREE.DirectionalLight(0xffe2b0, 1.4); rim.position.set(-3, 4, 4); scene.add(rim);
+const deck = new THREE.GridHelper(8, 32, 0x7a8a90, 0x3c474d); scene.add(deck);
+const plate = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ color: 0x2f383d, transparent: true, opacity: 0.85 })); plate.rotation.x = -Math.PI / 2; plate.position.y = -0.002; scene.add(plate);
+const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.3, 8), new THREE.MeshBasicMaterial({ color: 0xffc04a })); arrow.rotation.x = -Math.PI / 2; arrow.position.set(0, 0.02, -1.5); arrow.scale.z = 0.2; scene.add(arrow);
+
+const hold = (r, p, s) => { for (let t = 0; t < s; t += 1 / 60) r.applyPose(p, 1 / 60); };
+const sheets = {
+  poses: () => [...Object.keys(POSES).map((n) => [n, (r) => { const p = makePose(); POSES[n](p); hold(r, makePose(), 0.3); hold(r, p, 0.7); }]),
+    ['mid step', (r) => { const p = makePose(); hold(r, p, 0.3); for (let i = 0; i < 40; i++) { p.root.z -= 0.018; r.applyPose(p, 1 / 60); if (i > 12 && r.foot.L.swing && r.foot.L.s > 0.45) break; } }]],
+  fall: () => [0.08, 0.2, 0.34, 0.48, 0.6, 0.7, 0.8, 0.9, 1, 1.12, 1.4, 2.2].map((t) => [t.toFixed(2) + ' s', (r) => { hold(r, makePose(), 0.3); r.fall(dir); hold(r, makePose(), t); }]),
+  rise: () => [0, 0.1, 0.2, 0.34, 0.42, 0.5, 0.58, 0.68, 0.76, 0.84, 0.92, 1].map((t) => ['rise ' + t.toFixed(2), (r) => { const p = makePose(); hold(r, p, 0.3); r.fall(dir); hold(r, p, 1.6); r.rise(t); hold(r, p, 1.5); }]),
+  step: () => Array.from({ length: 12 }, (_, i) => ['step ' + i, (r) => { const p = makePose(); hold(r, p, 0.3); for (let j = 0; j < 14 + i * 3; j++) { p.root.x += dir.x * 0.015; p.root.z += dir.z * 0.015; r.applyPose(p, 1 / 60); } }]),
+  react: () => ['head', 'chest', 'belly', 'arms'].flatMap((part) => [0.05, 0.1, 0.2].map((t) => [part + ' ' + t, (r) => { const p = makePose(); hold(r, p, 0.3); r.react(part, dir, 1); hold(r, p, t - 0.01); }])),
+};
+const only = q.get('only')?.split(','), list = sheets[set]().filter(([n]) => !only || only.includes(n)), views = view === 'both' ? ['front', 'back'] : [view];
+const cells = list.flatMap(([n, f]) => views.map((v) => [n, f, v]));
+const cols = +get('cols', Math.ceil(Math.sqrt(cells.length * W / H * 1.15))), rows = Math.ceil(cells.length / cols), cw = Math.floor(W / cols), ch = Math.floor(H / rows);
+const cam = new THREE.PerspectiveCamera(+get('fov', 30), cw / ch, 0.1, 60), wide = set === 'fall' || set === 'rise';
+let last = null, robot = null, tris = 0;
+cells.forEach(([name, make, v], i) => {
+  if (name !== last) { robot?.dispose(); robot = new Robot(design); scene.add(robot.group); make(robot); last = name; }
+  const x = (i % cols) * cw, y = H - ch - Math.floor(i / cols) * ch, h = robot.height, a = { front: Math.PI - 0.6, back: 0.55, side: Math.PI / 2, right: Math.PI / 2, left: -Math.PI / 2, top: 0.4 }[v];
+  const d = h * (wide ? 3.0 : 2.45) * +get('zoom', 1), g = set === 'step' ? robot.live.pelvis.clone() : set === 'fall' || set === 'rise' ? robot.at.waist.clone() : robot.group.position;
+  cam.position.set(g.x + Math.sin(a) * d, v === 'top' ? d : h * (wide ? 0.95 : 0.72), g.z + Math.cos(a) * d + (wide ? 0.4 : 0)); cam.lookAt(g.x, h * (wide ? 0.28 : 0.47), g.z + (wide ? 0.4 : 0));
+  renderer.setViewport(x, y, cw - 2, ch - 2); renderer.setScissor(x, y, cw - 2, ch - 2); renderer.render(scene, cam); tris = renderer.info.render.triangles;
+  const s = document.createElement('span'); s.textContent = `${name} ${v}`; s.style.left = x + 'px'; s.style.top = H - y - ch + 'px'; document.getElementById('cells').append(s);
+});
+window.sheet = { cells: cells.length, tris, calls: renderer.info.render.calls, ready: true };
+</script>

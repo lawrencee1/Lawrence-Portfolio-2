@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Iron Echo: feel test (effects, camera, sound)</title>
+<style>
+  :root{color-scheme:dark} body{margin:0;background:#0a0e12;color:#dfe6ea;font:13px/1.4 system-ui,sans-serif;overflow:hidden}
+  canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+  #panel{position:fixed;right:0;top:0;bottom:0;width:232px;padding:12px;background:#0d1318e6;overflow:auto;box-sizing:border-box}
+  body.bare #panel{display:none} h2{font-size:12px;margin:14px 0 6px;color:#e6b25c} h2:first-child{margin-top:0}
+  button{margin:0 3px 4px 0;padding:5px 8px;background:#1b2730;color:inherit;border:1px solid #33444f;border-radius:4px;font:inherit;cursor:pointer} button:hover{background:#26363f}
+  label{display:block;margin:4px 0} input[type=range]{width:100%} #info{white-space:pre;color:#8fa3ad;font:11px/1.5 ui-monospace,monospace}
+</style></head><body>
+<canvas id="c"></canvas><div id="panel"></div>
+<script type="module">
+import * as THREE from '../vendor/three/three.bundle.min.js';
+import { Fx } from '../js/stage/fx.js';
+import { CameraRig } from '../js/stage/camera.js';
+import { AudioEngine } from '../js/audio.js';
+
+// Dev page for the three modules that decide how a punch feels. The robots here are capsule dummies
+// that satisfy the volumes contract; add ?real to use js/robots and ?stage to use the real arena. ?bare hides the panel,
+// ?manual stops the clock so a test can step it.
+const Q = new URLSearchParams(location.search), canvas = document.getElementById('c'), panel = document.getElementById('panel');
+document.body.classList.toggle('bare', Q.has('bare'));
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+let renderer, scene, camera, composer, arena = null, stage = null;
+if (Q.has('stage')) {
+  const [{ Stage }, { Arena }] = await Promise.all([import('../js/stage/stage.js'), import('../js/stage/arena.js')]);
+  stage = new Stage(canvas); stage.setQuality(Q.get('stage') || 'medium'); arena = new Arena(stage); ({ renderer, scene, camera } = stage); composer = { render: (dt) => stage.render(dt), setPixelRatio() {}, setSize() {} };
+} else {
+renderer = new THREE.WebGLRenderer({ canvas, antialias: false }); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.info.autoReset = false;
+scene = new THREE.Scene(); scene.background = new THREE.Color(0x070b10); scene.fog = new THREE.Fog(0x070b10, 9, 26);
+camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 80);
+scene.add(new THREE.HemisphereLight(0x8fb0c8, 0x14181c, 0.9));
+for (const [x, y, z, c, i] of [[5, 8, 3, 0xdfeaff, 190], [-6, 7, -4, 0xffd7a0, 120]]) { const l = new THREE.PointLight(c, i, 40, 2); l.position.set(x, y, z); scene.add(l); }
+const deck = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshStandardMaterial({ color: 0x2b3136, roughness: 0.38, metalness: 0.55 })); deck.rotation.x = -Math.PI / 2; scene.add(deck);
+const grid = new THREE.GridHelper(14, 14, 0x3c474e, 0x343d43); grid.position.y = 0.004; scene.add(grid);
+for (const [x, z] of [[-3.2, -3.2], [3.2, -3.2], [-3.2, 3.2], [3.2, 3.2]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 1.3, 12), new THREE.MeshStandardMaterial({ color: 0x8a6a2a, roughness: 0.6, metalness: 0.4 })); b.position.set(x, 0.65, z); scene.add(b); }
+composer = new THREE.EffectComposer(renderer); composer.addPass(new THREE.RenderPass(scene, camera)); const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(480, 270), 0.55, 0.55, 1); composer.addPass(bloom); composer.addPass(new THREE.OutputPass());
+}
+
+/** A boxer made of capsules: enough volume to judge framing and occlusion. */
+class Dummy {
+  constructor(height, color, id) {
+    const s = this.scale = height / 1.75, mat = new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.6 }), dark = new THREE.MeshStandardMaterial({ color: 0x23282c, roughness: 0.8 });
+    this.height = height; this.group = new THREE.Group(); this.design = { id, name: id, dims: { shoulderW: 0.42 * s, shoulderY: 1.42 * s, neckLen: 0.07 * s, headR: 0.12 * s, upperArm: 0.3 * s, foreArm: 0.27 * s, gloveLen: 0.14 * s } };
+    const cap = (r, l, m = mat) => { const x = new THREE.Mesh(new THREE.CapsuleGeometry(r * s, l * s, 4, 12), m); this.group.add(x); return x; };
+    this.m = { torso: cap(0.19, 0.3), hip: cap(0.15, 0.08, dark), head: cap(0.1, 0.06), eye: cap(0.045, 0.01, new THREE.MeshStandardMaterial({ color: 0, emissive: 0xffa030, emissiveIntensity: 5 })), uL: cap(0.06, 0.24), uR: cap(0.06, 0.24), fL: cap(0.075, 0.2), fR: cap(0.075, 0.2), gL: cap(0.095, 0.06, dark), gR: cap(0.095, 0.06, dark), tL: cap(0.085, 0.36), tR: cap(0.085, 0.36), sL: cap(0.075, 0.34), sR: cap(0.075, 0.34) };
+    this.volumes = { head: { c: V(), r: 0.13 * s }, chest: { c: V(), r: 0.24 * s }, belly: { c: V(), r: 0.19 * s }, fistL: { c: V(), r: 0.1 * s, v: V(), ext: 0 }, fistR: { c: V(), r: 0.1 * s, v: V(), ext: 0 }, foreL: { a: V(), b: V(), r: 0.08 * s }, foreR: { a: V(), b: V(), r: 0.08 * s } };
+    this.act = { duck: 0, slip: 0, L: 0, R: 0, fall: 0, wide: 0, up: 0 }; this.down = false; this.applyPose(null, 0);
+  }
+  applyPose(_, dt) {
+    const s = this.scale, p = this.act, g = this.group, M = this.m, vol = this.volumes, f = p.fall;
+    const hip = V(p.slip * 0.1, (0.92 - p.duck * 0.28) * (1 - f) + 0.16 * f, f * 0.1), chest = V(p.slip * 0.26, hip.y + (0.36 - 0.05 * p.duck) * (1 - f), -0.03 - p.duck * 0.12 + f * 0.5), head = V(p.slip * 0.4, chest.y + 0.31 * (1 - f), -0.05 - p.duck * 0.18 + f * 0.86);
+    const seg = (m, a, b) => { m.position.copy(a).add(b).multiplyScalar(0.5 * s); m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); };
+    seg(M.torso, V(hip.x, hip.y + 0.05, hip.z), chest.clone().add(V(0, 0.1 * (1 - f), 0.1 * f))); seg(M.hip, hip.clone().add(V(-0.05)), hip.clone().add(V(0.05))); M.head.position.copy(head).multiplyScalar(s); M.eye.position.copy(head).add(V(0, 0.01, -0.09)).multiplyScalar(s);
+    for (const [k, side] of [['L', -1], ['R', 1]]) {
+      const ext = p[k], sh = chest.clone().add(V(side * 0.21, 0.1 * (1 - f), 0)), fist = V(side * 0.12, 0.24, -0.26).lerp(V(-side * 0.1, 0.14, -0.66), ext).lerp(V(side * 0.66, 0.08, -0.02), p.wide).lerp(V(side * 0.16, 0.7, -0.08), p.up).lerp(V(side * 0.5, -0.05, 0.2), f).add(chest);
+      if (f > 0.5) fist.y = 0.1; const el = sh.clone().lerp(fist, 0.5).add(V(side * 0.08, -0.17, 0.02).multiplyScalar((1 - ext) * (1 - p.wide) * (1 - p.up * 0.6)));
+      seg(M['u' + k], sh, el); seg(M['f' + k], el, fist); M['g' + k].position.copy(fist).multiplyScalar(s);
+      const hipJ = hip.clone().add(V(side * 0.1)), foot = V(side * 0.17 * (1 + f), 0.08, (side < 0 ? -0.17 : 0.2) - 0.7 * f), knee = hipJ.clone().lerp(foot, 0.5).add(V(0, 0.05 * f, -0.04 - p.duck * 0.2)); seg(M['t' + k], hipJ, knee); seg(M['s' + k], knee, foot);
+      const F = vol['fist' + k], old = F.c.clone(); g.localToWorld(F.c.copy(fist).multiplyScalar(s)); if (dt > 0) F.v.copy(F.c).sub(old).divideScalar(dt); F.ext = ext; g.localToWorld(vol['fore' + k].a.copy(el).multiplyScalar(s)); g.localToWorld(vol['fore' + k].b.copy(fist).multiplyScalar(s));
+    }
+    g.localToWorld(vol.head.c.copy(head).multiplyScalar(s)); g.localToWorld(vol.chest.c.copy(chest).multiplyScalar(s)); g.localToWorld(vol.belly.c.copy(hip).multiplyScalar(s).add(V(0, 0.12 * s, 0))); this.down = f > 0.5;
+  }
+}
+let player, foe;
+if (Q.has('real')) {
+  const [{ Robot }, { DESIGNS }, { makePose, slerpDir }] = await Promise.all([import('../js/robots/rig.js'), import('../js/robots/designs.js'), import('../js/pose.js')]);
+  const mk = (id) => {
+    const r = new Robot(DESIGNS[id]), rest = makePose(), pose = makePose(), go = r.applyPose.bind(r), act = r.act = { L: 0, R: 0, duck: 0, slip: 0, fall: 0, wide: 0, up: 0 }, ahead = V(), fell = V(0, 0, 1); r.setPower(1);
+    r.applyPose = (_, dt) => {
+      pose.root.set(act.slip * 0.16, -act.duck * 0.26, 0); pose.torso.setFromEuler(new THREE.Euler(-act.duck * 0.25, (act.R - act.L) * 0.5, -act.slip * 0.35)); pose.head.setFromEuler(new THREE.Euler(-act.duck * 0.1, 0, -act.slip * 0.2));
+      for (const [k, side] of [['L', -1], ['R', 1]]) for (const seg of ['u', 'f', 'h']) { const d = pose['arm' + k][seg].copy(rest['arm' + k][seg]); slerpDir(d, ahead.set(-side * 0.12, 0.08, -1).normalize(), act[k]); slerpDir(d, ahead.set(side, 0.02, -0.05).normalize(), act.wide); slerpDir(d, ahead.set(side * 0.1, 1, -0.05).normalize(), act.up); }
+      if (act.fall && !r.down) r.fall(fell.set(0, 0, 1).applyQuaternion(r.group.quaternion)); go(pose, dt);
+    };
+    return r;
+  };
+  player = mk('halyard'); foe = mk(Q.get('foe') || 'bollard');
+} else { player = new Dummy(2.6, 0x3f8f7c, 'player'); foe = new Dummy(+(Q.get('h') || 2.3), 0xb5832c, 'foe'); }
+const gap = +(Q.get('gap') || 1.9); player.group.position.z = gap / 2; foe.group.position.z = -gap / 2; foe.group.rotation.y = Math.PI; scene.add(player.group, foe.group);
+player.group.updateMatrixWorld(true); foe.group.updateMatrixWorld(true);
+
+const fx = new Fx(scene), rig = new CameraRig(camera), audio = new AudioEngine(); rig.mode = Q.get('mode') || 'fight'; fx.paint = 0xb5832c;
+const state = { excitement: 0.3, danger: 0, solo: false, anim: null };
+function resize() { if (stage) return stage.resize(); const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio, 1.5); renderer.setPixelRatio(r); renderer.setSize(w, h, false); composer.setPixelRatio(r); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+function step(dt, draw = true) {
+  state.anim?.(dt); player.applyPose(null, dt); foe.applyPose(null, dt); if (!state.solo) fx.trail(player, dt), fx.trail(foe, dt);
+  fx.update(dt); rig.update(dt, { player, foe: state.solo ? null : foe }); foe.group.visible = !state.solo;
+  audio.motor(Math.max(player.volumes.fistL.v.length(), player.volumes.fistR.v.length()) / 7); audio.update(dt, state); arena?.update(dt, (state.t = (state.t || 0) + dt), state);
+  if (draw) { if (!stage) renderer.info.reset(); composer.render(dt); }
+}
+/** One punch from whom, landing at 90 ms, with everything that goes with it. */
+function punch(who = 'player', hand = 'R', strength = 0.6, heavy = false, block = false) {
+  const me = who === 'player' ? player : foe, them = me === player ? foe : player; let t = 0, hit = false; audio.play('whoosh', { strength }); audio.play('servo', { strength });
+  state.anim = (dt) => {
+    t += dt; me.act[hand] = t < 0.09 ? (t / 0.09) ** 2 : Math.max(0, 1 - (t - 0.09) / 0.28);
+    if (!hit && t >= 0.09) { hit = true; const H = them.volumes.head, dir = V(0, 0, me === player ? -1 : 1), e = { type: block ? 'block' : 'hit', who, target: me === player ? 'foe' : 'player', strength, heavy, dir, point: H.c.clone().addScaledVector(dir, -H.r).add(V(0, -0.05, 0)) }; fx.impact(e); rig.impact(e); audio.impact(e); }
+    if (t > 0.5) { me.act[hand] = 0; state.anim = null; }
+  };
+}
+
+// ------------------------------------------------------------------ sound measurements, rendered faster than life
+/** play: (engine) => void. Returns stats plus the samples. solo mutes storm and crowd beds. */
+async function render(seconds, play, { solo = true } = {}) {
+  const ctx = new OfflineAudioContext(2, Math.ceil(seconds * 48000), 48000), e = new AudioEngine(ctx); await e.ready;
+  if (solo) { e.air.gain.value = 0; e.$murmur.g.gain.value = e.$roar.g.gain.value = 0; } await play(e);
+  const buf = await ctx.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1); let peak = 0, bad = 0, loud = 0, sum = 0; const w = 4800, n = L.length;
+  for (let i = 0, acc = 0; i < n; i++) { const p = Math.max(Math.abs(L[i]), Math.abs(R[i])); if (!Number.isFinite(p)) bad++; if (p > peak) peak = p; const s = (L[i] ** 2 + R[i] ** 2) / 2; sum += s; acc += s; if (i % w === w - 1) { loud = Math.max(loud, acc / w); acc = 0; } }
+  const db = (x) => +(20 * Math.log10(Math.max(x, 1e-9))).toFixed(1); return { peakDb: db(peak), loudestDb: db(Math.sqrt(loud)), rmsDb: db(Math.sqrt(sum / n)), bad, L, R };
+}
+const music = (name, E, D, seconds) => render(seconds, (e) => { e.E = E; e.D = D; e.music(name); e._pump(seconds); });
+
+// ------------------------------------------------------------------ panel
+const group = (title, items) => { const h = document.createElement('h2'); h.textContent = title; panel.append(h); for (const [label, fn] of items) { const b = document.createElement('button'); b.textContent = label; b.onclick = async () => { await audio.unlock(); fn(); }; panel.append(b); } };
+const slider = (label, key) => { const l = document.createElement('label'), i = document.createElement('input'); l.textContent = label; i.type = 'range'; i.min = 0; i.max = 1; i.step = 0.01; i.value = state[key]; i.oninput = () => { state[key] = +i.value; }; l.append(i); panel.append(l); };
+const at = () => foe.volumes.head.c.clone().add(V(0, 0, 0.3)), away = V(0, 0, -1);
+group('Punches', [['jab', () => punch('player', 'L', 0.35)], ['cross', () => punch('player', 'R', 0.6)], ['heavy', () => punch('player', 'R', 1, true)], ['blocked', () => punch('player', 'R', 0.6, false, true)], ['taken', () => punch('foe', 'R', 0.6)], ['taken heavy', () => punch('foe', 'L', 1, true)]]);
+group('Effects', [['sparks', () => fx.sparks(at(), away, 0.7)], ['steam', () => fx.steam(at(), V(0.6, 0.5, 0.3), 0.8)], ['shock', () => fx.shock(at(), 1)], ['oil', () => fx.oil(at(), V(0.2, 0.3, 1))], ['spray', () => fx.spray(at(), away, 1)], ['splash', () => fx.splash(V(1, 0, 0), 1)], ['clear', () => fx.clear()]]);
+group('Camera', ['title', 'mirror', 'fight', 'down', 'victory'].map((m) => [m, () => { rig.mode = m; }]));
+const ease = (key, to) => () => { state.anim = (dt) => { const p = player.act; p[key] += (to - p[key]) * Math.min(1, dt * 9); if (Math.abs(to - p[key]) < 0.01) { p[key] = to; state.anim = null; } }; };
+group('Player', [['duck', ease('duck', 1)], ['slip left', ease('slip', -1)], ['slip right', ease('slip', 1)], ['stand', () => { ease('duck', 0)(); player.act.slip = 0; }], ['foe down', () => { foe.act.fall = 1; rig.mode = 'down'; audio.play('fall'); fx.splash(V(0, 0, foe.group.position.z), 1); rig.shake(0.8); }], ['foe up', () => { foe.act.fall = 0; }], ['solo', () => { state.solo = !state.solo; }]]);
+group('Sounds', ['jab', 'heavy', 'block', 'whoosh', 'servo', 'step', 'bell', 'count', 'fall', 'steam', 'thunder', 'horn', 'click', 'confirm', 'cheer', 'calibrated'].map((n) => [n, () => audio.play(n, { strength: 0.8 })]));
+group('Music', [...['title', 'fight', 'final', 'rest'].map((n) => [n, () => audio.music(n)]), ['stop', () => audio.music(null)]]); slider('excitement', 'excitement'); slider('danger', 'danger');
+const info = document.createElement('div'); info.id = 'info'; panel.append(info);
+
+window.feel = { THREE, V, fx, rig, audio, player, foe, state, renderer, scene, camera, composer, step, punch, render, music, at, away, AudioEngine };
+if (!Q.has('manual')) { let last = performance.now(), k = 0; renderer.setAnimationLoop((t) => { const dt = Math.min(0.05, (t - last) / 1000); last = t; step(dt); if (++k % 20 === 0) info.textContent = `calls ${renderer.info.render.calls}\ntris  ${renderer.info.render.triangles}\nvoices ${audio.voices}`; }); }
+window.feelReady = true;
+</script></body></html>
