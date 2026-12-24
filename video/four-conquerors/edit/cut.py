@@ -6,6 +6,8 @@ from cues import *
 from jumps import jumps
 OUT=B+'edit/shots/';os.makedirs(OUT,exist_ok=True);D=B+'out/anim/';W0,H0=1280,720
 ZOOM={'talk':.045,'talkA':.05,'talkB':.045,'talkC':.045,'talkD':.045,'talkG':.03,'talkN':.045,'still':.03,'nothing':.07,'hungry':.05,'wall':.05,'alone':.05,'home':.03,'jade':.03,'camp':.04,'bye':.035,'sulk':.035,'pace':.02,'pour':.03,'march':.0}
+# fast shots that get real in-between frames instead of made-up ones
+HALF={'s08_swap','s03_ride','s03_wide','s04_lead','s07_race','s07_clash','s13_charge','s13_front','s13_crash'}
 def load(sid,frames):
     d=D+sid+'/';bx=json.load(open(d+'box.json'))['box'] if os.path.exists(d+'box.json') else None
     if bx:
@@ -42,7 +44,10 @@ def spy(t):
     yy,xx=np.mgrid[0:1080,0:1920];d=np.sqrt((xx-cx*2)**2+(yy-cy*2)**2);ring=np.exp(-((d-r*2-9)/7)**2)[:,:,None]*np.array([150,108,48],'f4');return k*(1-.35*np.clip((d/(r*2))**4,0,1)[:,:,None]),ring
 def make(sid):
     s=sid[:3];x=next(q for q in SC[s]['shots'] if q['id']==sid);out=OUT+sid+'.mp4';N=round(x['dur']*24)
-    fr=list(load(sid,x['frames']));sm,o,e=smooth(fr,bool(x['loop']));z=ZOOM.get(x['fn'],0);first=x is SC[s]['shots'][0];last=x is SC[s]['shots'][-1]
+    fr=list(load(sid,x['frames']))
+    if sid in HALF:sm=[f for p in zip(fr,load(sid+'h',x['frames'])) for f in p];o=e=0
+    else:sm,o,e=smooth(fr,bool(x['loop']))
+    z=ZOOM.get(x['fn'],0);first=x is SC[s]['shots'][0];last=x is SC[s]['shots'][-1]
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-threads','2','-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r','24','-i','-','-c:v','libx264','-preset','veryfast','-crf','13','-pix_fmt','yuv420p','-g','48','-video_track_timescale','24000',out],stdin=subprocess.PIPE)
     for i in range(N):
         im=Image.fromarray(sm[i%len(sm)] if x['loop'] else sm[min(i,len(sm)-1)]);k=i/max(1,N-1);sc=1/(1+z*k)/1.5;w,h=1920*sc,1080*sc;cx=W0/2;cy=H0*.46*(1-1/(1+z*k))+h/2;im=im.transform((1920,1080),Image.AFFINE,(sc,0,cx-w/2,0,sc,cy-h/2),Image.BICUBIC).filter(ImageFilter.UnsharpMask(1.6,85,2));g=1
@@ -58,6 +63,7 @@ def make(sid):
     p.stdin.close();p.wait();print(sid,N,'frames, interp offset',o,f'match {e:.2f}',flush=True)
 def ready(sid):
     s=sid[:3];x=next(q for q in SC[s]['shots'] if q['id']==sid);d=D+sid
+    if sid in HALF and not(os.path.isdir(d+'h') and sum(f.endswith('.png') and 'tmp' not in f for f in os.listdir(d+'h'))>=x['frames']):return False
     return os.path.isdir(d) and sum(f[0]=='f' and f.endswith('.png') and 'tmp' not in f for f in os.listdir(d))>=x['frames'] and (not os.path.exists(d+'/box.json') or os.path.exists(d+'/plate.png'))
 if __name__=='__main__':
     ids=sys.argv[1:]

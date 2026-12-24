@@ -2,8 +2,11 @@
 import time,subprocess
 from cut import *
 def newest(i):
-    d=D+i
-    return max((os.path.getmtime(d+'/'+f) for f in os.listdir(d) if f.endswith('.png')),default=9e18) if os.path.isdir(d) else 9e18
+    m=[]
+    for d in([D+i,D+i+'h'] if i in HALF else [D+i]):
+        if not os.path.isdir(d):return 9e18
+        m.append(max((os.path.getmtime(d+'/'+f) for f in os.listdir(d) if f.endswith('.png')),default=9e18))
+    return max(m)
 def good(i):
     """finished, and made from the frames that are on disk now"""
     o=OUT+i+'.ok';return os.path.exists(OUT+i+'.mp4') and os.path.exists(o) and float(open(o).read() or 0)>=newest(i)

@@ -313,7 +313,8 @@ def move(t,D,a,b,at,bt,la=33,lb=None,fstop=None,focus=None,ez=False):
     k=sm(t/D) if ez else t/D;look(vl(a,b,k),vl(at,bt,k),lerp(la,lb or la,k),fstop,focus)
 def run(n,fns):
     """fns: name -> (update(t,D,T), crop box or None). argv: set names|all prev|final step"""
-    want=sys.argv[2].split(',') if len(sys.argv)>2 and sys.argv[2]!='all' else None;prev=len(sys.argv)>3 and sys.argv[3]=='prev';step=int(sys.argv[4]) if len(sys.argv)>4 else 12
+    # half:name renders the frames that lie halfway between the normal ones, for real 24 fps in fast shots
+    q_=sys.argv[2] if len(sys.argv)>2 else 'all';half=q_.startswith('half:');q_=q_.replace('half:','');want=q_.split(',') if q_!='all' else None;prev=len(sys.argv)>3 and sys.argv[3]=='prev';step=int(sys.argv[4]) if len(sys.argv)>4 else 12
     s=bpy.context.scene;c=s.cycles;c.seed=7;c.max_bounces=4;c.diffuse_bounces=2;c.glossy_bounces=2;s.render.image_settings.file_format='PNG';s.render.image_settings.compression=30;s.render.use_persistent_data=True
     c.debug_bvh_type='DYNAMIC_BVH';c.use_light_tree=False
     c.caustics_reflective=c.caustics_refractive=False
@@ -325,11 +326,11 @@ def run(n,fns):
         for sh in plan.scene(sc_)['shots']:
             if sh['set']!=n or (want and sh['fn'] not in want):continue
             if sh['fn'] not in fns:print('MISSING',sh['id']);continue
-            fn,box=fns[sh['fn']];d=f'{OUTD}/{"prev/" if prev else ""}{sh["id"]}';os.makedirs(d,exist_ok=True);[os.remove(d+'/'+x) for x in os.listdir(d) if prev];t0=time.time();k=0;LP[0]=sh['loop'] or 6.0;D=sh['dur']
+            fn,box=fns[sh['fn']];d=f'{OUTD}/{"prev/" if prev else ""}{sh["id"]}{"h" if half else ""}';os.makedirs(d,exist_ok=True);[os.remove(d+'/'+x) for x in os.listdir(d) if prev];t0=time.time();k=0;LP[0]=sh['loop'] or 6.0;D=sh['dur']
             def one(i,p,bx,sm_):
                 c.samples=sm_;s.render.use_border=bool(bx);s.render.use_crop_to_border=bool(bx)
                 if bx:s.render.border_min_x,s.render.border_min_y,s.render.border_max_x,s.render.border_max_y=bx
-                fn(i/FPS,D,sh['T']);s.render.filepath=p+'.tmp.png';bpy.ops.render.render(write_still=True);os.replace(p+'.tmp.png',p)
+                fn((i+.5*half)/FPS,D,sh['T']);s.render.filepath=p+'.tmp.png';bpy.ops.render.render(write_still=True);os.replace(p+'.tmp.png',p)
             if box and not prev:
                 json.dump(dict(box=box),open(d+'/box.json','w'))
                 if not os.path.exists(d+'/plate.png'):one(0,d+'/plate.png',None,8)
