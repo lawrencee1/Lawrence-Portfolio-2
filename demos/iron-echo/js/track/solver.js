@@ -125,10 +125,11 @@ const median = (list, n) => { const s = Array.from(list.subarray(0, n)).sort((a,
 // ---------------------------------------------------------------- tuning
 
 const ELBOW = { noise: 0.055, rest: 0.1, open: [1.7, 9], gate: [0.81, 2.1], reach: 0.98, rise: 0, surge: 0.0023, brake: 1.6, settle: 0.12, blend: 0.009 };
-const AIM = { noise: 0.05, rest: 0.05, open: [2, 2.9], gate: [0.33, 0.99], reach: 0.28, rise: 0, surge: 0, brake: 3.5, settle: 0.087, blend: 0.011 };
-const REACH = { unit: false, noise: 0.016, rest: 0.05, open: [1.6, 6.2], gate: [0.05, 0.25], reach: 0.39, rise: 0.6, surge: 0.05, brake: 0.7, settle: 0.12, blend: 0.015 };
+const FIST = { unit: false, noise: 0.018, rest: 0.351, open: [3.47, 7.24], gate: [0.438, 0.644], reach: 0.107, rise: 0.0908, surge: 0.00736, brake: 2.58, settle: 0.206, blend: 0.0143 };
+// The network also says where the fist will be 40 and 80 ms on. Less than `calm` arm lengths is not a movement.
+const LEAD = { calm: 0.0708, sure: 0.132, turn: [0.0236, 0.102], gain: 1.03, more: 0.167, big: [0.119, 0.315], yaw: 1.02, yawLed: 0.899, back: [0.0734, 0.9], home: [-0.123, 0.424], carry: 0.396 };
 const HAND = { unit: false, noise: 0.25, rest: 0.9, open: [1.8, 4.5], gate: [2, 6], reach: 0.2, blend: 0.03 };
-const T_YAW = { unit: false, noise: 0.0084, rest: 0.1, open: [2.1, 3], gate: [0.22, 1.2], reach: 0.5, rise: 0.6, surge: 0.013, brake: 0.83, settle: 0.086, blend: 0.026 };
+const T_YAW = { unit: false, noise: 0.00967, rest: 0.094, open: [1.98, 1.07], gate: [0.114, 0.671], reach: 1.19, rise: 1.16, surge: 0.024, brake: 1.19, settle: 0.226, blend: 0.019 };
 const T_PITCH = { unit: false, noise: 0.012, rest: 0.12, open: [1.7, 2.5], gate: [0.28, 1.4], reach: 0.32, rise: 0.36, surge: 0.017, brake: 2.1, settle: 0.026, blend: 0.03 };
 const T_ROLL = { unit: false, noise: 0.003, rest: 0.78, open: [1.3, 2.9], gate: [0.44, 0.57], reach: 0.18, rise: 0.38, surge: 0.015, brake: 1.1, settle: 0.12, blend: 0.03 };
 const H_YAW = { unit: false, noise: 0.026, rest: 0.85, open: [2.4, 4], gate: [0.96, 1.2], reach: 0.1, rise: 0, surge: 0.0002, brake: 1.4, settle: 0.02, blend: 0.011 };
@@ -141,6 +142,7 @@ const DEPTH = { unit: false, noise: 0.022, rest: 0.13, open: [1.5, 2.5], gate: [
 const LEG = { noise: 0.08, rest: 0.35, open: [1.8, 4.5], gate: [0.6, 1.8], reach: 0.35, blend: 0.02 };
 // How depth is settled, in metres (per camera frame where it is a movement)
 const FUSE = {
+  bones: 0.5,                              // the fist is half where the picture has it and half where the two bones, each at its own length, put it
   hum: 0.0031,                             // usual shiver of a joint at rest, the scale for the movements below
   upper: 0.024, fore: 0.022,               // trust in the bone lengths as seen in the picture
   guess: 0.05, apart: 2,                   // trust in the model's slope of the upper arm
@@ -160,7 +162,7 @@ const FUSE = {
 };
 // the turn of the shoulders (see _yaw): rad, m
 const TURN = { seen: 0.5, fool: 0.4, look: 0.1, thick: 0.25, width: 0.065, carry: 1.3, free: 0.2 };
-export const TUNING = { FUSE, TURN, ELBOW, AIM, REACH, HAND, T_YAW, T_PITCH, T_ROLL, H_YAW, H_PITCH, H_ROLL, HIPS, ROOT_X, ROOT_Y, DEPTH, LEG };
+export const TUNING = { FUSE, TURN, ELBOW, FIST, LEAD, HAND, T_YAW, T_PITCH, T_ROLL, H_YAW, H_PITCH, H_ROLL, HIPS, ROOT_X, ROOT_Y, DEPTH, LEG };
 
 const HINT = {
   none: 'Step into view of the camera',
@@ -195,12 +197,11 @@ export class PoseSolver {
     // points. A straight punch is almost all reach, a hook almost all aim, so looking ahead works for both,
     // and the arm's length is a natural end stop.
     const arm = (g) => ({
-      u: dir(g.u, { ...ELBOW, stops: true }), w: new Track(3, clock, { ...AIM, stops: true, home: [0, 0, -1] }), r: new Track(1, clock, { ...REACH, home: [0.3] }), h: new Track(3, clock, { ...HAND, home: [0, 0, 0] }),
-      conf: 0, seen: 0, q: [0, 0], len: [0, 0], ready: false, held: 0, stuck: 0, front: 0, rise: 0, loose: 0, rest: 0, hum: FUSE.hum, pole: new Float64Array([0, -1, 0]),
+      u: dir(g.u, { ...ELBOW, stops: true }), w: new Track(3, clock, { ...FIST, stops: true, home: [0, 0, -0.3] }), h: new Track(3, clock, { ...HAND, home: [0, 0, 0] }),
+      conf: 0, seen: 0, q: [0, 0], len: [0, 0], ready: false, held: 0, stuck: 0, front: 0, rise: 0, loose: 0, rest: 0, hum: FUSE.hum, pole: new Float64Array([0, -1, 0]), most: 1,
     });
     const leg = (g) => ({ u: dir(g.u, LEG), f: dir(g.f, LEG), conf: 0, q: [0, 0], ready: false });
     this.arms = [arm(guard.armL), arm(guard.armR)];
-    for (const a of this.arms) a.w.radius = a.r;
     this.legs = [leg(guard.legL), leg(guard.legR)];
     // Rotations are followed as turn, nod and tilt, because the camera sees each of them differently well:
     // tilt is nearly exact, turn and nod rest on noisy depth.
@@ -208,8 +209,10 @@ export class PoseSolver {
     const turn = (y, p, r) => ({ yaw: one(y), pitch: one(p), roll: one(r) });
     this.torso = turn(T_YAW, T_PITCH, T_ROLL); this.head = turn(H_YAW, H_PITCH, H_ROLL); this.pelvis = turn(HIPS, HIPS, HIPS);
     this.root = { x: one(ROOT_X), y: one(ROOT_Y), z: one(DEPTH) };
+    for (const a of this.arms) a.w.plan = new Float64Array(6);
+    this.torso.yaw.plan = new Float64Array(2);
     this.all = [this.torso, this.head, this.pelvis, this.root].flatMap((o) => Object.values(o));
-    for (const s of [...this.arms, ...this.legs]) for (const k of ['u', 'f', 'w', 'r', 'h']) if (s[k]) this.all.push(s[k]);
+    for (const s of [...this.arms, ...this.legs]) for (const k of ['u', 'f', 'w', 'h']) if (s[k]) this.all.push(s[k]);
 
     this.I = new Float64Array(N * 2);      // picture position in heights from the centre, roll removed
     this.raw = new Float64Array(N * 2);    // the same before swaps are undone
@@ -219,6 +222,7 @@ export class PoseSolver {
     this.P = new Float64Array((N + 2) * 3);   // solved joints, level space, then the two joints the arms turn in
     this.lastI = new Float64Array(N * 2);  // last accepted picture positions, for swaps and teleports
     this.slowI = new Float64Array(N * 2);  // slowly averaged picture positions, for "hold still"
+    this.lastA = new Float64Array(N * 2); this.lastM = new Float64Array(N * 3);
     this.jumpI = new Float64Array(N * 2);  // where a rejected jump landed
     this.map = new Uint8Array(N);          // landmark to read for each joint (undoes left/right swaps)
     this.T = new Float64Array(3);          // mid hip, level space
@@ -245,7 +249,7 @@ export class PoseSolver {
 
   _forget() {
     this.tPrev = -1; this.tGood = -1; this.misses = 0; this.size = 1; this.hipSeen = 0; this.quality = 0;
-    this.interval = 0.033; this.age = 0.06; this.swapped = 0; this.haveLast = false;
+    this.interval = 0.033; this.age = 0.06; this.lifted = 0; this.swapped = 0; this.haveLast = false;
     this.slant = 0; this.yawQ = this.leanQ = this.nod = undefined; this.speed = 1; this.hintKey = null; this.hintTime = 0; this.showHint = null;
   }
 
@@ -269,14 +273,17 @@ export class PoseSolver {
     if (!frame.world || !frame.image || !this._read(frame, aspect)) { this._miss(dt); return; }
     this.misses = 0; this.tGood = t;
     this._place(dt);
-    this.lift.see(this, t); this.lifted = this.lift.ready && this._cal.step === 'done';
+    // The network takes over once this player's guard is known, softly, so that nothing on screen jumps.
+    this._wild(L, dt); this._wild(R, dt);
+    this.lift.see(this, t);
+    this.lifted = this.lift.ready && (this._cal.step === 'done' || (this._cal.step === 'none' && this.settled > 1.2)) ? Math.min(1, this.lifted + dt / 0.35) : 0;
     this._trunk(t);
     this._arm(L, t, dt); this._arm(R, t, dt);
     this._leg(L, t, dt); this._leg(R, t, dt);
     this._adapt(dt);
     this._judge(dt);
     this._calibrate(dt);
-    this.lastI.set(this.I); this.haveLast = true;
+    this.lastI.set(this.I); this.lastA.set(this.A); this.lastM.set(this.M); this.haveLast = true;
   }
 
   _miss(dt) {
@@ -329,6 +336,9 @@ export class PoseSolver {
       // ray through the picture, camera tilt removed
       const u = I[i * 2] / f, v = I[i * 2 + 1] / f, rz = v * sc + cc;
       A[i * 2] = u / rz; A[i * 2 + 1] = (v * cc - sc) / rz;
+      if (!isFinite(u + v + x + y0 + z0 + V[i])) {       // a broken landmark is an unseen one, where it was last
+        V[i] = 0; for (let j = i * 2; j < i * 2 + 2; j++) { I[j] = this.lastI[j]; A[j] = this.lastA[j]; } for (let j = i * 3; j < i * 3 + 3; j++) M[j] = this.lastM[j];
+      }
     }
     return true;
   }
@@ -383,7 +393,7 @@ export class PoseSolver {
   _yaw() {
     const { body, arms, P } = this, cs = Math.cos(this.side), sn = Math.sin(this.side);
     // how much farther than in the guard a fist reaches toward the camera
-    const out = (k) => { const a = arms[k], w = (WR + k) * 3, s = (ROOT + k) * 3; return a.ready ? (P[s + 2] - P[w + 2]) * cs + (P[s] - P[w]) * sn + a.r.home[0] * a.w.home[2] : 0; };
+    const out = (k) => { const a = arms[k], w = (WR + k) * 3, s = (ROOT + k) * 3; return a.ready ? (P[s + 2] - P[w + 2]) * cs + (P[s] - P[w]) * sn + a.w.home[2] : 0; };
     const l = out(0), r = out(1), reach = l - r, lead = body.turn > 0 ? -r : l;   // the front arm is the one that fools the model
     const thin = (y) => Math.sqrt(1 - (1 - TURN.thick) * Math.sin(y) ** 2), slim0 = body.slim / thin(body.turn);
     const cost = (y) => ((body.look + TURN.seen * (y - body.turn) + TURN.fool * lead - this.look) / TURN.look) ** 2
@@ -404,7 +414,7 @@ export class PoseSolver {
       this.look = Math.atan2(M[s0 + 2] - M[s1 + 2], M[s0] - M[s1]) + this.side;   // against the line of sight, like the other two
       this.slim = Math.hypot(A[SH * 2] - A[SH * 2 + 2], A[SH * 2 + 1] - A[SH * 2 + 3]) * zm * Math.cos(this.side) / body.W;
       this.nose = (I[0] - (I[SH * 2] + I[SH * 2 + 2]) / 2) / Math.max(0.02, Math.abs(I[SH * 2] - I[SH * 2 + 2]));
-      const yaw = this.lifted ? this.lift.yaw - body.side : this._yaw() - this.side;
+      const yaw = mix(this.lifted < 1 ? this._yaw() - this.side : 0, this.lift.yaw - body.side, this.lifted);
       this.yawQ = this.yawQ === undefined || this.misses > 6 ? yaw : this.yawQ + (yaw - this.yawQ) * mix(0.4, 1, smooth(Math.abs(yaw - this.yawQ), 0.08, 0.3));
       const off = Math.sin(this.yawQ) * body.W / 2;
       for (let k = 0; k < 2; k++) {
@@ -438,7 +448,10 @@ export class PoseSolver {
 
     // facing frame, turned so that "forward" is from the player's neutral spot to the camera
     upright((ux * cs - uz * sn), uy, (ux * sn + uz * cs), (rx * cs - rz * sn), ry, (rx * sn + rz * cs), tmp);
+    const lead = this.torso.yaw; lead.remember();
     this._turn(this.torso, t, mix(1.5, 1, seen));
+    lead.led = this.lifted * LEAD.yawLed; for (let i = 0; i < 2; i++) lead.plan[i] = (this.lift.out[1][11 + i] - this.lift.out[0][11 + i]) / 2 * LEAD.yaw;
+    const soon = smooth(Math.abs(lead.plan[1]), LEAD.turn[0], LEAD.turn[1]); lead.plan[0] *= soon; lead.plan[1] *= soon; lead.link();
 
     // pelvis: turn and tilt of the hip line, upright halfway to the trunk
     let px = P[h0] - P[h1], py = P[h0 + 1] - P[h1 + 1], pz = P[h1 + 2] - P[h0 + 2];
@@ -501,8 +514,24 @@ export class PoseSolver {
     one[0] = clamp(tmp[2], -1.2, 1.2); part.roll.correct(one, t, noisy);
   }
 
+  /** An arm that jumps further than an arm can is put back where it was, for one frame: a second one that agrees with
+   *  the jump is believed. Done before anything looks at the arms, so that one hand's mistake cannot move the other. */
+  _wild(side, dt) {
+    const { V, I, A, M, lastI, lastA, lastM, jumpI } = this, arm = this.arms[side], s = SH + side, e = EL + side, w = WR + side, perH = this.z / this.options.focal, lim = Math.max(1, dt / 0.034), was = arm.held;
+    arm.held = 0;
+    if (!this.haveLast || !arm.ready || (this._moved(e, s) * perH * Math.min(1, V[e] * 1.5) <= 0.27 * lim * (0.5 + 0.5 * V[e]) && this._moved(w, s) * perH <= 0.4 * lim * (0.5 + 0.5 * V[w]))) return;
+    const off = Math.hypot(I[w * 2] - jumpI[w * 2], I[w * 2 + 1] - jumpI[w * 2 + 1]) + Math.hypot(I[e * 2] - jumpI[e * 2], I[e * 2 + 1] - jumpI[e * 2 + 1]);
+    if (was && (off * perH <= 0.3 || was > 3)) return;
+    arm.held = was + 1;
+    for (let j = -1; j < HANDS.length; j++) {
+      const i = j < 0 ? e : HANDS[j] + side;
+      for (let k = i * 2; k < i * 2 + 2; k++) { jumpI[k] = I[k]; I[k] = lastI[k]; A[k] = lastA[k]; }
+      for (let k = 0; k < 3; k++) M[i * 3 + k] = M[s * 3 + k] + lastM[i * 3 + k] - lastM[s * 3 + k];
+    }
+  }
+
   _arm(side, t, dt) {
-    const { P, M, A, V, I, body, d3, lastI, jumpI } = this, arm = this.arms[side];
+    const { P, M, A, V, I, body, d3 } = this, arm = this.arms[side];
     const s = SH + side, e = EL + side, w = WR + side, S = (ROOT + side) * 3, E = e * 3, W = w * 3;
     const elbow = smooth(V[e], 0.2, 0.55), wrist = smooth(V[w], 0.2, 0.5);
     const zs = P[s * 3 + 2], perH = zs / this.options.focal;         // metres per picture height at the shoulder
@@ -511,26 +540,9 @@ export class PoseSolver {
     arm.seen += ((elbow * 0.5 + 0.5) * wrist - arm.seen) * (1 - Math.exp(-dt / 0.1));
 
     // movement in the picture, relative to the shoulder: how free the depth is to change
+    if (arm.held) return;       // one wild frame is ignored
     let moveU = 0, moveF = 0;
-    if (this.haveLast) {
-      moveU = this._moved(e, s) * perH * Math.min(1, V[e] * 1.5); moveF = this._moved(w, e) * perH * Math.min(1, V[w] * 1.5);
-      const lim = Math.max(1, dt / 0.034);
-      const bad = moveU > 0.27 * lim * (0.5 + 0.5 * V[e]) || this._moved(w, s) * perH > 0.4 * lim * (0.5 + 0.5 * V[w]);
-      if (bad && arm.ready) {
-        // one wild frame is ignored, a second one that agrees with it is believed
-        const off = Math.hypot(I[w * 2] - jumpI[w * 2], I[w * 2 + 1] - jumpI[w * 2 + 1]) + Math.hypot(I[e * 2] - jumpI[e * 2], I[e * 2 + 1] - jumpI[e * 2 + 1]);
-        if (arm.held === 0 || (off * perH > 0.3 && arm.held < 4)) {
-          arm.held++;
-          for (let j = -1; j < HANDS.length; j++) {
-            const i = j < 0 ? e : HANDS[j] + side;
-            jumpI[i * 2] = I[i * 2]; jumpI[i * 2 + 1] = I[i * 2 + 1];
-            I[i * 2] = lastI[i * 2]; I[i * 2 + 1] = lastI[i * 2 + 1];
-          }
-          return;
-        }
-      }
-    }
-    arm.held = 0;
+    if (this.haveLast) { moveU = this._moved(e, s) * perH * Math.min(1, V[e] * 1.5); moveF = this._moved(w, e) * perH * Math.min(1, V[w] * 1.5); }
     if (elbow < 0.05 && wrist < 0.05) { arm.conf = arm.seen; return; }
 
     const move = Math.max(moveU, moveF);
@@ -541,10 +553,9 @@ export class PoseSolver {
     // depth is held tight while the picture is still, and for a moment after a movement it may settle
     arm.loose = Math.max(move - FUSE.dead * calm, arm.loose * Math.exp(-dt / FUSE.linger));
     const near = FUSE.still + FUSE.free * arm.loose;
-    const lenU = body.u[side], lenF = body.f[side], zj = P[S + 2], home = this._atHome(side), learned = this.lifted && elbow > 0.3 && wrist > 0.3, net = this.lift.out[side], all = lenU + lenF;
-    if (learned) {
-      const z = zj + net[0] * all; P[E] = A[e * 2] * z; P[E + 1] = A[e * 2 + 1] * z; P[E + 2] = z; arm.q[0] = z - zj;
-    } else if (elbow > 0.3) {
+    const lenU = body.u[side], lenF = body.f[side], zj = P[S + 2], home = this._atHome(side), learned = this.lifted, net = this.lift.out[side], all = lenU + lenF;
+    if (learned === 1) this._depth(e, S, net[0] * all, 1);
+    else if (elbow > 0.3) {
       // the model reads the slope of the upper arm well, though it draws the arm too short
       const j = s * 3, k = lenU / (norm(M[E] - M[j], M[E + 1] - M[j + 1], M[E + 2] - M[j + 2]) || 1);
       // with both arms straight out they lie across the line of sight, though the model points them at the camera
@@ -566,15 +577,15 @@ export class PoseSolver {
       P[E] = P[S] + nx * a + px / l * h; P[E + 1] = P[S + 1] + ny * a + py / l * h; P[E + 2] = zj + nz * a + pz / l * h;
       arm.q[0] = P[E + 2] - zj;
     }
+    if (learned > 0 && learned < 1) this._depth(e, S, net[0] * all, learned);
+    arm.q[0] = P[E + 2] - zj;
     arm.len[0] = norm(P[E] - P[S], P[E + 1] - P[S + 1], P[E + 2] - zj);
-    this._dir(S, E, d3); arm.u.correct(d3, t, mix(2, 1, elbow) * calm, wokeU);
+    // without a fist the whole arm is held and then eases to guard: an elbow alone would swing around a hand that is not there
+    if (wrist > 0.3 || arm.u.t < 0) { this._dir(S, E, d3); arm.u.correct(d3, t, mix(2, 1, elbow) * calm, wokeU); }
 
     if (wrist > 0.3) {
       let going = 0;            // 0..1: this is a punch on its way out
-      if (learned) {
-        const z = zj + net[1] * all; P[W] = A[w * 2] * z; P[W + 1] = A[w * 2 + 1] * z; P[W + 2] = z; arm.q[1] = z - P[E + 2];
-        arm.len[1] = norm(P[W] - P[E], P[W + 1] - P[E + 1], arm.q[1]); arm.rise = this._rise(side); going = arm.front = smooth(-net[1], 0.52, 0.74);
-      } else {
+      if (learned < 1) {
       // The model draws nearly every forearm pointing half way at the camera, so its depth is not used.
       // One that looks short points at the camera; one that looks long lies flat, and a fist in front of
       // the face or chest is about a hand's breadth clear of it, never inside. The front fist is with the
@@ -604,19 +615,22 @@ export class PoseSolver {
       if (arm.stuck > 0.15) { q = fresh.q; arm.stuck = 0; }
       arm.q[1] = q;
       const z = ze + q; P[W] = A[w * 2] * z; P[W + 1] = A[w * 2 + 1] * z; P[W + 2] = z;
-      arm.len[1] = norm(P[W] - P[E], P[W + 1] - P[E + 1], q); going = Math.max(pointed, punch);
+      going = Math.max(pointed, punch);
       }
+      if (learned > 0) { this._depth(w, S, net[1] * all, learned); arm.rise = this._rise(side); going = arm.front = mix(going, smooth(-net[1], 0.52, 0.74), learned); }
+      arm.q[1] = P[W + 2] - P[E + 2]; arm.len[1] = norm(P[W] - P[E], P[W + 1] - P[E + 1], arm.q[1]);
       const cs = Math.cos(body.side), sn = -Math.sin(body.side);
       this._dir(E, W, d3);
       const fx = d3[0], fy = d3[1], fz = d3[2];                       // forearm as measured, before filtering
+      const doubt = mix(2, 1, wrist) * calm;
       this._dir(S, E, d3);
-      d3[0] = d3[0] * lenU + fx * lenF; d3[1] = d3[1] * lenU + fy * lenF; d3[2] = d3[2] * lenU + fz * lenF;
-      const far = this.one[0] = Math.max(0.05, norm(d3[0], d3[1], d3[2])), doubt = mix(2, 1, wrist) * calm;
-      d3[0] /= far; d3[1] /= far; d3[2] /= far;
-      arm.w.remember(); arm.r.remember();
-      arm.w.update(d3, t, doubt, woke); arm.r.update(this.one, t, doubt, woke);
-      arm.r.ceil = far + mix(FUSE.run[0], FUSE.run[1], going);   // without proof of a punch the fist does not run ahead of the picture
-      arm.w.link(); arm.r.link();
+      const bx = d3[0] * lenU + fx * lenF, by = d3[1] * lenU + fy * lenF, bz = d3[2] * lenU + fz * lenF, k = FUSE.bones * learned + 1 - learned;
+      if (k < 1) this._to(S, W, all * 0.999, d3);
+      d3[0] = mix(d3[0], bx, k); d3[1] = mix(d3[1], by, k); d3[2] = mix(d3[2], bz, k);
+      const fist = arm.w; fist.remember(); fist.update(d3, t, doubt, woke);
+      this._ahead(fist, net, all, side ? 1 : -1); fist.led = learned;
+      fist.link();
+      arm.most = learned === 1 ? all * 0.9995 : norm(d3[0], d3[1], d3[2]) + mix(FUSE.run[0], FUSE.run[1], going);   // without proof of a punch the fist does not run ahead of the picture
       // knuckles: how far the hand is cocked from the forearm. The model's guess is noisy, so it counts half.
       const a = (INDEX + side) * 3, b = (PINKY + side) * 3;
       const kx = -((M[a] + M[b]) / 2 - M[W]), ky = -((M[a + 1] + M[b + 1]) / 2 - M[W + 1]), kz = (M[a + 2] + M[b + 2]) / 2 - M[W + 2];
@@ -626,6 +640,36 @@ export class PoseSolver {
     }
     arm.ready = wrist > 0.3;
     arm.conf = arm.seen;
+  }
+
+  /** Where the network sees the fist going, as far as that is believed. An arm on its way out is shown where it will be.
+   *  One that is out usually comes back at once, but not always: the way back is only shown once it has begun. */
+  _ahead({ plan, x, v }, net, all, g) {
+    for (let i = 0; i < 6; i++) plan[i] = net[5 + i] * all * (i % 3 ? 1 : g);
+    const go = norm(net[8], net[9], net[10]), far = all * go || 1;
+    // the way home is back or in toward the shoulder: a low fist that rises is an uppercut, not a return
+    const home = smooth(-(plan[3] * x[0] + plan[5] * x[2]) / far / (norm(x[0], 0, x[2]) || 1), LEAD.home[0], LEAD.home[1]);
+    const begun = smooth((plan[3] * v[0] + plan[4] * v[1] + plan[5] * v[2]) / far, LEAD.back[0], LEAD.back[1]);
+    const own = smooth(go, LEAD.calm, LEAD.sure), sure = own * (LEAD.gain + LEAD.more * smooth(go, LEAD.big[0], LEAD.big[1])) * mix(1, begun, home);
+    // a glove that does little of its own goes where the chest carries it: shoulders and gloves must not turn at different times
+    const turn = this.torso.yaw, rest = LEAD.carry * (1 - own);
+    for (let j = 0; j < 2; j++) { const i = j * 3, a = turn.plan[j] * turn.led * rest; plan[i] = plan[i] * sure + a * x[2]; plan[i + 1] *= sure; plan[i + 2] = plan[i + 2] * sure - a * x[0]; }
+  }
+
+  /** Puts joint i on its ray at depth q from the shoulder joint S, a share k of the way from where it is now. Depth is
+   *  counted along the line to the player's spot, as the network learned it. */
+  _depth(i, S, q, k) {
+    const { P, A, lift: { cs, sn } } = this, a = A[i * 2], b = A[i * 2 + 1], I = i * 3;
+    let z = (P[S] * sn + P[S + 2] * cs + q) / (a * sn + cs); if (k < 1) z = mix(P[I + 2], z, k);
+    P[I] = a * z; P[I + 1] = b * z; P[I + 2] = z;
+  }
+
+  /** From joint to joint in the facing frame, in metres. What the picture shows is right, so a reach longer than the arm gives up depth. */
+  _to(from, to, most, out) {
+    const { P, body } = this, x = -(P[to] - P[from]), y = -(P[to + 1] - P[from + 1]), z = P[to + 2] - P[from + 2], c = Math.cos(body.side), s = -Math.sin(body.side);
+    const flat = x * c - z * s, deep = x * s + z * c, left = most * most - flat * flat - y * y;
+    out[0] = flat; out[1] = y; out[2] = deep * deep > left ? Math.sign(deep) * Math.sqrt(Math.max(0, left)) : deep;
+    if (left < 0) { const k = most / norm(flat, y, 0); out[0] *= k; out[1] *= k; }
   }
 
   /** How far joint i moved in the picture since the last frame, relative to joint j (picture heights). */
@@ -686,17 +730,16 @@ export class PoseSolver {
         const lf = Math.hypot(I[(WR + k) * 2] - I[(EL + k) * 2], I[(WR + k) * 2 + 1] - I[(EL + k) * 2 + 1]) * (perH + arm.q[0] / this.options.focal);
         if (body.measured) { body.u[k] = Math.min(body.u[k] + grow(lu, body.u[k], pull(dt, 0.5)) * 0.2, 0.42); body.f[k] = Math.min(body.f[k] + grow(lf, body.f[k], pull(dt, 0.5)) * 0.2, 0.42); }
         else {
-          const ease = pull(dt, young ? 1 : 12), mu = this._modelLen(SH + k, EL + k), mf = this._modelLen(EL + k, WR + k);
+          const ease = pull(dt, young ? 1 : 12), mu = Math.min(0.42, this._modelLen(SH + k, EL + k)), mf = Math.min(0.42, this._modelLen(EL + k, WR + k));
           body.u[k] = clamp(body.u[k] + grow(lu, body.u[k], pull(dt, 0.5)) + (mix(mu, 0.262 * body.W / 0.355, 0.5) - body.u[k]) * ease * (mu > body.u[k] ? 1 : 0.3), 0.17, 0.42);
           body.f[k] = clamp(body.f[k] + grow(lf, body.f[k], pull(dt, 0.5)) + (mix(mf, 0.25 * body.W / 0.355, 0.5) - body.f[k]) * ease * (mf > body.f[k] ? 1 : 0.3), 0.16, 0.42);
         }
       }
       // the guard this player keeps coming back to: where a returning fist will stop
-      arm.rest = arm.ready && arm.w.openness < 0.05 && arm.r.openness < 0.05 && P[(WR + k) * 3 + 1] < P[(EL + k) * 3 + 1] ? arm.rest + dt : 0;
+      arm.rest = arm.ready && arm.w.openness < 0.05 && P[(WR + k) * 3 + 1] < P[(EL + k) * 3 + 1] ? arm.rest + dt : 0;
       if (arm.rest > 0.25) {
         const g = pull(dt, 0.8);
-        arm.u.learnHome(g); arm.w.learnHome(g); arm.r.learnHome(g);
-        arm.r.floor = arm.r.home[0] - 0.02;
+        arm.u.learnHome(g); arm.w.learnHome(g);
       }
       const leg = this.legs[k];
       if (leg.ready) {
@@ -951,8 +994,7 @@ export class PoseSolver {
     for (let k = 0; k < 2; k++) {
       const { u, f } = k ? guard.armR : guard.armL, a = body.u[k], b = body.f[k];
       arms[k].u.home.set([u.x, u.y, u.z]); this.d3[0] = u.x * a + f.x * b; this.d3[1] = u.y * a + f.y * b; this.d3[2] = u.z * a + f.z * b;
-      const far = Math.hypot(...this.d3);
-      arms[k].r.home[0] = far; arms[k].r.floor = far - 0.02; arms[k].r.ceil = a + b; for (let i = 0; i < 3; i++) arms[k].w.home[i] = this.d3[i] / far;
+      arms[k].w.home.set(this.d3); arms[k].most = a + b;
     }
   }
 
@@ -1031,7 +1073,7 @@ export class PoseSolver {
     if (lc > 0.05) {
       cx /= lc; cy /= lc; cz /= lc;
       const sx = ny * cz - nz * cy, sy = nz * cx - nx * cz, sz = nx * cy - ny * cx;       // a quarter turn on from c
-      const turn = Math.atan2(px * sx + py * sy + pz * sz, px * cx + py * cy + pz * cz) * pull(dt, mix(0.06, 0.006, smooth(clear, 0.1, 0.45)));
+      const turn = Math.atan2(px * sx + py * sy + pz * sz, px * cx + py * cy + pz * cz) * pull(dt, mix(0.06, 0.02, smooth(clear, 0.1, 0.45)));
       const ct = Math.cos(turn), st = Math.sin(turn);
       px = cx * ct + sx * st; py = cy * ct + sy * st; pz = cz * ct + sz * st;
     }
@@ -1050,7 +1092,8 @@ export class PoseSolver {
     toQuat(this.pelvis, T, out.pelvis); toQuat(this.torso, T, out.torso); toQuat(this.head, T, out.head);
     for (let k = 0; k < 2; k++) {
       const a = arms[k], o = k ? out.armR : out.armL;
-      this._bend(k, a.w.at(T), a.r.at(T)[0], a.u.at(T), o.u, o.f, dt);
+      const w = a.w.at(T), far = norm(w[0], w[1], w[2]) || 1e-3; for (let i = 0; i < 3; i++) this.d3[i] = w[i] / far;
+      this._bend(k, this.d3, Math.min(far, a.most), a.u.at(T), o.u, o.f, dt);
       const h = a.h.at(T); o.h.set(o.f.x + h[0], o.f.y + h[1], o.f.z + h[2]).normalize();
       o.conf = a.conf * (1 - Math.max(lost, a.w.fade(T)));
     }
