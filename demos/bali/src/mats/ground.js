@@ -63,7 +63,7 @@ function ground(ctx, node, T) {
       float tr=(exp(-sq((mid-.72)/.3))+exp(-sq((mid-2.2)/.34)))*step(mid,3.9);c*=1.-.13*tr;h*=1.-.5*tr;gRough=.93-.2*tr;c*=1.-.22*exp(-sq((mid-1.46)/.24))*smoothstep(.35,.7,N1.r);
       float du=smoothstep(-1.1,.05,d+(N2.r-.5)*.9);c=mix(c,${lin('#8d7c66')}*(.75+.5*a.a),du*.48);
       float worn=smoothstep(.28,.5,a.a*.35+N2.a*.65);                                              // paint
-      float pt=max(line(mid,.06)*smoothstep(.49,.51,dash),line(d+.3,.05)*step(mid,3.95)*.8);c=mix(c,${lin('#d8d3c4')}*(.75+.35*a.a),pt*mix(.35,.92,worn));h+=pt*.001;
+      float pt=max(line(mid,.06)*smoothstep(.495,.505,dash),line(d+.3,.05)*step(mid,3.95)*smoothstep(.1,.16,dash)*.8);c=mix(c,${lin('#d8d3c4')}*(.75+.35*a.a),pt*mix(.35,.92,worn));h+=pt*.001;
       return vec4(c,h);
     }
     vec4 laneTop(vec2 P,float d,float kind,float s,vec4 N0,vec4 N1,vec4 N2){
@@ -92,7 +92,7 @@ function ground(ctx, node, T) {
     // gorge walls: paras stone under moss
     float rk=smoothstep(.2,.36,slope+k*.08+(1.-smoothstep(0.,2.5,wat))*.1);vec3 rp=vec3(P.x,vWorld.y*1.15,P.y)/${fl(M.rock * 1.9)},rx=dFdx(rp),ry=dFdy(rp);float rs=smoothstep(.4,.6,abs(gN.x)/(abs(gN.x)+abs(gN.z)+1e-4)); // painted on from the south and from the east, whichever the wall faces
     if(rk>.003){vec4 r=vec4(0.);if(rs<.999)r+=textureGrad(uTx,vec3(rp.xy,${L.rock.slice(0, -1)}),rx.xy,ry.xy)*(1.-rs);if(rs>.001)r+=textureGrad(uTx,vec3(rp.zy,${L.rock.slice(0, -1)}),rx.zy,ry.zy)*rs;float rn=1.-smoothstep(.008,.05,gPx);if(rn>0.){vec2 rq=(rs>.5?rp.zy:rp.xy)*3.7+.31,ra=(rs>.5?rx.zy:rx.xy)*3.7,rb=(rs>.5?ry.zy:ry.xy)*3.7;vec4 r2=textureGrad(uTx,vec3(rq,${L.rock.slice(0, -1)}),ra,rb);r.rgb*=mix(1.,.45+r2.a*1.1,rn);r.a=mix(r.a,r.a*.6+r2.a*.4,rn);}float gr=smoothstep(.32,.58,N1.a*.5+N2.r*.5);vec3 rc=mix(r.rgb*mix(vec3(.8),vec3(1.15,1.08,.95),N1.r),${lin('#3f5a26')}*(.5+r.a),gr*.75);rc=mix(rc,mix(${lin('#243f1c')},${lin('#4a6a30')},vn(P/5.+vWorld.y*.2)),far*.8);col=mix(col,rc,rk);gH=mix(gH,r.a*.06,rk);}
-    float bank=1.-smoothstep(-.2,2.2,wat+(N2.r-.5));col=mix(col,col*vec3(.5,.52,.45),bank*.8);gRough=mix(gRough,.82,bank);
+    float bank=1.-smoothstep(-.2,2.2,wat+(N2.r-.5));col=mix(col,col*vec3(.5,.52,.45),bank*(uTile.w>.5?.8:.5));gRough=mix(gRough,.82,bank);
     // foot of walls, verges, dirt paths
     col=mix(col,col*vec3(.55,.58,.48),ao*ao*.7);
     float ve=1.-smoothstep(.1,1.5,min(dR,dP+.3)+(N2.r-.5)*1.3);ve*=smoothstep(-.1,.2,dW);col=mix(col,s.rgb*vec3(1.12,1.08,1.),ve*.72*(1.-rk));
@@ -103,6 +103,7 @@ function ground(ctx, node, T) {
     float pv=edge(dP+(N2.g-.5)*.12*(1.-step(.6,C.g)));if(pv>.003){vec4 r=laneTop(P,dP,C.g,C.r,N0,N1,N2);r.rgb*=1.-ao*.3;col=mix(col,r.rgb,pv);gH=mix(gH,r.a,pv);porous=mix(porous,.7,pv);}
     float rd=edge(dR+(N2.g-.5)*.24*smoothstep(-.1,.1,dW)*(1.-pv));if(rd>.003){vec4 r=roadTop(P,dR,mid,C.r,N0,N1,N2);col=mix(col,r.rgb,rd);gH=mix(gH,r.a,rd);porous=mix(porous,.55,rd);}
     float wet=0.;if(uTile.w>.5){wet=(1.-smoothstep(-.4,.4,wat))*(1.-rd)*(1.-pv);col=mix(col,mix(${lin('#4c5236')},${lin('#6d6c48')},N2.r),wet);gRough=mix(gRough,.42,wet);}
+    else{wet=(1.-smoothstep(-.48,-.02,wat+(N2.g-.5)*.4))*(1.-rd)*(1.-pv);if(wet>.003){float lap=1.-smoothstep(-.66,-.34,wat);col=mix(col,mix(s.rgb*vec3(1.25,1.22,1.08),mix(${lin('#6a6748')},${lin('#948b68')},N2.r),.35+.4*lap),wet);gH=mix(gH,s.a*.012,wet);gRough=mix(gRough,mix(.5,.14,lap),wet);}} // silt and gravel along the water, shining where it laps: no hard dark line
     if(rk<.99)rain(col,smoothstep(.985,.998,gN.y)*(1.-wet)*(1.-.75*max(wg,wj)*(1.-max(rd,max(pv,wk)))),(1.-N1.r)*.55+(1.-N2.a)*.45+.16*exp(-sq((dR+.35)/.3)),porous);
     diffuseColor.rgb=col;`,
     rough: ROUGH, normal: NORMAL('(1.-smoothstep(.02,.12,gPx))'), emissive: EMIT,
@@ -159,7 +160,7 @@ function river(ctx) {
     gH=(n1.r*.05+n2.a*.035+n3.g*.012*(1.+rap))*(1.+rap*1.6);
     vec3 c=mix(${lin('#5f5b3c')},mix(${lin('#3f4629')},${lin('#29331f')},n1.a),smoothstep(.0,.55,dep));c=mix(c,${lin('#6e6442')},smoothstep(.55,.8,n1.r)*.2);
     float near=1.-smoothstep(.0,.22,dep),f=n2.a*.55+n3.r*.45;gFoam=smoothstep(.8-rap*.2,.92-rap*.17,f+n1.g*.08*rap)*(.2+.8*rap);gFoam=max(gFoam,near*smoothstep(.55,.7,f+.06*sin(t*1.7+q.y))*.55*smoothstep(.02,.08,dep));
-    c=mix(c,${lin('#dcdccb')},gFoam);diffuseColor.rgb=c;diffuseColor.a=max(smoothstep(.0,.16,dep)*.93,gFoam*.8*smoothstep(0.,.05,dep))*(1.-vAux.z);gRough=mix(mix(.13,.42,smoothstep(.03,.35,gPx)),.7,gFoam);`,
+    c=mix(c,${lin('#dcdccb')},gFoam);diffuseColor.rgb=c;diffuseColor.a=max(smoothstep(.0,.2,dep)*.93,gFoam*.8*smoothstep(0.,.05,dep))*(1.-vAux.z);gRough=mix(mix(.13,.42,smoothstep(.03,.35,gPx)),.7,gFoam);`,
     rough: ROUGH, normal: `normal=bump(normal,.8*(1.-smoothstep(.02,.16,gPx)));if(uWet>.3){vec2 r=ripples(vWorld.xz)*(1.-smoothstep(.01,.06,gPx))*.3*uWet;normal=normalize(normal+(viewMatrix*vec4(r.x,0.,r.y,0.)).xyz);}`, emissive: 'totalEmissiveRadiance+=skyMirror(normal,.6*(1.-gFoam));' });
   const f = m.onBeforeCompile; m.onBeforeCompile = sh => { f(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor*=.7;material.specularF90=.55;'); }; return m; // muddy water mirrors less
 }

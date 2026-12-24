@@ -5,11 +5,12 @@ import { area, Mesh } from '../mesh.js';
 import { inside, rock } from './roadside.js';
 const DROP = .3; // the water stands this far below the mapped bank line
 export function build(t, W, out) { if (t.lod < 2) { flow(t, W, out); channels(t, W, out); } pools(t, W, out); }
-/** Cross-sections of a river: at every map point how far the water reaches to both sides before it meets the bank. */
+/** Cross-sections of a river: at every map point, and half way between two (k + .5), how far the water reaches to both sides before it meets the bank. */
 const cache = new Map();
 function section(W, w, k) {
-  const id = w.id * 4096 + k; let c = cache.get(id); if (c) return c; const P = w.P, i = k * 3, a = Math.max(0, k - 1) * 3, b = Math.min(w.n - 1, k + 1) * 3; let dx = P[b] - P[a], dz = P[b + 2] - P[a + 2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const g = W.heightAt(P[i], P[i + 2]), y = Math.min(P[i + 1] - DROP, g + .95), reach = o => { const m = w.w / 2 + 6.5; let d = .5; while (d < m && W.heightAt(P[i] - dz * d * o, P[i + 2] + dx * d * o) < y + .06) d += .5; return d + .25; };
-  c = { x: P[i], z: P[i + 2], y, dx, dz, L: reach(-1), R: reach(1), g }; cache.set(id, c); return c;
+  const id = w.id * 8192 + k * 2; let c = cache.get(id); if (c) return c; const P = w.P, half = k % 1, j = Math.floor(k), A = half && section(W, w, j), B = half && section(W, w, j + 1), a = (half ? j : Math.max(0, k - 1)) * 3, b = Math.min(w.n - 1, j + 1) * 3; let dx = half ? A.dx + B.dx : P[b] - P[a], dz = half ? A.dz + B.dz : P[b + 2] - P[a + 2]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+  const x = half ? (A.x + B.x) / 2 : P[k * 3], z = half ? (A.z + B.z) / 2 : P[k * 3 + 2], g = W.heightAt(x, z), y = half ? (A.y + B.y) / 2 : Math.min(P[k * 3 + 1] - DROP, g + .95), reach = o => { const m = w.w / 2 + 6.5; let d = .5; while (d < m && W.heightAt(x - dz * d * o, z + dx * d * o) < y + .06) d += .5; return d + .25; };
+  c = { x, z, y, dx, dz, L: reach(-1), R: reach(1), g }; cache.set(id, c); return c;
 }
 function flow(t, W, out) {
   const m = out.mesh('river').at(), U = t.lod ? [-1, -.62, 0, .62, 1] : [-1, -.72, -.36, 0, .36, .72, 1];
@@ -20,7 +21,7 @@ function flow(t, W, out) {
       if (A.g > A.y + 1.2 && B.g > B.y + 1.2) continue;                      // under a street
       const fall = q => { const a = Math.max(0, q - 1), b = Math.min(w.n - 1, q + 1); return Math.max(0, Math.min(1, (Math.abs(section(W, w, a).y - section(W, w, b).y) / 10 - .025) / .12)); }, lift = w.id % 7 * .006;
       const row = (C, d, q) => U.map(u => { const o = u < 0 ? u * C.L : u * C.R, x = C.x - C.dz * o, z = C.z + C.dx * o, dep = Math.max(0, Math.min(1, (C.y - W.heightAt(x, z)) / 1.5)); m.setAux(fall(Math.min(w.n - 1, Math.max(0, q))) * 255, dep * 255, q < 0 || q >= w.n || Math.abs(u) === 1 && dep > .08 ? 255 : 0, hash2(w.id, 1) * 255); return m.v(x, C.y + lift, z, 0, 1, 0, down ? o : -o, down ? d : -d, 0xffffff); });
-      const R = [row(A, s0, k), row(B, s, k + 1)], on = (C, d) => { const x = C.x + C.dx * d, z = C.z + C.dz * d; return { ...C, x, z, y: Math.min(C.y, W.heightAt(x, z) + .5) }; }; if (k === 0) R.unshift(row(on(A, -5), s0 - 5, -1)); if (k === w.n - 2) R.push(row(on(B, 5), s + 5, w.n)); // run on a little under the river it joins
+      const R = t.lod ? [row(A, s0, k), row(B, s, k + 1)] : [row(A, s0, k), row(section(W, w, k + .5), s0 + l / 2, k), row(B, s, k + 1)], on = (C, d) => { const x = C.x + C.dx * d, z = C.z + C.dz * d; return { ...C, x, z, y: Math.min(C.y, W.heightAt(x, z) + .5) }; }; if (k === 0) R.unshift(row(on(A, -5), s0 - 5, -1)); if (k === w.n - 2) R.push(row(on(B, 5), s + 5, w.n)); // run on a little under the river it joins
       for (let v = 0; v + 1 < R.length; v++) { const a = R[v], b = R[v + 1]; for (let q = 0; q + 1 < U.length; q++) { m.face(a[q], a[q + 1], b[q + 1]); m.face(a[q], b[q + 1], b[q]); } }
       if (t.lod === 0) rocks(W, out, A, B, k + w.id * 1000, fall(k), l); else if (k % 3 === 0) boulder(W, out, A, B, k + w.id * 1000, .5, rng(k + w.id * 77), 0);
     }

@@ -104,7 +104,9 @@ export class World {
   along(e, s) { const D = e.D, P = e.P; let k = 0, h = e.n - 2; while (k < h) { const m = (k + h + 1) >> 1; D[m] <= s ? k = m : h = m - 1; } const l = D[k + 1] - D[k] || 1e-6, t = Math.min(1, Math.max(0, (s - D[k]) / l)), i = k * 3, dx = P[i + 3] - P[i], dz = P[i + 5] - P[i + 2]; return { x: P[i] + dx * t, y: P[i + 1] + (P[i + 4] - P[i + 1]) * t, z: P[i + 2] + dz * t, dx: dx / l, dz: dz / l }; }
   roadName(e) { return e && e.name >= 0 ? this.names[e.name] : ''; }
   /** Height a wheel rolls on: the road deck on bridges, otherwise the ground. y = current height, so you can also pass under a bridge. */
-  surfaceAt(x, z, y = 1e9) { const g = this.heightAt(x, z), r = this.nearestRoad(x, z, 1.2, { skip: e => !(e.flags & 1) }); return r && r.edge < 1.2 && r.y > g - .5 && y > r.y - 2 ? Math.max(g, r.y) : g; }
+  surfaceAt(x, z, y = 1e9) { const g = this.heightAt(x, z), r = this.nearestRoad(x, z, 1.2, { skip: e => !(e.flags & 1) }); if (!r || r.edge >= 1.2 || r.y <= g - .5 || y <= r.y - 2) return g;
+    if (r.e.cls >= 7 && r.y - g < 1) { const m = this.nearestRoad(x, z, .1, { maxCls: 6 }); if (m && m.edge < 0) return m.e.flags & 1 ? Math.max(g, m.y) : g; } // a foot bridge ends in a street: the street decides the height
+    return Math.max(g, r.y); }
   // ---------------------------------------------------------------- water
   nearestWater(x, z, max = 40, kinds) {
     let best = null, bd = max;

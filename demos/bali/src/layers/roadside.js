@@ -6,7 +6,7 @@ export const KIND = { slab: 0, kerb: 51, asphalt: 102, grate: 153, lid: 204, zeb
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 // ---------------------------------------------------------------- how roads join
 const memo = new WeakMap();
-const leave = (e, node) => { const P = e.P, n = e.n, a = node === e.a, i = a ? 0 : (n - 1) * 3, j = a ? 3 : (n - 2) * 3, x = P[j] - P[i], z = P[j + 2] - P[i + 2], l = Math.hypot(x, z) || 1; return [x / l, z / l]; };
+export const leave = (e, node) => { const P = e.P, n = e.n, a = node === e.a, i = a ? 0 : (n - 1) * 3, j = a ? 3 : (n - 2) * 3, x = P[j] - P[i], z = P[j + 2] - P[i + 2], l = Math.hypot(x, z) || 1; return [x / l, z / l]; };
 /** For edge e: the edges that simply carry on at each end (a, b), a set of both, and a smooth sideways direction for every point. */
 export function conts(W, e) {
   let c = memo.get(e); if (c) return c; const pick = node => { const d = leave(e, node), o = W.nodeEdges[node].filter(f => f !== e && f.cls < 9); let best = null, bd = o.length === 1 ? .3 : -.8; for (const f of o) { const g = leave(f, node), q = d[0] * g[0] + d[1] * g[1]; if (q < bd) { bd = q; best = f; } } return best; };
@@ -20,14 +20,22 @@ export function conts(W, e) {
 let turn; export function facing(W, e) { if (!turn) { turn = new Map(); for (const r of W.edges) { if (!(r.flags & FLAG.marked) || turn.has(r.id)) continue; turn.set(r.id, 1); const q = [r]; while (q.length) { const f = q.pop(), c = conts(W, f), s = turn.get(f.id); for (const [g, node] of [[c.a, f.a], [c.b, f.b]]) if (g && !turn.has(g.id)) { turn.set(g.id, (node === f.b ? g.a : g.b) === node ? s : -s); q.push(g); } } } } return turn.get(e.id) || 1; }
 /** How far road paint stops short of a node because other roads join there; 0 = it runs through. */
 export function isJunction(W, e, node) { const c = conts(W, e), go = node === e.a ? c.a : c.b; let r = 0; for (const f of W.nodeEdges[node]) if (f !== e && f !== go && f.surf < 2 && (f.cls <= 4 || f.cls === 12 || f.cls === 6 && f.w >= 4)) r = Math.max(r, f.w / 2 + 3); return r; }
+/** Where lane paint ends before a node: ahead of the rounded corners of every street that joins, and ahead of the end of the asphalt. 0 = it runs through. */
+export function paintStop(W, e, node) {
+  const c = conts(W, e), go = node === e.a ? c.a : c.b, d = leave(e, node); let r = go && go.flags & FLAG.marked && !go.surf ? 0 : 1;
+  for (const f of W.nodeEdges[node]) { if (f === e || f === go || f.surf > 1 || !(f.cls <= 4 || f.cls === 12 || f.cls === 6 && f.w >= 4)) continue; const g = leave(f, node), q = clamp(d[0] * g[0] + d[1] * g[1], -.97, .97), a = Math.acos(q); r = Math.max(r, f.w / 2 + 1, Math.min(14, (f.w / 2 + e.w / 2 * q) / Math.sin(a) + 2.4 / Math.tan(a / 2) + .3)); }
+  return r;
+}
 /** Point beside the road: s metres along, off metres outside its edge. side +1 = right of travel a to b. */
 export function beside(W, e, s, side, off) { const D = e.D, P = e.P, T = conts(W, e).T; let k = 0, h = e.n - 2; while (k < h) { const m = (k + h + 1) >> 1; D[m] <= s ? k = m : h = m - 1; } const t = clamp((s - D[k]) / (D[k + 1] - D[k] || 1e-6), 0, 1), i = k * 3, tx = T[k * 2] + (T[k * 2 + 2] - T[k * 2]) * t, tz = T[k * 2 + 1] + (T[k * 2 + 3] - T[k * 2 + 1]) * t, l = Math.hypot(tx, tz) || 1, o = (e.w / 2 + off) * side / l; return [P[i] + (P[i + 3] - P[i]) * t - tz * o, P[i + 2] + (P[i + 5] - P[i + 2]) * t + tx * o]; }
 const crossed = (W, e, x, z, max, small) => { const c = conts(W, e).set; return W.nearestRoad(x, z, max, { skip: f => f === e || c.has(f) || f.cls > (small ? 12 : 8) && f.cls !== 12 }); };
 const fillet = (d, r) => d >= r ? 0 : r - Math.sqrt(r * r - (r - d) * (r - d));
 // ---------------------------------------------------------------- pavements
-/** The pavement at one point of a road side: null, or { a, b, h }: it lies a..b metres outside the road edge and stands h high. */
-function walkRow(W, e, side, s, cap = WALK) {
-  let b = 0; for (const w of [WALK, 1.3, 1.1, .92, .76]) { if (w > cap + .01) continue; const p = beside(W, e, s, side, w); if (W.buildingAt(p[0], p[1], .06) < 0 && !W.siteAt(p[0], p[1], .05)) { b = w; break; } } if (!b) return null;
+/** Room for a pavement at s; 9 = none at all, or past the end of the road. */
+const room = (W, e, side, s) => { if (s >= 0 && s <= e.len) for (const w of [WALK, 1.3, 1.1, .92, .76]) { const p = beside(W, e, s, side, w); if (W.buildingAt(p[0], p[1], .06) < 0 && !W.siteAt(p[0], p[1], .05)) return w; } return 9; };
+/** The pavement at one point of a road side: null, or { a, b, h }: it lies a..b metres outside the road edge and stands h high. It narrows and widens over about two metres. */
+function walkRow(W, e, side, s, wide = q => room(W, e, side, q)) {
+  let b = room(W, e, side, s); if (b > WALK) return null; b = Math.min(b, wide(s - 1), wide(s + 1), wide(s - 2) + .3, wide(s + 2) + .3);
   const p = beside(W, e, s, side, .1), q = beside(W, e, s, side, b), r1 = crossed(W, e, p[0], p[1], 3), r2 = crossed(W, e, q[0], q[1], 3); let a = 0, h = RISE;
   for (const r of [r1, r2]) if (r) { if (r.edge < .04) return null; const R = Math.min(e.w, r.e.w) >= 4 ? 2.4 : 1.1; a = Math.max(a, fillet(r.edge, R)); if (r.e.cls > 4) h = Math.min(h, .03 + RISE * clamp(r.edge / 1.1, 0, .8)); if (r.e.flags & FLAG.sidewalk && r.e.id < e.id && r.edge < WALK) return null; }
   return b - a < .22 ? null : { a, b, h };
@@ -46,20 +54,18 @@ function runs(t, W, e, side, step, row, emit) {
   }
 }
 /** Quad between two rows, facing up whichever side of the road it is on. */
-const flat = (m, side, a, b, c, d, col, ua, ub, sa, sb) => side > 0 ? m.quad(a, b, c, d, col, [[ua, sa], [ub, sa], [ub, sb], [ua, sb]]) : m.quad(b, a, d, c, col, [[ub, sa], [ua, sa], [ua, sb], [ub, sb]]);
+const flat = (m, side, a, b, c, d, col, ua, ub, sa, sb, uc = ub, ud = ua) => side > 0 ? m.quad(a, b, c, d, col, [[ua, sa], [ub, sa], [uc, sb], [ud, sb]]) : m.quad(b, a, d, c, col, [[ub, sa], [ua, sa], [ud, sb], [uc, sb]]);
 export function sidewalks(t, W, out) {
   const m = out.mesh('pavement').at(), G = (p, h) => [p[0], W.heightAt(p[0], p[1]) + h, p[1]];
   for (const e of W.edgesIn(t.x0 - 6, t.z0 - 6, t.x1 + 6, t.z1 + 6)) {
     if (!(e.flags & FLAG.sidewalk) || e.flags & FLAG.bridge || e.cls > 8) continue; const c = conts(W, e), ja = W.nodeEdges[e.a].length > 2 ? 0 : -99, jb = W.nodeEdges[e.b].length > 2 ? e.len : 1e4, name = W.roadName(e), main = e.cls <= 3, tact = main && /Raya|Monkey|Hanoman/.test(name), style = hash2(e.name * 3.7 + 1, 5), tone = [0xffffff, 0xf0e8dc, 0xe6e6e2, 0xf6e6da][(style * 4) | 0];
     for (const side of [-1, 1]) {
-      const wide = new Map(), w1 = s => { const k = Math.round(s * 4); let v = wide.get(k); if (v === undefined) { const r = s < 0 || s > e.len ? null : walkRow(W, e, side, s); wide.set(k, v = r ? r.b : 9); } return v; };
-      // keep the outer edge calm: never wider than the narrowest spot one step away
-      const row = s => walkRow(W, e, side, s, Math.min(WALK, w1(s - 1), w1(s + 1)));
+      const known = new Map(), wide = s => { const k = Math.round(s * 8); let v = known.get(k); if (v === undefined) known.set(k, v = room(W, e, side, s)); return v; }, row = s => walkRow(W, e, side, s, wide);
       runs(t, W, e, side, 1, row, (A, sa, B, sb, endA, endB) => {
         const at = (s, o, h) => G(beside(W, e, s, side, o), h), K = .14, k1 = Math.min(K, (A.b - A.a) / 2), k2 = Math.min(K, (B.b - B.a) / 2), near = Math.min(sa - ja, jb - sb) < 11 || style > .72, rnd = (hash2(sa + e.id, side) * 255) | 0;
         m.setAux(KIND.kerb, near ? 255 : 0, 0, rnd); const a0 = at(sa, A.a, -.12), b0 = at(sb, B.a, -.12), a1 = at(sa, A.a, A.h), b1 = at(sb, B.a, B.h), a2 = at(sa, A.a + k1, A.h), b2 = at(sb, B.a + k2, B.h), a3 = at(sa, A.b, A.h + .005), b3 = at(sb, B.b, B.h + .005), a4 = at(sa, A.b, -.35), b4 = at(sb, B.b, -.35);
         flat(m, side, a0, a1, b1, b0, 0xffffff, -RISE, 0, sa, sb); flat(m, side, a1, a2, b2, b1, 0xffffff, 0, K, sa, sb);
-        m.setAux(KIND.slab, 0, tact && A.b > 1.2 && B.b > 1.2 ? 255 : 0, rnd); flat(m, side, a2, a3, b3, b2, tone, A.a + k1, A.b, sa, sb); m.setAux(KIND.kerb, 0, 0, rnd); flat(m, side, a3, a4, b4, b3, 0xe8e2d6, A.b, A.b + .4, sa, sb);
+        m.setAux(KIND.slab, 0, tact && A.b > 1.2 && B.b > 1.2 ? 255 : 0, rnd); flat(m, side, a2, a3, b3, b2, tone, A.a + k1, A.b, sa, sb, B.b, B.a + k2); m.setAux(KIND.kerb, 0, 0, rnd); flat(m, side, a3, a4, b4, b3, 0xe8e2d6, A.b, A.b + .4, sa, sb);
         for (const [on, r, s, q] of [[endA, A, sa, 1], [endB, B, sb, -1]]) if (on) { const p = at(s, r.a, -.3), u = at(s, r.b, -.3), v = at(s, r.b, r.h), w = at(s, r.a, r.h); if (q * side < 0) m.quad(u, p, w, v, 0xffffff, [[r.b, s], [r.a, s], [r.a, s + .3], [r.b, s + .3]]); else m.quad(p, u, v, w, 0xffffff, [[r.a, s], [r.b, s], [r.b, s + .3], [r.a, s + .3]]); }
         // a drain grate near the kerb now and then
         if (Math.floor(sa / 7) !== Math.floor(sb / 7) && !A.a && !B.a && A.h > .14 && B.h > .14 && sb - sa > .9) { m.setAux(KIND.grate, 0, 0, rnd); const s0 = (sa + sb) / 2 - .3, s1 = s0 + .6; flat(m, side, at(s0, .2, RISE + .014), at(s0, .62, RISE + .014), at(s1, .62, RISE + .014), at(s1, .2, RISE + .014), 0xffffff, 0, .42, 0, .6); }

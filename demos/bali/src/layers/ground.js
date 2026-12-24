@@ -1,16 +1,17 @@
 // The ground: terrain mesh plus three small "what is here" textures that the ground shader (mats/ground.js) turns into asphalt, paving, soil and grass.
 //   groundA: distance to asphalt | to concrete and paving | to a roadside pavement | to the centre line of a marked road (signed, -4..4 m)
-//   groundC: position along the road (dashes, slab joints) | kind of paving | distance to water | closeness of a building wall
+//   groundC: asphalt: lane paint (0 none, .4 edge lines only, over .5 centre line too), paving: position along the road (slab joints) | kind of paving | distance to water | closeness of a building wall
 //   groundB: paddy | jungle | grass | distance to a dirt path (half the size)
 import { LAND, FLAG, noise2 } from '../world.js';
-import { WALK, facing, isJunction, sidewalks, drains, steps, crossings, culverts } from './roadside.js';
+import { WALK, conts, facing, leave, paintStop, sidewalks, drains, steps, crossings, culverts } from './roadside.js';
 import { bridges } from './bridges.js';
+import { oneways } from './oneway.js';
 export const DLO = -2, DSPAN = 5.1;                     // distances are stored from -2 m (inside) to 3.1 m (outside), 2 cm steps
 const F2 = w => new Float32Array(w * w), enc = d => Math.max(0, Math.min(255, Math.round((d - DLO) / DSPAN * 255))), byte = v => Math.max(0, Math.min(255, Math.round(v * 255)));
 export function build(t, W, out, opts) {
   terrain(t, W, out.mesh('ground')); splat(t, W, out);
   bridges(t, W, out);
-  if (t.lod === 0) { sidewalks(t, W, out); drains(t, W, out); crossings(t, W, out); }
+  if (t.lod === 0) { sidewalks(t, W, out); drains(t, W, out); crossings(t, W, out); oneways(t, W, out); }
   if (t.lod < 2) { steps(t, W, out); culverts(t, W, out); }
 }
 // ---------------------------------------------------------------- terrain
@@ -67,28 +68,32 @@ const SLABS = new Set(['saraswati']); // courts paved with the same slabs as the
 export const isDirt = e => e.surf >= 2, isPaved = e => !isDirt(e) && (e.surf === 1 || e.cls === 5 || e.cls === 7 || e.cls >= 9 && e.cls !== 12);
 function splat(t, W, out) {
   const N = 256, G = new Grid(t, N), n2 = N * N, A = new Uint8Array(n2 * 4), C = new Uint8Array(n2 * 4), F = v => new Float32Array(n2).fill(v), px = G.px, FAR = 9, R = 3.2 + px;
-  const road = F(FAR), pave = F(FAR), walk = F(FAR), mid = F(FAR), rx = F(0), rz = F(0), dashR = F(1), dashP = F(1), kind = F(0), wat = F(FAR), ao = F(0);
-  const E = W.edgesIn(t.x0 - R - 6, t.z0 - R - 6, t.x1 + R + 6, t.z1 + R + 6), wave = (e, s) => { const p = e.len / Math.max(1, Math.round(e.len / 8)); return Math.abs((s / p % 1) * 2 - 1); };
-  const lift = e => e.flags & FLAG.bridge ? k => { const p = e.P, i = k * 3; return p[i + 1] - W.heightAt(p[i], p[i + 2]) > .6 && p[i + 4] - W.heightAt(p[i + 3], p[i + 5]) > .6; } : null;
+  const road = F(FAR), pave = F(FAR), walk = F(FAR), mid = F(FAR), rx = F(0), rz = F(0), dashR = F(0), dashP = F(1), kind = F(0), wat = F(FAR), ao = F(0);
+  const E = W.edgesIn(t.x0 - R - 6, t.z0 - R - 6, t.x1 + R + 6, t.z1 + R + 6), wave = (e, s) => { const p = period(e); return Math.abs((s / p % 1) * 2 - 1); };
+  const period = e => e.len / Math.max(1, Math.round(e.len / 8)), whole = (e, st) => { const p = period(e), f = st / p % 1, left = f > .75 ? 1.25 - f : f < .25 ? .25 - f : 0; return left * p < 2 ? st + left * p : st; }; // no stubs: a dash cut to under two metres is left out
+  const asphalt = f => !isDirt(f) && !isPaved(f) && f.cls !== 8, soft = (n, go) => { const l = W.nodeEdges[n].filter(asphalt); return l.length > 1 ? Math.max(...l.map(f => f.w / 2)) + .4 : go && asphalt(go) ? 0 : -1e3; };
+  // no road on the ground under a bridge deck; the furthest tiles leave the small bridges out, so there only the high part is skipped
+  const lift = e => e.flags & FLAG.bridge ? k => { const p = e.P, i = k * 3, a = p[i + 1] - W.heightAt(p[i], p[i + 2]), b = p[i + 4] - W.heightAt(p[i + 3], p[i + 5]); return t.lod < 2 ? Math.max(a, b) > .38 : Math.min(a, b) > .6; } : null;
   for (const e of E) if (!isDirt(e) && !isPaved(e)) {
-    const h = e.w / 2, mk = e.flags & FLAG.marked, ja = mk && isJunction(W, e, e.a), jb = mk && isJunction(W, e, e.b), big = e.w >= 4, sg = mk ? facing(W, e) : 1;
+    const h = e.w / 2, mk = e.flags & FLAG.marked, ja = mk ? paintStop(W, e, e.a) : 0, jb = mk ? paintStop(W, e, e.b) : 0, big = e.w >= 4, sg = mk ? facing(W, e) : 1, one = e.flags & FLAG.oneway, ca = mk && whole(e, ja), cb = mk && whole(e, jb);
+    const c = conts(W, e), cut = [c.a && isPaved(c.a) && leave(e, e.a), c.b && isPaved(c.b) && leave(e, e.b)]; // where block paving takes over the asphalt ends in a straight line
     G.line(e.P, e.n, h + R, (q, d, s, x, z) => {
-      const b = d - h, a = road[q]; let f = Math.min(a, b); if (a < 2.5 && b < 2.5) { const c = rx[q] * x + rz[q] * z; if (c < .75) f = Math.min(f, f + (round(a, b, big ? 2.4 : 1.2) - f) * Math.min(1, (.75 - c) * 2)); }
+      let b = d - h; const a = road[q]; for (const k of [0, 1]) if (cut[k]) { const w = k ? e.len - s : s; if (w < 3) b = Math.max(b, w > .001 ? -w : -d * (x * cut[k][0] + z * cut[k][1])); } let f = Math.min(a, b); if (a < 2.5 && b < 2.5) { const c = rx[q] * x + rz[q] * z; if (c < .75) f = Math.min(f, f + (round(a, b, big ? 2.4 : 1.2) - f) * Math.min(1, (.75 - c) * 2)); }
       if (b < a) { rx[q] = x; rz[q] = z; } road[q] = f;
-      if (mk) { const m = d + Math.max(0, ja ? ja - s : 0, jb ? jb - (e.len - s) : 0) * .8; if (m < Math.abs(mid[q])) { const i = Math.min(e.n - 2, segAt(e, s)) * 3, P = e.P; mid[q] = (P[i + 3] - P[i]) * z - (P[i + 5] - P[i + 2]) * x > 0 ? m * sg : -m * sg; dashR[q] = wave(e, s); } }
+      if (mk && d < Math.abs(mid[q])) { const i = Math.min(e.n - 2, segAt(e, s)) * 3, P = e.P; mid[q] = (P[i + 3] - P[i]) * z - (P[i + 5] - P[i + 2]) * x > 0 ? d * sg : -d * sg; dashR[q] = s < ja || e.len - s < jb || d - h > -.05 && !t.lod ? 0 : one || s < ca || e.len - s < cb ? .4 : .4 + .2 * wave(e, s); }
       if (e.flags & FLAG.sidewalk) walk[q] = Math.min(walk[q], b - WALK);
     }, lift(e));
   }
   for (const e of E) if (isPaved(e)) {
-    const h = e.w / 2, ty = W.roadName(e) === 'Jalan Kajeng' && e.surf !== 1 ? .5 : e.surf === 1 ? 1 : 0;
-    G.line(e.P, e.n, h + R, (q, d, s, x, z) => { const b = d - h, a = road[q]; if (b < pave[q]) { pave[q] = b; dashP[q] = wave(e, s); kind[q] = ty; } if (a < 1.2 && b < 1.2 && rx[q] * x + rz[q] * z < .7 && e.cls < 9) pave[q] = Math.min(pave[q], round(a, b, 1.1)); if (e.flags & FLAG.sidewalk) walk[q] = Math.min(walk[q], b - WALK); }, lift(e));
+    const h = e.w / 2, ty = W.roadName(e) === 'Jalan Kajeng' && e.surf !== 1 ? .5 : e.surf === 1 ? 1 : 0, main = e.surf === 1 && e.cls <= 4, go = conts(W, e), sa = main && soft(e.a, go.a), sb = main && e.len - soft(e.b, go.b); // a street of blocks runs through: side lanes of asphalt stop at its edge
+    G.line(e.P, e.n, h + R, (q, d, s, x, z) => { const b = d - h; if (main && s > sa + .02 && s < sb - .02) road[q] = Math.max(road[q], Math.min(-b, s - sa, sb - s)); const a = road[q]; if (b < pave[q]) { pave[q] = b; dashP[q] = wave(e, s); kind[q] = ty; } if (a < 1.2 && b < 1.2 && rx[q] * x + rz[q] * z < .7 && e.cls < 9) pave[q] = Math.min(pave[q], round(a, b, 1.1)); if (e.flags & FLAG.sidewalk) walk[q] = Math.min(walk[q], b - WALK); }, lift(e));
   }
   for (const w of W.waters) if (w.kind === 'river' || w.kind === 'stream') { const p = w.P; let near = false; for (let k = 0; k < w.n && !near; k += 3) near = p[k * 3] > t.x0 - 30 && p[k * 3] < t.x1 + 30 && p[k * 3 + 2] > t.z0 - 30 && p[k * 3 + 2] < t.z1 + 30; if (near) { const D = [0]; for (let k = 1; k < w.n; k++) D.push(D[k - 1] + Math.hypot(p[k * 3] - p[k * 3 - 3], p[k * 3 + 2] - p[k * 3 - 1])); const e = { D, n: w.n }; G.line(p, w.n, w.w / 2 + 2.4 + R, (q, d, s) => { const k = segAt(e, s), f = (s - D[k]) / (D[k + 1] - D[k] || 1), y = p[k * 3 + 1] + (p[k * 3 + 4] - p[k * 3 + 1]) * f, g = W.heightAt(G.x0 + (q % N) * px, G.z0 + ((q / N) | 0) * px); wat[q] = Math.min(wat[q], Math.max(d - w.w / 2 - 2.4, (g - y - .1) * 1.6)); }); } }
   // paved courts of temples and landmarks
   for (const s of W.sites) { if (s.level === false || Math.abs(s.x - t.x0 - t.size / 2) > t.size / 2 + 80 || Math.abs(s.z - t.z0 - t.size / 2) > t.size / 2 + 80) continue; const c = Math.cos(s.rot), n = Math.sin(s.rot), r = (s.w + s.d) / 2; for (let v = Math.max(0, Math.floor((s.z - r - G.z0) / px)); v < Math.min(N, (s.z + r - G.z0) / px); v++) for (let u = Math.max(0, Math.floor((s.x - r - G.x0) / px)); u < Math.min(N, (s.x + r - G.x0) / px); u++) { const x = G.x0 + u * px - s.x, z = G.z0 + v * px - s.z, d = Math.max(Math.abs(x * c - z * n) - s.w / 2, Math.abs(x * n + z * c) - s.d / 2), q = v * N + u; if (d < pave[q]) { pave[q] = d; kind[q] = SLABS.has(s.id) ? .75 : 1; dashP[q] = 1; } } }
   // darker, dirtier ground along the foot of buildings
   if (t.lod < 2) { const ids = new Set(); for (const v of W._cells(W.gB, t.x0 - 2, t.z0 - 2, t.x1 + 2, t.z1 + 2)) for (const i of v) ids.add(i); const P = []; for (const i of ids) { const a = W.bOff[i], b = W.bOff[i + 1]; for (let k = a, j = b - 1; k < b; j = k++) { P[0] = W.bXZ[j * 2] / 10; P[2] = W.bXZ[j * 2 + 1] / 10; P[3] = W.bXZ[k * 2] / 10; P[5] = W.bXZ[k * 2 + 1] / 10; G.line(P, 2, 1.5, (q, d) => { ao[q] = Math.max(ao[q], 1 - d / 1.5); }); } } }
-  for (let q = 0; q < n2; q++) { const i = q * 4, r = road[q] < pave[q] + .3; A[i] = enc(road[q]); A[i + 1] = enc(pave[q]); A[i + 2] = enc(walk[q]); A[i + 3] = byte(mid[q] / 8 + .5); C[i] = byte(r ? dashR[q] : dashP[q]); C[i + 1] = byte(kind[q]); C[i + 2] = enc(wat[q]); C[i + 3] = byte(ao[q]); }
+  for (let q = 0; q < n2; q++) { const i = q * 4, r = road[q] < .3 || road[q] < pave[q] + .3; A[i] = enc(road[q]); A[i + 1] = enc(pave[q]); A[i + 2] = enc(walk[q]); A[i + 3] = byte(mid[q] / 8 + .5); C[i] = byte(r ? dashR[q] : dashP[q]); C[i + 1] = byte(kind[q]); C[i + 2] = enc(wat[q]); C[i + 3] = byte(ao[q]); }
   // land classes change every 4 m; blend between the map points and let the shader fray the borders
   const M = t.lod === 2 ? 256 : 128, H = new Grid(t, M), B = new Uint8Array(M * M * 4), dirt = new Float32Array(M * M).fill(FAR), qx = H.px, L = LAND;
   for (const e of E) if (isDirt(e)) { const h = e.w / 2; H.line(e.P, e.n, h + 3.2 + qx, (q, d) => { dirt[q] = Math.min(dirt[q], d - h); }, lift(e)); }
