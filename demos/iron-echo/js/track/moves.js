@@ -7,7 +7,7 @@ import * as THREE from '../../vendor/three/three.bundle.min.js';
 const { clamp } = THREE.MathUtils;
 const smooth = (x) => (x = clamp(x, 0, 1), x * x * (3 - 2 * x)), ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 export const HEAD = 0.67;                 // the head above the hips in human metres
-export const TUNE = { turn: [0.20, 0.42], most: 0.24, lean: 1.25, rest: 0.05, out: [0.80, 0.62], hold: 0.22 };
+export const TUNE = { turn: [0.15, 0.70], most: 0.24, lean: 1.25, rest: 0.05, out: [0.80, 0.62], hold: 0.22 };
 
 const q = new THREE.Quaternion(), v = new THREE.Vector3(), e = new THREE.Euler(0, 0, 0, 'YXZ'), X = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
 

@@ -80,7 +80,7 @@ class Tracker {
 }
 // overlay.js
 // lift.js, used inside the solver once calibration is done. Its weights were trained on drawn people, so the inputs are only angles and
-// lengths in the player's own arm lengths, never pixels of a picture.
+// lengths in the player's own arm lengths, never pixels of a picture. It also gives where the fist goes in the next 40 and 80 ms; the solver shows that for an arm on its way out.
 // moves.js
 class Moves { clear(); apply(pose) }              // after every solver.sample(); safe to call several times for the same moment
 drawOverlay(canvas, video, frame, {mirrored:true, quality})   // self-view with skeleton, called each time a frame lands

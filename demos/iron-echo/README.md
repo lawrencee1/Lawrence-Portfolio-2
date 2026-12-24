@@ -48,7 +48,7 @@ Keyboard and mouse:
 
 1. `js/track/tracker.js` opens the camera and hands each frame to a worker (`pose-worker.js`), which runs the MediaPipe pose model and returns 33 body points. It picks the accurate or the fast model to suit the computer.
 2. `js/track/solver.js` turns the points into joint directions, scaled to the arm length it measured in setup. It smooths them when you hold still, lets fast moves through and looks a little ahead to hide the delay.
-3. `js/track/lift.js` is a small network that tells how far each fist is in front of the body, which a flat picture does not show. It was trained on drawn 3D people, not on recordings of real ones. `js/track/moves.js` turns a pivot of the shoulders into a slip.
+3. `js/track/lift.js` is a small network that tells how far each fist is in front of the body, which a flat picture does not show. It also guesses where the fist will be a moment later, so a fast punch does not trail behind. It was trained on drawn 3D people, not on recordings of real ones. `js/track/moves.js` turns a pivot of the shoulders into a slip.
 4. `js/robots/rig.js` puts that pose on the robot. `js/fight/` works out contacts, damage and what the opponent does.
 5. `js/main.js` ties it together. `js/ui.js` holds the screens and `js/stage/` the picture. `CONTRACT.md` describes the parts and their axes.
 

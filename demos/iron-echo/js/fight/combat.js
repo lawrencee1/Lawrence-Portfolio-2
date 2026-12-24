@@ -73,7 +73,7 @@ class Swing {
   }
   reset() {
     this.ready = this.live = this.spent = this.told = this.paid = this.seen = this.wide = this.beaten = false; this.armed = true; this.hookT = 9;
-    this.speed = this.hold = this.age = this.load = this.sure = this.firm = this.since = this.top = this.travel = this.ext = this.yaw = this.yaw0 = this.turn = this.slow = this.away = this.out = 0;
+    this.speed = this.hold = this.age = this.load = this.sure = this.firm = this.since = this.top = this.travel = this.ext = this.extWas = this.yaw = this.yaw0 = this.turn = this.slow = this.away = this.out = 0;
     this.life = this.pairT = 0; this.gap = 9; this.near = 9; this.ended = false; this.bent = this.draw = this.how = ''; this.vel.set(0, 0, 0); this.push.set(0, 0, 0);
   }
 
@@ -103,7 +103,10 @@ class Swing {
 
     this.hookT += dt; this.gap += dt;
     const me = this.own.length(), os = other ? other.own.length() : 0, [slow, share] = RULES.carried;
-    this.pairT = careful && ((os > RULES.pair[0] * me && me > .8 && this.own.dot(other.own) > RULES.pair[1] * me * os) || (me < slow && me < share * sp)) ? .06 : this.pairT - dt;
+    // One arm stretching well past the other is a punch, whatever the other hand does meanwhile. A guard going up keeps both bent.
+    const reaching = careful && this.ext > .56 && this.ext > other.ext + .12 && this.ext > this.extWas + .5 * dt; this.extWas = this.ext;
+    if (reaching) this.pairT = 0;
+    else this.pairT = careful && ((os > RULES.pair[0] * me && me > .8 && this.own.dot(other.own) > RULES.pair[1] * me * os) || (me < slow && me < share * sp)) ? .06 : this.pairT - dt;
     if (other && this.live && !this.told && this.pairT > 0) { this.live = false; this.load = 0; }
     const mayStart = !other || (this.pairT <= 0 && this.gap > RULES.again && this.rel.y < RULES.over && this.rel.y > RULES.under && !(other.live && other.told && !other.spent));
     if (!this.live) {
@@ -116,7 +119,7 @@ class Swing {
       if (draw) this.draw = draw;
       this.load = clamp(this.load + dt * (draw ? 14 : -4), 0, 1);
       // Coming back to guard goes backwards or outwards, dipping goes down. None of them is a punch.
-      if (mayStart && this.armed && !this.wide && this.speed > RULES.start && to > .2 && down < .7 && (out < .5 || this.load > .3) && this.vel.z < .05 * sp) {
+      if (mayStart && this.armed && !this.wide && this.speed > RULES.start && (to > .2 || (careful && to > -.5 && this.load > .3 && this.draw === 'uppercut' && down < -.5)) && down < .7 && (out < .5 || this.load > .3) && this.vel.z < .05 * sp) {
         this.live = true; this.life = 0; this.camera = !!other; this.bent = this.load > .3 ? this.draw : ''; this.load = 0; this.spent = this.told = this.paid = this.beaten = false; this.how = ''; this.start.copy(this.rel); this.yaw0 = this.yaw;
         this.top = this.speed; this.firm = this.turn = this.travel = this.slow = this.away = 0; this.near = 9; this.mean.set(0, 0, 0);
         if (this.push.dot(this.vel) < 0) this.push.set(0, 0, 0);          // the dip before an uppercut does not count against it
@@ -131,7 +134,7 @@ class Swing {
     this.slow = this.speed < 1.1 || this.speed < .3 * this.top ? this.slow + dt : 0;
     this.away = to < -.15 || out > .5 ? this.away + dt : 0;
     // A hook curls back toward its owner at the end while the step that carries it is still arriving.
-    if (this.slow > .101 || this.away > (out < .5 && (this.hookT <= 0 || (this.camera && this.told && this.shape() === 'uppercut')) ? .10 : .03)) { this.live = false; this.ended = true; }
+    if (this.slow > .101 || this.away > (out < .5 && (this.hookT <= 0 || (this.camera && (this.bent === 'uppercut' || (this.told && this.shape() === 'uppercut')))) ? .10 : .03)) { this.live = false; this.ended = true; }
   }
   /** Through a camera: is it more than a flicker or a glove carried round by a turning body? */
   get proven() { return !this.camera || (this.life >= RULES.life && (this.shape() !== 'hook' || (this.hold >= RULES.hook && this.firm >= RULES.sweep))); }
@@ -477,7 +480,10 @@ export class Fight {
           dirW.subVectors(fist.c, from).addScaledVector(b3.subVectors(b.c, o.prev[part]), -1);
           if (dirW.lengthSq() < 1e-8) toWorld(dirW, w.vel, ZERO, c.robot.group.rotation.y);
           dirW.normalize();
-          if (dirW.dot(b3.subVectors(a3, p3).normalize()) < .12) continue;   // sliding past, not into it
+          // Sliding past, not into it. An uppercut slides up the face by nature: seen through a camera it is often known for
+          // one only when the glove is already level with the chin.
+          const rising = this.camera && !foe && shape === 'uppercut' && part === 'head' && w.vel.y > .5;
+          if (!rising && dirW.dot(b3.subVectors(a3, p3).normalize()) < .12) continue;
           // Grazing the chest on the way to the head is a head shot that has not arrived yet.
           if (part !== 'head') {
             // A fist at throat height beside the jaw has hit the head, whichever of the two it touched first.
