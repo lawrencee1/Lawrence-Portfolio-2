@@ -2,3 +2,12 @@ CLAUDE.md
 scripts
 demos/bali/tools
 demos/bali/README.md
+demos/bali/dev.html
+demos/bali/src/dev.js
+demos/bali/src/audio/check.html
+demos/bali/src/rider/check.mjs
+demos/bali/src/rider/sim.mjs
+demos/bali/src/rider/sheet.html
+demos/bali/src/rider/sheet.js
+demos/bali/src/life/sheet.html
+demos/bali/src/life/sheet.js

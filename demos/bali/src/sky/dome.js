@@ -21,7 +21,7 @@ const FS = env => `varying vec3 vDir;uniform vec3 uSunDisc;uniform mat3 uTurn;${
   void main(){vec3 v=normalize(vDir);vec3 c=skyAll(v);
   ${env ? 'c=mix(uGround,c,smoothstep(-.03,.03,v.y));' : `
   float open=1.-cloudLook(vec3(v.x,max(v.y,0.),v.z)).a;open*=open*(1.-uGreyK)*step(-.004,v.y);
-  float sd=acos(clamp(dot(v,uSun),-1.,1.));c+=uSunDisc*open*(smoothstep(.0062,.0052,sd)*(1.-.45*smoothstep(.0,.006,sd))+.0035*exp(-sd*22.)+.03*exp(-sd*90.));
+  float sd=acos(clamp(dot(v,uSun),-1.,1.));c+=uSunDisc*open*(smoothstep(.0080,.0068,sd)*(1.-.45*smoothstep(.0,.0078,sd))+.0035*exp(-sd*22.)+.03*exp(-sd*90.));
   float md=acos(clamp(dot(v,uMoon),-1.,1.));if(md<.0105){vec3 t=normalize(cross(uMoon,vec3(0,0,1))),b=cross(t,uMoon);vec2 q=vec2(dot(v,t),dot(v,b))/.0095;float r2=dot(q,q);if(r2<1.){vec3 n=normalize(t*q.x+b*q.y-uMoon*sqrt(1.-r2));float l=smoothstep(-.05,.35,dot(n,uSun)),mar=textureLod(uNoise,vec3(q*.16+.4,.2),0.).b;c+=uMoonK*1.7*open*l*(.62+.75*smoothstep(.62,.4,mar))*smoothstep(1.,.9,r2);}}
   if(uStars>.01&&v.y>0.){vec3 d=uTurn*v;float mw=exp(-pow(abs(dot(d,vec3(.46,.55,.697)))*4.2,2.));for(int k=0;k<2;k++){vec3 g=d*(k==0?95.:190.),i=floor(g);float r=h1(i);if(r>(k==0?.955:.965-.04*mw)){vec3 o=vec3(h1(i+7.),h1(i+13.),h1(i+19.))*.6+.2;float q=length(g-i-o),b=h1(i+31.);b=b*b*b*b*(k==0?2.4:.7)+.09;float w=max(fwidth(g.x)+fwidth(g.y),.001)*.34+.02;c+=mix(vec3(1.,.8,.62),vec3(.7,.83,1.),h1(i+43.))*b*exp(-q*q/(w*w))*min(1.6,.006/(w*w)+.3)*uStars*open*smoothstep(0.,.25,v.y)*(.8+.2*sin(uTimeS*3.+r*900.));}}
     c+=vec3(.5,.6,.85)*mw*uStars*open*.035*(.4+1.2*textureLod(uNoise,d*.9,0.).b)*smoothstep(.05,.4,v.y);}`}
