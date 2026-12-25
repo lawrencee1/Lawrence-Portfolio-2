@@ -81,7 +81,8 @@ for a,b in zip(pts,pts[1:]):
 for c,p,A,x,y,Dn in SCORE:
     a=at(c,p)-.05;b=max(at(c,p,True)+1.5,a+2.3);pop='\\fscx150\\fscy150\\t(0,180,\\fscx100\\fscy100)\\fad(60,220)';win=x>y
     if c=='n14':b=at('n14','The wall holds')+.9
-    box(a,b,520,222,880,176,HX['ink'],0x38,fade='\\fad(80,220)');txt(a,b,735,294,str(x),CZ,132,HX[A],5,pop,alpha=0 if win else 0x50);txt(a,b,960,300,':',CZ,96,HX['gold'],5,'\\fad(60,220)');txt(a,b,1185,294,str(y),CZ,132,HX[Dn],5,pop,alpha=0x50 if win else 0);txt(a,b,735,370,NM[A],BS,38,HX[A],5,'\\fad(60,220)');txt(a,b,1185,370,NM[Dn],BS,38,HX[Dn],5,'\\fad(60,220)')
+    dy=0 if c=='n14' else 474
+    box(a,b,520,222+dy,880,176,HX['ink'],0x38,fade='\\fad(80,220)');txt(a,b,735,294+dy,str(x),CZ,132,HX[A],5,pop,alpha=0 if win else 0x50);txt(a,b,960,300+dy,':',CZ,96,HX['gold'],5,'\\fad(60,220)');txt(a,b,1185,294+dy,str(y),CZ,132,HX[Dn],5,pop,alpha=0x50 if win else 0);txt(a,b,735,370+dy,NM[A],BS,38,HX[A],5,'\\fad(60,220)');txt(a,b,1185,370+dy,NM[Dn],BS,38,HX[Dn],5,'\\fad(60,220)')
 # winner and end card
 a=OFF['s17']+.45;txt(a,a+2.35,960,150,'SUN TZU WINS',CZ,120,HX['gold'],5,'\\fscx130\\fscy130\\t(0,220,\\fscx100\\fscy100)\\fad(60,200)','\\fsp8',bord=4)
 e=BODY+.4;z=TOTAL-.1

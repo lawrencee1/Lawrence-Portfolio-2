@@ -136,7 +136,9 @@ def set05():
     def count(t,D,T):
         base_(t);dx=-3.95;N.idle(t);k=ease(t,1.2,1.6);n=int(max(0,t-1.5)/.42);u=(max(0,t-1.5)%.42)/.42;tg=[(.72,-.80),(.92,-.62),(1.10,-.50),(.78,-.55),(1.0,-.40),(1.2,-.35),(.95,-.70),(1.1,-.6)][n%8];dn=.12*math.sin(pi*u)*(t>1.5)
         w=1-ease(t,.0,1.0);N.body(dx=dx-1.2*w,dy=-.1,dz=N.walk(2*pi*1.4*t,.40*(w>0)),lean=(.10*k,0,0),rz=.95+.4*w);N.arm(1,vl((.5,-.3,1.0),(tg[0]*.62,tg[1],1.12-dn),k),hint=(1,.3,-.5));N.head(.16*k+.12*math.sin(pi*u)*k,0,.10*k);N.face('watch',look=(.4,.5),**({'mouth':'t1'} if u<.45 and t>1.5 else {}))
-        if t>4.4:N.face('smirk',look=(0,.1));N.head(0,0,-.45);N.arm(1,(.42,-.5,1.45),hint=(1,.2,-.6))
+        if t>4.2:
+            z=ease(t,4.2,4.62);q=pulse(t,4.62,5.12,.2);N.head(.16*(1-z)+.17*q,0,lerp(.10,-.45,z));N.arm(1,vl((tg[0]*.62,tg[1],1.12-dn),(.42,-.5,1.45+.05*math.sin(9*(t-4.6))*(t>4.6)),z),hint=(1,.25,-.55));N.T.rotation_euler.x=.10*(1-z)+.04*q
+            if t>4.4:N.face('smirk',look=(0,.1))
         look((-1.0,-4.3,1.45),(-1.95,0,1.22),34,4,(-2,-.3,1.4))
     def josie(t,D,T):
         base_(t,snow=t>4.6);SN.at(t-4.6-1.6 if t<9 else 0,n=2);N.idle(t,ex='calm');k=pulse(t,.4,4.4,.5);N.arm(1,vl(N.A[1]['ha'],(.10,-.46,1.22+.02*math.sin(6*t)),k),hint=(1,.1,-.6));N.head(-.04*k,.10*k*math.sin(1.8*t),.12*k);u=ease(t,6.0,6.35)
