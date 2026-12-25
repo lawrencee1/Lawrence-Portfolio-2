@@ -12,7 +12,7 @@
    "url": "https://www.fiverr.com/resources/guides/reports/business-trends-index-june-2026"
   },
   "video-ads": {
-   "say": "US spending on digital video ads was set to pass $80 billion in 2026, up 11% in a year.",
+   "say": "US spending on digital video ads was set to pass $80 billion in 2026, up 11% in a year. That is money for running ads, not for making them.",
    "src": "IAB, Digital Video Ad Spend and Strategy Report, 2026",
    "url": "https://www.iab.com/news/u-s-digital-video-ad-spend-to-surpass-80b-in-2026/"
   },
@@ -31,6 +31,16 @@
    "src": "Fiverr, Business Trends Index December 2025",
    "url": "https://www.globenewswire.com/news-release/2025/12/10/3203122/0/en/Demand-for-AI-Video-Creators-Surges-66-As-Businesses-Race-to-Scale-Marketing-Campaigns.html"
   },
+  "video-localisation": {
+   "say": "No good count of freelance video localisation work was found, and the signs from translation work point both ways.",
+   "src": "",
+   "url": ""
+  },
+  "color-grading": {
+   "say": "No good 2026 figure on demand for color grading was found.",
+   "src": "",
+   "url": ""
+  },
   "framer-webflow-sites": {
    "say": "Web development and web design both lost share of Upwork job posts between early 2025 and early 2026. No figure for Framer or Webflow alone was found.",
    "src": "OpenAI and Upwork, The Rebundling of Freelance Work, 2026, reported by Beri",
@@ -46,6 +56,11 @@
    "src": "Fiverr, Business Trends Index June 2026",
    "url": "https://www.fiverr.com/resources/guides/reports/business-trends-index-june-2026"
   },
+  "web-animation": {
+   "say": "Job boards still list web animation work, but no good figure on whether it is growing or shrinking was found.",
+   "src": "",
+   "url": ""
+  },
   "shopify-stores": {
    "say": "Fiverr searches for Shopify website development rose 330% in the six months to April 2026, compared with the six months before.",
    "src": "Fiverr, Business Trends Index June 2026",
@@ -55,6 +70,11 @@
    "say": "AI SEO contracts on Upwork grew two months in a row up to October 2026, while old style backlink work fell.",
    "src": "Upwork, Monthly Hiring Insights October 2026",
    "url": "https://www.upwork.com/research/upwork-monthly-hiring-insights-october-2026"
+  },
+  "email-design": {
+   "say": "No good 2026 figure on freelance demand for email design was found.",
+   "src": "",
+   "url": ""
   },
   "ai-automation": {
    "say": "AI automation was the most searched AI term on Upwork in July and August 2026, before AI video passed it.",
@@ -96,10 +116,15 @@
    "src": "Quartz, on LinkedIn Skills on the Rise 2026",
    "url": "https://qz.com/fastest-growing-skills-america-2026-linkedin"
   },
+  "choosing-a-niche": {
+   "say": "Many blogs say specialists earn more, but their numbers disagree and no solid 2026 study was found.",
+   "src": "",
+   "url": ""
+  },
   "case-studies": {
-   "say": "No solid study on case studies was found. One tool company saw replies to 11.30% of Upwork pitches with a video link and 6.04% without one.",
-   "src": "GigRadar, Upwork Market Report Q2 2026",
-   "url": "https://gigradar.io/upwork/reports/2026/q2/all-industries"
+   "say": "No solid study on case studies was found.",
+   "src": "",
+   "url": ""
   },
   "client-care": {
    "say": "More than three in four invoices sent through the freelance payment service Ruul in 2025 went to repeat clients.",
@@ -107,12 +132,17 @@
    "url": "https://ruul.io/freelance-economy-report-2026/press"
   },
   "copywriting": {
-   "say": "Copywriting job posts on Upwork fell 58% in 18 months, in a count of every public post from January 2025 to June 2026.",
+   "say": "Copywriting job posts on Upwork fell 58% in 18 months, in a count of every public post from January 2025 to June 2026. The company that counted sells Upwork tools.",
    "src": "UpHunt, Did AI Kill Upwork Writing Jobs, 2026",
    "url": "https://uphunt.io/blog/did-ai-kill-upwork-writing-jobs-2026-data"
   },
+  "content-strategy": {
+   "say": "No good 2026 figure on freelance demand for content strategy alone was found.",
+   "src": "",
+   "url": ""
+  },
   "ugc-style-ads": {
-   "say": "Fiverr searches for AI made creator style video ads rose 265% in the six months to April 2026, compared with the six months before.",
+   "say": "Fiverr searches for AI made creator style video ads rose 265% in the six months to April 2026, compared with the six months before. That counts AI made ads. We found no figure for ads filmed by people.",
    "src": "Fiverr, Business Trends Index June 2026",
    "url": "https://www.fiverr.com/resources/guides/reports/business-trends-index-june-2026"
   },
@@ -142,7 +172,7 @@
    "date": "2026-12-03"
   },
   {
-   "say": "Upwork had about 30% fewer job posts from January to November 2026 than a year before. Video and animation fell about 10%, graphics 34% and writing 39%.",
+   "say": "Upwork had about 30% fewer job posts from January to November 2026 than a year before. Video and animation fell about 10%, graphics 34% and writing 39%. The company that counted sells Upwork tools.",
    "src": "Vollna, Upwork Freelance Market Report 2026, reported by Spilno Agency",
    "url": "https://spilnoagency.com.ua/en/instructions-us/upwork-market-2026-vollna-report-analysis",
    "date": "2026-12"

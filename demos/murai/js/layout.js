@@ -28,7 +28,7 @@ export function placeLeaves(limb, skills) {
   const [cx, cy] = LIMBS[limb]
   const n = skills.length, spread = 11.6 * Math.max(1, Math.sqrt(26 / Math.max(n, 6)))
   return skills.map((s, i) => {
-    const key = s.id + n
+    const key = `${s.id}/${i}/${n}`
     if (leafCache.has(key)) return leafCache.get(key)
     const r = dice(hash(s.id)), a = i * 2.39996 + 1.1, d = spread * Math.sqrt(i + .6)
     const x = cx + Math.cos(a) * d * 1.12 + (r() - .5) * 9, y = cy + Math.sin(a) * d * .92 + (r() - .5) * 9

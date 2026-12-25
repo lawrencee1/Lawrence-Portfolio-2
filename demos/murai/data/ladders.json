@@ -145,7 +145,7 @@
 ]},
 "shopify-stores":{"end":"A practice shop with five products that a friend has bought from with test money.","steps":[
   {"q": "Write a product page for something on your desk", "h": "Pick up a stapler or a plant. Write its name, who needs it, three plain facts and what is in the box. Take one photo by the window. That is your first product.", "m": 10, "p": "What are you selling?"},
-  {"q": "Open a practice shop and put it on the shelf", "h": "Join the free Shopify Partner Program and create a development store, which is made for practice. Choose a free theme. Add your product with photo, price and stock, then open the preview.", "m": 25, "p": "What is the shop called?"},
+  {"q": "Open a practice shop and put it on the shelf", "h": "Make a free Shopify account for developers. In the Dev Dashboard choose Stores, Create store, Dev. Pick a free theme, add your product with photo, price and stock, then open the preview.", "m": 25, "p": "What is the shop called?"},
   {"q": "Shop somewhere good and stop before paying", "h": "Pick a small online shop you like. Go from its homepage to the payment screen. Write down every tap, every question and every surprise. Then close the tab and keep your money.", "m": 15, "p": "How many taps did it take?"},
   {"q": "Give your shop a reason to exist", "h": "Invent a small brand with five things that belong together. Write its promise in one line, the person it is for, and no more than three collections. A shop for everybody is hard to decorate.", "m": 20, "p": "The promise in one line:"},
   {"q": "Stock five products with equal care", "h": "In Products, add four more. Same angle, same background, facts in the same order, honest sizes. Let an AI draft the text from your facts, then delete each word a shopkeeper would never say. Describe every photo in its alt text.", "m": 30, "p": "Which word did you delete most?"},
@@ -514,5 +514,53 @@
   {"q": "Show it to someone before it feels ready", "h": "Send it to one friend with one question: is anything broken or confusing? Fix what is broken. If they start on matters of taste, thank them and save it for the next project.", "m": 12, "p": "What was broken?"},
   {"q": "Put it online with a title and three sentences", "h": "Upload it to the place your done sentence named. Write what it is, why you made it and which parts you did. AI can check the spelling. Press publish, even if one corner still itches.", "m": 20, "p": "Paste the link"},
   {"q": "Show it to someone who hires people like you", "h": "Choose one person and write: I just finished this, my favourite part is [this bit], do you ever need something like it? Send it, close the laptop and enjoy the odd feeling of being done.", "m": 12, "p": "Who is looking at it now?"}
+]},
+"bread-baking":{"end":"A loaf you can bake without looking anything up, and one given away.","steps":[
+  {"q": "Mix four things in a bowl", "h": "Stir 500 g bread flour, 10 g salt, 7 g dry yeast and 350 g warm water until no dry flour is left. Cover it and leave it alone for an hour. No kneading today. It will look messy, and that is right.", "m": 10, "p": "What did it look like after an hour?"},
+  {"q": "Fold it, shape it, bake it", "h": "Fold the dough over itself four times with wet hands. Rest it 30 minutes on baking paper. Bake at 230 C for about 35 minutes. The hands-on part is ten minutes.", "m": 30, "p": "How did the kitchen smell?"},
+  {"q": "Cut it open and read it", "h": "Wait until it is cool, then slice. Take a photo of the inside. Tight and gummy, or open and soft? Write down two words and one thing you would change.", "m": 10, "p": "Your two words"},
+  {"q": "Bake it again with one change", "h": "Same recipe. Change only one thing: more water, a longer rest, or a hotter oven. If you change two you will never know which one did it.", "m": 30, "p": "What did you change?"},
+  {"q": "Try the windowpane test", "h": "Mix a small dough and knead it for eight minutes. Stretch a piece between your fingers. If light shines through before it tears, it is ready. This is how bakers know without a clock.", "m": 20, "p": "Did it tear or stretch?"},
+  {"q": "Make flatbread in a pan", "h": "Roll small balls of dough thin and cook them in a hot dry pan, a minute each side. Fast bread, no oven, and you can eat it while you work.", "m": 25, "p": "What did you eat it with?"},
+  {"q": "Let time do the work", "h": "Mix the dough with half the yeast and put it in the fridge overnight. Shape and bake it the next day. Notice the taste and the colour of the crust.", "m": 20, "p": "What was different?"},
+  {"q": "Give someone the end piece", "h": "Share a loaf with one person. Ask what they would want: more salt, a harder crust, seeds? Do not say sorry for how it looks.", "m": 10, "p": "What did they ask for?"},
+  {"q": "Bake the one they asked for", "h": "Use what they said. Write the recipe on one card in your own words, short enough to read with floury hands.", "m": 30, "p": "What is on the card?"},
+  {"q": "Bake from memory and give it away", "h": "No card, no phone. Bake it, wrap it in paper and take it to somebody. Tell them how to keep it.", "m": 30, "p": "Who got it?"}
+]},
+"sketching":{"end":"A page of drawings from real life that you would show a friend.","steps":[
+  {"q": "Fill a page with lines, no picture", "h": "Any pen, any paper. Fast lines, slow lines, circles, boxes. Move your whole arm. Fill the page in five minutes. It is a warm-up, so nothing can go wrong.", "m": 5, "p": "Which lines felt good?"},
+  {"q": "Draw your hand without looking down", "h": "Look only at your hand and let the pen crawl along its edge. Do not check the paper until you are done. It will look strange, and your eye just learned something.", "m": 10, "p": "What did it turn into?"},
+  {"q": "Draw a mug three times", "h": "Two minutes, then one, then thirty seconds. The short one is often the best. Circle your favourite.", "m": 10, "p": "Which one won?"},
+  {"q": "Draw the gaps", "h": "Put a chair in front of you. Draw the shapes of air between its legs and never the chair. The chair will appear on its own.", "m": 20, "p": "Did it look like a chair?"},
+  {"q": "Turn five boxes into things", "h": "Draw five boxes from different sides. Turn each into something: a bag, a shop, a radio, a bus. Start light, then press harder on the lines you like.", "m": 20, "p": "What did the boxes become?"},
+  {"q": "Add one light", "h": "Pick one drawing. Decide where the lamp is. Darken every side that faces away from it. Three greys are plenty.", "m": 15, "p": "Where was the lamp?"},
+  {"q": "Draw people who will not sit still", "h": "Sit in a cafe or watch a street clip. Thirty seconds each: head, line of the back, legs. Ten people. Stop when they move.", "m": 20, "p": "Who was the best one?"},
+  {"q": "Show a friend one page", "h": "Ask which drawing they looked at longest and why. Do not explain what it is meant to be.", "m": 10, "p": "Which one did they pick?"},
+  {"q": "Draw that one again, bigger", "h": "Use the whole page this time. Keep what they liked. Spend five minutes just looking before you start.", "m": 30, "p": "What did you keep?"},
+  {"q": "Draw a place for somebody", "h": "A corner of their favourite cafe, their street, their dog. Sign it, put the date on it and give it to them.", "m": 30, "p": "Who has it?"}
+]},
+"card-magic":{"end":"One card trick you can do for a stranger, from hello to thank you.","steps":[
+  {"q": "Hold a deck while you do something else", "h": "Any deck. Hold it, turn it over, pass it from hand to hand for ten minutes while a show is on. Your hands have to get bored of it before they can lie.", "m": 10, "p": "Which hand feels better?"},
+  {"q": "Learn one honest shuffle", "h": "Do an overhand shuffle: drop small packets from one hand into the other. Slow is fine. Aim for twenty without looking down.", "m": 10, "p": "How many without looking?"},
+  {"q": "Keep one card on the bottom", "h": "Shuffle again, but let the last card stay at the bottom every time. That card is your secret. Peek at it, shuffle, check it is still there.", "m": 15, "p": "Did it stay?"},
+  {"q": "Do your first trick, alone", "h": "Peek at the bottom card. Let a cushion choose any card and put it on top. Cut the deck once. Their card now sits right after your secret one. Find it.", "m": 15, "p": "Did you find it?"},
+  {"q": "Do it in front of a mirror", "h": "Watch your own eyes. If you stare at your hands, so will everybody else. Look up when the important thing happens.", "m": 15, "p": "Where were you looking?"},
+  {"q": "Write what you will say", "h": "Four sentences: a hello, what they should do, a wait, the end. Leave out everything that explains the trick. Say it aloud with the cards.", "m": 15, "p": "Your first sentence"},
+  {"q": "Film it from where they sit", "h": "Put the phone at the height of their eyes. Watch once without sound. Fix only the moment that looks odd.", "m": 20, "p": "What looked odd?"},
+  {"q": "Fool one person you trust", "h": "Do it once. Do not repeat it, even if they ask. Then ask when they started to suspect something.", "m": 10, "p": "When did they suspect?"},
+  {"q": "Fix that moment and practise ten times", "h": "Change your words or your hands at that exact point. Ten runs in a row, with a real pause before the end.", "m": 20, "p": "What did you change?"},
+  {"q": "Show somebody who does not know you do magic", "h": "A neighbour, a colleague, a friend of a friend. One trick, then put the cards away while they still want more.", "m": 10, "p": "What did their face do?"}
+]},
+"american-sign-language":{"end":"A first short chat with a signer, hands only.","steps":[
+  {"q": "Sign hello, thank you and sorry", "h": "Find a clip of each by a Deaf teacher. Copy them in a mirror, ten times each. The face is part of the sign, so let it move.", "m": 10, "p": "Which one feels natural?"},
+  {"q": "Spell your name with your hand", "h": "Look up the ASL alphabet. Learn only the letters in your name. Spell it slowly and keep your hand still between letters.", "m": 10, "p": "Which letter is tricky?"},
+  {"q": "Sign ten things you can see", "h": "Pick ten things in the room, look up each sign, and sign it while you look at the thing.", "m": 15, "p": "Which sign looks most like the thing?"},
+  {"q": "Read about name signs and good manners", "h": "Deaf people give name signs. You do not choose your own. Read a page by a Deaf writer on this and on how to get someone's attention.", "m": 15, "p": "What did you not know?"},
+  {"q": "Copy one minute of a Deaf signer", "h": "Pause after each sentence and copy it: hands, face, shoulders. Speed does not matter.", "m": 15, "p": "What did their face do?"},
+  {"q": "Learn how a question looks", "h": "Eyebrows go up for yes or no questions and down for who, what and where. Ask your mirror three of each.", "m": 15, "p": "Which question did you ask?"},
+  {"q": "Film yourself for thirty seconds", "h": "Say your name, where you live and one thing you like. Watch it next to a native signer and pick one thing to change.", "m": 15, "p": "What will you change?"},
+  {"q": "Find where signers meet near you", "h": "Look for a Deaf club, an online chat hour or a class with a Deaf teacher. Write down one date you could go.", "m": 15, "p": "Where and when?"},
+  {"q": "Film the same thirty seconds again", "h": "Change the one thing you chose. Put both clips side by side and look for what is calmer now.", "m": 15, "p": "What got calmer?"},
+  {"q": "Meet a signer", "h": "Go to that chat hour or class. Sign hello, spell your name, and ask them to slow down when you need it. People are usually kind to beginners.", "m": 30, "p": "What did you talk about?"}
 ]}
 }

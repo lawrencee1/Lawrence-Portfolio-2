@@ -28,11 +28,15 @@ export function icon(name) {
 export function ask({ title, body = [], buttons, wide }) {
   return new Promise(resolve => {
     const from = document.activeElement
-    const d = h(wide ? 'dialog.wide' : 'dialog', { 'aria-labelledby': 'dt' }, h('form', { method: 'dialog' }, h('h2', { id: 'dt' }, title), body, h('.row', {}, buttons.map(([value, text, kind], i) => h('button.' + (kind || (i ? 'plain' : 'main')), { value }, text)))))
+    const d = h(wide ? 'dialog.wide' : 'dialog', { 'aria-labelledby': 'dt' }, h('form', { method: 'dialog' }, h('h2', { id: 'dt' }, title), body, h('.row', {}, buttons.map(([value, text, kind], i) => h('button.' + (kind || (i ? 'plain' : 'main')), { value, formNoValidate: !value }, text)))))
     d.addEventListener('close', () => { const data = Object.fromEntries(new FormData(d.firstChild)); d.remove(); if (from?.isConnected) from.focus(); resolve({ value: d.returnValue, data }) })
-    d.addEventListener('click', e => { if (e.target === d) d.close('') })
+    // Close only on a press that both starts and ends outside, and not on the second half of a double click.
+    const born = performance.now(), outside = e => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom }
+    let started = false
+    d.addEventListener('pointerdown', e => { started = e.target === d && outside(e) })
+    d.addEventListener('click', e => { if (started && e.target === d && outside(e) && performance.now() - born > 400) d.close('') })
     document.body.append(d); d.returnValue = ''; d.showModal()
-    const field = d.querySelector('input, textarea'); (field || d.querySelector('button.main'))?.focus({ preventScroll: true })
+    const field = d.querySelector('input:not([type=radio])'), start = field || (d.querySelector('textarea, [type=radio]') ? d.querySelector('h2') : d.querySelector('button.main')); if (start?.tagName === 'H2') start.tabIndex = -1; start?.focus({ preventScroll: true })
   })
 }
 export function toast(text, action) {

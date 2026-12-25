@@ -19,7 +19,7 @@ node --test demos/murai/tests/*.test.mjs
 | File | What it does |
 | --- | --- |
 | `data/skills.json` | The tree: 18 limbs, families, skills. One skill per line |
-| `data/ladders.json` | Ten written tasks for each of the 43 main skills |
+| `data/ladders.json` | Ten written tasks for each of the 47 main skills |
 | `data/plain.json` | General tasks for all other skills, by type, and the second round (`deeper`) |
 | `data/evidence.json` | What the job market research found, with sources. `asOf` is the date it was checked |
 | `js/content.js` | The suggestions behind "Help me pick one", the notes and their sources |
@@ -34,7 +34,8 @@ node --test demos/murai/tests/*.test.mjs
 `{"id","n","d","t","w","k","a"}`: name, one line on what you can do with it, how it is practised (`t`, picks the general
 tasks), how much paid work it brings a freelance video and web editor (`w` 0 to 3), how close it is to that work (`k` 0 to 3),
 and who does the making (`a`: `you`, `both`, `ai`). `w`, `k` and `a` are judgement, and the page says so.
-Never change an `id`: saves point to it.
+`"safe": true` marks skills that can hurt somebody or need a licence: they only ever get reading, watching and asking tasks.
+Never change an `id`: saves point to it. Everyday words and tool names people search for go in `ALIASES` in `js/content.js`.
 
 ## The rules in short
 

@@ -38,7 +38,7 @@
     {"name":"Learning how to learn","skills":[
       {"id": "learning-how-to-learn", "n": "Learning how to learn", "d": "Pick up any skill faster by doing it, testing yourself and sleeping on it.", "t": "think", "w": 1, "k": 2, "a": "both"},
       {"id": "choosing-what-to-learn", "n": "Choosing what to learn next", "d": "Compare the skills that tempt you, pick one and leave the rest for later.", "t": "think", "w": 1, "k": 2, "a": "you"},
-      {"id": "adapting-to-change", "n": "Adapting to change", "d": "Try the new way of working on a small job while the old way still pays the bills.", "t": "habit", "w": 2, "k": 2, "a": "you"},
+      {"id": "adapting-to-change", "n": "Adapting to change", "d": "Try the new way of working on a small job while the old way still pays the bills.", "t": "habit", "w": 1, "k": 2, "a": "you"},
       {"id": "deliberate-practice", "n": "Deliberate practice", "d": "Repeat the one part you are bad at, slowly, until it stops being the bad part.", "t": "habit", "w": 1, "k": 1, "a": "you"},
       {"id": "learning-with-ai", "n": "Learning with an AI tutor", "d": "Get an AI tool to quiz you and explain your mistakes while you do the work.", "t": "habit", "w": 1, "k": 2, "a": "both"},
       {"id": "note-taking", "n": "Note taking", "d": "Keep notes you can find and use again, on paper or in an app like Obsidian.", "t": "habit", "w": 0, "k": 2, "a": "both"},
@@ -75,6 +75,7 @@
       {"id": "taking-feedback", "n": "Taking feedback", "d": "Hear what is wrong with your work, use the helpful part and stay friendly.", "t": "talk", "w": 2, "k": 3, "a": "you"},
       {"id": "asking-for-help", "n": "Asking for help", "d": "Ask early, show what you already tried and make it easy to say yes.", "t": "talk", "w": 0, "k": 1, "a": "you"},
       {"id": "saying-no", "n": "Saying no", "d": "Turn something down kindly in two sentences, and leave it there.", "t": "talk", "w": 1, "k": 1, "a": "you"},
+      {"id": "customer-service", "n": "Customer service", "d": "Calm an annoyed customer, fix the problem and leave a clear note.", "t": "talk", "w": 1, "k": 1, "a": "both"},
       {"id": "staying-in-touch", "n": "Staying in touch", "d": "Send a friendly note to people you liked working with, even when you need nothing.", "t": "talk", "w": 2, "k": 1, "a": "you"},
       {"id": "negotiation", "n": "Negotiation", "d": "Agree on price, time and scope so that both sides still like the deal a month later.", "t": "talk", "w": 3, "k": 1, "a": "both"},
       {"id": "empathy", "n": "Empathy", "d": "Work out how it looks from the other chair, and let that change what you do.", "t": "talk", "w": 1, "k": 1, "a": "you"},
@@ -89,6 +90,7 @@
     {"name":"Leading and deciding","skills":[
       {"id": "judgement", "n": "Good judgement", "d": "Make a sensible call with half the facts, and know which AI advice to ignore.", "t": "think", "w": 2, "k": 2, "a": "you"},
       {"id": "decision-making", "n": "Making decisions", "d": "List your options, choose one by a set time and stop reopening the question.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "project-management", "n": "Project management", "d": "Keep people, dates and costs in view until the thing is delivered.", "t": "habit", "w": 2, "k": 1, "a": "both"},
       {"id": "taking-initiative", "n": "Taking initiative", "d": "See something that needs doing and start on it without being asked.", "t": "habit", "w": 1, "k": 2, "a": "you"},
       {"id": "knowing-when-to-quit", "n": "Knowing when to quit", "d": "Set a stopping point in advance, so you can drop a dead project without regret.", "t": "think", "w": 1, "k": 1, "a": "you"},
       {"id": "weighing-risks", "n": "Weighing risks", "d": "Ask what could go wrong, how much it would hurt and whether you could undo it.", "t": "think", "w": 1, "k": 1, "a": "both"},
@@ -112,7 +114,7 @@
     {"name":"Calm and resilience","skills":[
       {"id": "staying-calm", "n": "Staying calm under pressure", "d": "Slow your breathing and your words when the file is corrupt and the client is waiting.", "t": "habit", "w": 1, "k": 2, "a": "you"},
       {"id": "handling-stress", "n": "Handling stress", "d": "Spot your own early signs of overload and take something off the pile.", "t": "habit", "w": 0, "k": 1, "a": "you"},
-      {"id": "handling-rejection", "n": "Handling rejection", "d": "Read the no, feel lousy for an hour and send the next one anyway.", "t": "habit", "w": 2, "k": 1, "a": "you"},
+      {"id": "handling-rejection", "n": "Handling rejection", "d": "Read the no, feel lousy for an hour and send the next one anyway.", "t": "habit", "w": 1, "k": 1, "a": "you"},
       {"id": "letting-go-of-perfect", "n": "Letting go of perfect", "d": "Decide what good enough looks like at the start, and stop when you reach it.", "t": "habit", "w": 1, "k": 2, "a": "you"},
       {"id": "building-confidence", "n": "Building confidence", "d": "Do slightly scary things often and keep a list of the ones that went fine.", "t": "habit", "w": 1, "k": 0, "a": "you"},
       {"id": "not-comparing-yourself", "n": "Not comparing yourself", "d": "Scroll past other people's best work without marking yourself down for it.", "t": "habit", "w": 0, "k": 1, "a": "you"},
@@ -128,7 +130,7 @@
       {"id": "living-on-uneven-income", "n": "Living on uneven income", "d": "Pay yourself the same amount each month when the work comes in waves.", "t": "habit", "w": 0, "k": 1, "a": "both"},
       {"id": "talking-about-money", "n": "Talking about money", "d": "Say a number out loud to a client, partner or friend without mumbling it.", "t": "talk", "w": 2, "k": 1, "a": "you"},
       {"id": "spotting-scams", "n": "Spotting scams", "d": "Recognise fake clients, fake invoices and cloned voices before any money moves.", "t": "think", "w": 0, "k": 1, "a": "both"},
-      {"id": "choosing-insurance", "n": "Choosing insurance", "d": "Work out which bad luck is worth covering, and read what the policy leaves out.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "choosing-insurance", "n": "Choosing insurance", "d": "Know which risks to cover, what the policy leaves out and how to make a claim.", "t": "know", "w": 0, "k": 0, "a": "both"},
       {"id": "paying-off-debt", "n": "Paying off debt", "d": "List what you owe, choose an order and clear it one payment at a time.", "t": "habit", "w": 0, "k": 0, "a": "both"},
       {"id": "investing-basics", "n": "Investing basics", "d": "Understand shares, funds, fees and risk well enough to ignore hot tips.", "t": "know", "w": 0, "k": 0, "a": "both"},
       {"id": "retirement-planning", "n": "Planning for retirement", "d": "Work out roughly what older you will need, and start sending them a little now.", "t": "know", "w": 0, "k": 0, "a": "both"}
@@ -165,6 +167,9 @@
     {"name":"Editing","skills":[
       {"id": "short-form-editing", "n": "Short form editing", "d": "Cut vertical clips for Reels, Shorts and TikTok that people watch to the end.", "t": "craft", "w": 3, "k": 3, "a": "both"},
       {"id": "hooks-and-pacing", "n": "Hooks and pacing", "d": "Win the first three seconds, then change something each time attention starts to drift.", "t": "craft", "w": 2, "k": 3, "a": "you"},
+      {"id": "video-podcasts", "n": "Video podcasts", "d": "Edit a filmed talk with several cameras into an episode and its clips.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "capcut", "n": "CapCut", "d": "Cut and caption short clips quickly on a phone or a laptop.", "t": "tool", "w": 2, "k": 3, "a": "both"},
+      {"id": "premiere-pro", "n": "Premiere Pro", "d": "Cut, caption and finish videos in the editor many agencies share projects in.", "t": "tool", "w": 2, "k": 3, "a": "both"},
       {"id": "talking-head-editing", "n": "Talking head editing", "d": "Cut the ums, hide the jumps and make one person at a desk worth watching.", "t": "craft", "w": 2, "k": 3, "a": "both"},
       {"id": "captions-and-subtitles", "n": "Captions and subtitles", "d": "Put words on screen that are easy to read, well timed and spelled right.", "t": "tool", "w": 1, "k": 3, "a": "ai"},
       {"id": "youtube-editing", "n": "YouTube editing", "d": "Shape a long video for a channel so viewers stay past the first minute.", "t": "craft", "w": 2, "k": 3, "a": "both"},
@@ -179,6 +184,7 @@
     ]},
     {"name":"Motion and animation","skills":[
       {"id": "motion-graphics", "n": "Motion graphics", "d": "Make text, shapes and logos move to explain or sell something.", "t": "craft", "w": 3, "k": 3, "a": "both"},
+      {"id": "after-effects", "n": "After Effects", "d": "Animate text, shapes and layers in the program many motion jobs ask for.", "t": "tool", "w": 2, "k": 3, "a": "both"},
       {"id": "kinetic-typography", "n": "Kinetic typography", "d": "Make words jump, slide and land in time with a voice or a beat.", "t": "craft", "w": 2, "k": 3, "a": "both"},
       {"id": "logo-animation", "n": "Logo animation", "d": "Bring a still logo to life in three seconds, then stop before it gets silly.", "t": "craft", "w": 2, "k": 3, "a": "both"},
       {"id": "visual-loops", "n": "Loops for screens", "d": "Make clips for venues, shops and stages that repeat without a visible join.", "t": "craft", "w": 2, "k": 3, "a": "both"},
@@ -224,9 +230,10 @@
       {"id": "product-demo-videos", "n": "Product demo videos", "d": "Show how an app or product works in a minute, so people want to try it.", "t": "craft", "w": 3, "k": 3, "a": "both"},
       {"id": "customer-story-videos", "n": "Customer story videos", "d": "Turn a happy customer's rambling answer into two minutes of proof.", "t": "craft", "w": 2, "k": 3, "a": "both"},
       {"id": "training-videos", "n": "Training videos", "d": "Teach staff or customers one task so clearly that they only watch once.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "property-videos", "n": "Property tour videos", "d": "Film or cut a walk through a home or hotel that shows its true size.", "t": "craft", "w": 2, "k": 3, "a": "both"},
       {"id": "youtube-strategy", "n": "YouTube strategy", "d": "Pick topics and titles that a channel's viewers were already hoping to find.", "t": "think", "w": 2, "k": 2, "a": "both"},
       {"id": "ad-variants", "n": "Ad variants", "d": "Make several truly different versions of one ad and learn which idea wins.", "t": "craft", "w": 2, "k": 3, "a": "both"},
-      {"id": "ugc-style-ads", "n": "Creator style ads", "d": "Make ads that feel like a friend's phone video, with every claim checked.", "t": "craft", "w": 2, "k": 2, "a": "you"},
+      {"id": "ugc-style-ads", "n": "Creator style ads", "d": "Make ads that feel like a friend's phone video, with every claim checked.", "t": "craft", "w": 2, "k": 2, "a": "both"},
       {"id": "stock-footage-films", "n": "Films from stock footage", "d": "Build a film from licensed clips that looks as if one person shot it all.", "t": "craft", "w": 1, "k": 3, "a": "both"},
       {"id": "storyboarding", "n": "Storyboards", "d": "Sketch a video frame by frame, so mistakes show up while they are cheap.", "t": "craft", "w": 1, "k": 2, "a": "both"},
       {"id": "video-localisation", "n": "Video localisation", "d": "Remake a video for another country: voice, captions, text on screen and timing.", "t": "craft", "w": 2, "k": 2, "a": "ai"},
@@ -341,7 +348,7 @@
       {"id": "automation-upkeep", "n": "Keeping automations running", "d": "Add alerts, logs and a stop button, so someone notices when a flow breaks.", "t": "habit", "w": 1, "k": 1, "a": "both"}
     ]},
     {"name":"Agents and AI apps","skills":[
-      {"id": "ai-agents", "n": "AI agents", "d": "Give an AI a goal, some tools and firm limits, then let it finish a long job.", "t": "tool", "w": 2, "k": 1, "a": "ai"},
+      {"id": "ai-agents", "n": "AI agents", "d": "Give an AI a goal, some tools and firm limits, then let it finish a long job.", "t": "tool", "w": 2, "k": 1, "a": "both"},
       {"id": "agent-skill-writing", "n": "Writing agent skills", "d": "Write a job down once, so an AI agent does it the same way every time.", "t": "craft", "w": 1, "k": 1, "a": "both"},
       {"id": "mcp-connections", "n": "MCP connections", "d": "Connect an AI assistant to your apps and files through MCP, a shared kind of plug.", "t": "tool", "w": 1, "k": 1, "a": "both"},
       {"id": "browser-agents", "n": "Browser agents", "d": "Let an AI click through websites for you, and watch it closely near the pay button.", "t": "tool", "w": 1, "k": 1, "a": "ai"},
@@ -383,7 +390,7 @@
     {"name":"Finding clients","skills":[
       {"id": "finding-clients", "n": "Finding clients", "d": "Build a weekly routine that puts your work in front of people who can hire you.", "t": "sell", "w": 3, "k": 1, "a": "you"},
       {"id": "portfolio-building", "n": "Building a portfolio", "d": "Show fewer, better pieces so a busy person understands your work in a minute.", "t": "craft", "w": 2, "k": 3, "a": "you"},
-      {"id": "getting-testimonials", "n": "Getting testimonials", "d": "Ask for two honest sentences while the client is still smiling.", "t": "talk", "w": 1, "k": 2, "a": "you"},
+      {"id": "getting-testimonials", "n": "Getting testimonials", "d": "Ask for two honest sentences while the client is still smiling.", "t": "talk", "w": 2, "k": 2, "a": "you"},
       {"id": "case-studies", "n": "Case studies", "d": "Write up a project as problem, work and result, using only facts you can prove.", "t": "sell", "w": 2, "k": 2, "a": "both"},
       {"id": "asking-for-referrals", "n": "Asking for referrals", "d": "Ask a happy client who else needs help, and make it easy to pass you on.", "t": "talk", "w": 2, "k": 1, "a": "you"},
       {"id": "lead-lists", "n": "Lead lists", "d": "List companies that fit, with the right person and a real reason to write.", "t": "sell", "w": 1, "k": 1, "a": "both"},
@@ -407,7 +414,7 @@
       {"id": "pitch-decks", "n": "Pitch decks", "d": "Explain an idea in ten slides that still make sense when you are not in the room.", "t": "craft", "w": 1, "k": 2, "a": "both"}
     ]},
     {"name":"Marketing","skills":[
-      {"id": "copywriting", "n": "Copywriting", "d": "Write words that help people decide, on pages, ads, emails and buttons.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "copywriting", "n": "Copywriting", "d": "Write words that help people decide, on pages, ads, emails and buttons.", "t": "craft", "w": 1, "k": 2, "a": "both"},
       {"id": "content-strategy", "n": "Content strategy", "d": "Decide what to post, for whom and why, so the posting leads somewhere.", "t": "think", "w": 2, "k": 2, "a": "both"},
       {"id": "social-media-management", "n": "Social media management", "d": "Plan, post and reply for a brand every week, and sound like a person.", "t": "craft", "w": 2, "k": 3, "a": "both"},
       {"id": "reading-ad-results", "n": "Reading ad and video results", "d": "Look at the numbers, say which cut worked and why, then plan the next one.", "t": "think", "w": 2, "k": 2, "a": "both"},
@@ -439,6 +446,7 @@
     {"name":"Graphic design","skills":[
       {"id": "canva", "n": "Canva", "d": "Make neat posts, slides and flyers fast, and bend a template until it looks like yours.", "t": "tool", "w": 1, "k": 3, "a": "both"},
       {"id": "layout-design", "n": "Layout and composition", "d": "Use grids, size and empty space to make a poster or page feel calm and clear.", "t": "craft", "w": 1, "k": 3, "a": "you"},
+      {"id": "thumbnail-design", "n": "Thumbnails", "d": "Make one small picture that gets the right people to press play.", "t": "craft", "w": 2, "k": 3, "a": "both"},
       {"id": "typography", "n": "Typography", "d": "Choose, pair and space fonts so words look right and read easily.", "t": "craft", "w": 1, "k": 3, "a": "you"},
       {"id": "color-theory", "n": "Colour theory", "d": "Pick colours that sit well together, set a mood and stay readable.", "t": "know", "w": 1, "k": 3, "a": "you"},
       {"id": "photoshop", "n": "Photoshop", "d": "Cut out, fix and combine images, and build graphics layer by layer.", "t": "tool", "w": 2, "k": 3, "a": "both"},
@@ -620,14 +628,14 @@
       {"id": "zine-making", "n": "Zine making", "d": "Fold, staple and share a tiny magazine about anything you like.", "t": "make", "w": 0, "k": 2, "a": "you"}
     ]},
     {"name":"Translation and access","skills":[
-      {"id": "subtitle-translation", "n": "Subtitle translation", "d": "Fit a translated line into two short rows that people have time to read.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "subtitle-translation", "n": "Subtitle translation", "d": "Fit a translated line into two short rows that people have time to read.", "t": "craft", "w": 1, "k": 2, "a": "both"},
       {"id": "translation", "n": "Written translation", "d": "Carry meaning, tone and jokes from one language into another.", "t": "craft", "w": 1, "k": 1, "a": "both"},
       {"id": "localization", "n": "Localisation", "d": "Adapt dates, jokes, sizes and pictures until an app, game or shop feels local.", "t": "craft", "w": 1, "k": 2, "a": "both"},
       {"id": "machine-translation-editing", "n": "Fixing machine translations", "d": "Find what the software got wrong, stiff or rude, and make it right.", "t": "craft", "w": 1, "k": 1, "a": "ai"},
       {"id": "transcription", "n": "Transcription", "d": "Turn speech into clean text, with every name and number checked by ear.", "t": "craft", "w": 1, "k": 3, "a": "ai"},
       {"id": "audio-description", "n": "Audio description", "d": "Describe what is on screen, between the lines, so blind viewers can follow a film.", "t": "craft", "w": 1, "k": 3, "a": "both"},
       {"id": "transcreation", "n": "Transcreation", "d": "Rewrite an ad in another language so it keeps its punch and its joke.", "t": "craft", "w": 1, "k": 1, "a": "you"},
-      {"id": "live-interpreting", "n": "Live interpreting", "d": "Listen in one language while you speak in another.", "t": "language", "w": 0, "k": 0, "a": "you"},
+      {"id": "live-interpreting", "n": "Live interpreting", "d": "Listen in one language while you speak in another.", "t": "talk", "w": 0, "k": 0, "a": "you"},
       {"id": "literary-translation", "n": "Literary translation", "d": "Rebuild a novel or poem in a new language so it still sounds like its author.", "t": "craft", "w": 0, "k": 0, "a": "you"}
     ]}
   ]},
@@ -667,7 +675,7 @@
       {"id": "physical-theatre", "n": "Mime and physical theatre", "d": "Tell a story with your body, a chair and no words.", "t": "body", "w": 0, "k": 0, "a": "you"},
       {"id": "musical-theatre", "n": "Musical theatre", "d": "Sing, act and dance in the same three minutes without running out of air.", "t": "craft", "w": 0, "k": 0, "a": "you"},
       {"id": "motion-capture-acting", "n": "Motion capture acting", "d": "Act in a sensor suit so a digital character moves like someone real.", "t": "body", "w": 0, "k": 1, "a": "you"},
-      {"id": "stage-combat", "n": "Stage combat", "d": "Fake a fight that looks dangerous and leaves everyone unhurt.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "stage-combat", "n": "Stage combat", "d": "Fake a fight that looks dangerous and leaves everyone unhurt.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "puppetry", "n": "Puppetry", "d": "Bring a sock, a shadow or a carved figure to life with small, exact moves.", "t": "craft", "w": 0, "k": 1, "a": "you"},
       {"id": "spoken-word", "n": "Spoken word poetry", "d": "Perform your own poem from memory so a noisy bar goes quiet.", "t": "craft", "w": 0, "k": 0, "a": "you"}
     ]},
@@ -679,7 +687,7 @@
       {"id": "juggling", "n": "Juggling", "d": "Keep three balls in the air, then ask what else is in the kitchen.", "t": "body", "w": 0, "k": 0, "a": "you"},
       {"id": "clowning", "n": "Clowning", "d": "Fail in front of people, enjoy it and take them with you.", "t": "body", "w": 0, "k": 0, "a": "you"},
       {"id": "ventriloquism", "n": "Ventriloquism", "d": "Talk without moving your lips and give a puppet the better lines.", "t": "craft", "w": 0, "k": 0, "a": "you"},
-      {"id": "flow-arts", "n": "Poi, hoop and fire spinning", "d": "Spin props in smooth patterns, and add fire only after a lot of safe practice.", "t": "body", "w": 0, "k": 0, "a": "you"}
+      {"id": "flow-arts", "n": "Poi, hoop and fire spinning", "d": "Spin props in smooth patterns, and add fire only after a lot of safe practice.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true}
     ]},
     {"name":"Playing and making games","skills":[
       {"id": "chess", "n": "Chess", "d": "Plan a few moves ahead and learn something from every loss.", "t": "think", "w": 0, "k": 0, "a": "you"},
@@ -708,9 +716,9 @@
     {"name":"First steps in code","skills":[
       {"id": "python", "n": "Python", "d": "Write short programs that rename files, sort data and do the dull jobs for you.", "t": "craft", "w": 2, "k": 1, "a": "both"},
       {"id": "command-line", "n": "Command line", "d": "Type one line to do what would take forty clicks, such as renaming 300 clips.", "t": "tool", "w": 1, "k": 2, "a": "both"},
-      {"id": "git", "n": "Git and GitHub", "d": "Save every version of a project, share it and undo last month's mistake.", "t": "tool", "w": 2, "k": 2, "a": "both"},
-      {"id": "debugging", "n": "Debugging", "d": "Find out why code breaks by testing one careful guess at a time.", "t": "think", "w": 2, "k": 2, "a": "both"},
-      {"id": "code-review", "n": "Code review", "d": "Read code that a person or an AI wrote and spot the part that will break.", "t": "think", "w": 2, "k": 2, "a": "both"},
+      {"id": "git", "n": "Git and GitHub", "d": "Save every version of a project, share it and undo last month's mistake.", "t": "tool", "w": 1, "k": 2, "a": "both"},
+      {"id": "debugging", "n": "Debugging", "d": "Find out why code breaks by testing one careful guess at a time.", "t": "think", "w": 1, "k": 2, "a": "both"},
+      {"id": "code-review", "n": "Code review", "d": "Read code that a person or an AI wrote and spot the part that will break.", "t": "think", "w": 1, "k": 2, "a": "both"},
       {"id": "regex", "n": "Regular expressions", "d": "Find every price, date or phone number in a huge file with one search pattern.", "t": "think", "w": 0, "k": 1, "a": "ai"},
       {"id": "software-testing", "n": "Software testing", "d": "Write small checks that complain when a change breaks something that worked.", "t": "think", "w": 1, "k": 1, "a": "both"},
       {"id": "algorithms", "n": "Algorithms and data structures", "d": "Choose a way to store, sort and search that stays fast with a million items.", "t": "think", "w": 0, "k": 1, "a": "both"},
@@ -733,6 +741,7 @@
       {"id": "quantum-computing", "n": "Quantum computing", "d": "Run small programs on a quantum computer and judge what it is really good for.", "t": "think", "w": 0, "k": 0, "a": "both"}
     ]},
     {"name":"Data","skills":[
+      {"id": "spreadsheets", "n": "Spreadsheets", "d": "Sort, sum and chart a list in Excel or Google Sheets without fear.", "t": "tool", "w": 1, "k": 1, "a": "both"},
       {"id": "data-analysis", "n": "Data analysis", "d": "Find what changed in the numbers, why it changed and what to do about it.", "t": "think", "w": 1, "k": 1, "a": "both"},
       {"id": "data-visualisation", "n": "Data visualisation", "d": "Turn a table of numbers into a chart that makes its point in five seconds.", "t": "craft", "w": 2, "k": 2, "a": "both"},
       {"id": "sql", "n": "SQL", "d": "Ask a database an exact question and get only the rows you need.", "t": "tool", "w": 1, "k": 1, "a": "both"},
@@ -747,7 +756,7 @@
     {"name":"Security","skills":[
       {"id": "personal-cyber-security", "n": "Protecting your accounts", "d": "Lock down email, bank and client files with passkeys and a password manager.", "t": "habit", "w": 1, "k": 2, "a": "you"},
       {"id": "data-privacy", "n": "Data privacy", "d": "Collect less personal data, store it safely and follow laws such as GDPR.", "t": "know", "w": 1, "k": 1, "a": "both"},
-      {"id": "web-security", "n": "Web security", "d": "Find and close the holes that let strangers into a website.", "t": "think", "w": 2, "k": 1, "a": "both"},
+      {"id": "web-security", "n": "Web security", "d": "Find and close the holes that let strangers into a website.", "t": "think", "w": 1, "k": 1, "a": "both"},
       {"id": "ethical-hacking", "n": "Ethical hacking", "d": "Break into a system with the owner's permission, then report how you did it.", "t": "think", "w": 0, "k": 0, "a": "both"},
       {"id": "incident-response", "n": "Incident response", "d": "Stop an attack that is happening now, clean up and find the way it got in.", "t": "think", "w": 0, "k": 0, "a": "both"},
       {"id": "digital-forensics", "n": "Digital forensics", "d": "Recover deleted files and prove what happened on a phone or laptop.", "t": "think", "w": 0, "k": 0, "a": "both"},
@@ -805,7 +814,7 @@
       {"id": "quantum-physics", "n": "Quantum physics", "d": "Describe how very small things behave, and spot nonsense sold in their name.", "t": "know", "w": 0, "k": 0, "a": "both"},
       {"id": "chemistry-basics", "n": "Chemistry basics", "d": "Read a formula, balance a reaction and know what never to mix under the sink.", "t": "know", "w": 0, "k": 0, "a": "both"},
       {"id": "organic-chemistry", "n": "Organic chemistry", "d": "Plan how to build medicines, scents and plastics from carbon, step by step.", "t": "think", "w": 0, "k": 0, "a": "both"},
-      {"id": "chemical-analysis", "n": "Chemical analysis", "d": "Find out what is in a sample of water, food or paint, and how much.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "chemical-analysis", "n": "Chemical analysis", "d": "Find out what is in a sample of water, food or paint, and how much.", "t": "make", "w": 0, "k": 0, "a": "both", "safe": true},
       {"id": "materials-science", "n": "Materials science", "d": "Choose a material by how it bends, cracks, rusts and melts.", "t": "think", "w": 0, "k": 0, "a": "both"}
     ]},
     {"name":"Living things","skills":[
@@ -814,14 +823,14 @@
       {"id": "animal-behaviour", "n": "Animal behaviour", "d": "Watch an animal, write down what it does and work out why.", "t": "know", "w": 0, "k": 1, "a": "you"},
       {"id": "ecology", "n": "Ecology", "d": "Map who eats whom in a pond or forest, and what breaks if one goes missing.", "t": "know", "w": 0, "k": 0, "a": "both"},
       {"id": "genetics", "n": "Genetics", "d": "Trace a trait through a family and make sense of a simple DNA report.", "t": "know", "w": 0, "k": 0, "a": "both"},
-      {"id": "microbiology", "n": "Microbiology", "d": "Grow yeast and bacteria on purpose, safely, and tell them apart.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "microbiology", "n": "Microbiology", "d": "Grow yeast and bacteria on purpose, safely, and tell them apart.", "t": "make", "w": 0, "k": 0, "a": "both", "safe": true},
       {"id": "neuroscience", "n": "Neuroscience", "d": "Explain how a brain stores a face, a smell and the way home.", "t": "know", "w": 0, "k": 0, "a": "both"},
       {"id": "epidemiology", "n": "Epidemiology", "d": "Trace how an illness spreads through a town and what slowed it down.", "t": "think", "w": 0, "k": 0, "a": "both"},
       {"id": "bioinformatics", "n": "Bioinformatics", "d": "Search huge DNA files with code to find the one gene that matters.", "t": "think", "w": 0, "k": 0, "a": "both"},
-      {"id": "gene-editing", "n": "Gene editing", "d": "Change one chosen piece of DNA with CRISPR, under strict lab rules.", "t": "make", "w": 0, "k": 0, "a": "both"}
+      {"id": "gene-editing", "n": "Gene editing", "d": "Change one chosen piece of DNA with CRISPR, under strict lab rules.", "t": "make", "w": 0, "k": 0, "a": "both", "safe": true}
     ]},
     {"name":"Earth and space","skills":[
-      {"id": "gis", "n": "Mapping with GIS", "d": "Turn location data into clear, layered maps with QGIS or ArcGIS.", "t": "tool", "w": 2, "k": 2, "a": "both"},
+      {"id": "gis", "n": "Mapping with GIS", "d": "Turn location data into clear, layered maps with QGIS or ArcGIS.", "t": "tool", "w": 1, "k": 2, "a": "both"},
       {"id": "weather-reading", "n": "Reading the weather", "d": "Use clouds, wind and pressure to judge the next six hours outside.", "t": "know", "w": 0, "k": 1, "a": "both"},
       {"id": "stargazing", "n": "Stargazing", "d": "Find planets and constellations with your own eyes, then with a small telescope.", "t": "know", "w": 0, "k": 0, "a": "you"},
       {"id": "geology", "n": "Rocks and geology", "d": "Read the story in a cliff and tell an old volcano from an old sea bed.", "t": "know", "w": 0, "k": 0, "a": "you"},
@@ -863,7 +872,7 @@
       {"id": "instrument-making", "n": "Instrument making", "d": "Build a guitar or violin from thin wood and tune how it sings.", "t": "make", "w": 0, "k": 0, "a": "you"}
     ]},
     {"name":"Metal","skills":[
-      {"id": "welding", "n": "Welding", "d": "Melt two pieces of steel into one join that passes a bend test.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "welding", "n": "Welding", "d": "Melt two pieces of steel into one join that passes a bend test.", "t": "make", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "jewellery-making", "n": "Jewellery making", "d": "Saw, solder and polish silver into a ring that fits.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "blacksmithing", "n": "Blacksmithing", "d": "Heat steel until it glows, then hammer it into hooks, gates and tools.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "sheet-metal", "n": "Sheet metal work", "d": "Cut, fold and join thin metal into boxes, ducts and car panels.", "t": "make", "w": 0, "k": 0, "a": "you"},
@@ -886,12 +895,12 @@
     {"name":"Clay, glass and moulds","skills":[
       {"id": "pottery", "n": "Pottery", "d": "Shape mugs and bowls from clay, then glaze and fire them.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "candle-making", "n": "Candle making", "d": "Pour candles that burn evenly and smell the way you planned.", "t": "make", "w": 0, "k": 0, "a": "you"},
-      {"id": "soap-making", "n": "Soap making", "d": "Mix oils and lye into safe bars, then wait weeks while they cure.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "soap-making", "n": "Soap making", "d": "Mix oils and lye into safe bars, then wait weeks while they cure.", "t": "make", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "basket-weaving", "n": "Basket weaving", "d": "Weave cane, willow or rattan into a basket that can carry weight.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "prop-making", "n": "Prop making", "d": "Make foam and paint pass for stone, steel or a dragon's tooth on camera.", "t": "make", "w": 0, "k": 1, "a": "you"},
       {"id": "mould-making", "n": "Mould making and resin casting", "d": "Copy an object in resin or plaster from a mould you made yourself.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "stained-glass", "n": "Stained glass", "d": "Cut coloured glass and join the pieces with metal into a window.", "t": "make", "w": 0, "k": 0, "a": "you"},
-      {"id": "glassblowing", "n": "Glassblowing", "d": "Blow and turn melted glass into a vase before it cools.", "t": "make", "w": 0, "k": 0, "a": "you"}
+      {"id": "glassblowing", "n": "Glassblowing", "d": "Blow and turn melted glass into a vase before it cools.", "t": "make", "w": 0, "k": 0, "a": "you", "safe": true}
     ]},
     {"name":"Printing and machine making","skills":[
       {"id": "3d-printing", "n": "3D printing", "d": "Turn a digital model into a solid object, and rescue the print that failed.", "t": "make", "w": 0, "k": 1, "a": "both"},
@@ -910,9 +919,9 @@
       {"id": "soldering", "n": "Soldering", "d": "Join wires and parts with melted metal so a loose cable works again.", "t": "make", "w": 0, "k": 1, "a": "you"},
       {"id": "electronic-circuits", "n": "Electronic circuits", "d": "Read a circuit diagram, build it on a breadboard and find the fault.", "t": "make", "w": 0, "k": 0, "a": "both"},
       {"id": "car-maintenance", "n": "Car maintenance", "d": "Change oil, bulbs and brake pads, and know when to call a garage.", "t": "make", "w": 0, "k": 0, "a": "you"},
-      {"id": "appliance-repair", "n": "Appliance repair", "d": "Find the one bad part in a washing machine and swap it safely.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "appliance-repair", "n": "Appliance repair", "d": "Find the one bad part in a washing machine and swap it safely.", "t": "make", "w": 0, "k": 0, "a": "both", "safe": true},
       {"id": "engine-repair", "n": "Engine repair", "d": "Take a petrol or diesel engine apart, find the fault and make it run again.", "t": "make", "w": 0, "k": 0, "a": "you"},
-      {"id": "ev-repair", "n": "Electric vehicle repair", "d": "Work safely on the high voltage batteries and motors in electric cars.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "ev-repair", "n": "Electric vehicle repair", "d": "Work safely on the high voltage batteries and motors in electric cars.", "t": "make", "w": 0, "k": 0, "a": "both", "safe": true},
       {"id": "locksmithing", "n": "Locksmithing", "d": "Open, repair and rekey a lock while the door stays in one piece.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "watch-repair", "n": "Watch and clock repair", "d": "Clean, oil and time a movement with parts smaller than a grain of rice.", "t": "make", "w": 0, "k": 0, "a": "you"}
     ]},
@@ -928,25 +937,26 @@
   ]},
   {"id":"care","name":"Care and teaching","say":"First aid, health, children, coaching","families":[
     {"name":"First aid","skills":[
-      {"id": "first-aid", "n": "First aid", "d": "Deal calmly with bleeding, burns, choking and faints until proper help arrives.", "t": "body", "w": 0, "k": 0, "a": "you"},
-      {"id": "cpr-defibrillator", "n": "CPR and defibrillators", "d": "Keep blood moving with chest compressions and follow a defibrillator's voice.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "first-aid", "n": "First aid", "d": "Deal calmly with bleeding, burns, choking and faints until proper help arrives.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
+      {"id": "cpr-defibrillator", "n": "CPR and defibrillators", "d": "Keep blood moving with chest compressions and follow a defibrillator's voice.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "medical-emergency-signs", "n": "Spotting a medical emergency", "d": "Recognise a stroke, heart attack or severe allergic reaction early and call for help.", "t": "know", "w": 0, "k": 0, "a": "you"},
       {"id": "mental-health-first-aid", "n": "Mental health first aid", "d": "Notice when someone is struggling, listen well and walk them towards proper help.", "t": "talk", "w": 0, "k": 0, "a": "you"},
-      {"id": "wilderness-first-aid", "n": "Wilderness first aid", "d": "Treat an injury with what is in your bag and decide whether to walk out or wait.", "t": "body", "w": 0, "k": 0, "a": "you"}
+      {"id": "wilderness-first-aid", "n": "Wilderness first aid", "d": "Treat an injury with what is in your bag and decide whether to walk out or wait.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true}
     ]},
     {"name":"Medicine and nursing","skills":[
+      {"id": "nursing", "n": "Nursing", "d": "Look after ill people, notice changes early and speak up for them.", "t": "know", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "infection-control", "n": "Infection control", "d": "Wash, glove, clean and isolate in the right order so germs stop with you.", "t": "habit", "w": 0, "k": 0, "a": "you"},
       {"id": "vital-signs", "n": "Taking vital signs", "d": "Measure pulse, blood pressure, temperature and breathing, and spot a worrying number.", "t": "body", "w": 0, "k": 0, "a": "you"},
       {"id": "human-anatomy", "n": "Human anatomy", "d": "Name the main bones, muscles and organs, find them on a body and say what they do.", "t": "know", "w": 0, "k": 0, "a": "both"},
       {"id": "medical-terminology", "n": "Medical terms", "d": "Read a clinic letter or test report and know what the long words mean.", "t": "know", "w": 0, "k": 0, "a": "both"},
-      {"id": "wound-care", "n": "Wound care", "d": "Clean, dress and check a wound, and catch infection while it is still small.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "wound-care", "n": "Wound care", "d": "Clean, dress and check a wound, and catch infection while it is still small.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "medication-management", "n": "Managing medicines", "d": "Keep every dose, time and record straight, and catch mixes that do harm.", "t": "know", "w": 0, "k": 0, "a": "both"},
-      {"id": "injections-blood-draws", "n": "Injections and drawing blood", "d": "Find a vein, give an injection and fill a blood tube with little fuss.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "injections-blood-draws", "n": "Injections and drawing blood", "d": "Find a vein, give an injection and fill a blood tube with little fuss.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "clinical-diagnosis", "n": "Clinical diagnosis", "d": "Ask, examine and weigh the odds to work out what is making someone ill.", "t": "think", "w": 0, "k": 0, "a": "both"},
-      {"id": "midwifery", "n": "Midwifery", "d": "Support pregnancy, birth and the first days, and know when a doctor is needed.", "t": "body", "w": 0, "k": 0, "a": "you"},
-      {"id": "dental-care", "n": "Dental care", "d": "Clean, check and fill teeth, and show people how to keep the ones they have.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "midwifery", "n": "Midwifery", "d": "Support pregnancy, birth and the first days, and know when a doctor is needed.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
+      {"id": "dental-care", "n": "Dental care", "d": "Clean, check and fill teeth, and show people how to keep the ones they have.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "medical-imaging", "n": "Medical imaging", "d": "Take clear X-rays and ultrasound scans and read what they show.", "t": "know", "w": 0, "k": 0, "a": "both"},
-      {"id": "surgical-skills", "n": "Surgical skills", "d": "Handle instruments, tie knots and stitch tissue with steady, gentle hands.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "surgical-skills", "n": "Surgical skills", "d": "Handle instruments, tie knots and stitch tissue with steady, gentle hands.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "public-health", "n": "Public health", "d": "Plan the vaccines, clean water and campaigns that keep a whole town well.", "t": "think", "w": 0, "k": 0, "a": "both"},
       {"id": "health-communication", "n": "Health communication", "d": "Turn medical facts into videos and leaflets that people can follow and trust.", "t": "craft", "w": 2, "k": 2, "a": "both"}
     ]},
@@ -955,13 +965,13 @@
       {"id": "cbt", "n": "Cognitive behavioural therapy (CBT)", "d": "Catch an unhelpful thought, test it against facts and practise a better response.", "t": "think", "w": 0, "k": 0, "a": "you"},
       {"id": "nutrition-planning", "n": "Nutrition planning", "d": "Build meals around a health need, a real budget and food the person will eat.", "t": "think", "w": 0, "k": 0, "a": "both"},
       {"id": "massage-therapy", "n": "Massage", "d": "Ease tight muscles with safe pressure, slow pacing and clear consent.", "t": "body", "w": 0, "k": 0, "a": "you"},
-      {"id": "physiotherapy", "n": "Physiotherapy", "d": "Test how a body moves, then choose exercises that bring back strength and range.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "physiotherapy", "n": "Physiotherapy", "d": "Test how a body moves, then choose exercises that bring back strength and range.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "occupational-therapy", "n": "Occupational therapy", "d": "Adapt tools, rooms and routines so a person can cook, wash and work again.", "t": "think", "w": 0, "k": 0, "a": "you"},
       {"id": "speech-therapy", "n": "Speech and language therapy", "d": "Help children and adults with speech sounds, stammering, lost words and swallowing.", "t": "talk", "w": 0, "k": 0, "a": "you"},
       {"id": "addiction-support", "n": "Addiction support", "d": "Help someone cut down or quit, plan for slips and keep turning up.", "t": "talk", "w": 0, "k": 0, "a": "you"},
       {"id": "couples-family-therapy", "n": "Couples and family therapy", "d": "Get people who love each other to hear each other, one fair turn at a time.", "t": "talk", "w": 0, "k": 0, "a": "you"},
       {"id": "art-music-therapy", "n": "Art and music therapy", "d": "Use drawing, sound and rhythm to help people express what is hard to say.", "t": "talk", "w": 0, "k": 0, "a": "you"},
-      {"id": "acupuncture", "n": "Acupuncture", "d": "Place fine, clean needles at mapped points, mostly to ease long-lasting pain.", "t": "body", "w": 0, "k": 0, "a": "you"}
+      {"id": "acupuncture", "n": "Acupuncture", "d": "Place fine, clean needles at mapped points, mostly to ease long-lasting pain.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true}
     ]},
     {"name":"Babies and children","skills":[
       {"id": "newborn-care", "n": "Newborn care", "d": "Feed, change, bathe and settle a baby, all on very little sleep.", "t": "body", "w": 0, "k": 0, "a": "you"},
@@ -974,7 +984,7 @@
     ]},
     {"name":"Older people and disability","skills":[
       {"id": "personal-care", "n": "Personal care", "d": "Help someone wash, dress and use the toilet while protecting their dignity.", "t": "body", "w": 0, "k": 0, "a": "you"},
-      {"id": "safe-moving-handling", "n": "Moving people safely", "d": "Help someone stand, turn or change chairs without hurting them or your back.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "safe-moving-handling", "n": "Moving people safely", "d": "Help someone stand, turn or change chairs without hurting them or your back.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "fall-prevention", "n": "Preventing falls at home", "d": "Fix the loose rugs, dim stairs and bad slippers that put people in hospital.", "t": "know", "w": 0, "k": 0, "a": "you"},
       {"id": "dementia-care", "n": "Dementia care", "d": "Use routine, simple choices and patience when memory and time get muddled.", "t": "talk", "w": 0, "k": 0, "a": "you"},
       {"id": "disability-support", "n": "Disability support", "d": "Help someone live the life they choose, with them in charge of the help.", "t": "talk", "w": 0, "k": 0, "a": "you"},
@@ -992,6 +1002,11 @@
       {"id": "teaching-maths", "n": "Teaching maths", "d": "Show an idea with objects, then pictures, then symbols, until it makes sense.", "t": "talk", "w": 0, "k": 0, "a": "both"},
       {"id": "career-coaching", "n": "Career coaching", "d": "Help someone name their strengths, fix a CV and rehearse the interview.", "t": "talk", "w": 0, "k": 0, "a": "both"},
       {"id": "health-coaching", "n": "Health coaching", "d": "Help people change food, sleep and movement one small habit at a time.", "t": "talk", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Hair and beauty","skills":[
+      {"id": "hairdressing", "n": "Hairdressing and barbering", "d": "Cut and style hair so it still looks good a week later.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "makeup", "n": "Makeup", "d": "Match skin, light and occasion, in daylight or on camera.", "t": "craft", "w": 1, "k": 1, "a": "you"},
+      {"id": "nail-care", "n": "Nail care", "d": "Shape, paint and care for nails with clean tools.", "t": "make", "w": 0, "k": 0, "a": "you"}
     ]}
   ]},
   {"id":"home","name":"Home and nature","say":"Cooking, plants, animals, outdoors","families":[
@@ -1007,7 +1022,7 @@
       {"id": "spices-and-pastes", "n": "Spices and pastes", "d": "Toast, grind and layer spices to build curries, rubs and sambals from scratch.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "pasta-noodles-dumplings", "n": "Pasta, noodles and dumplings", "d": "Mix, roll, fold and fill fresh dough by hand.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "grilling-smoking", "n": "Grilling and smoking", "d": "Control fire, smoke and time to cook outdoors and keep the middle juicy.", "t": "make", "w": 0, "k": 0, "a": "you"},
-      {"id": "preserving-food", "n": "Jams, pickles and bottling", "d": "Store a glut of fruit and vegetables safely in jars for the lean months.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "preserving-food", "n": "Jams, pickles and bottling", "d": "Store a glut of fruit and vegetables safely in jars for the lean months.", "t": "make", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "fermenting-food", "n": "Fermenting food", "d": "Let friendly microbes turn cabbage, soybeans and milk into kimchi, tempeh and yoghurt.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "recipe-development", "n": "Recipe development", "d": "Test, measure and write a recipe that works in a stranger's kitchen.", "t": "craft", "w": 1, "k": 1, "a": "both"},
       {"id": "food-styling", "n": "Food styling", "d": "Make a plate look its best for the camera and stay that way under the lights.", "t": "craft", "w": 1, "k": 2, "a": "you"}
@@ -1025,7 +1040,7 @@
       {"id": "tea-brewing", "n": "Brewing tea", "d": "Match leaf, heat and minutes so green, oolong and black tea each taste right.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "cocktail-making", "n": "Cocktails and mocktails", "d": "Balance sweet, sour, bitter and strong, with or without the alcohol.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "wine-tasting", "n": "Wine tasting", "d": "Smell, sip and describe a wine, then pair it with food on purpose.", "t": "know", "w": 0, "k": 0, "a": "you"},
-      {"id": "home-brewing", "n": "Brewing beer, cider and kombucha", "d": "Ferment your own drinks in clean kit, with bottles that stay in one piece.", "t": "make", "w": 0, "k": 0, "a": "you"}
+      {"id": "home-brewing", "n": "Brewing beer, cider and kombucha", "d": "Ferment your own drinks in clean kit, with bottles that stay in one piece.", "t": "make", "w": 0, "k": 0, "a": "you", "safe": true}
     ]},
     {"name":"Plants and flowers","skills":[
       {"id": "container-gardening", "n": "Growing in pots", "d": "Grow herbs, chillies and salad on a balcony or a sunny windowsill.", "t": "make", "w": 0, "k": 0, "a": "you"},
@@ -1050,7 +1065,8 @@
     {"name":"Animals","skills":[
       {"id": "dog-training", "n": "Dog training", "d": "Teach sit, stay, recall and loose lead walking with treats and good timing.", "t": "talk", "w": 0, "k": 0, "a": "you"},
       {"id": "pet-care", "n": "Everyday pet care", "d": "Feed, clean, exercise and read the mood of a cat, dog, rabbit or bird.", "t": "habit", "w": 0, "k": 0, "a": "you"},
-      {"id": "pet-first-aid", "n": "Pet first aid", "d": "Handle choking, poisoning and wounds in animals on the way to the vet.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "veterinary-care", "n": "Veterinary care", "d": "Examine and treat animals that cannot say where it hurts.", "t": "know", "w": 0, "k": 0, "a": "you", "safe": true},
+      {"id": "pet-first-aid", "n": "Pet first aid", "d": "Handle choking, poisoning and wounds in animals on the way to the vet.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "pet-grooming", "n": "Pet grooming", "d": "Brush, bathe, clip and trim nails while the animal stays relaxed.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "aquarium-keeping", "n": "Aquarium keeping", "d": "Balance water, plants and fish so a tank stays clear and everyone in it lives.", "t": "make", "w": 0, "k": 0, "a": "you"}
     ]},
@@ -1067,7 +1083,7 @@
       {"id": "camping", "n": "Camping", "d": "Pick a pitch, rig a tent or tarp, stay warm and dry, and leave no mess behind.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "map-and-compass", "n": "Map and compass", "d": "Find where you are and where to go when the phone has no signal.", "t": "think", "w": 0, "k": 0, "a": "you"},
       {"id": "fire-lighting", "n": "Lighting a fire", "d": "Get a small, safe fire going in damp weather, and put it out cold.", "t": "make", "w": 0, "k": 0, "a": "you"},
-      {"id": "water-purification", "n": "Finding safe water", "d": "Find water outdoors, then filter, boil or treat it so it will not make you ill.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "water-purification", "n": "Finding safe water", "d": "Find water outdoors, then filter, boil or treat it so it will not make you ill.", "t": "make", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "foraging", "n": "Foraging", "d": "Identify wild plants and seaweed with certainty and leave the rest alone.", "t": "know", "w": 0, "k": 0, "a": "you"},
       {"id": "fishing", "n": "Fishing", "d": "Read water, tie a rig, land a fish and handle it kindly.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "birdwatching", "n": "Birdwatching", "d": "Name birds by shape, song and habit, and get good at standing still.", "t": "know", "w": 0, "k": 0, "a": "both"}
@@ -1129,17 +1145,17 @@
       {"id": "swimming", "n": "Swimming", "d": "Float, breathe and swim lengths without fighting the water.", "t": "body", "w": 0, "k": 0, "a": "you"},
       {"id": "hiking", "n": "Hiking", "d": "Plan a route, pack light, pace yourself and get back before dark.", "t": "body", "w": 0, "k": 0, "a": "you"},
       {"id": "cycling", "n": "Road and mountain biking", "d": "Ride safely in traffic, climb hills in the right gear and handle rough trails.", "t": "body", "w": 0, "k": 0, "a": "you"},
-      {"id": "rock-climbing", "n": "Rock climbing", "d": "Climb with your legs, read a route and keep your partner safe on the rope.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "rock-climbing", "n": "Rock climbing", "d": "Climb with your legs, read a route and keep your partner safe on the rope.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "skateboarding", "n": "Skateboarding", "d": "Push, turn and roll off small drops, then start on the long road to an ollie.", "t": "body", "w": 0, "k": 0, "a": "you"},
       {"id": "surfing", "n": "Surfing", "d": "Read a set, paddle hard, pop up and share the wave politely.", "t": "body", "w": 0, "k": 0, "a": "you"},
       {"id": "kayaking-paddleboarding", "n": "Kayaking and paddleboarding", "d": "Steer, brace and get back on board after you fall in.", "t": "body", "w": 0, "k": 0, "a": "you"},
-      {"id": "scuba-diving", "n": "Scuba diving", "d": "Breathe slowly, float level and look after your buddy underwater.", "t": "body", "w": 0, "k": 0, "a": "you"},
-      {"id": "freediving", "n": "Freediving", "d": "Dive on one breath with a relaxed body and a trained partner watching.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "scuba-diving", "n": "Scuba diving", "d": "Breathe slowly, float level and look after your buddy underwater.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
+      {"id": "freediving", "n": "Freediving", "d": "Dive on one breath with a relaxed body and a trained partner watching.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "skiing-snowboarding", "n": "Skiing and snowboarding", "d": "Turn, stop and pick a safe line down a snowy hill.", "t": "body", "w": 0, "k": 0, "a": "you"},
       {"id": "horse-riding", "n": "Horse riding", "d": "Sit balanced and guide a horse at walk, trot and canter with quiet signals.", "t": "body", "w": 0, "k": 0, "a": "you"}
     ]},
     {"name":"Coaching and analysing sport","skills":[
-      {"id": "sports-video-analysis", "n": "Sports video analysis", "d": "Tag and cut match footage so coaches and players can see what to fix.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "sports-video-analysis", "n": "Sports video analysis", "d": "Tag and cut match footage so coaches and players can see what to fix.", "t": "craft", "w": 1, "k": 3, "a": "both"},
       {"id": "training-plan-design", "n": "Writing a training plan", "d": "Lay out weeks of work and rest that build towards one race, match or goal.", "t": "think", "w": 0, "k": 0, "a": "both"},
       {"id": "leading-fitness-classes", "n": "Leading a fitness class", "d": "Call moves on the beat, watch form and keep the back row going.", "t": "talk", "w": 0, "k": 0, "a": "you"},
       {"id": "sports-coaching", "n": "Coaching a sport", "d": "Break a skill into drills, correct one thing at a time and pick a fair team.", "t": "talk", "w": 0, "k": 0, "a": "you"},
@@ -1168,8 +1184,8 @@
       {"id": "disaster-preparedness", "n": "Preparing for a disaster", "d": "Pack a kit and agree a family plan for quakes, floods, storms and power cuts.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "fire-safety", "n": "Fire safety", "d": "Remove fire risks, plan two ways out and pick the right extinguisher.", "t": "know", "w": 0, "k": 0, "a": "you"},
       {"id": "emergency-call-handling", "n": "Handling emergency calls", "d": "Get the address first, calm the caller and send the right crew fast.", "t": "talk", "w": 0, "k": 0, "a": "both"},
-      {"id": "firefighting", "n": "Firefighting", "d": "Work hoses, ladders and breathing gear as a team in heat and smoke.", "t": "body", "w": 0, "k": 0, "a": "you"},
-      {"id": "search-and-rescue", "n": "Search and rescue", "d": "Search ground in a pattern, reach a missing person and carry them out safely.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "firefighting", "n": "Firefighting", "d": "Work hoses, ladders and breathing gear as a team in heat and smoke.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
+      {"id": "search-and-rescue", "n": "Search and rescue", "d": "Search ground in a pattern, reach a missing person and carry them out safely.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "community-policing", "n": "Community policing", "d": "Patrol on foot, know people by name and solve small problems before they grow.", "t": "talk", "w": 0, "k": 0, "a": "you"},
       {"id": "criminal-investigation", "n": "Criminal investigation", "d": "Protect a scene, interview fairly and follow evidence wherever it points.", "t": "think", "w": 0, "k": 0, "a": "both"}
     ]},
@@ -1183,7 +1199,6 @@
       {"id": "bookkeeping", "n": "Bookkeeping", "d": "Record every sale and cost so you always know where the money went.", "t": "habit", "w": 0, "k": 1, "a": "both"},
       {"id": "accounting-software", "n": "Accounting software", "d": "Match bank lines, send bills and pull reports in Xero or QuickBooks.", "t": "tool", "w": 0, "k": 1, "a": "both"},
       {"id": "tax-returns", "n": "Preparing a tax return", "d": "Gather records, claim what the rules allow and file before the deadline.", "t": "know", "w": 0, "k": 1, "a": "both"},
-      {"id": "insurance-basics", "n": "Understanding insurance", "d": "Work out which risks to insure, what a policy leaves out and how to make a claim.", "t": "know", "w": 0, "k": 1, "a": "both"},
       {"id": "financial-statements", "n": "Reading financial statements", "d": "Tell from three pages of numbers whether a business is healthy.", "t": "know", "w": 0, "k": 0, "a": "both"},
       {"id": "financial-modelling", "n": "Financial modelling", "d": "Build a spreadsheet that shows what happens to the money if your guesses change.", "t": "think", "w": 0, "k": 0, "a": "both"},
       {"id": "auditing", "n": "Auditing", "d": "Test records against receipts and controls to find errors and fraud.", "t": "think", "w": 0, "k": 0, "a": "both"}
@@ -1221,19 +1236,19 @@
   ]},
   {"id":"travelwork","name":"Travel and transport","say":"Driving, flying, boats, hotels","families":[
     {"name":"Driving","skills":[
-      {"id": "car-driving", "n": "Driving a car", "d": "Drive, park and merge calmly enough to pass the test.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "car-driving", "n": "Driving a car", "d": "Drive, park and merge calmly enough to pass the test.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "defensive-driving", "n": "Defensive driving", "d": "Read the road ahead and leave room for other people's mistakes.", "t": "habit", "w": 0, "k": 0, "a": "you"},
-      {"id": "motorbike-riding", "n": "Motorbike and scooter riding", "d": "Ride safely in traffic, in rain and round bends.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "motorbike-riding", "n": "Motorbike and scooter riding", "d": "Ride safely in traffic, in rain and round bends.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "van-driving", "n": "Driving vans and trailers", "d": "Load a van evenly, tow a trailer and reverse it where you meant to.", "t": "body", "w": 0, "k": 0, "a": "you"},
-      {"id": "truck-driving", "n": "Truck driving", "d": "Back a long trailer into a tight bay and keep the load still.", "t": "body", "w": 0, "k": 0, "a": "you"},
-      {"id": "bus-driving", "n": "Bus and coach driving", "d": "Keep a full bus smooth, safe and nearly on time.", "t": "body", "w": 0, "k": 0, "a": "you"},
-      {"id": "train-driving", "n": "Train driving", "d": "Read the signals and stop hundreds of tonnes at the right mark.", "t": "body", "w": 0, "k": 0, "a": "you"}
+      {"id": "truck-driving", "n": "Truck driving", "d": "Back a long trailer into a tight bay and keep the load still.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
+      {"id": "bus-driving", "n": "Bus and coach driving", "d": "Keep a full bus smooth, safe and nearly on time.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
+      {"id": "train-driving", "n": "Train driving", "d": "Read the signals and stop hundreds of tonnes at the right mark.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true}
     ]},
     {"name":"Flying","skills":[
-      {"id": "light-aircraft-flying", "n": "Flying a light aircraft", "d": "Plan a flight, talk to the tower and land a small plane well.", "t": "body", "w": 0, "k": 0, "a": "you"},
-      {"id": "helicopter-flying", "n": "Helicopter flying", "d": "Hover, turn and land on a small patch of ground, using both hands and feet.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "light-aircraft-flying", "n": "Flying a light aircraft", "d": "Plan a flight, talk to the tower and land a small plane well.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
+      {"id": "helicopter-flying", "n": "Helicopter flying", "d": "Hover, turn and land on a small patch of ground, using both hands and feet.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "air-traffic-control", "n": "Air traffic control", "d": "Keep planes safely apart with a screen, a calm voice and exact words.", "t": "talk", "w": 0, "k": 0, "a": "you"},
-      {"id": "aircraft-maintenance", "n": "Aircraft maintenance", "d": "Inspect and repair a plane, then sign your name to the work.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "aircraft-maintenance", "n": "Aircraft maintenance", "d": "Inspect and repair a plane, then sign your name to the work.", "t": "make", "w": 0, "k": 0, "a": "both", "safe": true},
       {"id": "cabin-safety", "n": "Cabin safety and service", "d": "Calm a nervous flyer, serve 200 meals and empty a plane fast if it matters.", "t": "talk", "w": 0, "k": 0, "a": "you"}
     ]},
     {"name":"Boats and ships","skills":[
@@ -1244,12 +1259,12 @@
       {"id": "marine-radio", "n": "Marine radio", "d": "Ask for a berth or for help in short words that every ship understands.", "t": "talk", "w": 0, "k": 0, "a": "you"},
       {"id": "deck-work", "n": "Deck work on ships", "d": "Moor, anchor, keep watch and stay ahead of the rust.", "t": "body", "w": 0, "k": 0, "a": "you"},
       {"id": "ship-engines", "n": "Ship engine care", "d": "Keep engines, pumps and power running when the nearest shop is a week away.", "t": "make", "w": 0, "k": 0, "a": "both"},
-      {"id": "commercial-diving", "n": "Working under water", "d": "Weld, cut and inspect in the dark before your dive time runs out.", "t": "body", "w": 0, "k": 0, "a": "you"}
+      {"id": "commercial-diving", "n": "Working under water", "d": "Weld, cut and inspect in the dark before your dive time runs out.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true}
     ]},
     {"name":"Shipping and warehouses","skills":[
       {"id": "parcel-packing", "n": "Packing and posting goods", "d": "Pack a fragile thing so well that it survives being dropped twice.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "stock-control", "n": "Stock control", "d": "Know what is on every shelf and order more before it runs out.", "t": "think", "w": 0, "k": 0, "a": "both"},
-      {"id": "forklift-driving", "n": "Forklift driving", "d": "Lift a heavy pallet to a high shelf and set it down gently.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "forklift-driving", "n": "Forklift driving", "d": "Lift a heavy pallet to a high shelf and set it down gently.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "freight-booking", "n": "Freight booking", "d": "Move a load across the world by ship, plane and truck, and know where it is.", "t": "think", "w": 0, "k": 0, "a": "both"},
       {"id": "customs-paperwork", "n": "Customs paperwork", "d": "Fill in the right codes and forms so goods do not sit at the border.", "t": "know", "w": 0, "k": 0, "a": "both"},
       {"id": "supply-chain-planning", "n": "Supply chain planning", "d": "Line up makers, ships and shops so the shelves stay full.", "t": "think", "w": 0, "k": 0, "a": "both"},
@@ -1265,6 +1280,10 @@
       {"id": "visas-and-borders", "n": "Visas and border rules", "d": "Work out which papers a trip needs and get them in time.", "t": "know", "w": 0, "k": 0, "a": "both"},
       {"id": "group-travel", "n": "Group travel", "d": "Get forty people, their bags and one lost passport to the same place.", "t": "talk", "w": 0, "k": 1, "a": "both"},
       {"id": "room-pricing", "n": "Hotel room pricing", "d": "Set room prices by season, demand and how many beds are still empty.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Restaurants and shops","skills":[
+      {"id": "waiting-tables", "n": "Waiting tables", "d": "Carry orders, plates and small talk without dropping any.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "shop-work", "n": "Shop work", "d": "Help people find the right thing, take payment and keep shelves tidy.", "t": "talk", "w": 0, "k": 0, "a": "you"}
     ]}
   ]},
   {"id":"building","name":"Building","say":"Architecture, trades, interiors","families":[
@@ -1282,15 +1301,15 @@
       {"id": "tiling", "n": "Tiling", "d": "Lay tiles in straight lines, even around the awkward corner by the toilet.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "flooring", "n": "Floor laying", "d": "Level a floor and lay wood, vinyl or carpet that does not creak.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "carpentry", "n": "Carpentry", "d": "Frame walls, hang doors and build stairs that are square and solid.", "t": "make", "w": 0, "k": 0, "a": "you"},
-      {"id": "plumbing", "n": "Plumbing", "d": "Join pipes, stop leaks and get hot water to where people want it.", "t": "make", "w": 0, "k": 0, "a": "you"},
-      {"id": "electrical-wiring", "n": "Electrical wiring", "d": "Wire sockets and lights safely, and pass the inspection.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "plumbing", "n": "Plumbing", "d": "Join pipes, stop leaks and get hot water to where people want it.", "t": "make", "w": 0, "k": 0, "a": "you", "safe": true},
+      {"id": "electrical-wiring", "n": "Electrical wiring", "d": "Wire sockets and lights safely, and pass the inspection.", "t": "make", "w": 0, "k": 0, "a": "you", "safe": true},
       {"id": "bricklaying", "n": "Bricklaying and stonework", "d": "Lay brick or stone in straight, level rows that outlive you.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "plastering", "n": "Plastering", "d": "Spread wet plaster thin and smooth before it sets.", "t": "make", "w": 0, "k": 0, "a": "you"},
       {"id": "concrete-work", "n": "Concrete work", "d": "Build the frame, pour the mix and smooth the slab before it goes hard.", "t": "make", "w": 0, "k": 0, "a": "you"},
-      {"id": "roofing", "n": "Roofing", "d": "Lay tiles, sheets and metal edges until rain has no way in.", "t": "make", "w": 0, "k": 0, "a": "you"},
-      {"id": "heating-and-cooling", "n": "Heating and air conditioning", "d": "Fit, clean and repair the machines that keep a room at the right temperature.", "t": "make", "w": 0, "k": 0, "a": "you"},
-      {"id": "solar-installation", "n": "Solar panel installation", "d": "Fix panels to a roof, wire them up and check the power they give.", "t": "make", "w": 0, "k": 0, "a": "you"},
-      {"id": "excavator-operation", "n": "Digger operation", "d": "Move tonnes of earth with two joysticks and miss the water pipe.", "t": "body", "w": 0, "k": 0, "a": "you"}
+      {"id": "roofing", "n": "Roofing", "d": "Lay tiles, sheets and metal edges until rain has no way in.", "t": "make", "w": 0, "k": 0, "a": "you", "safe": true},
+      {"id": "heating-and-cooling", "n": "Heating and air conditioning", "d": "Fit, clean and repair the machines that keep a room at the right temperature.", "t": "make", "w": 0, "k": 0, "a": "you", "safe": true},
+      {"id": "solar-installation", "n": "Solar panel installation", "d": "Fix panels to a roof, wire them up and check the power they give.", "t": "make", "w": 0, "k": 0, "a": "you", "safe": true},
+      {"id": "excavator-operation", "n": "Digger operation", "d": "Move tonnes of earth with two joysticks and miss the water pipe.", "t": "body", "w": 0, "k": 0, "a": "you", "safe": true}
     ]},
     {"name":"Interiors","skills":[
       {"id": "interior-design", "n": "Interior design", "d": "Plan colour, furniture and flow so a room works well and feels good.", "t": "craft", "w": 0, "k": 1, "a": "both"},
