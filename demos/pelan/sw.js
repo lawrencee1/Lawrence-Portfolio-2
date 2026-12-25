@@ -31,5 +31,5 @@ self.addEventListener('fetch', e => {
   let done = false;
   const net = fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy))); } return r; }).finally(() => { done = true; });
   // A dead connection should not leave a blank page: after three seconds the saved copy opens instead.
-  e.respondWith(caches.open(CACHE).then(c => c.match(key)).then(old => (!old ? net : Promise.race([net, new Promise(r => setTimeout(r, Date.now() < skip ? 0 : SLOW)).then(() => { if (!done) skip = Date.now() + 15000; return old; })]).catch(() => old))));
+  e.respondWith(caches.open(CACHE).then(c => c.match(key)).then(old => (!old ? net : Promise.race([net.then(r => (r.ok ? r : old)), new Promise(r => setTimeout(r, Date.now() < skip ? 0 : SLOW)).then(() => { if (!done) skip = Date.now() + 15000; return old; })]).catch(() => old))));
 });

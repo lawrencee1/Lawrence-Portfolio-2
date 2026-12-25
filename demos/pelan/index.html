@@ -22,7 +22,12 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="preload" href="vendor/fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="vendor/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<script>/* One lost file must not leave an empty page: load again a few times, then say so. */
+function tryAgain(){var k='pelan.tries',n;try{n=+sessionStorage.getItem(k)||0;if(n>3)return false;sessionStorage.setItem(k,n+1)}catch(e){return false}
+setTimeout(function(){location.reload()},[400,1200,3000,6000][n]);say('Some files did not arrive. Trying again.');return true}
+function say(t){var v=document.querySelector('#veil p');if(v)v.textContent=t}
+function lost(){if(!tryAgain())say('Pelan could not load. Check your connection, then open the page again. Your climb is safe.')}</script>
+<link rel="stylesheet" href="style.css" onerror="lost()">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="modulepreload" href="vendor/three.core.min.js">
@@ -42,6 +47,6 @@
 <div id="app"></div>
 <div id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
 <noscript><p class="nojs">Pelan needs JavaScript. Please switch it on and reload the page.</p></noscript>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js" onerror="lost()"></script>
 </body>
 </html>

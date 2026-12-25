@@ -304,7 +304,11 @@ async function boot() {
   try {
     const { World } = await import('./world/index.js');
     app.world = await World.open($('view'), { calm: app.calm }); app.world.onrestore = () => { app.pics.clear(); if (app.view === 'app') app.draw(); }; app.sync(true); app.world.onframe = () => app.pins(); app.stage(); app.fit(); app.world.jump = true; app.world.start();
-  } catch (e) { console.warn('The 3D view could not start.', e); app.world = null; document.documentElement.classList.add('flat'); }
+    try { sessionStorage.removeItem('pelan.tries'); } catch { /* nothing was counted */ }
+  } catch (e) {
+    // A lost file is worth another try, unless someone is in the middle of something. No 3D on this device is not.
+    if (/import|module|fetch/i.test(e?.message) && app.view !== 'welcome' && !document.querySelector('dialog') && window.tryAgain?.()) return;
+    console.warn('The 3D view could not start.', e); app.world = null; document.documentElement.classList.add('flat'); }
   root.querySelector('.intro')?.dispatchEvent(new Event('scroll')); if (app.view === 'app') app.draw();
   if (app.save.focus && !app.save.focus.pausedAt) app.awake(true);
   requestAnimationFrame(() => requestAnimationFrame(() => { $('veil').classList.add('out'); setTimeout(() => $('veil').remove(), 700); }));
