@@ -16,3 +16,6 @@ demos/pelan/tests
 demos/pelan/dev.html
 demos/pelan/README.md
 .claude
+demos/murai/dev-*.html
+demos/murai/tests
+demos/murai/README.md

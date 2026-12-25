@@ -1,0 +1,1316 @@
+{"limbs":[
+  {"id":"trunk","name":"Soft skills","say":"The trunk. Everything else hangs on it.","families":[
+    {"name":"Discipline and habits","skills":[
+      {"id": "discipline", "n": "Discipline", "d": "Do the thing you planned, even on the days you do not feel like it.", "t": "habit", "w": 1, "k": 2, "a": "you"},
+      {"id": "finishing-things", "n": "Finishing things", "d": "Take one project all the way to done and out the door, then open the next one.", "t": "habit", "w": 2, "k": 2, "a": "you"},
+      {"id": "beating-procrastination", "n": "Beating procrastination", "d": "Shrink a scary task until the first step takes two minutes, then take it.", "t": "habit", "w": 1, "k": 2, "a": "you"},
+      {"id": "planning-your-week", "n": "Planning your week", "d": "Choose the few jobs that matter this week and give each one a day.", "t": "habit", "w": 1, "k": 2, "a": "both"},
+      {"id": "building-habits", "n": "Building habits", "d": "Tie a tiny action to something you already do daily, like making coffee.", "t": "habit", "w": 0, "k": 1, "a": "you"},
+      {"id": "goal-setting", "n": "Goal setting", "d": "Turn a vague wish into one target with a date and a way to tell if you hit it.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "staying-organised", "n": "Staying organised", "d": "Give every file, note and cable a home, so you stop losing mornings to searching.", "t": "habit", "w": 1, "k": 3, "a": "you"},
+      {"id": "meeting-deadlines", "n": "Meeting deadlines", "d": "Work back from the due date, leave room for trouble and deliver when you said.", "t": "habit", "w": 2, "k": 3, "a": "you"},
+      {"id": "estimating-time", "n": "Estimating time", "d": "Guess how long a job will take, time it for real and guess better next time.", "t": "think", "w": 1, "k": 2, "a": "you"},
+      {"id": "breaking-bad-habits", "n": "Breaking bad habits", "d": "Find what sets the habit off, then make it a nuisance to begin.", "t": "habit", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Focus and attention","skills":[
+      {"id": "deep-focus", "n": "Deep focus", "d": "Work on one hard thing for an hour while your phone sits in another room.", "t": "habit", "w": 1, "k": 2, "a": "you"},
+      {"id": "handling-distractions", "n": "Handling distractions", "d": "Silence the pings, close the tabs and park stray thoughts on paper for later.", "t": "habit", "w": 1, "k": 2, "a": "you"},
+      {"id": "prioritising", "n": "Prioritising", "d": "Look at ten things that all feel urgent and pick the one to do first.", "t": "think", "w": 1, "k": 2, "a": "both"},
+      {"id": "taking-breaks", "n": "Taking proper breaks", "d": "Stop while you still have something left, and rest without a screen in your hand.", "t": "habit", "w": 0, "k": 1, "a": "you"},
+      {"id": "phone-habits", "n": "Healthy phone habits", "d": "Decide what your phone is for and stop picking it up for no reason.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "time-blocking", "n": "Time blocking", "d": "Give each task its own slot in the calendar and guard it like a meeting.", "t": "habit", "w": 1, "k": 2, "a": "both"},
+      {"id": "managing-energy", "n": "Managing your energy", "d": "Learn which hours you are sharp and save the hardest work for them.", "t": "habit", "w": 0, "k": 1, "a": "you"},
+      {"id": "being-bored", "n": "Being bored on purpose", "d": "Sit for ten minutes with nothing to look at and let your mind wander off.", "t": "habit", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Critical thinking","skills":[
+      {"id": "critical-thinking", "n": "Critical thinking", "d": "Ask how a claim could be wrong, then decide how much of it to believe.", "t": "think", "w": 1, "k": 1, "a": "you"},
+      {"id": "asking-good-questions", "n": "Asking good questions", "d": "Ask in a way that gets a useful answer from a client, a friend or an AI tool.", "t": "think", "w": 2, "k": 2, "a": "you"},
+      {"id": "checking-sources", "n": "Checking sources", "d": "Trace a quote, photo or AI answer back to where it first came from.", "t": "think", "w": 1, "k": 2, "a": "both"},
+      {"id": "problem-solving", "n": "Problem solving", "d": "Split a messy problem into small ones, find the real cause and fix that first.", "t": "think", "w": 2, "k": 2, "a": "both"},
+      {"id": "spotting-bias", "n": "Spotting your own bias", "d": "Catch your mind picking the answer it already liked, and give the others a fair look.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "spotting-manipulation", "n": "Spotting manipulation", "d": "Notice when an ad, a post or a person is pushing your buttons, and slow down.", "t": "think", "w": 0, "k": 1, "a": "you"},
+      {"id": "reading-statistics", "n": "Reading charts and statistics", "d": "Tell whether a graph or a percentage really shows what the headline says.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "logical-reasoning", "n": "Logical reasoning", "d": "Follow an argument step by step and point to the step that breaks.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "steelmanning", "n": "Arguing the other side", "d": "State a view you disagree with so fairly that its fans would nod.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "thinking-in-odds", "n": "Thinking in odds", "d": "Put a rough percentage on what you expect, and change it when the facts change.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "systems-thinking", "n": "Systems thinking", "d": "Draw how the parts push on each other, and see what a small change sets off.", "t": "think", "w": 1, "k": 1, "a": "both"}
+    ]},
+    {"name":"Learning how to learn","skills":[
+      {"id": "learning-how-to-learn", "n": "Learning how to learn", "d": "Pick up any skill faster by doing it, testing yourself and sleeping on it.", "t": "think", "w": 1, "k": 2, "a": "both"},
+      {"id": "choosing-what-to-learn", "n": "Choosing what to learn next", "d": "Compare the skills that tempt you, pick one and leave the rest for later.", "t": "think", "w": 1, "k": 2, "a": "you"},
+      {"id": "adapting-to-change", "n": "Adapting to change", "d": "Try the new way of working on a small job while the old way still pays the bills.", "t": "habit", "w": 2, "k": 2, "a": "you"},
+      {"id": "deliberate-practice", "n": "Deliberate practice", "d": "Repeat the one part you are bad at, slowly, until it stops being the bad part.", "t": "habit", "w": 1, "k": 1, "a": "you"},
+      {"id": "learning-with-ai", "n": "Learning with an AI tutor", "d": "Get an AI tool to quiz you and explain your mistakes while you do the work.", "t": "habit", "w": 1, "k": 2, "a": "both"},
+      {"id": "note-taking", "n": "Note taking", "d": "Keep notes you can find and use again, on paper or in an app like Obsidian.", "t": "habit", "w": 0, "k": 2, "a": "both"},
+      {"id": "research-skills", "n": "Research skills", "d": "Dig up what you need, compare a few sources and notice when you have enough.", "t": "think", "w": 1, "k": 2, "a": "both"},
+      {"id": "learning-in-public", "n": "Learning in public", "d": "Post your practice as you go, so people can help you and remember your name.", "t": "habit", "w": 2, "k": 2, "a": "you"},
+      {"id": "spaced-repetition", "n": "Spaced repetition", "d": "Keep words and facts for years with a few flashcards a day in an app like Anki.", "t": "habit", "w": 0, "k": 0, "a": "both"},
+      {"id": "memory-techniques", "n": "Memory techniques", "d": "Remember names, lists and numbers by turning them into silly pictures.", "t": "think", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Speaking and listening","skills":[
+      {"id": "clear-speaking", "n": "Clear speaking", "d": "Say what you mean in short sentences, at a speed people can follow.", "t": "talk", "w": 2, "k": 1, "a": "you"},
+      {"id": "active-listening", "n": "Active listening", "d": "Let people finish, say back what you heard and only then reply.", "t": "talk", "w": 1, "k": 1, "a": "you"},
+      {"id": "small-talk", "n": "Small talk", "d": "Start a friendly chat with a stranger and leave it without inventing a phone call.", "t": "talk", "w": 1, "k": 0, "a": "you"},
+      {"id": "storytelling", "n": "Storytelling", "d": "Turn what happened into a start, a twist and an ending people wait for.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "explaining-simply", "n": "Explaining things simply", "d": "Make a hard idea clear to someone who has never heard of it.", "t": "talk", "w": 2, "k": 2, "a": "both"},
+      {"id": "video-calls", "n": "Video calls", "d": "Sort out your light, sound and nerves, and run a call that ends on time.", "t": "talk", "w": 2, "k": 3, "a": "you"},
+      {"id": "presenting-your-work", "n": "Presenting your work", "d": "Walk someone through a piece you made and give a reason for each choice.", "t": "talk", "w": 2, "k": 2, "a": "you"},
+      {"id": "reading-the-room", "n": "Reading the room", "d": "Pick up on tone, faces and silences, and change course while there is still time.", "t": "talk", "w": 1, "k": 1, "a": "you"},
+      {"id": "persuasion", "n": "Persuasion", "d": "Give people honest reasons that matter to them, then leave the choice with them.", "t": "talk", "w": 2, "k": 1, "a": "both"},
+      {"id": "thinking-on-your-feet", "n": "Thinking on your feet", "d": "Give a short, sensible answer to a question you did not see coming.", "t": "talk", "w": 1, "k": 0, "a": "you"},
+      {"id": "public-speaking", "n": "Public speaking", "d": "Stand up in front of a room and keep it with you until the last line.", "t": "talk", "w": 1, "k": 0, "a": "you"}
+    ]},
+    {"name":"Writing and reading","skills":[
+      {"id": "clear-writing", "n": "Clear writing", "d": "Write so that a busy reader gets your point the first time.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "writing-emails", "n": "Writing emails and messages", "d": "Write a short message that says what you need and makes it easy to reply.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "reading-habit", "n": "Reading every day", "d": "Read a few pages a day until finishing a book is nothing special.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "journaling", "n": "Journaling", "d": "Write a few honest lines a day to clear your head and see what keeps coming back.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "writing-in-your-own-voice", "n": "Writing in your own voice", "d": "Sound like a real person on the page, even when an AI tool did the first draft.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "summarising", "n": "Summarising", "d": "Boil an hour of talk or a long report down to the five lines people need.", "t": "think", "w": 1, "k": 2, "a": "ai"},
+      {"id": "close-reading", "n": "Reading deeply", "d": "Read slowly with a pencil, question the writer and be able to retell it a week later.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "writing-instructions", "n": "Writing instructions", "d": "Write down steps that a stranger can follow without calling you.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "touch-typing", "n": "Touch typing", "d": "Type without looking down, so your fingers keep up with your thoughts.", "t": "habit", "w": 0, "k": 2, "a": "you"}
+    ]},
+    {"name":"Working with people","skills":[
+      {"id": "taking-feedback", "n": "Taking feedback", "d": "Hear what is wrong with your work, use the helpful part and stay friendly.", "t": "talk", "w": 2, "k": 3, "a": "you"},
+      {"id": "asking-for-help", "n": "Asking for help", "d": "Ask early, show what you already tried and make it easy to say yes.", "t": "talk", "w": 0, "k": 1, "a": "you"},
+      {"id": "saying-no", "n": "Saying no", "d": "Turn something down kindly in two sentences, and leave it there.", "t": "talk", "w": 1, "k": 1, "a": "you"},
+      {"id": "staying-in-touch", "n": "Staying in touch", "d": "Send a friendly note to people you liked working with, even when you need nothing.", "t": "talk", "w": 2, "k": 1, "a": "you"},
+      {"id": "negotiation", "n": "Negotiation", "d": "Agree on price, time and scope so that both sides still like the deal a month later.", "t": "talk", "w": 3, "k": 1, "a": "both"},
+      {"id": "empathy", "n": "Empathy", "d": "Work out how it looks from the other chair, and let that change what you do.", "t": "talk", "w": 1, "k": 1, "a": "you"},
+      {"id": "building-trust", "n": "Building trust", "d": "Keep small promises, admit what you do not know and let that add up.", "t": "talk", "w": 2, "k": 2, "a": "you"},
+      {"id": "teamwork", "n": "Teamwork", "d": "Share the work, the credit and the bad news, and cover for each other on rough days.", "t": "talk", "w": 1, "k": 2, "a": "you"},
+      {"id": "remote-teamwork", "n": "Working remotely", "d": "Keep a project moving across time zones with written updates nobody has to chase.", "t": "talk", "w": 2, "k": 3, "a": "both"},
+      {"id": "giving-feedback", "n": "Giving feedback", "d": "Tell someone what to change so that they leave wanting to change it.", "t": "talk", "w": 1, "k": 2, "a": "you"},
+      {"id": "working-across-cultures", "n": "Working across cultures", "d": "Find out how others handle time, praise and disagreement, and meet them halfway.", "t": "talk", "w": 1, "k": 1, "a": "both"},
+      {"id": "difficult-conversations", "n": "Difficult conversations", "d": "Bring up the awkward thing calmly while it is still a small awkward thing.", "t": "talk", "w": 1, "k": 1, "a": "you"},
+      {"id": "conflict-resolution", "n": "Resolving conflict", "d": "Help two annoyed people, one of them possibly you, agree on what happens next.", "t": "talk", "w": 1, "k": 0, "a": "you"}
+    ]},
+    {"name":"Leading and deciding","skills":[
+      {"id": "judgement", "n": "Good judgement", "d": "Make a sensible call with half the facts, and know which AI advice to ignore.", "t": "think", "w": 2, "k": 2, "a": "you"},
+      {"id": "decision-making", "n": "Making decisions", "d": "List your options, choose one by a set time and stop reopening the question.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "taking-initiative", "n": "Taking initiative", "d": "See something that needs doing and start on it without being asked.", "t": "habit", "w": 1, "k": 2, "a": "you"},
+      {"id": "knowing-when-to-quit", "n": "Knowing when to quit", "d": "Set a stopping point in advance, so you can drop a dead project without regret.", "t": "think", "w": 1, "k": 1, "a": "you"},
+      {"id": "weighing-risks", "n": "Weighing risks", "d": "Ask what could go wrong, how much it would hurt and whether you could undo it.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "delegating", "n": "Delegating", "d": "Hand a task to a person or an AI tool with a clear brief, then check what comes back.", "t": "talk", "w": 1, "k": 2, "a": "both"},
+      {"id": "running-meetings", "n": "Running meetings", "d": "Get people in and out in half an hour, with everyone knowing their next job.", "t": "talk", "w": 1, "k": 1, "a": "both"},
+      {"id": "strategic-thinking", "n": "Strategic thinking", "d": "Look a year ahead, choose where to put your effort and name what you will skip.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "leadership", "n": "Leadership", "d": "Point a group in one direction, go first when it is hard and take the blame.", "t": "talk", "w": 1, "k": 0, "a": "you"}
+    ]},
+    {"name":"Creativity and ideas","skills":[
+      {"id": "taste", "n": "Taste", "d": "Put two versions side by side, pick the better one and explain what makes it better.", "t": "think", "w": 2, "k": 3, "a": "you"},
+      {"id": "generating-ideas", "n": "Coming up with ideas", "d": "Write twenty ideas quickly, bad ones included, and circle the two worth trying.", "t": "think", "w": 2, "k": 2, "a": "both"},
+      {"id": "observation", "n": "Noticing details", "d": "Look at an ordinary street, face or screen until you see what others walk past.", "t": "habit", "w": 1, "k": 3, "a": "you"},
+      {"id": "collecting-inspiration", "n": "Collecting inspiration", "d": "Save work you admire with a note on why, so you have it ready on a blank day.", "t": "habit", "w": 1, "k": 3, "a": "you"},
+      {"id": "learning-by-copying", "n": "Learning by copying", "d": "Rebuild a piece you love, for practice only, to find out how it was made.", "t": "craft", "w": 1, "k": 3, "a": "you"},
+      {"id": "curiosity", "n": "Curiosity", "d": "Follow a small question further than you need to, just to see where it goes.", "t": "habit", "w": 0, "k": 1, "a": "you"},
+      {"id": "creative-block", "n": "Getting past creative block", "d": "Get moving again when the page is empty and so is your head.", "t": "habit", "w": 1, "k": 3, "a": "both"},
+      {"id": "trying-ideas-fast", "n": "Trying ideas out fast", "d": "Make an ugly version in an hour to find out if the idea deserves a week.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "working-with-limits", "n": "Working within limits", "d": "Use one font, one location or one day as a push towards a fresher answer.", "t": "craft", "w": 1, "k": 3, "a": "you"},
+      {"id": "combining-ideas", "n": "Combining ideas", "d": "Put two things together that rarely meet, like a cooking show and a tax guide.", "t": "think", "w": 1, "k": 2, "a": "both"}
+    ]},
+    {"name":"Calm and resilience","skills":[
+      {"id": "staying-calm", "n": "Staying calm under pressure", "d": "Slow your breathing and your words when the file is corrupt and the client is waiting.", "t": "habit", "w": 1, "k": 2, "a": "you"},
+      {"id": "handling-stress", "n": "Handling stress", "d": "Spot your own early signs of overload and take something off the pile.", "t": "habit", "w": 0, "k": 1, "a": "you"},
+      {"id": "handling-rejection", "n": "Handling rejection", "d": "Read the no, feel lousy for an hour and send the next one anyway.", "t": "habit", "w": 2, "k": 1, "a": "you"},
+      {"id": "letting-go-of-perfect", "n": "Letting go of perfect", "d": "Decide what good enough looks like at the start, and stop when you reach it.", "t": "habit", "w": 1, "k": 2, "a": "you"},
+      {"id": "building-confidence", "n": "Building confidence", "d": "Do slightly scary things often and keep a list of the ones that went fine.", "t": "habit", "w": 1, "k": 0, "a": "you"},
+      {"id": "not-comparing-yourself", "n": "Not comparing yourself", "d": "Scroll past other people's best work without marking yourself down for it.", "t": "habit", "w": 0, "k": 1, "a": "you"},
+      {"id": "self-awareness", "n": "Self-awareness", "d": "Name what you are feeling and what set it off, then choose what to do about it.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "resilience", "n": "Bouncing back", "d": "Start again after a bad week with something small enough to go right.", "t": "habit", "w": 1, "k": 0, "a": "you"},
+      {"id": "gratitude", "n": "Gratitude", "d": "Write down one thing that went right today, even if it was only lunch.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "meditation", "n": "Meditation", "d": "Sit still, follow your breath and come back each time your mind wanders off.", "t": "habit", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Money sense","skills":[
+      {"id": "budgeting", "n": "Budgeting", "d": "See what comes in and goes out each month, and tell the money where to go.", "t": "habit", "w": 0, "k": 0, "a": "both"},
+      {"id": "spending-wisely", "n": "Spending wisely", "d": "Cancel what you never use and wait a week on anything shiny.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "emergency-fund", "n": "Building an emergency fund", "d": "Save a few months of costs so that a broken laptop is only annoying.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "living-on-uneven-income", "n": "Living on uneven income", "d": "Pay yourself the same amount each month when the work comes in waves.", "t": "habit", "w": 0, "k": 1, "a": "both"},
+      {"id": "talking-about-money", "n": "Talking about money", "d": "Say a number out loud to a client, partner or friend without mumbling it.", "t": "talk", "w": 2, "k": 1, "a": "you"},
+      {"id": "spotting-scams", "n": "Spotting scams", "d": "Recognise fake clients, fake invoices and cloned voices before any money moves.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "choosing-insurance", "n": "Choosing insurance", "d": "Work out which bad luck is worth covering, and read what the policy leaves out.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "paying-off-debt", "n": "Paying off debt", "d": "List what you owe, choose an order and clear it one payment at a time.", "t": "habit", "w": 0, "k": 0, "a": "both"},
+      {"id": "investing-basics", "n": "Investing basics", "d": "Understand shares, funds, fees and risk well enough to ignore hot tips.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "retirement-planning", "n": "Planning for retirement", "d": "Work out roughly what older you will need, and start sending them a little now.", "t": "know", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Languages","skills":[
+      {"id": "english", "n": "English", "d": "Write to clients abroad, follow most tutorials and get by on almost any trip.", "t": "language", "w": 3, "k": 2, "a": "both"},
+      {"id": "spanish", "n": "Spanish", "d": "Talk with people in some twenty countries, starting with the songs you half know.", "t": "language", "w": 1, "k": 0, "a": "both"},
+      {"id": "mandarin", "n": "Mandarin Chinese", "d": "Speak with around a billion people, one tone and one character at a time.", "t": "language", "w": 1, "k": 0, "a": "both"},
+      {"id": "french", "n": "French", "d": "Chat, read and do business in France, Quebec and much of West Africa.", "t": "language", "w": 1, "k": 0, "a": "both"},
+      {"id": "german", "n": "German", "d": "Work with people in Germany, Austria and Switzerland, and make peace with long words.", "t": "language", "w": 1, "k": 0, "a": "both"},
+      {"id": "japanese", "n": "Japanese", "d": "Read three scripts at once and choose the right level of polite.", "t": "language", "w": 1, "k": 0, "a": "both"},
+      {"id": "korean", "n": "Korean", "d": "Learn the alphabet in a few days, then wean yourself off drama subtitles.", "t": "language", "w": 1, "k": 0, "a": "both"},
+      {"id": "arabic", "n": "Arabic", "d": "Read from right to left, then pick a spoken dialect such as Egyptian or Gulf.", "t": "language", "w": 1, "k": 0, "a": "both"},
+      {"id": "portuguese", "n": "Portuguese", "d": "Get around Brazil and Portugal, and hear how differently they say the same words.", "t": "language", "w": 1, "k": 0, "a": "both"},
+      {"id": "indonesian", "n": "Indonesian", "d": "Hold a simple chat early on, since verbs never change for time or person.", "t": "language", "w": 1, "k": 0, "a": "both"},
+      {"id": "italian", "n": "Italian", "d": "Order, argue and joke in the language that gave music most of its terms.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "dutch", "n": "Dutch", "d": "Learn a close cousin of English and answer before they switch to it for you.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "hindi", "n": "Hindi", "d": "Chat across northern India, read Devanagari and catch the jokes in Bollywood films.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "russian", "n": "Russian", "d": "Learn the 33 letters first, then work towards Chekhov in his own words.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "turkish", "n": "Turkish", "d": "Build a whole sentence by adding endings to one word, then haggle in Istanbul with it.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "vietnamese", "n": "Vietnamese", "d": "Recognise the letters from day one, then train your ear for the six tones.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "thai", "n": "Thai", "d": "Hear five tones, read a script with no gaps between words and order lunch in it.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "polish", "n": "Polish", "d": "Get your mouth around szcz and your head around seven cases.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "swedish", "n": "Swedish", "d": "Speak with Swedes, be mostly understood in Norway and try your luck in Denmark.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "filipino", "n": "Filipino (Tagalog)", "d": "Chat with Filipinos at home and abroad, with plenty of English words mixed in.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "bengali", "n": "Bengali", "d": "Speak with people in Bangladesh and Kolkata, and read Tagore as he wrote it.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "persian", "n": "Persian", "d": "Talk with Iranians and read poems that families there still know by heart.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "cantonese", "n": "Cantonese", "d": "Follow Hong Kong films, keep up with the slang and order dim sum properly.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "swahili", "n": "Swahili", "d": "Get by in Kenya, Tanzania and beyond, in words that sound the way they are spelled.", "t": "language", "w": 0, "k": 0, "a": "both"},
+      {"id": "american-sign-language", "n": "American Sign Language", "d": "Talk with your hands and face, and get to know Deaf people in the US and Canada.", "t": "language", "w": 0, "k": 0, "a": "you"}
+    ]}
+  ]},
+  {"id":"video","name":"Video","say":"Editing, motion, AI video, filming","families":[
+    {"name":"Editing","skills":[
+      {"id": "short-form-editing", "n": "Short form editing", "d": "Cut vertical clips for Reels, Shorts and TikTok that people watch to the end.", "t": "craft", "w": 3, "k": 3, "a": "both"},
+      {"id": "hooks-and-pacing", "n": "Hooks and pacing", "d": "Win the first three seconds, then change something each time attention starts to drift.", "t": "craft", "w": 2, "k": 3, "a": "you"},
+      {"id": "talking-head-editing", "n": "Talking head editing", "d": "Cut the ums, hide the jumps and make one person at a desk worth watching.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "captions-and-subtitles", "n": "Captions and subtitles", "d": "Put words on screen that are easy to read, well timed and spelled right.", "t": "tool", "w": 1, "k": 3, "a": "ai"},
+      {"id": "youtube-editing", "n": "YouTube editing", "d": "Shape a long video for a channel so viewers stay past the first minute.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "repurposing-video", "n": "Repurposing long videos", "d": "Turn one podcast or talk into a week of clips, each shaped for its platform.", "t": "craft", "w": 2, "k": 3, "a": "ai"},
+      {"id": "event-recap-films", "n": "Event recap films", "d": "Squeeze a whole day into ninety seconds the organiser is proud to share.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "davinci-resolve", "n": "DaVinci Resolve", "d": "Cut, grade, mix and finish a video in one program that is free to start.", "t": "tool", "w": 1, "k": 3, "a": "both"},
+      {"id": "multicam-editing", "n": "Multicam editing", "d": "Line up several cameras and switch between them so a talk or gig feels live.", "t": "tool", "w": 1, "k": 3, "a": "both"},
+      {"id": "vertical-drama-editing", "n": "Vertical drama editing", "d": "Edit one-minute phone episodes that stop just when it gets interesting.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "trailer-editing", "n": "Trailer editing", "d": "Sell a film, game or show in a minute or two and keep the ending secret.", "t": "craft", "w": 1, "k": 2, "a": "you"},
+      {"id": "narrative-editing", "n": "Scripted scene editing", "d": "Cut acted scenes so every look, pause and line lands where it should.", "t": "craft", "w": 1, "k": 2, "a": "you"},
+      {"id": "documentary-editing", "n": "Documentary editing", "d": "Find the story inside hours of interviews and build a film around it.", "t": "craft", "w": 1, "k": 2, "a": "you"}
+    ]},
+    {"name":"Motion and animation","skills":[
+      {"id": "motion-graphics", "n": "Motion graphics", "d": "Make text, shapes and logos move to explain or sell something.", "t": "craft", "w": 3, "k": 3, "a": "both"},
+      {"id": "kinetic-typography", "n": "Kinetic typography", "d": "Make words jump, slide and land in time with a voice or a beat.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "logo-animation", "n": "Logo animation", "d": "Bring a still logo to life in three seconds, then stop before it gets silly.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "visual-loops", "n": "Loops for screens", "d": "Make clips for venues, shops and stages that repeat without a visible join.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "explainer-animation", "n": "Explainer videos", "d": "Turn a confusing idea into one calm minute of moving pictures.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "animated-maps", "n": "Animated maps", "d": "Show a route, a region or a whole journey on a map that moves.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "animated-charts", "n": "Animated charts", "d": "Make numbers move so people get the point before they reach for a calculator.", "t": "craft", "w": 1, "k": 3, "a": "both"},
+      {"id": "motion-templates", "n": "Motion templates", "d": "Build titles and graphics that other editors can change without breaking them.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "after-effects-expressions", "n": "After Effects expressions", "d": "Write one-line scripts so layers move by themselves and stay in step.", "t": "tool", "w": 1, "k": 2, "a": "ai"},
+      {"id": "3d-motion-graphics", "n": "3D motion graphics", "d": "Move 3D type and shapes through space in Blender or Cinema 4D.", "t": "craft", "w": 2, "k": 1, "a": "both"},
+      {"id": "3d-product-animation", "n": "3D product animation", "d": "Spin, open and light a product that may not have been made yet.", "t": "craft", "w": 2, "k": 1, "a": "both"},
+      {"id": "character-rigging-2d", "n": "2D character rigging", "d": "Give a drawn character joints so it can walk, wave and sulk.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "video-from-code", "n": "Video from code", "d": "Describe a video in code with a tool like Remotion, then render many versions.", "t": "tool", "w": 1, "k": 2, "a": "ai"}
+    ]},
+    {"name":"AI video","skills":[
+      {"id": "ai-video-directing", "n": "AI video directing", "d": "Plan shots, steer AI video tools and edit the results into one believable piece.", "t": "craft", "w": 3, "k": 2, "a": "ai"},
+      {"id": "ai-b-roll", "n": "AI B-roll", "d": "Generate the cutaway nobody filmed and match it to the real shots around it.", "t": "craft", "w": 2, "k": 3, "a": "ai"},
+      {"id": "ai-character-consistency", "n": "Consistent AI characters", "d": "Keep the same face, clothes and room from one generated shot to the next.", "t": "craft", "w": 1, "k": 2, "a": "ai"},
+      {"id": "ai-restyling", "n": "Restyling footage with AI", "d": "Change the light, weather or style of a real shot and keep the performance.", "t": "craft", "w": 1, "k": 2, "a": "ai"},
+      {"id": "ai-presenters", "n": "AI presenters", "d": "Make a talking presenter from a script, with a clear note that it is AI.", "t": "tool", "w": 2, "k": 2, "a": "ai"}
+    ]},
+    {"name":"Filming","skills":[
+      {"id": "phone-filming", "n": "Filming on a phone", "d": "Get steady, well-lit shots from the camera already in your pocket.", "t": "craft", "w": 1, "k": 2, "a": "you"},
+      {"id": "interview-filming", "n": "Filming interviews", "d": "Put a nervous person at ease and come home with clean sound and real answers.", "t": "craft", "w": 1, "k": 2, "a": "you"},
+      {"id": "video-lighting", "n": "Lighting for video", "d": "Place one, two or three lights so a face looks like itself on a good day.", "t": "craft", "w": 1, "k": 1, "a": "you"},
+      {"id": "camera-settings-video", "n": "Camera settings for video", "d": "Set shutter, aperture, ISO and colour profile so the edit starts with good footage.", "t": "know", "w": 1, "k": 2, "a": "you"},
+      {"id": "camera-movement", "n": "Camera movement", "d": "Use a gimbal, a slider or careful feet to move the camera for a reason.", "t": "craft", "w": 1, "k": 1, "a": "you"},
+      {"id": "green-screen-filming", "n": "Green screen filming", "d": "Light and shoot a flat green wall so the background comes away cleanly.", "t": "craft", "w": 1, "k": 2, "a": "you"},
+      {"id": "drone-filming", "n": "Drone filming", "d": "Fly safely and legally, and bring back shots a tripod could never reach.", "t": "tool", "w": 1, "k": 1, "a": "you"},
+      {"id": "live-streaming", "n": "Live streaming", "d": "Run cameras, sound and graphics for an event that only happens once.", "t": "tool", "w": 1, "k": 1, "a": "you"}
+    ]},
+    {"name":"Finishing and effects","skills":[
+      {"id": "color-grading", "n": "Colour grading", "d": "Give footage a mood and make shots from different cameras match.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "export-and-delivery", "n": "Exporting and delivery", "d": "Hand over files in the right size, format and loudness for each platform.", "t": "know", "w": 1, "k": 3, "a": "both"},
+      {"id": "media-management", "n": "Footage management", "d": "Name, sort and back up files so any shot can be found in a minute.", "t": "habit", "w": 1, "k": 3, "a": "both"},
+      {"id": "motion-tracking", "n": "Motion tracking", "d": "Stick text, screens or signs onto things that will not sit still.", "t": "tool", "w": 1, "k": 3, "a": "both"},
+      {"id": "rotoscoping", "n": "Rotoscoping", "d": "Cut a moving person out of a shot, with AI doing most of the tracing.", "t": "tool", "w": 1, "k": 3, "a": "ai"},
+      {"id": "object-removal", "n": "Object removal", "d": "Take out wires, logos and the stranger who wandered into the shot.", "t": "tool", "w": 1, "k": 3, "a": "ai"},
+      {"id": "compositing", "n": "Compositing", "d": "Layer filmed and invented images so nobody can find the join.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "gaussian-splatting", "n": "Gaussian splatting", "d": "Turn phone footage of a place into a 3D scene you can fly a camera through.", "t": "tool", "w": 1, "k": 1, "a": "both"}
+    ]},
+    {"name":"Video for business","skills":[
+      {"id": "video-ads", "n": "Video ads", "d": "Make short ads that stop the scroll and ask for one clear action.", "t": "craft", "w": 3, "k": 3, "a": "both"},
+      {"id": "product-demo-videos", "n": "Product demo videos", "d": "Show how an app or product works in a minute, so people want to try it.", "t": "craft", "w": 3, "k": 3, "a": "both"},
+      {"id": "customer-story-videos", "n": "Customer story videos", "d": "Turn a happy customer's rambling answer into two minutes of proof.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "training-videos", "n": "Training videos", "d": "Teach staff or customers one task so clearly that they only watch once.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "youtube-strategy", "n": "YouTube strategy", "d": "Pick topics and titles that a channel's viewers were already hoping to find.", "t": "think", "w": 2, "k": 2, "a": "both"},
+      {"id": "ad-variants", "n": "Ad variants", "d": "Make several truly different versions of one ad and learn which idea wins.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "ugc-style-ads", "n": "Creator style ads", "d": "Make ads that feel like a friend's phone video, with every claim checked.", "t": "craft", "w": 2, "k": 2, "a": "you"},
+      {"id": "stock-footage-films", "n": "Films from stock footage", "d": "Build a film from licensed clips that looks as if one person shot it all.", "t": "craft", "w": 1, "k": 3, "a": "both"},
+      {"id": "storyboarding", "n": "Storyboards", "d": "Sketch a video frame by frame, so mistakes show up while they are cheap.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "video-localisation", "n": "Video localisation", "d": "Remake a video for another country: voice, captions, text on screen and timing.", "t": "craft", "w": 2, "k": 2, "a": "ai"},
+      {"id": "brand-films", "n": "Brand films", "d": "Tell people why a company exists without putting them to sleep.", "t": "craft", "w": 2, "k": 2, "a": "both"}
+    ]}
+  ]},
+  {"id":"web","name":"Web","say":"Sites, pages, code, getting found","families":[
+    {"name":"Site builders","skills":[
+      {"id": "framer-webflow-sites", "n": "Framer and Webflow sites", "d": "Design, build and launch a custom site in a visual editor, with little or no code.", "t": "tool", "w": 2, "k": 3, "a": "both"},
+      {"id": "wordpress-sites", "n": "WordPress sites", "d": "Set up a site the owner can update without phoning you.", "t": "tool", "w": 2, "k": 3, "a": "both"},
+      {"id": "squarespace-wix-sites", "n": "Squarespace and Wix sites", "d": "Get a small business online in a weekend with a ready-made builder.", "t": "tool", "w": 1, "k": 3, "a": "both"},
+      {"id": "shopify-stores", "n": "Shopify stores", "d": "Set up a shop with products, payments and a theme that is easy to buy from.", "t": "tool", "w": 2, "k": 2, "a": "both"},
+      {"id": "bookings-and-forms", "n": "Bookings and forms", "d": "Let people book, pay or ask a question without a chain of emails.", "t": "tool", "w": 1, "k": 3, "a": "both"},
+      {"id": "cms-setup", "n": "CMS setup", "d": "Organise articles, listings or team pages so one template fills them all.", "t": "tool", "w": 1, "k": 2, "a": "both"},
+      {"id": "course-and-member-sites", "n": "Course and member sites", "d": "Set up paid lessons, logins and a place where members can talk.", "t": "tool", "w": 1, "k": 2, "a": "both"},
+      {"id": "no-code-apps", "n": "No-code apps", "d": "Build a small working app, such as a client portal, in Softr, Glide or Bubble.", "t": "tool", "w": 1, "k": 1, "a": "both"},
+      {"id": "site-migration", "n": "Moving a site", "d": "Change platform or domain and keep the pages, links and search traffic.", "t": "tool", "w": 1, "k": 2, "a": "both"},
+      {"id": "shopify-theme-coding", "n": "Shopify theme coding", "d": "Write theme sections in Liquid, Shopify's own language, for shop owners to arrange.", "t": "tool", "w": 2, "k": 1, "a": "both"},
+      {"id": "wordpress-block-themes", "n": "WordPress block themes", "d": "Build a custom theme from blocks, so the owner can edit pages without wrecking them.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "headless-cms", "n": "Headless CMS", "d": "Write content once in a tool like Sanity and feed it to a site, an app and a shop.", "t": "tool", "w": 1, "k": 1, "a": "both"}
+    ]},
+    {"name":"Pages that work","skills":[
+      {"id": "landing-pages", "n": "Landing pages", "d": "Make one page with one offer and one button, so nobody gets lost.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "web-page-layout", "n": "Web page layout", "d": "Arrange a page so the eye finds the important thing first.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "responsive-design", "n": "Responsive design", "d": "Make one page work on a phone, a laptop and the giant screen in the office.", "t": "craft", "w": 1, "k": 3, "a": "both"},
+      {"id": "website-redesigns", "n": "Website redesigns", "d": "Work out what an old site does well, then rebuild the rest around it.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "wireframes-and-sitemaps", "n": "Wireframes and sitemaps", "d": "Plan pages and menus in grey boxes before anyone argues about colour.", "t": "think", "w": 1, "k": 2, "a": "both"},
+      {"id": "figma-to-website", "n": "Figma to website", "d": "Turn a finished Figma design into a live page that matches it.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "email-design", "n": "Email design", "d": "Build emails that look right in Gmail, Outlook and dark mode, and get clicked.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "product-page-design", "n": "Shop product pages", "d": "Show size, price, proof and delivery so a shopper has no questions left.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "quizzes-and-calculators", "n": "Quizzes and calculators", "d": "Build a small tool that gives visitors a useful answer and starts a conversation.", "t": "craft", "w": 2, "k": 2, "a": "ai"},
+      {"id": "conversion-testing", "n": "Conversion testing", "d": "Find where visitors give up, change one thing and measure what happens.", "t": "think", "w": 2, "k": 1, "a": "both"}
+    ]},
+    {"name":"Motion on the web","skills":[
+      {"id": "web-animation", "n": "Web animation", "d": "Use CSS and GSAP to make pages move in ways that guide the eye.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "web-video", "n": "Video on websites", "d": "Make a big video load fast, with captions, a pause button and a still image first.", "t": "craft", "w": 1, "k": 3, "a": "both"},
+      {"id": "micro-interactions", "n": "Small interface animations", "d": "Give buttons, menus and forms tiny movements that say yes, that worked.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "lottie-animation", "n": "Lottie animation", "d": "Export light animations that stay sharp at any size in apps and sites.", "t": "tool", "w": 1, "k": 3, "a": "both"},
+      {"id": "scroll-stories", "n": "Scroll stories", "d": "Tell a story that moves forward as the reader scrolls.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "animated-web-banners", "n": "Animated web banners", "d": "Build tiny moving ads in HTML that obey strict size and length limits.", "t": "craft", "w": 1, "k": 3, "a": "both"},
+      {"id": "rive-animation", "n": "Rive animation", "d": "Make graphics that react to taps and cursors in apps, games and sites.", "t": "tool", "w": 1, "k": 2, "a": "both"},
+      {"id": "3d-on-the-web", "n": "3D on the web", "d": "Put a product in the browser that people can turn around and poke at.", "t": "craft", "w": 1, "k": 1, "a": "both"}
+    ]},
+    {"name":"Code","skills":[
+      {"id": "html-and-css", "n": "HTML and CSS", "d": "Write the structure and style that every website is made of.", "t": "craft", "w": 1, "k": 3, "a": "both"},
+      {"id": "ai-assisted-coding", "n": "AI-assisted coding", "d": "Build sites and small apps by steering Claude Code or Cursor, then testing the result.", "t": "craft", "w": 3, "k": 2, "a": "ai"},
+      {"id": "reading-code", "n": "Reading code", "d": "Follow code you did not write and change one part without upsetting the rest.", "t": "think", "w": 1, "k": 2, "a": "both"},
+      {"id": "browser-debugging", "n": "Debugging in the browser", "d": "Open the developer tools and find out why the button does nothing.", "t": "think", "w": 1, "k": 2, "a": "both"},
+      {"id": "javascript", "n": "JavaScript", "d": "Make pages respond, load fresh information and remember what people chose.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "tailwind-css", "n": "Tailwind CSS", "d": "Style pages with short class names, without leaving the markup.", "t": "tool", "w": 1, "k": 2, "a": "both"},
+      {"id": "react-and-nextjs", "n": "React and Next.js", "d": "Build sites and apps from reusable parts, the way many product teams do.", "t": "craft", "w": 2, "k": 1, "a": "both"},
+      {"id": "static-sites", "n": "Static sites", "d": "Use Astro or similar to build quick, cheap sites with very little to break.", "t": "tool", "w": 1, "k": 1, "a": "both"},
+      {"id": "databases-and-logins", "n": "Databases and logins", "d": "Store information and sign people in with a service such as Supabase.", "t": "tool", "w": 1, "k": 1, "a": "both"},
+      {"id": "typescript", "n": "TypeScript", "d": "Tell code what to expect, so mistakes show up before the page runs.", "t": "craft", "w": 1, "k": 1, "a": "both"}
+    ]},
+    {"name":"Getting found","skills":[
+      {"id": "search-optimisation", "n": "Search engine optimisation (SEO)", "d": "Help the right page show up when people search for what a business sells.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "ai-search-visibility", "n": "AI search visibility", "d": "Get a business named, and described correctly, when people ask ChatGPT or Google's AI.", "t": "craft", "w": 2, "k": 1, "a": "both"},
+      {"id": "local-search", "n": "Local search", "d": "Get a cafe, clinic or hotel onto the map with good photos and honest reviews.", "t": "craft", "w": 2, "k": 1, "a": "both"},
+      {"id": "keyword-research", "n": "Keyword research", "d": "Find the words customers type and decide which ones deserve a page.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "web-analytics", "n": "Web analytics", "d": "Set up tracking, read the numbers and suggest one thing worth changing.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "technical-seo", "n": "Technical SEO", "d": "Fix broken links, blocked pages and messy redirects so search engines see it all.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "structured-data", "n": "Structured data", "d": "Label prices, reviews and events in the code so machines stop guessing.", "t": "tool", "w": 1, "k": 1, "a": "ai"},
+      {"id": "agent-friendly-sites", "n": "Agent-friendly sites", "d": "Build pages and shops that AI assistants can read, compare and order from.", "t": "craft", "w": 1, "k": 1, "a": "both"}
+    ]},
+    {"name":"Care and quality","skills":[
+      {"id": "website-care", "n": "Website maintenance", "d": "Keep a site updated, backed up and checked, usually for a monthly fee.", "t": "habit", "w": 2, "k": 3, "a": "both"},
+      {"id": "website-testing", "n": "Website testing", "d": "Try every page, form and button on real phones before the client does.", "t": "habit", "w": 1, "k": 3, "a": "both"},
+      {"id": "domains-and-hosting", "n": "Domains and hosting", "d": "Connect a name, an email address and a server so a site goes live and stays up.", "t": "tool", "w": 1, "k": 2, "a": "both"},
+      {"id": "web-accessibility", "n": "Web accessibility", "d": "Make a site work for people using a keyboard, a screen reader or tired eyes.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "website-speed", "n": "Website speed", "d": "Shrink images, scripts and fonts so a page opens before people give up.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "cookies-and-privacy", "n": "Cookies and privacy", "d": "Add honest cookie choices and a privacy page that matches what the site does.", "t": "know", "w": 1, "k": 1, "a": "both"},
+      {"id": "multilingual-sites", "n": "Multilingual sites", "d": "Offer a site in several languages without muddled menus or half-translated pages.", "t": "tool", "w": 1, "k": 2, "a": "both"}
+    ]}
+  ]},
+  {"id":"ai","name":"AI","say":"Briefing, automation, agents, trust","families":[
+    {"name":"Working well with AI","skills":[
+      {"id": "briefing-ai", "n": "Briefing AI", "d": "Give an AI the goal, the reader, the limits and an example, and get usable work back.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "checking-ai-work", "n": "Checking AI work", "d": "Catch wrong facts, extra fingers and confident nonsense before a client does.", "t": "think", "w": 2, "k": 2, "a": "you"},
+      {"id": "choosing-ai-tools", "n": "Choosing AI tools", "d": "Try two or three tools on a real job, keep one and cancel the rest.", "t": "think", "w": 1, "k": 2, "a": "you"},
+      {"id": "writing-with-ai", "n": "Writing with AI", "d": "Get drafts and options quickly, then rewrite until it sounds like a person you know.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "ai-research", "n": "Research with AI", "d": "Get an answer with sources, then open the sources and see if they agree.", "t": "think", "w": 1, "k": 2, "a": "both"},
+      {"id": "ai-as-critic", "n": "AI as a critic", "d": "Ask an AI to pick holes in your plan while the plan is still easy to change.", "t": "think", "w": 1, "k": 2, "a": "both"},
+      {"id": "custom-ai-assistants", "n": "Custom assistants", "d": "Save your rules, files and examples in one assistant that is ready for one job.", "t": "tool", "w": 1, "k": 2, "a": "both"},
+      {"id": "ai-meeting-notes", "n": "AI meeting notes", "d": "Record a call with permission and turn it into decisions, tasks and dates.", "t": "tool", "w": 1, "k": 2, "a": "ai"},
+      {"id": "ai-slide-decks", "n": "AI slide decks", "d": "Turn rough notes into slides, then delete half of them.", "t": "tool", "w": 1, "k": 2, "a": "ai"},
+      {"id": "ai-data-analysis", "n": "AI data analysis", "d": "Ask a spreadsheet questions in plain words, then check the sums yourself.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "teaching-ai-to-teams", "n": "Teaching teams to use AI", "d": "Show a small team how AI fits their own work in one calm session.", "t": "talk", "w": 2, "k": 1, "a": "you"}
+    ]},
+    {"name":"Making things with AI","skills":[
+      {"id": "ai-image-making", "n": "AI image making", "d": "Generate pictures that fit the brief, the brand and the space they go in.", "t": "craft", "w": 2, "k": 2, "a": "ai"},
+      {"id": "ai-photo-editing", "n": "AI photo editing", "d": "Extend, repair or change a picture by saying what you want in plain words.", "t": "tool", "w": 1, "k": 3, "a": "ai"},
+      {"id": "ai-voice-dubbing", "n": "AI voices and dubbing", "d": "Make voiceovers and dubs in other languages, with permission for every voice.", "t": "tool", "w": 2, "k": 2, "a": "ai"},
+      {"id": "ai-music", "n": "AI music", "d": "Generate a track that fits the cut, and read the licence before you use it.", "t": "tool", "w": 1, "k": 2, "a": "ai"},
+      {"id": "ai-upscaling", "n": "AI upscaling", "d": "Make small or old pictures and clips larger without turning faces to wax.", "t": "tool", "w": 1, "k": 3, "a": "ai"},
+      {"id": "ai-product-photos", "n": "AI product photos", "d": "Put a real product in a believable scene and keep its label correct.", "t": "craft", "w": 2, "k": 2, "a": "ai"},
+      {"id": "ai-design-drafts", "n": "AI design drafts", "d": "Get ten rough layouts from tools such as Figma Make, then choose and refine one.", "t": "craft", "w": 1, "k": 3, "a": "ai"},
+      {"id": "ai-3d-models", "n": "AI 3D models", "d": "Turn a photo or a sentence into a 3D object, then repair the side it had to guess.", "t": "tool", "w": 1, "k": 1, "a": "ai"},
+      {"id": "training-an-ai-style", "n": "Training an AI style", "d": "Teach an image model one look from your own pictures, so a whole set matches.", "t": "tool", "w": 1, "k": 1, "a": "ai"},
+      {"id": "node-based-ai", "n": "Node-based AI tools", "d": "Chain image and video models in ComfyUI to repeat a look whenever you need it.", "t": "tool", "w": 1, "k": 1, "a": "ai"}
+    ]},
+    {"name":"Automation","skills":[
+      {"id": "ai-automation", "n": "AI automation", "d": "Connect apps in n8n or Make so the boring jobs run without you.", "t": "tool", "w": 3, "k": 1, "a": "both"},
+      {"id": "notion-airtable-systems", "n": "Notion and Airtable systems", "d": "Build one shared home for projects, files and dates that a team keeps using.", "t": "tool", "w": 1, "k": 2, "a": "both"},
+      {"id": "ai-email-sorting", "n": "AI email sorting", "d": "Let AI label the inbox and draft replies while you decide what gets sent.", "t": "tool", "w": 0, "k": 1, "a": "ai"},
+      {"id": "content-pipelines", "n": "Content pipelines", "d": "Build a path from idea to draft to post, with a person saying yes at each gate.", "t": "tool", "w": 2, "k": 2, "a": "both"},
+      {"id": "lead-reply-automation", "n": "Automatic lead replies", "d": "Answer, sort and book new enquiries in minutes, day or night.", "t": "tool", "w": 2, "k": 1, "a": "both"},
+      {"id": "report-automation", "n": "Automatic reports", "d": "Pull numbers from several places into one short summary every Monday.", "t": "tool", "w": 1, "k": 1, "a": "both"},
+      {"id": "batch-video-processing", "n": "Batch video processing", "d": "Convert, trim and resize a hundred files at once with FFmpeg and a small script.", "t": "tool", "w": 1, "k": 2, "a": "ai"},
+      {"id": "ai-document-reading", "n": "Reading documents with AI", "d": "Pull names, dates and totals out of invoices and forms into a tidy table.", "t": "tool", "w": 1, "k": 0, "a": "ai"},
+      {"id": "ai-workflow-audits", "n": "AI workflow audits", "d": "Find the dull jobs in a small business and say which ones AI should take.", "t": "think", "w": 2, "k": 1, "a": "you"},
+      {"id": "automation-upkeep", "n": "Keeping automations running", "d": "Add alerts, logs and a stop button, so someone notices when a flow breaks.", "t": "habit", "w": 1, "k": 1, "a": "both"}
+    ]},
+    {"name":"Agents and AI apps","skills":[
+      {"id": "ai-agents", "n": "AI agents", "d": "Give an AI a goal, some tools and firm limits, then let it finish a long job.", "t": "tool", "w": 2, "k": 1, "a": "ai"},
+      {"id": "agent-skill-writing", "n": "Writing agent skills", "d": "Write a job down once, so an AI agent does it the same way every time.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "mcp-connections", "n": "MCP connections", "d": "Connect an AI assistant to your apps and files through MCP, a shared kind of plug.", "t": "tool", "w": 1, "k": 1, "a": "both"},
+      {"id": "browser-agents", "n": "Browser agents", "d": "Let an AI click through websites for you, and watch it closely near the pay button.", "t": "tool", "w": 1, "k": 1, "a": "ai"},
+      {"id": "small-ai-apps", "n": "Small AI apps", "d": "Build a one-page tool with an AI model inside that does one job for one client.", "t": "craft", "w": 2, "k": 2, "a": "ai"},
+      {"id": "customer-chat-assistants", "n": "Customer chat assistants", "d": "Build a site assistant that answers the usual questions and knows when to call a human.", "t": "tool", "w": 2, "k": 1, "a": "both"},
+      {"id": "ai-knowledge-bases", "n": "AI knowledge bases", "d": "Let an AI answer from a company's own documents and show where it looked.", "t": "tool", "w": 2, "k": 1, "a": "both"},
+      {"id": "ai-model-apis", "n": "Using AI models by API", "d": "Call a model from your own code and control the cost, speed and shape of answers.", "t": "tool", "w": 1, "k": 1, "a": "both"},
+      {"id": "ai-running-costs", "n": "Controlling AI costs", "d": "Pick the smallest model that does the job and set a cap before the bill arrives.", "t": "think", "w": 0, "k": 1, "a": "you"},
+      {"id": "agent-teams", "n": "Running several agents", "d": "Split a big job between agents, then join and check what comes back.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "ai-phone-agents", "n": "AI phone agents", "d": "Set up a voice that answers calls, books times and admits that it is an AI.", "t": "tool", "w": 1, "k": 0, "a": "both"},
+      {"id": "local-ai-models", "n": "AI on your own computer", "d": "Run open models with a tool such as Ollama when files must stay private.", "t": "tool", "w": 0, "k": 1, "a": "both"},
+      {"id": "ai-evaluation", "n": "Testing AI systems", "d": "Score an AI on the same set of examples before and after every change.", "t": "think", "w": 1, "k": 0, "a": "both"},
+      {"id": "agent-safety", "n": "Agent safety", "d": "Limit what an agent can read, spend and send, and expect tricks hidden in web pages.", "t": "think", "w": 1, "k": 0, "a": "you"},
+      {"id": "fine-tuning", "n": "Fine-tuning models", "d": "Train a model on hundreds of good examples when clear instructions stop being enough.", "t": "tool", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Trust and rules","skills":[
+      {"id": "ai-content-labels", "n": "Labelling AI content", "d": "Know when an ad or post must say it was made with AI, and add the label.", "t": "know", "w": 1, "k": 2, "a": "you"},
+      {"id": "client-data-and-ai", "n": "Client data and AI", "d": "Decide which client files may go into which AI tool, and put it in writing.", "t": "think", "w": 1, "k": 2, "a": "you"},
+      {"id": "voice-and-face-consent", "n": "Voice and face consent", "d": "Get written permission before copying a person's voice or face, and keep it safe.", "t": "know", "w": 1, "k": 2, "a": "you"},
+      {"id": "ai-brand-safety", "n": "Brand safety with AI", "d": "Keep AI work true, on brand and free of borrowed faces, logos and lookalikes.", "t": "think", "w": 1, "k": 2, "a": "you"},
+      {"id": "ai-copyright", "n": "AI and copyright", "d": "Check what you may use, sell and protect when AI helped to make it.", "t": "know", "w": 1, "k": 1, "a": "you"},
+      {"id": "spotting-deepfakes", "n": "Spotting deepfakes", "d": "Trace where a picture, voice or clip came from before you pass it on.", "t": "think", "w": 0, "k": 1, "a": "you"},
+      {"id": "spotting-ai-bias", "n": "Spotting AI bias", "d": "Notice who is missing or stereotyped in what AI makes, and ask again.", "t": "think", "w": 0, "k": 1, "a": "you"},
+      {"id": "team-ai-policy", "n": "AI rules for teams", "d": "Write one clear page on what a team may do with AI and who checks it.", "t": "think", "w": 1, "k": 0, "a": "both"}
+    ]}
+  ]},
+  {"id":"selling","name":"Finding work","say":"Offers, clients, marketing, money in","families":[
+    {"name":"What to sell","skills":[
+      {"id": "choosing-a-niche", "n": "Choosing a niche", "d": "Pick one kind of client and one problem, so people know when to call you.", "t": "think", "w": 2, "k": 1, "a": "you"},
+      {"id": "offers-and-pricing", "n": "Offers and pricing", "d": "Turn what you do into a clear offer with a price you can say out loud.", "t": "sell", "w": 3, "k": 2, "a": "you"},
+      {"id": "one-line-pitch", "n": "One-line pitch", "d": "Say who you help and what they get, in a sentence a stranger could repeat.", "t": "sell", "w": 1, "k": 1, "a": "you"},
+      {"id": "customer-interviews", "n": "Customer interviews", "d": "Ask buyers what they struggle with and write down their exact words.", "t": "talk", "w": 1, "k": 1, "a": "you"},
+      {"id": "competitor-research", "n": "Competitor research", "d": "See what others offer, charge and promise, then find the gap they left.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "monthly-retainers", "n": "Monthly retainers", "d": "Turn one good project into steady work that a client pays for every month.", "t": "sell", "w": 2, "k": 2, "a": "you"},
+      {"id": "raising-prices", "n": "Raising your prices", "d": "Tell clients about a higher price kindly, in good time and without a long apology.", "t": "talk", "w": 1, "k": 1, "a": "you"},
+      {"id": "productised-services", "n": "Productised services", "d": "Deliver one fixed job with the same steps each time, so it gets quicker and better.", "t": "sell", "w": 2, "k": 2, "a": "both"},
+      {"id": "digital-products", "n": "Digital products", "d": "Make a template, preset or guide once and sell it many times.", "t": "sell", "w": 1, "k": 2, "a": "both"}
+    ]},
+    {"name":"Finding clients","skills":[
+      {"id": "finding-clients", "n": "Finding clients", "d": "Build a weekly routine that puts your work in front of people who can hire you.", "t": "sell", "w": 3, "k": 1, "a": "you"},
+      {"id": "portfolio-building", "n": "Building a portfolio", "d": "Show fewer, better pieces so a busy person understands your work in a minute.", "t": "craft", "w": 2, "k": 3, "a": "you"},
+      {"id": "getting-testimonials", "n": "Getting testimonials", "d": "Ask for two honest sentences while the client is still smiling.", "t": "talk", "w": 1, "k": 2, "a": "you"},
+      {"id": "case-studies", "n": "Case studies", "d": "Write up a project as problem, work and result, using only facts you can prove.", "t": "sell", "w": 2, "k": 2, "a": "both"},
+      {"id": "asking-for-referrals", "n": "Asking for referrals", "d": "Ask a happy client who else needs help, and make it easy to pass you on.", "t": "talk", "w": 2, "k": 1, "a": "you"},
+      {"id": "lead-lists", "n": "Lead lists", "d": "List companies that fit, with the right person and a real reason to write.", "t": "sell", "w": 1, "k": 1, "a": "both"},
+      {"id": "cold-email", "n": "Cold email", "d": "Write a short note to a stranger, about their business, that earns a reply.", "t": "sell", "w": 2, "k": 1, "a": "both"},
+      {"id": "video-pitches", "n": "Personal video pitches", "d": "Record one minute for one company, showing something you would improve.", "t": "sell", "w": 2, "k": 3, "a": "you"},
+      {"id": "direct-messages", "n": "Selling in messages", "d": "Move a friendly chat towards a call without making it weird.", "t": "talk", "w": 1, "k": 1, "a": "you"},
+      {"id": "freelance-marketplaces", "n": "Freelance marketplaces", "d": "Win jobs on sites such as Upwork with a sharp profile and short replies.", "t": "sell", "w": 2, "k": 2, "a": "both"},
+      {"id": "linkedin-presence", "n": "LinkedIn presence", "d": "Post and comment until the people who hire start to recognise your name.", "t": "habit", "w": 2, "k": 1, "a": "both"},
+      {"id": "agency-partnerships", "n": "Working with agencies", "d": "Be the reliable extra pair of hands an agency calls when it is full.", "t": "sell", "w": 2, "k": 2, "a": "you"},
+      {"id": "helping-in-communities", "n": "Helping in communities", "d": "Answer questions where your clients already gather, and get remembered for it.", "t": "habit", "w": 1, "k": 1, "a": "you"}
+    ]},
+    {"name":"Winning the job","skills":[
+      {"id": "sales-calls", "n": "Sales calls", "d": "Ask good questions, listen, and agree a next step before you hang up.", "t": "talk", "w": 3, "k": 1, "a": "you"},
+      {"id": "clear-client-briefs", "n": "Clear client briefs", "d": "Turn a vague request into a goal, an audience, a deadline and a budget.", "t": "talk", "w": 1, "k": 2, "a": "you"},
+      {"id": "quoting-projects", "n": "Quoting a project", "d": "Turn a brief into a price that covers your hours, the costs and a few surprises.", "t": "think", "w": 1, "k": 2, "a": "you"},
+      {"id": "writing-proposals", "n": "Writing proposals", "d": "Send two pages that show you understood the problem and make it easy to say yes.", "t": "sell", "w": 2, "k": 2, "a": "both"},
+      {"id": "following-up", "n": "Following up", "d": "Send a polite nudge with something useful in it, more than once.", "t": "habit", "w": 2, "k": 1, "a": "both"},
+      {"id": "price-objections", "n": "Price objections", "d": "Stay calm when someone says it costs too much, and trim the work before the price.", "t": "talk", "w": 2, "k": 1, "a": "you"},
+      {"id": "spotting-bad-clients", "n": "Spotting bad clients", "d": "Notice the warning signs early and say no while it is still free.", "t": "think", "w": 1, "k": 2, "a": "you"},
+      {"id": "sales-pipeline", "n": "Tracking leads", "d": "Keep every possible client in one list, with a next step and a date.", "t": "habit", "w": 1, "k": 1, "a": "both"},
+      {"id": "pitch-decks", "n": "Pitch decks", "d": "Explain an idea in ten slides that still make sense when you are not in the room.", "t": "craft", "w": 1, "k": 2, "a": "both"}
+    ]},
+    {"name":"Marketing","skills":[
+      {"id": "copywriting", "n": "Copywriting", "d": "Write words that help people decide, on pages, ads, emails and buttons.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "content-strategy", "n": "Content strategy", "d": "Decide what to post, for whom and why, so the posting leads somewhere.", "t": "think", "w": 2, "k": 2, "a": "both"},
+      {"id": "social-media-management", "n": "Social media management", "d": "Plan, post and reply for a brand every week, and sound like a person.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "reading-ad-results", "n": "Reading ad and video results", "d": "Look at the numbers, say which cut worked and why, then plan the next one.", "t": "think", "w": 2, "k": 2, "a": "both"},
+      {"id": "why-people-buy", "n": "Why people buy", "d": "Learn what makes people trust, hesitate or click, and use it honestly.", "t": "know", "w": 1, "k": 1, "a": "you"},
+      {"id": "email-newsletters", "n": "Email newsletters", "d": "Write something people are glad to get, on a day they can count on.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "email-sequences", "n": "Automatic email series", "d": "Write the welcome, reminder and thank-you emails that send themselves.", "t": "craft", "w": 2, "k": 1, "a": "both"},
+      {"id": "paid-social-ads", "n": "Meta and TikTok ads", "d": "Set up a campaign, spend a small budget and learn before spending a big one.", "t": "tool", "w": 2, "k": 2, "a": "both"},
+      {"id": "search-ads", "n": "Google Ads", "d": "Show up at the moment someone searches for exactly what is on sale.", "t": "tool", "w": 1, "k": 1, "a": "both"},
+      {"id": "marketing-numbers", "n": "Reading marketing numbers", "d": "Tell which post, ad or email brought a sale and which only brought likes.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "brand-voice", "n": "Brand voice", "d": "Describe how a brand talks, with examples, so ten writers sound like one.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "personal-brand", "n": "Personal brand", "d": "Share what you make and learn until your name goes with one thing.", "t": "habit", "w": 2, "k": 2, "a": "you"},
+      {"id": "launch-planning", "n": "Planning a launch", "d": "Line up the pages, posts and emails for the big day and the quiet week after.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "creator-partnerships", "n": "Working with creators", "d": "Match a brand with the right creators, agree the terms and label the ad.", "t": "talk", "w": 1, "k": 1, "a": "you"},
+      {"id": "getting-press", "n": "Getting press", "d": "Offer a journalist a true, timely story they can use today.", "t": "sell", "w": 0, "k": 0, "a": "both"},
+      {"id": "affiliate-marketing", "n": "Affiliate marketing", "d": "Recommend things you use, earn a share and say so clearly.", "t": "sell", "w": 0, "k": 1, "a": "both"}
+    ]},
+    {"name":"Running the business","skills":[
+      {"id": "client-care", "n": "Client care", "d": "Keep clients calm and informed, so they come back and bring a friend.", "t": "talk", "w": 2, "k": 2, "a": "you"},
+      {"id": "starting-projects-well", "n": "Starting projects well", "d": "Collect files, logins, dates and a deposit in one tidy first day.", "t": "habit", "w": 1, "k": 2, "a": "both"},
+      {"id": "handling-revisions", "n": "Handling revisions", "d": "Gather feedback in one place and keep changes inside what was agreed.", "t": "talk", "w": 1, "k": 3, "a": "you"},
+      {"id": "invoices-and-payment", "n": "Invoices and getting paid", "d": "Take deposits, send clear invoices and chase late money without losing sleep.", "t": "habit", "w": 1, "k": 2, "a": "both"},
+      {"id": "freelance-contracts", "n": "Freelance contracts", "d": "Agree in writing on the work, the dates, the money and who owns the files.", "t": "know", "w": 1, "k": 2, "a": "both"},
+      {"id": "working-across-borders", "n": "Working across borders", "d": "Handle time zones, currencies and plain wording with clients you may never meet.", "t": "talk", "w": 2, "k": 2, "a": "you"},
+      {"id": "repeatable-processes", "n": "Repeatable processes", "d": "Write down how you do a job, so it goes well even on a bad day.", "t": "habit", "w": 1, "k": 2, "a": "both"},
+      {"id": "hiring-freelancers", "n": "Hiring other freelancers", "d": "Hand part of a job to someone else with a good brief and fair pay.", "t": "talk", "w": 1, "k": 1, "a": "you"}
+    ]}
+  ]},
+  {"id":"design","name":"Design","say":"Graphics, screens, photos, 3D","families":[
+    {"name":"Graphic design","skills":[
+      {"id": "canva", "n": "Canva", "d": "Make neat posts, slides and flyers fast, and bend a template until it looks like yours.", "t": "tool", "w": 1, "k": 3, "a": "both"},
+      {"id": "layout-design", "n": "Layout and composition", "d": "Use grids, size and empty space to make a poster or page feel calm and clear.", "t": "craft", "w": 1, "k": 3, "a": "you"},
+      {"id": "typography", "n": "Typography", "d": "Choose, pair and space fonts so words look right and read easily.", "t": "craft", "w": 1, "k": 3, "a": "you"},
+      {"id": "color-theory", "n": "Colour theory", "d": "Pick colours that sit well together, set a mood and stay readable.", "t": "know", "w": 1, "k": 3, "a": "you"},
+      {"id": "photoshop", "n": "Photoshop", "d": "Cut out, fix and combine images, and build graphics layer by layer.", "t": "tool", "w": 2, "k": 3, "a": "both"},
+      {"id": "adobe-illustrator", "n": "Adobe Illustrator", "d": "Make clean shapes and artwork that stay sharp on a stamp or a billboard.", "t": "tool", "w": 1, "k": 2, "a": "both"},
+      {"id": "social-media-graphics", "n": "Social media graphics", "d": "Design posts and carousels that make sense on a small screen with the sound off.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "logo-design", "n": "Logo design", "d": "Boil a business down to one simple mark that still works when it is tiny.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "brand-identity", "n": "Brand identity", "d": "Build the logo, fonts, colours and rules that make a company look like itself.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "presentation-design", "n": "Slide deck design", "d": "Turn a messy talk into clear slides that a team can present and reuse.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "infographic-design", "n": "Infographics", "d": "Turn a page of facts into one picture people get in ten seconds.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "art-direction", "n": "Art direction", "d": "Choose the look of a project and keep every photo, font and frame true to it.", "t": "craft", "w": 2, "k": 2, "a": "you"},
+      {"id": "packaging-design", "n": "Packaging design", "d": "Design boxes, labels and bottles that stand out on a shelf and fold up correctly.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "editorial-design", "n": "Magazine and book layout", "d": "Lay out long pages in InDesign and hand the printer a file with no surprises.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "type-design", "n": "Font design", "d": "Draw a whole alphabet that works together and turn it into a font people can type with.", "t": "craft", "w": 0, "k": 1, "a": "you"}
+    ]},
+    {"name":"Screens and products","skills":[
+      {"id": "ui-design", "n": "UI design", "d": "Design the buttons, menus and forms of an app or site so people know what to do next.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "ux-design", "n": "UX design", "d": "Plan the screens and steps so people can finish what they came to do.", "t": "think", "w": 2, "k": 2, "a": "both"},
+      {"id": "figma", "n": "Figma", "d": "Mock up a website or app and click through it before anyone builds it.", "t": "tool", "w": 2, "k": 2, "a": "both"},
+      {"id": "design-systems", "n": "Design systems", "d": "Make one shared set of buttons, colours and rules so every new page matches.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "usability-testing", "n": "Usability testing", "d": "Watch someone use a page, stay quiet and spot the exact place they get stuck.", "t": "talk", "w": 1, "k": 2, "a": "you"},
+      {"id": "industrial-design", "n": "Industrial design", "d": "Shape everyday objects that feel good in the hand and can be made in a factory.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "fashion-design", "n": "Fashion design", "d": "Sketch clothes, choose fabric and plan how it will hang on a real body.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "surface-pattern-design", "n": "Pattern design for fabric and paper", "d": "Create patterns that repeat on cloth, wallpaper or wrapping without a visible seam.", "t": "craft", "w": 0, "k": 1, "a": "both"}
+    ]},
+    {"name":"Photography","skills":[
+      {"id": "phone-photography", "n": "Phone photography", "d": "Take strong photos with the phone in your pocket, a clean lens and a nearby window.", "t": "craft", "w": 1, "k": 3, "a": "you"},
+      {"id": "manual-photography", "n": "Shooting in manual mode", "d": "Set shutter, aperture and ISO yourself so the photo comes out as you pictured it.", "t": "craft", "w": 1, "k": 3, "a": "you"},
+      {"id": "lightroom", "n": "Lightroom", "d": "Sort a big shoot, fix the light and give every photo the same look.", "t": "tool", "w": 1, "k": 3, "a": "both"},
+      {"id": "photo-retouching", "n": "Photo retouching", "d": "Remove spots, stains and stray hairs so well that nobody asks what you did.", "t": "craft", "w": 1, "k": 3, "a": "both"},
+      {"id": "product-photography", "n": "Product and food photography", "d": "Light a bottle or a plate so people want to pick it up.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "portrait-photography", "n": "Portrait photography", "d": "Help a stranger relax, find kind light and catch the face their friends know.", "t": "craft", "w": 1, "k": 2, "a": "you"},
+      {"id": "event-photography", "n": "Event and wedding photography", "d": "Catch the moments that happen once, in bad light, without getting in the way.", "t": "craft", "w": 1, "k": 2, "a": "you"},
+      {"id": "property-photography", "n": "Property photography", "d": "Make rooms look bright, straight and true to size for people who rent or sell them.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "flash-photography", "n": "Flash and studio lighting", "d": "Shape light with flashes and softboxes so the weather stops mattering.", "t": "craft", "w": 1, "k": 2, "a": "you"},
+      {"id": "photo-compositing", "n": "Photo compositing", "d": "Blend several photos into one scene with shadows and edges that hold up close.", "t": "craft", "w": 1, "k": 3, "a": "both"},
+      {"id": "street-photography", "n": "Street photography", "d": "Notice small, true moments in public and photograph them with respect.", "t": "craft", "w": 0, "k": 2, "a": "you"},
+      {"id": "landscape-photography", "n": "Landscape and night sky photos", "d": "Plan for the right hour, set up a tripod and catch mountains, coasts or stars.", "t": "craft", "w": 0, "k": 2, "a": "you"},
+      {"id": "wildlife-photography", "n": "Wildlife photography", "d": "Wait quietly with a long lens until an animal does something worth keeping.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "film-photography", "n": "Film photography and darkroom", "d": "Shoot on real film, develop it in trays and wait to see what you got.", "t": "make", "w": 0, "k": 1, "a": "you"}
+    ]},
+    {"name":"Digital illustration","skills":[
+      {"id": "digital-illustration", "n": "Digital illustration", "d": "Draw finished pictures on a tablet with layers, brushes and an undo button.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "character-design", "n": "Character design", "d": "Invent a character people recognise from the outline alone, in any pose.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "comics-manga", "n": "Comics and manga", "d": "Tell a story in panels where the pictures do most of the talking.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "childrens-book-illustration", "n": "Picture book illustration", "d": "Paint pages that a small child wants to look at again tomorrow night.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "concept-art", "n": "Concept art", "d": "Paint quick ideas for places, creatures and props so a film or game team can choose.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "technical-illustration", "n": "Technical illustration", "d": "Draw how a thing fits together so the manual needs fewer words.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "pixel-art", "n": "Pixel art", "d": "Build sprites and scenes one small square at a time, with only a few colours.", "t": "craft", "w": 0, "k": 2, "a": "you"}
+    ]},
+    {"name":"3D","skills":[
+      {"id": "blender", "n": "Blender", "d": "Model, light, animate and render in one free 3D program.", "t": "tool", "w": 2, "k": 2, "a": "both"},
+      {"id": "3d-modeling", "n": "3D modelling", "d": "Build any object out of points and faces, tidy enough for someone else to use.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "3d-materials-lighting", "n": "3D materials and lighting", "d": "Light a digital object and give it a surface until it looks like real glass or wood.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "product-visualization", "n": "3D product renders", "d": "Make still pictures of a product in perfect light without shipping it to a studio.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "3d-character-animation", "n": "3D character animation", "d": "Pose and time a 3D character until it has weight, a mood and a reason to move.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "3d-scanning", "n": "3D scanning with photos", "d": "Turn a ring of photos into a 3D copy of a statue, a shoe or a cake.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "character-rigging", "n": "3D character rigging", "d": "Put bones and controls inside a 3D character so an animator can pose it.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "digital-sculpting", "n": "Digital sculpting", "d": "Push and pull digital clay into faces, creatures and folds of cloth.", "t": "craft", "w": 0, "k": 1, "a": "both"}
+    ]}
+  ]},
+  {"id":"sound","name":"Sound","say":"Audio for video, voice, music","families":[
+    {"name":"Sound for video","skills":[
+      {"id": "audio-cleanup", "n": "Cleaning up voice recordings", "d": "Take hum, echo and wind out of a voice so people keep listening.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "sound-design", "n": "Sound design", "d": "Record, bend and layer sounds until a robot, a door or a whole city feels real.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "mixing-for-video", "n": "Mixing sound for video", "d": "Balance voice, music and effects so every word is clear on a phone speaker.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "music-supervision", "n": "Choosing music for video", "d": "Find a track that fits, cut the picture to it and get the licence in writing.", "t": "craft", "w": 1, "k": 3, "a": "both"},
+      {"id": "fairlight", "n": "Fairlight in DaVinci Resolve", "d": "Edit, clean and mix sound right beside your video timeline, with no second program.", "t": "tool", "w": 1, "k": 3, "a": "both"},
+      {"id": "location-sound", "n": "Recording sound on a shoot", "d": "Place mics and watch levels so nobody has to rescue the voice afterwards.", "t": "craft", "w": 1, "k": 2, "a": "you"},
+      {"id": "field-recording", "n": "Field recording", "d": "Collect rain, trains, markets and empty rooms to build your own sound library.", "t": "craft", "w": 0, "k": 2, "a": "you"},
+      {"id": "foley", "n": "Foley", "d": "Make footsteps, doors and rustling coats by hand, in time with the picture.", "t": "craft", "w": 0, "k": 2, "a": "you"},
+      {"id": "adr-recording", "n": "Replacing lines (ADR)", "d": "Record a line again in a quiet room and fit it to the lips on screen.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "sonic-branding", "n": "Sound logos", "d": "Compose the two second sound people hear and connect to one brand.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "game-audio", "n": "Game audio", "d": "Make sounds and music that change when a player runs, wins or falls in a hole.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "spatial-audio", "n": "Surround and spatial audio", "d": "Mix sound that moves around the listener in a cinema or in headphones.", "t": "craft", "w": 1, "k": 1, "a": "both"}
+    ]},
+    {"name":"Voice and microphone","skills":[
+      {"id": "home-voice-booth", "n": "Quiet home recording space", "d": "Turn a wardrobe and some blankets into a spot that records like a studio.", "t": "make", "w": 1, "k": 2, "a": "you"},
+      {"id": "microphone-technique", "n": "Microphone technique", "d": "Sit, breathe and speak so a mic picks up a warm voice and no popping.", "t": "craft", "w": 1, "k": 2, "a": "you"},
+      {"id": "voice-over", "n": "Voice-over", "d": "Read a script so it sounds like a person talking and lands on the picture.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "character-voices", "n": "Character voices", "d": "Give a cartoon or game character a voice you can repeat for hours without hurting.", "t": "craft", "w": 1, "k": 1, "a": "you"},
+      {"id": "singing", "n": "Singing", "d": "Hold a tune, control your breath and sing a whole song you like in front of someone.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "harmony-singing", "n": "Choir and harmony singing", "d": "Hold your own part while everyone around you sings a different one.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "rapping", "n": "Rapping", "d": "Fit words, rhyme and breath to a beat until it sounds easy.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "beatboxing", "n": "Beatboxing", "d": "Play a whole drum kit with your mouth, one sound at a time.", "t": "craft", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Podcasts and radio","skills":[
+      {"id": "podcast-editing", "n": "Podcast editing", "d": "Cut an hour of talk to the good parts and keep it sounding natural.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "podcast-producing", "n": "Podcast producing", "d": "Plan episodes, book guests and get each show out on the day you said.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "podcast-hosting", "n": "Podcast hosting", "d": "Ask good questions, listen to the answers and steer a chat people finish.", "t": "talk", "w": 1, "k": 1, "a": "you"},
+      {"id": "audiobook-production", "n": "Audiobook production", "d": "Record, edit and check a whole book until the store accepts the files.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "audio-documentary", "n": "Audio documentaries", "d": "Build a true story from interviews, narration and the sound of real places.", "t": "craft", "w": 0, "k": 2, "a": "both"},
+      {"id": "radio-presenting", "n": "Radio presenting", "d": "Keep listeners company live, with a clock to hit and no second take.", "t": "talk", "w": 0, "k": 1, "a": "you"}
+    ]},
+    {"name":"Making music","skills":[
+      {"id": "music-production", "n": "Music production", "d": "Turn a hummed idea into a finished track on a laptop.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "music-software", "n": "Ableton, Logic or FL Studio", "d": "Pick one music program and learn to record, arrange and export a song in it.", "t": "tool", "w": 0, "k": 2, "a": "both"},
+      {"id": "beat-making", "n": "Beat making", "d": "Program drums, bass and a hook that a singer or rapper wants to use.", "t": "craft", "w": 0, "k": 2, "a": "both"},
+      {"id": "songwriting", "n": "Songwriting", "d": "Put words to a tune that somebody hums on the way home.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "scoring-for-picture", "n": "Composing for film and video", "d": "Write music that follows a scene and makes room when someone speaks.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "mixing-music", "n": "Mixing and mastering music", "d": "Blend thirty tracks into one song that holds up in a car, a club and cheap earbuds.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "synthesis", "n": "Synthesisers", "d": "Build a new sound from plain waves, filters and a lot of knob turning.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "sampling", "n": "Music sampling", "d": "Cut pieces of old recordings into new music and clear the rights first.", "t": "craft", "w": 0, "k": 2, "a": "you"},
+      {"id": "music-arranging", "n": "Arranging and orchestration", "d": "Decide which instrument plays which line so a whole band sounds good together.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "music-licensing", "n": "Licensing your own music", "d": "Get your tracks into the libraries where film and ad makers go shopping.", "t": "sell", "w": 1, "k": 1, "a": "you"}
+    ]},
+    {"name":"Playing an instrument","skills":[
+      {"id": "piano", "n": "Piano and keyboard", "d": "Play tunes with one hand, then add the other when it stops arguing.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "guitar", "n": "Guitar", "d": "Learn a few chords and play along to songs you already know.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "ukulele", "n": "Ukulele", "d": "Play a real song in your first week on four soft strings.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "bass-guitar", "n": "Bass guitar", "d": "Lock in with the drummer and hold a song together from below.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "drums", "n": "Drum kit", "d": "Get two hands and two feet to agree on one steady beat.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "hand-percussion", "n": "Hand drums", "d": "Play congas, cajon or djembe and keep a group moving.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "violin", "n": "Violin and fiddle", "d": "Pull a clear note from a bow and play anything from Bach to barn dances.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "flute", "n": "Flute", "d": "Blow across a small hole and turn it into a clear tune, then a fast one.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "saxophone", "n": "Saxophone", "d": "Play smooth or loud with your own tone, in a band or on a street corner.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "trumpet", "n": "Trumpet", "d": "Buzz your lips into a bright note that carries across a square.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "sitar", "n": "Sitar", "d": "Play ragas, the melodies of Indian classical music, on long ringing strings.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "gamelan", "n": "Gamelan", "d": "Play bronze gongs and metal keys in a group where every part needs the others.", "t": "craft", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Live music and theory","skills":[
+      {"id": "ear-training", "n": "Ear training", "d": "Hear a tune once and name the notes, chords and rhythm in it.", "t": "know", "w": 0, "k": 1, "a": "you"},
+      {"id": "music-theory", "n": "Music theory", "d": "Understand why some chords feel like home and others feel like a question.", "t": "know", "w": 0, "k": 1, "a": "you"},
+      {"id": "reading-music", "n": "Reading music", "d": "Look at a page of notes and hear roughly how it goes before you play it.", "t": "know", "w": 0, "k": 0, "a": "you"},
+      {"id": "musical-improvisation", "n": "Jamming and improvising", "d": "Make up music on the spot with other people and stay in time.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "djing", "n": "DJing", "d": "Mix one track into the next, read the room and keep a floor full.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "live-sound", "n": "Live sound mixing", "d": "Run the desk at a gig or a talk so the back row hears every word.", "t": "craft", "w": 1, "k": 2, "a": "you"},
+      {"id": "conducting", "n": "Conducting", "d": "Lead a choir or orchestra with your hands, your face and good preparation.", "t": "craft", "w": 0, "k": 0, "a": "you"}
+    ]}
+  ]},
+  {"id":"words","name":"Words","say":"Scripts, reporting, fiction, translation","families":[
+    {"name":"Scripts","skills":[
+      {"id": "ad-scripts", "n": "Ad scripts", "d": "Fit one problem, one product and one thing to do next into a short ad.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "documentary-writing", "n": "Documentary writing", "d": "Plan a true film on paper: who speaks, what to ask and what the narrator adds.", "t": "craft", "w": 1, "k": 3, "a": "both"},
+      {"id": "screenwriting", "n": "Screenwriting", "d": "Put a film on the page using only what we can see and hear.", "t": "craft", "w": 0, "k": 2, "a": "you"},
+      {"id": "series-writing", "n": "Writing a TV or web series", "d": "Plan a season and end each episode so people stay up for one more.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "comedy-writing", "n": "Comedy writing", "d": "Find the funny part of an idea, then cut every word that slows the laugh.", "t": "craft", "w": 1, "k": 1, "a": "you"},
+      {"id": "game-writing", "n": "Writing for games", "d": "Create characters, choices and lines that change with what the player does.", "t": "craft", "w": 0, "k": 1, "a": "both"},
+      {"id": "playwriting", "n": "Playwriting", "d": "Write people talking in one room so well that nobody misses the car chase.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "audio-drama-writing", "n": "Audio drama writing", "d": "Tell a whole story with voices, sounds and silence.", "t": "craft", "w": 0, "k": 2, "a": "you"}
+    ]},
+    {"name":"Journalism and true stories","skills":[
+      {"id": "interviewing", "n": "Interviewing people", "d": "Ask short questions, wait, and get the answer that was not rehearsed.", "t": "talk", "w": 2, "k": 2, "a": "you"},
+      {"id": "fact-checking", "n": "Fact-checking", "d": "Go through a finished article or script and prove every name, date and number.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "news-writing", "n": "News writing", "d": "Put the most important fact first and say who told you.", "t": "craft", "w": 0, "k": 1, "a": "both"},
+      {"id": "feature-writing", "n": "Feature and magazine writing", "d": "Turn weeks of reporting into a long read about real people in real places.", "t": "craft", "w": 1, "k": 1, "a": "you"},
+      {"id": "essay-writing", "n": "Essays and opinion pieces", "d": "Test one idea on the page and end somewhere you did not expect.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "open-source-investigation", "n": "Online investigation (OSINT)", "d": "Work out where and when a clip was filmed using only public clues.", "t": "think", "w": 0, "k": 2, "a": "both"},
+      {"id": "data-journalism", "n": "Data journalism", "d": "Find a story in a spreadsheet and tell it with charts and plain words.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "investigative-reporting", "n": "Investigative reporting", "d": "Follow documents, money and sources until the hidden part comes out.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "travel-writing", "n": "Travel writing", "d": "Put a reader in a place they have never been, bad bus rides included.", "t": "craft", "w": 1, "k": 1, "a": "you"},
+      {"id": "criticism", "n": "Reviews and criticism", "d": "Say what works in a film, book or meal, and show how you know.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "memoir", "n": "Memoir and life stories", "d": "Turn a true piece of your life into something a stranger wants to read.", "t": "craft", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Fiction and poetry","skills":[
+      {"id": "short-stories", "n": "Short stories", "d": "Tell a complete story in a few pages and finish it this month.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "character-writing", "n": "Creating characters", "d": "Give people on the page a want, a fear and a habit nobody can explain.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "dialogue-writing", "n": "Writing dialogue", "d": "Give people lines they could really say, and leave out what they would never admit.", "t": "craft", "w": 1, "k": 2, "a": "you"},
+      {"id": "plotting", "n": "Plot and structure", "d": "Line up events so each one causes the next and the ending feels earned.", "t": "think", "w": 1, "k": 2, "a": "both"},
+      {"id": "worldbuilding", "n": "Worldbuilding", "d": "Invent a place with its own rules, food and grudges, and keep them straight.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "novel-writing", "n": "Novel writing", "d": "Finish a whole book by turning up for a few hundred words at a time.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "writing-for-children", "n": "Writing for children", "d": "Tell simple stories that a tired adult can read aloud thirty times.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "genre-fiction", "n": "Crime, romance and fantasy novels", "d": "Give genre fans the turns they came for, plus one they did not see coming.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "poetry", "n": "Poetry", "d": "Say one true thing in very few words, and hear how it sounds.", "t": "craft", "w": 0, "k": 1, "a": "you"}
+    ]},
+    {"name":"Writing for work","skills":[
+      {"id": "ux-writing", "n": "UX writing", "d": "Write the buttons, hints and error messages that help people through an app.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "technical-writing", "n": "Technical writing", "d": "Explain software or machines in help pages that stay correct and up to date.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "ghostwriting", "n": "Ghostwriting", "d": "Write posts, talks and books that sound like the person whose name is on them.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "speechwriting", "n": "Speechwriting", "d": "Prepare words for someone else's mouth, with places to breathe and one line to keep.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "academic-writing", "n": "Academic writing", "d": "Build a careful argument, show your sources and answer the people who check it.", "t": "craft", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Editing and publishing","skills":[
+      {"id": "proofreading", "n": "Proofreading", "d": "Catch the last typo, wrong name and double space before the world does.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "copyediting", "n": "Copyediting", "d": "Fix grammar, facts and style line by line without flattening the writer's voice.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "developmental-editing", "n": "Developmental editing", "d": "Read a whole draft and tell the writer what to move, cut or build.", "t": "think", "w": 1, "k": 1, "a": "you"},
+      {"id": "pitching-editors", "n": "Pitching editors and agents", "d": "Sum up your idea in one page that makes an editor ask to see the rest.", "t": "sell", "w": 0, "k": 1, "a": "you"},
+      {"id": "self-publishing", "n": "Self-publishing a book", "d": "Take a finished draft through cover, files and store pages until it is on sale.", "t": "craft", "w": 0, "k": 1, "a": "both"},
+      {"id": "ebook-formatting", "n": "E-book formatting", "d": "Turn a manuscript into a clean file that reads well on any phone or reader.", "t": "tool", "w": 1, "k": 2, "a": "both"},
+      {"id": "zine-making", "n": "Zine making", "d": "Fold, staple and share a tiny magazine about anything you like.", "t": "make", "w": 0, "k": 2, "a": "you"}
+    ]},
+    {"name":"Translation and access","skills":[
+      {"id": "subtitle-translation", "n": "Subtitle translation", "d": "Fit a translated line into two short rows that people have time to read.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "translation", "n": "Written translation", "d": "Carry meaning, tone and jokes from one language into another.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "localization", "n": "Localisation", "d": "Adapt dates, jokes, sizes and pictures until an app, game or shop feels local.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "machine-translation-editing", "n": "Fixing machine translations", "d": "Find what the software got wrong, stiff or rude, and make it right.", "t": "craft", "w": 1, "k": 1, "a": "ai"},
+      {"id": "transcription", "n": "Transcription", "d": "Turn speech into clean text, with every name and number checked by ear.", "t": "craft", "w": 1, "k": 3, "a": "ai"},
+      {"id": "audio-description", "n": "Audio description", "d": "Describe what is on screen, between the lines, so blind viewers can follow a film.", "t": "craft", "w": 1, "k": 3, "a": "both"},
+      {"id": "transcreation", "n": "Transcreation", "d": "Rewrite an ad in another language so it keeps its punch and its joke.", "t": "craft", "w": 1, "k": 1, "a": "you"},
+      {"id": "live-interpreting", "n": "Live interpreting", "d": "Listen in one language while you speak in another.", "t": "language", "w": 0, "k": 0, "a": "you"},
+      {"id": "literary-translation", "n": "Literary translation", "d": "Rebuild a novel or poem in a new language so it still sounds like its author.", "t": "craft", "w": 0, "k": 0, "a": "you"}
+    ]}
+  ]},
+  {"id":"stage","name":"Art and stage","say":"Drawing, dance, theatre, games","families":[
+    {"name":"Drawing and painting by hand","skills":[
+      {"id": "sketching", "n": "Quick sketching", "d": "Get an idea out of your head and onto paper in under a minute, ugly or fine.", "t": "craft", "w": 1, "k": 2, "a": "you"},
+      {"id": "pencil-drawing", "n": "Pencil and charcoal drawing", "d": "Draw what is really in front of you with line, shape and shading.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "perspective-drawing", "n": "Perspective drawing", "d": "Make a flat page look deep, with streets and rooms that recede properly.", "t": "craft", "w": 0, "k": 2, "a": "you"},
+      {"id": "figure-drawing", "n": "Figure drawing", "d": "Show a standing, sitting or running body with its weight in the right place.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "portrait-drawing", "n": "Portraits and caricature", "d": "Draw a face people recognise, then push it until they laugh.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "ink-drawing", "n": "Pen and ink", "d": "Draw with lines you cannot rub out and learn to like the mistakes.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "watercolor", "n": "Watercolour", "d": "Let water and paint do half the work, and know when to stop touching it.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "oil-acrylic-painting", "n": "Oil and acrylic painting", "d": "Mix real paint and build a picture on canvas in layers.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "urban-sketching", "n": "Urban sketching", "d": "Sit on a street with a small book and draw what is there before the light moves.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "hand-lettering", "n": "Hand lettering", "d": "Turn words into pictures for signs, covers, menus and walls.", "t": "craft", "w": 1, "k": 1, "a": "you"},
+      {"id": "calligraphy", "n": "Calligraphy", "d": "Form beautiful letters with a pen or brush, one steady stroke at a time.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "sketchnoting", "n": "Sketchnotes", "d": "Take notes as small drawings that still make sense a month later.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "mural-painting", "n": "Murals and street art", "d": "Scale a small drawing up to a wall, with permission and a good ladder.", "t": "craft", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Dance","skills":[
+      {"id": "freestyle-dancing", "n": "Freestyle dancing", "d": "Move to any song at a party without planning a single step.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "hip-hop-dance", "n": "Hip-hop and breaking", "d": "Put grooves, footwork and freezes together in your own way.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "salsa-bachata", "n": "Salsa and bachata", "d": "Lead or follow a partner through a whole song without counting aloud.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "ballroom-dance", "n": "Ballroom and swing dance", "d": "Glide through a waltz or bounce through fast jazz with another person.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "tango", "n": "Argentine tango", "d": "Walk with a partner in close hold and make up the dance together.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "ballet", "n": "Ballet", "d": "Build strength, balance and clean lines at the barre, at any age.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "contemporary-dance", "n": "Contemporary dance", "d": "Use falls, breath and floor work to say something without words.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "tap-dance", "n": "Tap dance", "d": "Play rhythms with your shoes until the floor is your drum.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "folk-dance", "n": "Traditional and folk dance", "d": "Dance the steps a community has passed down, and know what they mean.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "choreography", "n": "Choreography", "d": "Invent a dance and teach it to other bodies, for a stage or a phone screen.", "t": "craft", "w": 0, "k": 1, "a": "you"}
+    ]},
+    {"name":"Theatre","skills":[
+      {"id": "acting", "n": "Acting", "d": "Say written words as if you just thought of them.", "t": "craft", "w": 1, "k": 1, "a": "you"},
+      {"id": "improv", "n": "Improv theatre", "d": "Make up a scene with someone by saying yes and adding one thing.", "t": "talk", "w": 1, "k": 0, "a": "you"},
+      {"id": "directing-actors", "n": "Directing actors", "d": "Get a true performance on set or stage with a few plain words.", "t": "talk", "w": 1, "k": 2, "a": "you"},
+      {"id": "stage-presence", "n": "Stage presence", "d": "Walk out, stand still and have the room before you speak.", "t": "body", "w": 1, "k": 1, "a": "you"},
+      {"id": "physical-theatre", "n": "Mime and physical theatre", "d": "Tell a story with your body, a chair and no words.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "musical-theatre", "n": "Musical theatre", "d": "Sing, act and dance in the same three minutes without running out of air.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "motion-capture-acting", "n": "Motion capture acting", "d": "Act in a sensor suit so a digital character moves like someone real.", "t": "body", "w": 0, "k": 1, "a": "you"},
+      {"id": "stage-combat", "n": "Stage combat", "d": "Fake a fight that looks dangerous and leaves everyone unhurt.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "puppetry", "n": "Puppetry", "d": "Bring a sock, a shadow or a carved figure to life with small, exact moves.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "spoken-word", "n": "Spoken word poetry", "d": "Perform your own poem from memory so a noisy bar goes quiet.", "t": "craft", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Comedy, magic and circus","skills":[
+      {"id": "stand-up-comedy", "n": "Stand-up comedy", "d": "Try five minutes of your own jokes on people who owe you nothing.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "event-hosting", "n": "Hosting live events", "d": "Keep a show moving, say names correctly and fill the gap when the mic dies.", "t": "talk", "w": 1, "k": 1, "a": "you"},
+      {"id": "card-magic", "n": "Card and coin magic", "d": "Make cards, coins and borrowed rings vanish a hand's width from someone's nose.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "mentalism", "n": "Mind reading tricks", "d": "Use wording, watching and nerve to seem to know what people are thinking.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "juggling", "n": "Juggling", "d": "Keep three balls in the air, then ask what else is in the kitchen.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "clowning", "n": "Clowning", "d": "Fail in front of people, enjoy it and take them with you.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "ventriloquism", "n": "Ventriloquism", "d": "Talk without moving your lips and give a puppet the better lines.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "flow-arts", "n": "Poi, hoop and fire spinning", "d": "Spin props in smooth patterns, and add fire only after a lot of safe practice.", "t": "body", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Playing and making games","skills":[
+      {"id": "chess", "n": "Chess", "d": "Plan a few moves ahead and learn something from every loss.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "go-game", "n": "Go (the board game)", "d": "Surround space on a wooden grid in one of the oldest games still played.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "card-table-games", "n": "Poker, bridge and mahjong", "d": "Judge the odds, read faces and remember what has already been played.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "speedcubing", "n": "Speedcubing", "d": "Solve a Rubik's Cube, then solve it again faster.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "competitive-gaming", "n": "Competitive video gaming", "d": "Pick one game, study your replays and climb the ranks without breaking a controller.", "t": "think", "w": 0, "k": 1, "a": "you"},
+      {"id": "running-tabletop-games", "n": "Running tabletop role-playing games", "d": "Lead friends through a story in Dungeons & Dragons where they can wreck your plan.", "t": "talk", "w": 0, "k": 1, "a": "you"},
+      {"id": "board-game-design", "n": "Board game design", "d": "Build a paper prototype, watch friends play it and fix the dull part.", "t": "craft", "w": 0, "k": 1, "a": "you"},
+      {"id": "game-design", "n": "Video game design", "d": "Invent the rules, goals and rewards that make someone play one more round.", "t": "craft", "w": 0, "k": 1, "a": "both"},
+      {"id": "level-design", "n": "Level design", "d": "Lay out a game world so players learn, get a little lost and still find the way.", "t": "craft", "w": 0, "k": 1, "a": "both"},
+      {"id": "puzzle-design", "n": "Puzzle and escape room design", "d": "Invent puzzles that feel impossible, then obvious, and never unfair.", "t": "craft", "w": 0, "k": 1, "a": "you"}
+    ]},
+    {"name":"Backstage and live visuals","skills":[
+      {"id": "vjing", "n": "Live visuals (VJing)", "d": "Mix video loops to music at a gig, on time and on a very big screen.", "t": "craft", "w": 1, "k": 3, "a": "both"},
+      {"id": "projection-mapping", "n": "Projection mapping", "d": "Fit video onto a building, a stage or a cake so the object seems to move.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "touchdesigner", "n": "TouchDesigner", "d": "Build visuals that react to sound, cameras or sensors while people watch.", "t": "tool", "w": 1, "k": 2, "a": "both"},
+      {"id": "stage-lighting", "n": "Stage lighting", "d": "Hang, aim and time lights so the crowd looks where it should.", "t": "craft", "w": 0, "k": 2, "a": "you"},
+      {"id": "set-building", "n": "Stage set building", "d": "Build a street or a living room that is all front and no back.", "t": "make", "w": 0, "k": 1, "a": "you"},
+      {"id": "theatre-costume", "n": "Costume making", "d": "Make clothes that tell the story and survive a ten second change.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "stage-makeup", "n": "Stage and effects makeup", "d": "Paint on age, bruises or a new face that reads from the back row.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "stage-management", "n": "Stage management", "d": "Run rehearsals, call every cue and know where everyone is supposed to be.", "t": "talk", "w": 0, "k": 1, "a": "you"}
+    ]}
+  ]},
+  {"id":"tech","name":"Tech and data","say":"Code, data, security, robots","families":[
+    {"name":"First steps in code","skills":[
+      {"id": "python", "n": "Python", "d": "Write short programs that rename files, sort data and do the dull jobs for you.", "t": "craft", "w": 2, "k": 1, "a": "both"},
+      {"id": "command-line", "n": "Command line", "d": "Type one line to do what would take forty clicks, such as renaming 300 clips.", "t": "tool", "w": 1, "k": 2, "a": "both"},
+      {"id": "git", "n": "Git and GitHub", "d": "Save every version of a project, share it and undo last month's mistake.", "t": "tool", "w": 2, "k": 2, "a": "both"},
+      {"id": "debugging", "n": "Debugging", "d": "Find out why code breaks by testing one careful guess at a time.", "t": "think", "w": 2, "k": 2, "a": "both"},
+      {"id": "code-review", "n": "Code review", "d": "Read code that a person or an AI wrote and spot the part that will break.", "t": "think", "w": 2, "k": 2, "a": "both"},
+      {"id": "regex", "n": "Regular expressions", "d": "Find every price, date or phone number in a huge file with one search pattern.", "t": "think", "w": 0, "k": 1, "a": "ai"},
+      {"id": "software-testing", "n": "Software testing", "d": "Write small checks that complain when a change breaks something that worked.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "algorithms", "n": "Algorithms and data structures", "d": "Choose a way to store, sort and search that stays fast with a million items.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "software-architecture", "n": "Software architecture", "d": "Decide how the parts of a big program fit together before anyone builds them.", "t": "think", "w": 1, "k": 1, "a": "both"}
+    ]},
+    {"name":"Apps and languages","skills":[
+      {"id": "api-integrations", "n": "Connecting apps with APIs", "d": "Make two programs talk, so a form entry lands in the right calendar or list.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "backend-development", "n": "Back end development", "d": "Build the hidden side of a site: accounts, payments and saved data.", "t": "craft", "w": 2, "k": 1, "a": "both"},
+      {"id": "cross-platform-apps", "n": "Flutter and React Native apps", "d": "Build one app that runs on both iPhone and Android.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "ios-apps", "n": "iPhone app development", "d": "Build iPhone apps in Swift and get them through App Store review.", "t": "craft", "w": 1, "k": 0, "a": "both"},
+      {"id": "android-apps", "n": "Android app development", "d": "Build Android apps in Kotlin and publish them on Google Play.", "t": "craft", "w": 1, "k": 0, "a": "both"},
+      {"id": "game-programming", "n": "Game programming", "d": "Code how a game moves, keeps score and decides that you lost.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "shader-programming", "n": "Shader programming", "d": "Write the tiny graphics programs behind water, glow and heat haze.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "java", "n": "Java", "d": "Write the sturdy programs that banks, airlines and big offices run on.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "csharp", "n": "C#", "d": "Build Windows programs, company software and Unity games.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "cpp", "n": "C++", "d": "Write very fast code for game engines, video tools and audio plugins.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "go-language", "n": "Go", "d": "Write small server programs that handle thousands of visitors at once.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "rust", "n": "Rust", "d": "Write fast programs in a language that catches memory mistakes before they run.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "compilers", "n": "Building a programming language", "d": "Invent a small language, then write the program that reads and runs it.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "quantum-computing", "n": "Quantum computing", "d": "Run small programs on a quantum computer and judge what it is really good for.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Data","skills":[
+      {"id": "data-analysis", "n": "Data analysis", "d": "Find what changed in the numbers, why it changed and what to do about it.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "data-visualisation", "n": "Data visualisation", "d": "Turn a table of numbers into a chart that makes its point in five seconds.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "sql", "n": "SQL", "d": "Ask a database an exact question and get only the rows you need.", "t": "tool", "w": 1, "k": 1, "a": "both"},
+      {"id": "data-cleaning", "n": "Data cleaning", "d": "Fix lists with typos, gaps and three ways to write the same date.", "t": "think", "w": 1, "k": 1, "a": "ai"},
+      {"id": "dashboards", "n": "Dashboards", "d": "Build a live page of numbers in Power BI or Tableau that a boss will open.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "web-scraping", "n": "Web scraping", "d": "Collect prices or listings from many web pages into one tidy table.", "t": "craft", "w": 1, "k": 2, "a": "ai"},
+      {"id": "database-design", "n": "Database design", "d": "Plan tables so each fact is stored once and is easy to find.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "r-language", "n": "R for statistics", "d": "Test an idea on data and draw a chart fit for a science paper.", "t": "tool", "w": 0, "k": 0, "a": "both"},
+      {"id": "predictive-modelling", "n": "Predictive modelling", "d": "Train a model on old records to estimate next month's sales or bookings.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "data-engineering", "n": "Data engineering", "d": "Build the pipes that carry data from ten places into one store every night.", "t": "craft", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Security","skills":[
+      {"id": "personal-cyber-security", "n": "Protecting your accounts", "d": "Lock down email, bank and client files with passkeys and a password manager.", "t": "habit", "w": 1, "k": 2, "a": "you"},
+      {"id": "data-privacy", "n": "Data privacy", "d": "Collect less personal data, store it safely and follow laws such as GDPR.", "t": "know", "w": 1, "k": 1, "a": "both"},
+      {"id": "web-security", "n": "Web security", "d": "Find and close the holes that let strangers into a website.", "t": "think", "w": 2, "k": 1, "a": "both"},
+      {"id": "ethical-hacking", "n": "Ethical hacking", "d": "Break into a system with the owner's permission, then report how you did it.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "incident-response", "n": "Incident response", "d": "Stop an attack that is happening now, clean up and find the way it got in.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "digital-forensics", "n": "Digital forensics", "d": "Recover deleted files and prove what happened on a phone or laptop.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "cryptography", "n": "Cryptography", "d": "Pick the right way to scramble a message or a payment, then try to break it.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "reverse-engineering", "n": "Reverse engineering", "d": "Take a finished program apart to learn what it really does.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Networks, servers and cloud","skills":[
+      {"id": "backups", "n": "Backups and recovery", "d": "Keep three copies of your work and practise getting one back.", "t": "habit", "w": 1, "k": 2, "a": "you"},
+      {"id": "home-networking", "n": "Home and office networks", "d": "Set up Wi-Fi that reaches every room and holds up during a video call.", "t": "make", "w": 0, "k": 1, "a": "you"},
+      {"id": "linux", "n": "Linux", "d": "Run a computer or server on Linux and fix it when it sulks.", "t": "tool", "w": 1, "k": 1, "a": "both"},
+      {"id": "self-hosting", "n": "Self-hosting", "d": "Run your own file storage, photo library or website from a small box at home.", "t": "make", "w": 0, "k": 1, "a": "both"},
+      {"id": "cloud-platforms", "n": "Cloud platforms", "d": "Rent storage and computing on AWS, Azure or Google Cloud and keep the bill small.", "t": "tool", "w": 1, "k": 1, "a": "both"},
+      {"id": "docker", "n": "Docker containers", "d": "Pack an app with everything it needs, so it runs the same on any machine.", "t": "tool", "w": 0, "k": 1, "a": "both"},
+      {"id": "automated-deployment", "n": "Automated deployment", "d": "Set up a line that tests new code and puts it online by itself.", "t": "craft", "w": 1, "k": 2, "a": "both"},
+      {"id": "kubernetes", "n": "Kubernetes", "d": "Keep hundreds of containers running and replace the ones that crash.", "t": "tool", "w": 0, "k": 0, "a": "both"},
+      {"id": "network-engineering", "n": "Network engineering", "d": "Connect a whole campus with routers and switches, and find the bad link quickly.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "fibre-splicing", "n": "Fibre optic splicing", "d": "Join glass threads as thin as hair and test that the light gets through.", "t": "make", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Hardware and robots","skills":[
+      {"id": "pc-building", "n": "PC building", "d": "Choose parts that fit and build a computer that renders video quickly.", "t": "make", "w": 0, "k": 2, "a": "you"},
+      {"id": "microcontrollers", "n": "Arduino and microcontrollers", "d": "Make lights, motors and sensors obey a cheap little board that you programmed.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "robotics", "n": "Robotics", "d": "Build machines that sense, decide and move without knocking things over.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "circuit-board-design", "n": "Circuit board design", "d": "Draw a board in KiCad, have it made and watch it light up.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "firmware", "n": "Firmware programming", "d": "Write the code that lives inside a watch, a washing machine or a car.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "chip-design", "n": "Chip design", "d": "Describe a circuit in Verilog, test it on an FPGA and send it off to become a chip.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]}
+  ]},
+  {"id":"science","name":"Science","say":"Maths, nature, space, people, history","families":[
+    {"name":"How science works","skills":[
+      {"id": "experiment-design", "n": "Designing experiments", "d": "Set up a fair test, change one thing at a time and report what really happened.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "reading-studies", "n": "Reading scientific papers", "d": "Find a study, check how it was done and see if the headline is true.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "science-communication", "n": "Science communication", "d": "Turn a hard finding into a demo, an exhibit or a film that stays true.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "survey-design", "n": "Survey design", "d": "Write questions that get honest answers from the right people.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "lab-technique", "n": "Lab technique", "d": "Measure, mix and label so well that somebody else gets the same result.", "t": "make", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Maths","skills":[
+      {"id": "mental-maths", "n": "Mental maths", "d": "Work out a tip, a discount or a rough total before you find your phone.", "t": "habit", "w": 0, "k": 1, "a": "you"},
+      {"id": "algebra", "n": "Algebra", "d": "Find the missing number in a price, a recipe or a rate.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "geometry", "n": "Geometry and trigonometry", "d": "Work out how tall a tree is from its shadow and one angle.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "probability", "n": "Probability", "d": "Judge how likely something is, and see why the lottery is a poor plan.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "statistics", "n": "Statistics", "d": "Tell a real change in the numbers from plain luck.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "calculus", "n": "Calculus", "d": "Work out how fast something is changing and what it all adds up to.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "linear-algebra", "n": "Linear algebra", "d": "Do sums with whole grids of numbers, the maths under 3D graphics and AI.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "game-theory", "n": "Game theory", "d": "Work out your best move when it depends on what everyone else does.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "optimisation", "n": "Optimisation", "d": "Find the best route, rota or recipe when there are too many to try.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "mathematical-modelling", "n": "Mathematical modelling", "d": "Turn a queue, a fire or a rumour into equations and test what happens next.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "mathematical-proof", "n": "Mathematical proof", "d": "Show that something is true for every number there will ever be.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Physics and chemistry","skills":[
+      {"id": "optics", "n": "Light and optics", "d": "Work out what lenses, mirrors and shadows will do before you switch on a lamp.", "t": "know", "w": 1, "k": 2, "a": "both"},
+      {"id": "acoustics", "n": "Sound and acoustics", "d": "Work out why a room echoes and what to put on the wall to calm it.", "t": "know", "w": 1, "k": 2, "a": "both"},
+      {"id": "mechanics", "n": "Forces and motion", "d": "Predict how a ball, a car or a crane will move, tip or hold.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "electromagnetism", "n": "Electricity and magnetism", "d": "Explain how motors, radios and chargers work, then build a small motor.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "thermodynamics", "n": "Heat and energy", "d": "Trace where the heat goes, from a cup of tea to a power station.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "quantum-physics", "n": "Quantum physics", "d": "Describe how very small things behave, and spot nonsense sold in their name.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "chemistry-basics", "n": "Chemistry basics", "d": "Read a formula, balance a reaction and know what never to mix under the sink.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "organic-chemistry", "n": "Organic chemistry", "d": "Plan how to build medicines, scents and plastics from carbon, step by step.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "chemical-analysis", "n": "Chemical analysis", "d": "Find out what is in a sample of water, food or paint, and how much.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "materials-science", "n": "Materials science", "d": "Choose a material by how it bends, cracks, rusts and melts.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Living things","skills":[
+      {"id": "microscopy", "n": "Microscopy", "d": "Prepare a slide and find the tiny animals in a drop of pond water.", "t": "make", "w": 0, "k": 1, "a": "you"},
+      {"id": "botany", "n": "Botany", "d": "Name a plant from its leaves and flowers, and explain how it makes a living.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "animal-behaviour", "n": "Animal behaviour", "d": "Watch an animal, write down what it does and work out why.", "t": "know", "w": 0, "k": 1, "a": "you"},
+      {"id": "ecology", "n": "Ecology", "d": "Map who eats whom in a pond or forest, and what breaks if one goes missing.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "genetics", "n": "Genetics", "d": "Trace a trait through a family and make sense of a simple DNA report.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "microbiology", "n": "Microbiology", "d": "Grow yeast and bacteria on purpose, safely, and tell them apart.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "neuroscience", "n": "Neuroscience", "d": "Explain how a brain stores a face, a smell and the way home.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "epidemiology", "n": "Epidemiology", "d": "Trace how an illness spreads through a town and what slowed it down.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "bioinformatics", "n": "Bioinformatics", "d": "Search huge DNA files with code to find the one gene that matters.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "gene-editing", "n": "Gene editing", "d": "Change one chosen piece of DNA with CRISPR, under strict lab rules.", "t": "make", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Earth and space","skills":[
+      {"id": "gis", "n": "Mapping with GIS", "d": "Turn location data into clear, layered maps with QGIS or ArcGIS.", "t": "tool", "w": 2, "k": 2, "a": "both"},
+      {"id": "weather-reading", "n": "Reading the weather", "d": "Use clouds, wind and pressure to judge the next six hours outside.", "t": "know", "w": 0, "k": 1, "a": "both"},
+      {"id": "stargazing", "n": "Stargazing", "d": "Find planets and constellations with your own eyes, then with a small telescope.", "t": "know", "w": 0, "k": 0, "a": "you"},
+      {"id": "geology", "n": "Rocks and geology", "d": "Read the story in a cliff and tell an old volcano from an old sea bed.", "t": "know", "w": 0, "k": 0, "a": "you"},
+      {"id": "climate-science", "n": "Climate science", "d": "Explain what is warming, how we know and how sure we are.", "t": "know", "w": 1, "k": 1, "a": "both"},
+      {"id": "satellite-images", "n": "Reading satellite images", "d": "Compare pictures from space to see forests, crops and cities change.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "oceanography", "n": "Oceans and tides", "d": "Explain tides, currents and waves, and what they do to a coast.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "palaeontology", "n": "Fossils", "d": "Find, clean and name old bones, then rebuild the animal from the scraps.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "astrophysics", "n": "Astrophysics", "d": "Work out how old, hot and far away a star is from nothing but its light.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"People and society","skills":[
+      {"id": "psychology", "n": "Psychology", "d": "Use tested findings on how people notice, forget and decide.", "t": "know", "w": 1, "k": 1, "a": "both"},
+      {"id": "economics", "n": "Economics", "d": "Explain why rent goes up, wages stall and one shop beats another.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "sociology", "n": "Sociology", "d": "See how class, family and habit shape what one person can do.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "anthropology", "n": "Anthropology", "d": "Live alongside a group, listen hard and describe their ways fairly.", "t": "know", "w": 0, "k": 1, "a": "you"},
+      {"id": "linguistics", "n": "Linguistics", "d": "Take a language apart into sounds and rules, and see how it drifts.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "political-science", "n": "Political science", "d": "Compare how countries vote, govern and fall out, and explain why.", "t": "know", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"History and big questions","skills":[
+      {"id": "world-history", "n": "World history", "d": "Put big events in order and see how one led to the next.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "archive-research", "n": "Archive research", "d": "Find the one useful letter, photo or film reel in a room full of boxes.", "t": "think", "w": 1, "k": 2, "a": "both"},
+      {"id": "oral-history", "n": "Oral history", "d": "Record people telling what they saw, and keep it safe for their grandchildren.", "t": "talk", "w": 1, "k": 2, "a": "you"},
+      {"id": "family-history", "n": "Family history", "d": "Trace your family back through records, letters and gravestones.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "archaeology", "n": "Archaeology", "d": "Dig slowly, record everything and work out who left it there.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "old-handwriting", "n": "Reading old handwriting", "d": "Read a letter from 1750, when the spelling was as wild as the pen.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "philosophy", "n": "Philosophy", "d": "Take a big question apart and follow each answer to where it leads.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "ethics", "n": "Ethics", "d": "Work out what is fair when every choice costs somebody something.", "t": "think", "w": 0, "k": 1, "a": "you"},
+      {"id": "formal-logic", "n": "Formal logic", "d": "Turn an argument into symbols and see exactly where it falls over.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "world-religions", "n": "World religions", "d": "Describe what people believe and do in a way they would agree with.", "t": "know", "w": 0, "k": 0, "a": "both"}
+    ]}
+  ]},
+  {"id":"making","name":"Making and repair","say":"Wood, metal, cloth, clay, fixing","families":[
+    {"name":"Wood","skills":[
+      {"id": "basic-woodworking", "n": "Basic woodworking", "d": "Measure, saw and screw wood into a shelf that sits level.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "wood-carving", "n": "Wood carving", "d": "Carve spoons, animals and patterns with a knife and a few gouges.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "hand-tool-woodwork", "n": "Hand tool woodworking", "d": "Cut joints and smooth boards with saws, planes and chisels you sharpened yourself.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "wood-finishing", "n": "Wood finishing", "d": "Sand, stain and oil a table so the grain shows and the coffee ring does not.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "furniture-making", "n": "Furniture making", "d": "Build a chair that survives someone leaning back on it.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "woodturning", "n": "Woodturning", "d": "Spin wood on a lathe and shape it into bowls, pens and table legs.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "instrument-making", "n": "Instrument making", "d": "Build a guitar or violin from thin wood and tune how it sings.", "t": "make", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Metal","skills":[
+      {"id": "welding", "n": "Welding", "d": "Melt two pieces of steel into one join that passes a bend test.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "jewellery-making", "n": "Jewellery making", "d": "Saw, solder and polish silver into a ring that fits.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "blacksmithing", "n": "Blacksmithing", "d": "Heat steel until it glows, then hammer it into hooks, gates and tools.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "sheet-metal", "n": "Sheet metal work", "d": "Cut, fold and join thin metal into boxes, ducts and car panels.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "machining", "n": "Machining", "d": "Cut metal to within a hair's width on a lathe and a milling machine.", "t": "make", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Cloth, yarn and leather","skills":[
+      {"id": "hand-sewing", "n": "Hand sewing and mending", "d": "Sew on a button, close a tear and save a good pair of jeans.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "machine-sewing", "n": "Machine sewing", "d": "Sew straight seams, hems and zips, starting with a tote bag.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "knitting", "n": "Knitting", "d": "Turn yarn and two needles into hats, socks and quiet evenings.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "crochet", "n": "Crochet", "d": "Make blankets, bags and small odd animals with one hook.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "embroidery", "n": "Embroidery", "d": "Draw with thread on shirts, caps and hoops.", "t": "make", "w": 0, "k": 1, "a": "you"},
+      {"id": "batik-and-dyeing", "n": "Batik and fabric dyeing", "d": "Pattern cloth with wax, knots or folds, then dye it and see what you get.", "t": "make", "w": 0, "k": 1, "a": "you"},
+      {"id": "dressmaking", "n": "Making clothes", "d": "Sew a shirt or dress that fits a real person, sleeves included.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "pattern-cutting", "n": "Pattern cutting", "d": "Draw flat paper shapes that turn into a jacket when sewn.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "weaving", "n": "Weaving", "d": "Set up a loom and build cloth one crossed thread at a time.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "leatherwork", "n": "Leatherwork", "d": "Cut, punch and stitch leather into a wallet, a belt or a bag.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "upholstery", "n": "Upholstery", "d": "Strip a tired chair and give it new springs, foam and cloth.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "shoemaking", "n": "Shoemaking", "d": "Build a shoe around a wooden foot, or give an old pair new soles.", "t": "make", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Clay, glass and moulds","skills":[
+      {"id": "pottery", "n": "Pottery", "d": "Shape mugs and bowls from clay, then glaze and fire them.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "candle-making", "n": "Candle making", "d": "Pour candles that burn evenly and smell the way you planned.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "soap-making", "n": "Soap making", "d": "Mix oils and lye into safe bars, then wait weeks while they cure.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "basket-weaving", "n": "Basket weaving", "d": "Weave cane, willow or rattan into a basket that can carry weight.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "prop-making", "n": "Prop making", "d": "Make foam and paint pass for stone, steel or a dragon's tooth on camera.", "t": "make", "w": 0, "k": 1, "a": "you"},
+      {"id": "mould-making", "n": "Mould making and resin casting", "d": "Copy an object in resin or plaster from a mould you made yourself.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "stained-glass", "n": "Stained glass", "d": "Cut coloured glass and join the pieces with metal into a window.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "glassblowing", "n": "Glassblowing", "d": "Blow and turn melted glass into a vase before it cools.", "t": "make", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Printing and machine making","skills":[
+      {"id": "3d-printing", "n": "3D printing", "d": "Turn a digital model into a solid object, and rescue the print that failed.", "t": "make", "w": 0, "k": 1, "a": "both"},
+      {"id": "screen-printing", "n": "Screen printing", "d": "Push ink through a mesh to put one design on fifty shirts.", "t": "make", "w": 0, "k": 1, "a": "you"},
+      {"id": "sign-making", "n": "Vinyl cutting and signs", "d": "Cut vinyl letters and lay them on a shop window with no bubbles.", "t": "make", "w": 1, "k": 1, "a": "you"},
+      {"id": "laser-cutting", "n": "Laser cutting", "d": "Cut and engrave wood, card and acrylic from a flat drawing.", "t": "make", "w": 0, "k": 1, "a": "both"},
+      {"id": "cad-parts", "n": "CAD for real parts", "d": "Draw exact 3D parts in Fusion or FreeCAD, ready to be made.", "t": "tool", "w": 0, "k": 1, "a": "both"},
+      {"id": "cnc-cutting", "n": "CNC cutting", "d": "Plan the tool path and let a computer run the cutter through wood or metal.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "bookbinding", "n": "Bookbinding", "d": "Fold, sew and cover loose pages into a book that opens flat.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "letterpress", "n": "Letterpress printing", "d": "Set type by hand and press it into thick paper.", "t": "make", "w": 0, "k": 1, "a": "you"}
+    ]},
+    {"name":"Repair and electronics","skills":[
+      {"id": "bicycle-repair", "n": "Bicycle repair", "d": "Fix a flat, set the gears and stop the brakes squealing.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "sharpening", "n": "Sharpening tools and knives", "d": "Put a clean edge on a kitchen knife or chisel with a flat stone.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "device-repair", "n": "Phone and laptop repair", "d": "Swap a cracked screen or tired battery and have no screws left over.", "t": "make", "w": 0, "k": 1, "a": "you"},
+      {"id": "soldering", "n": "Soldering", "d": "Join wires and parts with melted metal so a loose cable works again.", "t": "make", "w": 0, "k": 1, "a": "you"},
+      {"id": "electronic-circuits", "n": "Electronic circuits", "d": "Read a circuit diagram, build it on a breadboard and find the fault.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "car-maintenance", "n": "Car maintenance", "d": "Change oil, bulbs and brake pads, and know when to call a garage.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "appliance-repair", "n": "Appliance repair", "d": "Find the one bad part in a washing machine and swap it safely.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "engine-repair", "n": "Engine repair", "d": "Take a petrol or diesel engine apart, find the fault and make it run again.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "ev-repair", "n": "Electric vehicle repair", "d": "Work safely on the high voltage batteries and motors in electric cars.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "locksmithing", "n": "Locksmithing", "d": "Open, repair and rekey a lock while the door stays in one piece.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "watch-repair", "n": "Watch and clock repair", "d": "Clean, oil and time a movement with parts smaller than a grain of rice.", "t": "make", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Factory skills","skills":[
+      {"id": "technical-drawings", "n": "Reading technical drawings", "d": "Read the sizes and symbols on a drawing and picture the finished part.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "quality-control", "n": "Quality control", "d": "Measure samples, catch faults early and trace them to the step that caused them.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "lean-production", "n": "Lean production", "d": "Watch how a thing gets made and cut out the waiting, walking and waste.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "machine-maintenance", "n": "Machine maintenance", "d": "Listen, grease and swap worn parts before one machine stops the whole line.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "plc-programming", "n": "PLC programming", "d": "Program the tough little computers that run conveyor belts and pumps.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "industrial-robots", "n": "Industrial robot programming", "d": "Teach a robot arm to pick, weld or stack the same way all day.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "fibreglass-and-carbon", "n": "Fibreglass and carbon fibre", "d": "Lay cloth and resin in a mould to make parts that are light and stiff.", "t": "make", "w": 0, "k": 0, "a": "you"}
+    ]}
+  ]},
+  {"id":"care","name":"Care and teaching","say":"First aid, health, children, coaching","families":[
+    {"name":"First aid","skills":[
+      {"id": "first-aid", "n": "First aid", "d": "Deal calmly with bleeding, burns, choking and faints until proper help arrives.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "cpr-defibrillator", "n": "CPR and defibrillators", "d": "Keep blood moving with chest compressions and follow a defibrillator's voice.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "medical-emergency-signs", "n": "Spotting a medical emergency", "d": "Recognise a stroke, heart attack or severe allergic reaction early and call for help.", "t": "know", "w": 0, "k": 0, "a": "you"},
+      {"id": "mental-health-first-aid", "n": "Mental health first aid", "d": "Notice when someone is struggling, listen well and walk them towards proper help.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "wilderness-first-aid", "n": "Wilderness first aid", "d": "Treat an injury with what is in your bag and decide whether to walk out or wait.", "t": "body", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Medicine and nursing","skills":[
+      {"id": "infection-control", "n": "Infection control", "d": "Wash, glove, clean and isolate in the right order so germs stop with you.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "vital-signs", "n": "Taking vital signs", "d": "Measure pulse, blood pressure, temperature and breathing, and spot a worrying number.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "human-anatomy", "n": "Human anatomy", "d": "Name the main bones, muscles and organs, find them on a body and say what they do.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "medical-terminology", "n": "Medical terms", "d": "Read a clinic letter or test report and know what the long words mean.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "wound-care", "n": "Wound care", "d": "Clean, dress and check a wound, and catch infection while it is still small.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "medication-management", "n": "Managing medicines", "d": "Keep every dose, time and record straight, and catch mixes that do harm.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "injections-blood-draws", "n": "Injections and drawing blood", "d": "Find a vein, give an injection and fill a blood tube with little fuss.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "clinical-diagnosis", "n": "Clinical diagnosis", "d": "Ask, examine and weigh the odds to work out what is making someone ill.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "midwifery", "n": "Midwifery", "d": "Support pregnancy, birth and the first days, and know when a doctor is needed.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "dental-care", "n": "Dental care", "d": "Clean, check and fill teeth, and show people how to keep the ones they have.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "medical-imaging", "n": "Medical imaging", "d": "Take clear X-rays and ultrasound scans and read what they show.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "surgical-skills", "n": "Surgical skills", "d": "Handle instruments, tie knots and stitch tissue with steady, gentle hands.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "public-health", "n": "Public health", "d": "Plan the vaccines, clean water and campaigns that keep a whole town well.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "health-communication", "n": "Health communication", "d": "Turn medical facts into videos and leaflets that people can follow and trust.", "t": "craft", "w": 2, "k": 2, "a": "both"}
+    ]},
+    {"name":"Therapy and recovery","skills":[
+      {"id": "counselling", "n": "Counselling", "d": "Hold a private, steady conversation that helps someone sort out their own thoughts.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "cbt", "n": "Cognitive behavioural therapy (CBT)", "d": "Catch an unhelpful thought, test it against facts and practise a better response.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "nutrition-planning", "n": "Nutrition planning", "d": "Build meals around a health need, a real budget and food the person will eat.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "massage-therapy", "n": "Massage", "d": "Ease tight muscles with safe pressure, slow pacing and clear consent.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "physiotherapy", "n": "Physiotherapy", "d": "Test how a body moves, then choose exercises that bring back strength and range.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "occupational-therapy", "n": "Occupational therapy", "d": "Adapt tools, rooms and routines so a person can cook, wash and work again.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "speech-therapy", "n": "Speech and language therapy", "d": "Help children and adults with speech sounds, stammering, lost words and swallowing.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "addiction-support", "n": "Addiction support", "d": "Help someone cut down or quit, plan for slips and keep turning up.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "couples-family-therapy", "n": "Couples and family therapy", "d": "Get people who love each other to hear each other, one fair turn at a time.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "art-music-therapy", "n": "Art and music therapy", "d": "Use drawing, sound and rhythm to help people express what is hard to say.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "acupuncture", "n": "Acupuncture", "d": "Place fine, clean needles at mapped points, mostly to ease long-lasting pain.", "t": "body", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Babies and children","skills":[
+      {"id": "newborn-care", "n": "Newborn care", "d": "Feed, change, bathe and settle a baby, all on very little sleep.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "calm-parenting", "n": "Calm parenting", "d": "Set fair limits and keep your word with a small person who is shouting.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "babysitting", "n": "Babysitting", "d": "Keep children safe, fed and busy for an evening, and know who to call.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "play-based-learning", "n": "Learning through play", "d": "Set up blocks, water and pretend shops that build speech, hands and curiosity.", "t": "craft", "w": 0, "k": 0, "a": "you"},
+      {"id": "child-development", "n": "Child development", "d": "Know what most children can do at each age and when to ask for advice.", "t": "know", "w": 0, "k": 0, "a": "you"},
+      {"id": "additional-needs-support", "n": "Supporting additional needs", "d": "Adapt play, talk and routines for children with autism, ADHD or a disability.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "child-safeguarding", "n": "Child safeguarding", "d": "Notice signs of harm, write down the facts and report them the right way.", "t": "know", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Older people and disability","skills":[
+      {"id": "personal-care", "n": "Personal care", "d": "Help someone wash, dress and use the toilet while protecting their dignity.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "safe-moving-handling", "n": "Moving people safely", "d": "Help someone stand, turn or change chairs without hurting them or your back.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "fall-prevention", "n": "Preventing falls at home", "d": "Fix the loose rugs, dim stairs and bad slippers that put people in hospital.", "t": "know", "w": 0, "k": 0, "a": "you"},
+      {"id": "dementia-care", "n": "Dementia care", "d": "Use routine, simple choices and patience when memory and time get muddled.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "disability-support", "n": "Disability support", "d": "Help someone live the life they choose, with them in charge of the help.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "palliative-care", "n": "End of life care", "d": "Ease pain and fear in someone's last months, and look after the family too.", "t": "talk", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Teaching and coaching","skills":[
+      {"id": "tutoring", "n": "Tutoring", "d": "Find the exact gap in what one person knows and close it.", "t": "talk", "w": 1, "k": 1, "a": "both"},
+      {"id": "lesson-planning", "n": "Lesson planning", "d": "Build an hour around one thing learners will be able to do by the end.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "instructional-design", "n": "Instructional design", "d": "Shape courses and training videos so people can do the job afterwards.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "online-teaching", "n": "Teaching online", "d": "Keep a live class awake, talking and taking part through a screen.", "t": "talk", "w": 1, "k": 2, "a": "both"},
+      {"id": "classroom-management", "n": "Running a classroom", "d": "Set routines and settle trouble early so a full room can get on with learning.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "assessment-feedback", "n": "Tests and feedback", "d": "Write fair tests and give feedback a learner can act on tomorrow.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "teaching-with-ai", "n": "Teaching with AI tutors", "d": "Set up AI practice for learners and catch its mistakes before they do.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "teaching-reading", "n": "Teaching reading", "d": "Link letters to sounds, then words, then whole books read for fun.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "teaching-maths", "n": "Teaching maths", "d": "Show an idea with objects, then pictures, then symbols, until it makes sense.", "t": "talk", "w": 0, "k": 0, "a": "both"},
+      {"id": "career-coaching", "n": "Career coaching", "d": "Help someone name their strengths, fix a CV and rehearse the interview.", "t": "talk", "w": 0, "k": 0, "a": "both"},
+      {"id": "health-coaching", "n": "Health coaching", "d": "Help people change food, sleep and movement one small habit at a time.", "t": "talk", "w": 0, "k": 0, "a": "you"}
+    ]}
+  ]},
+  {"id":"home","name":"Home and nature","say":"Cooking, plants, animals, outdoors","families":[
+    {"name":"Cooking","skills":[
+      {"id": "everyday-cooking", "n": "Everyday home cooking", "d": "Turn what is in the fridge into a decent dinner on a tired Tuesday.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "knife-skills", "n": "Knife skills", "d": "Chop, slice and dice quickly and evenly, and keep all ten fingers.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "food-safety", "n": "Food safety", "d": "Store, chill, cook and reheat food so nobody regrets dinner.", "t": "know", "w": 0, "k": 0, "a": "you"},
+      {"id": "seasoning-by-taste", "n": "Seasoning by taste", "d": "Fix a flat dish with salt, acid, fat, heat or sweetness, tasting as you go.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "meal-planning", "n": "Meal planning", "d": "Plan a week of meals, shop once and throw almost nothing away.", "t": "habit", "w": 0, "k": 0, "a": "both"},
+      {"id": "soups-and-sauces", "n": "Soups, stocks and sauces", "d": "Turn bones, vegetables and pan scrapings into the best part of the meal.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "meat-and-fish-cooking", "n": "Cooking meat and fish", "d": "Pick the right cut, cook it to the right point and let it rest.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "plant-based-cooking", "n": "Plant-based cooking", "d": "Make beans, tofu, grains and vegetables filling enough that nobody asks for meat.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "spices-and-pastes", "n": "Spices and pastes", "d": "Toast, grind and layer spices to build curries, rubs and sambals from scratch.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "pasta-noodles-dumplings", "n": "Pasta, noodles and dumplings", "d": "Mix, roll, fold and fill fresh dough by hand.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "grilling-smoking", "n": "Grilling and smoking", "d": "Control fire, smoke and time to cook outdoors and keep the middle juicy.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "preserving-food", "n": "Jams, pickles and bottling", "d": "Store a glut of fruit and vegetables safely in jars for the lean months.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "fermenting-food", "n": "Fermenting food", "d": "Let friendly microbes turn cabbage, soybeans and milk into kimchi, tempeh and yoghurt.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "recipe-development", "n": "Recipe development", "d": "Test, measure and write a recipe that works in a stranger's kitchen.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "food-styling", "n": "Food styling", "d": "Make a plate look its best for the camera and stay that way under the lights.", "t": "craft", "w": 1, "k": 2, "a": "you"}
+    ]},
+    {"name":"Baking and sweets","skills":[
+      {"id": "bread-baking", "n": "Bread and sourdough", "d": "Mix, prove and bake a good loaf, and keep a sourdough starter alive.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "cakes-and-cookies", "n": "Cakes and cookies", "d": "Weigh, mix and bake sponges and cookies that come out the same each time.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "pastry-making", "n": "Pastry", "d": "Keep butter cold and hands quick for flaky pies, tarts and croissants.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "cake-decorating", "n": "Cake decorating", "d": "Pipe, smooth and stack cakes that look as if a shop made them.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "chocolate-and-sweets", "n": "Chocolate and sweets", "d": "Temper chocolate until it snaps, and boil sugar into caramel, fudge and toffee.", "t": "make", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Drinks","skills":[
+      {"id": "coffee-brewing", "n": "Brewing coffee", "d": "Match grind, water and time to make a better cup than the cafe downstairs.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "espresso-latte-art", "n": "Espresso and latte art", "d": "Pull a balanced shot, steam silky milk and pour a heart on top.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "tea-brewing", "n": "Brewing tea", "d": "Match leaf, heat and minutes so green, oolong and black tea each taste right.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "cocktail-making", "n": "Cocktails and mocktails", "d": "Balance sweet, sour, bitter and strong, with or without the alcohol.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "wine-tasting", "n": "Wine tasting", "d": "Smell, sip and describe a wine, then pair it with food on purpose.", "t": "know", "w": 0, "k": 0, "a": "you"},
+      {"id": "home-brewing", "n": "Brewing beer, cider and kombucha", "d": "Ferment your own drinks in clean kit, with bottles that stay in one piece.", "t": "make", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Plants and flowers","skills":[
+      {"id": "container-gardening", "n": "Growing in pots", "d": "Grow herbs, chillies and salad on a balcony or a sunny windowsill.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "houseplant-care", "n": "Houseplant care", "d": "Read light, water and leaves well enough to stop killing the fern.", "t": "habit", "w": 0, "k": 0, "a": "both"},
+      {"id": "growing-vegetables", "n": "Growing vegetables", "d": "Sow, feed, water and pick food from a small bed through the seasons.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "flower-arranging", "n": "Flower arranging", "d": "Cut, support and place stems so a vase looks good from every side for a week.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "composting", "n": "Soil and composting", "d": "Turn peelings and leaves into dark, crumbly soil that feeds the garden.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "pruning", "n": "Pruning", "d": "Cut trees, roses and hedges in the right spot so they grow back stronger.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "garden-design", "n": "Garden design", "d": "Lay out paths, beds and shade so a plot looks good all year.", "t": "craft", "w": 0, "k": 1, "a": "both"},
+      {"id": "hydroponics", "n": "Hydroponics", "d": "Grow leafy greens in water, light and plant food, with no soil at all.", "t": "make", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Farming","skills":[
+      {"id": "crop-farming", "n": "Growing field crops", "d": "Rotate, sow, weed and harvest a field so the soil stays rich year after year.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "poultry-keeping", "n": "Keeping chickens", "d": "House, feed and protect a small flock that pays its rent in eggs.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "livestock-care", "n": "Raising livestock", "d": "Feed, move, breed and check cows, goats or sheep, whatever the weather.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "beekeeping", "n": "Beekeeping", "d": "Open a hive calmly, keep the colony healthy and take a fair share of honey.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "mushroom-growing", "n": "Growing mushrooms", "d": "Raise oyster mushrooms on straw or coffee grounds in a dark corner.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "fish-farming", "n": "Fish farming", "d": "Raise fish or shrimp in tanks or ponds by watching water, feed and disease.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "permaculture", "n": "Permaculture", "d": "Plan land so trees, water, animals and crops do much of the work for each other.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "precision-farming", "n": "Farming with sensors and drones", "d": "Use soil sensors, drone maps and forecasts to water and feed only where needed.", "t": "tool", "w": 0, "k": 1, "a": "both"}
+    ]},
+    {"name":"Animals","skills":[
+      {"id": "dog-training", "n": "Dog training", "d": "Teach sit, stay, recall and loose lead walking with treats and good timing.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "pet-care", "n": "Everyday pet care", "d": "Feed, clean, exercise and read the mood of a cat, dog, rabbit or bird.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "pet-first-aid", "n": "Pet first aid", "d": "Handle choking, poisoning and wounds in animals on the way to the vet.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "pet-grooming", "n": "Pet grooming", "d": "Brush, bathe, clip and trim nails while the animal stays relaxed.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "aquarium-keeping", "n": "Aquarium keeping", "d": "Balance water, plants and fish so a tank stays clear and everyone in it lives.", "t": "make", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Home care and green living","skills":[
+      {"id": "house-cleaning", "n": "House cleaning", "d": "Clean from top to bottom, and know which products must never be mixed.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "laundry-clothes-care", "n": "Laundry and stain removal", "d": "Wash, dry, iron and treat stains so clothes last for years.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "decluttering", "n": "Decluttering", "d": "Decide what stays, let the rest go and give every kept thing a place.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "household-management", "n": "Running a household", "d": "Keep bills, chores, shopping and dates moving with one simple shared system.", "t": "habit", "w": 0, "k": 0, "a": "both"},
+      {"id": "home-maintenance", "n": "Home upkeep", "d": "Check filters, gutters, seals and alarms through the year, before the ceiling drips.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "low-waste-living", "n": "Low-waste living", "d": "Refill, repair, share and reuse until the bin takes weeks to fill.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "home-energy-saving", "n": "Saving energy at home", "d": "Find where heat, cooling and power leak out, and fix the cheap ones first.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Outdoors and survival","skills":[
+      {"id": "camping", "n": "Camping", "d": "Pick a pitch, rig a tent or tarp, stay warm and dry, and leave no mess behind.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "map-and-compass", "n": "Map and compass", "d": "Find where you are and where to go when the phone has no signal.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "fire-lighting", "n": "Lighting a fire", "d": "Get a small, safe fire going in damp weather, and put it out cold.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "water-purification", "n": "Finding safe water", "d": "Find water outdoors, then filter, boil or treat it so it will not make you ill.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "foraging", "n": "Foraging", "d": "Identify wild plants and seaweed with certainty and leave the rest alone.", "t": "know", "w": 0, "k": 0, "a": "you"},
+      {"id": "fishing", "n": "Fishing", "d": "Read water, tie a rig, land a fish and handle it kindly.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "birdwatching", "n": "Birdwatching", "d": "Name birds by shape, song and habit, and get good at standing still.", "t": "know", "w": 0, "k": 0, "a": "both"}
+    ]}
+  ]},
+  {"id":"body","name":"Body and sport","say":"Strength, sport, sleep, martial arts","families":[
+    {"name":"Strength and stamina","skills":[
+      {"id": "daily-walking", "n": "Daily walking", "d": "Walk every day until it feels odd to skip it.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "bodyweight-training", "n": "Bodyweight training", "d": "Build strength at home with push-ups, squats, rows and planks.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "strength-training", "n": "Lifting weights", "d": "Squat, press, pull and hinge with good form, adding a little weight over time.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "running", "n": "Running", "d": "Go from short run-walks to a steady 5K and beyond, at a pace you can chat at.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "kettlebell-training", "n": "Kettlebells", "d": "Swing, clean and press one iron ball for strength and stamina together.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "olympic-weightlifting", "n": "Olympic lifting", "d": "Learn the snatch and the clean and jerk, two fast lifts with a lot of detail.", "t": "body", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Mobility, sleep and recovery","skills":[
+      {"id": "sleep-habits", "n": "Sleeping well", "d": "Use light, timing and a dull bedtime routine to fall asleep, even after a late deadline.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "desk-ergonomics", "n": "Desk setup and posture", "d": "Set screen, chair and breaks so long days at a computer stop hurting.", "t": "habit", "w": 0, "k": 1, "a": "you"},
+      {"id": "mobility-training", "n": "Mobility and stretching", "d": "Loosen stiff hips, shoulders and ankles, then build strength in the new range.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "breathing-exercises", "n": "Breathing exercises", "d": "Slow your breath to steady yourself before a call, a race or sleep.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "injury-prevention", "n": "Warming up and avoiding injury", "d": "Warm up well, raise training slowly and tell normal soreness from damage.", "t": "know", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Yoga and slow movement","skills":[
+      {"id": "yoga-foundations", "n": "Yoga basics", "d": "Hold the main standing, seated and resting poses safely, with slow, even breathing.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "vinyasa-yoga", "n": "Vinyasa yoga", "d": "Link poses into one moving sequence, a breath for each change.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "pilates", "n": "Pilates", "d": "Train deep core control with small, exact movements that look easier than they are.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "tai-chi-qigong", "n": "Tai chi and qigong", "d": "Move slowly through set forms to build balance, calm and leg strength.", "t": "body", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Martial arts","skills":[
+      {"id": "self-defence", "n": "Self-defence", "d": "Spot trouble early, set a firm boundary and break away from a grab.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "boxing", "n": "Boxing", "d": "Jab, cross, slip and move your feet for three long minutes at a time.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "muay-thai-kickboxing", "n": "Muay Thai and kickboxing", "d": "Strike with fists, elbows, knees and shins, and hold pads for a partner.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "brazilian-jiu-jitsu", "n": "Brazilian jiu-jitsu", "d": "Control a bigger person on the ground with position, patience and joint locks.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "judo", "n": "Judo", "d": "Throw a partner using their own balance, and learn to fall without harm.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "karate", "n": "Karate", "d": "Practise sharp strikes, blocks and set forms until they are second nature.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "taekwondo", "n": "Taekwondo", "d": "Kick high, fast and accurately, then get back to guard.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "pencak-silat", "n": "Pencak silat", "d": "Train the low stances, sweeps and flowing forms of Southeast Asian martial arts.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "fencing", "n": "Fencing", "d": "Score touches with a light blade by reading distance and setting small traps.", "t": "body", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Dance fitness","skills":[
+      {"id": "dance-cardio", "n": "Dance cardio", "d": "Follow simple routines to loud music and forget you are exercising.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "step-aerobics", "n": "Step aerobics", "d": "Go up, over and around a low platform in time with the beat.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "barre-workout", "n": "Barre", "d": "Borrow small ballet moves to build strong legs, feet and posture.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "pole-fitness", "n": "Pole fitness", "d": "Climb, spin and hold your own weight on a pole.", "t": "body", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Ball, racket and team sports","skills":[
+      {"id": "football-soccer", "n": "Football (soccer)", "d": "Control, pass and find space, which is most of the game.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "basketball", "n": "Basketball", "d": "Dribble with your head up, shoot with clean form and defend on your toes.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "volleyball", "n": "Volleyball", "d": "Pass, set, spike and call for the ball before it lands between two people.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "badminton", "n": "Badminton", "d": "Clear, drop and smash a shuttle, and get back to the middle every time.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "tennis", "n": "Tennis", "d": "Rally from the baseline, serve with spin and move before the ball does.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "table-tennis", "n": "Table tennis", "d": "Read spin, answer with your own and keep the ball low over the net.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "padel-pickleball", "n": "Padel and pickleball", "d": "Learn a friendly doubles game in an afternoon, then the tactics for years.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "cricket", "n": "Cricket", "d": "Play a straight bat, bowl a good length and catch cleanly.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "golf", "n": "Golf", "d": "Build a swing you can repeat, and a short game that saves the bad ones.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "track-and-field", "n": "Athletics (track and field)", "d": "Sprint, hurdle, jump and throw with technique, improving a few centimetres at a time.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "gymnastics", "n": "Gymnastics", "d": "Roll, balance, tumble and land under control, from cartwheels upwards.", "t": "body", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Water and outdoor sports","skills":[
+      {"id": "swimming", "n": "Swimming", "d": "Float, breathe and swim lengths without fighting the water.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "hiking", "n": "Hiking", "d": "Plan a route, pack light, pace yourself and get back before dark.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "cycling", "n": "Road and mountain biking", "d": "Ride safely in traffic, climb hills in the right gear and handle rough trails.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "rock-climbing", "n": "Rock climbing", "d": "Climb with your legs, read a route and keep your partner safe on the rope.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "skateboarding", "n": "Skateboarding", "d": "Push, turn and roll off small drops, then start on the long road to an ollie.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "surfing", "n": "Surfing", "d": "Read a set, paddle hard, pop up and share the wave politely.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "kayaking-paddleboarding", "n": "Kayaking and paddleboarding", "d": "Steer, brace and get back on board after you fall in.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "scuba-diving", "n": "Scuba diving", "d": "Breathe slowly, float level and look after your buddy underwater.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "freediving", "n": "Freediving", "d": "Dive on one breath with a relaxed body and a trained partner watching.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "skiing-snowboarding", "n": "Skiing and snowboarding", "d": "Turn, stop and pick a safe line down a snowy hill.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "horse-riding", "n": "Horse riding", "d": "Sit balanced and guide a horse at walk, trot and canter with quiet signals.", "t": "body", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Coaching and analysing sport","skills":[
+      {"id": "sports-video-analysis", "n": "Sports video analysis", "d": "Tag and cut match footage so coaches and players can see what to fix.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "training-plan-design", "n": "Writing a training plan", "d": "Lay out weeks of work and rest that build towards one race, match or goal.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "leading-fitness-classes", "n": "Leading a fitness class", "d": "Call moves on the beat, watch form and keep the back row going.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "sports-coaching", "n": "Coaching a sport", "d": "Break a skill into drills, correct one thing at a time and pick a fair team.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "refereeing", "n": "Refereeing", "d": "Know the rules, stand in the right place and stick with a clear decision.", "t": "think", "w": 0, "k": 0, "a": "you"}
+    ]}
+  ]},
+  {"id":"public","name":"Law and public life","say":"Law, money, emergencies, events","families":[
+    {"name":"Law","skills":[
+      {"id": "contract-drafting", "n": "Writing contracts", "d": "Write an agreement so clear that both sides know what happens if it goes wrong.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "copyright-licensing", "n": "Copyright and licences", "d": "Know which music, clips and fonts you may use, and license your own work properly.", "t": "know", "w": 1, "k": 2, "a": "both"},
+      {"id": "consumer-tenant-rights", "n": "Your rights as a buyer or tenant", "d": "Know the rules on refunds, deposits and repairs, and write a letter that uses them.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "legal-research", "n": "Legal research", "d": "Find the law and past cases that fit a question, and check that each one exists.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "mediation", "n": "Mediation", "d": "Sit between two sides and help them write a deal both can live with.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "courtroom-advocacy", "n": "Arguing a case in court", "d": "Question witnesses, answer the judge and build a case from evidence.", "t": "talk", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Government and politics","skills":[
+      {"id": "how-government-works", "n": "How government works", "d": "Work out who decides what, from the local council up, and how to reach them.", "t": "know", "w": 0, "k": 0, "a": "you"},
+      {"id": "public-records-requests", "n": "Public records requests", "d": "Ask a public body for documents in a way that is hard to refuse.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "advocacy-campaigning", "n": "Campaigning for a cause", "d": "Pick one clear demand, find who can grant it and build pressure politely.", "t": "talk", "w": 1, "k": 1, "a": "both"},
+      {"id": "public-tenders", "n": "Bidding for public contracts", "d": "Find government and council jobs, meet every rule and send a bid that scores well.", "t": "sell", "w": 1, "k": 1, "a": "both"},
+      {"id": "policy-analysis", "n": "Policy analysis", "d": "Compare options by cost, fairness and proof, then recommend one in two pages.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "election-campaigning", "n": "Running an election campaign", "d": "Plan doorsteps, volunteers, messages and voting day for a candidate.", "t": "talk", "w": 1, "k": 1, "a": "both"},
+      {"id": "diplomacy", "n": "Diplomacy", "d": "Find shared ground between countries and choose words both can sign.", "t": "talk", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Emergencies and policing","skills":[
+      {"id": "disaster-preparedness", "n": "Preparing for a disaster", "d": "Pack a kit and agree a family plan for quakes, floods, storms and power cuts.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "fire-safety", "n": "Fire safety", "d": "Remove fire risks, plan two ways out and pick the right extinguisher.", "t": "know", "w": 0, "k": 0, "a": "you"},
+      {"id": "emergency-call-handling", "n": "Handling emergency calls", "d": "Get the address first, calm the caller and send the right crew fast.", "t": "talk", "w": 0, "k": 0, "a": "both"},
+      {"id": "firefighting", "n": "Firefighting", "d": "Work hoses, ladders and breathing gear as a team in heat and smoke.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "search-and-rescue", "n": "Search and rescue", "d": "Search ground in a pattern, reach a missing person and carry them out safely.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "community-policing", "n": "Community policing", "d": "Patrol on foot, know people by name and solve small problems before they grow.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "criminal-investigation", "n": "Criminal investigation", "d": "Protect a scene, interview fairly and follow evidence wherever it points.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Military and field basics","skills":[
+      {"id": "military-drill", "n": "Drill and kit discipline", "d": "March in step, follow orders exactly and keep your kit ready to inspect.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "fieldcraft", "n": "Fieldcraft", "d": "Move, hide, observe and live outdoors as a small team that leaves little trace.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "radio-communication", "n": "Two-way radio", "d": "Send short, clear messages with call signs and the phonetic alphabet.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "mission-planning", "n": "Mission planning", "d": "Turn a goal into a timed plan with roles, backups and a proper review afterwards.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Money and accounting","skills":[
+      {"id": "bookkeeping", "n": "Bookkeeping", "d": "Record every sale and cost so you always know where the money went.", "t": "habit", "w": 0, "k": 1, "a": "both"},
+      {"id": "accounting-software", "n": "Accounting software", "d": "Match bank lines, send bills and pull reports in Xero or QuickBooks.", "t": "tool", "w": 0, "k": 1, "a": "both"},
+      {"id": "tax-returns", "n": "Preparing a tax return", "d": "Gather records, claim what the rules allow and file before the deadline.", "t": "know", "w": 0, "k": 1, "a": "both"},
+      {"id": "insurance-basics", "n": "Understanding insurance", "d": "Work out which risks to insure, what a policy leaves out and how to make a claim.", "t": "know", "w": 0, "k": 1, "a": "both"},
+      {"id": "financial-statements", "n": "Reading financial statements", "d": "Tell from three pages of numbers whether a business is healthy.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "financial-modelling", "n": "Financial modelling", "d": "Build a spreadsheet that shows what happens to the money if your guesses change.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "auditing", "n": "Auditing", "d": "Test records against receipts and controls to find errors and fraud.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Hiring and human resources","skills":[
+      {"id": "recruiting", "n": "Recruiting", "d": "Write an honest job ad, find good people and ask each one the same fair questions.", "t": "talk", "w": 0, "k": 0, "a": "both"},
+      {"id": "staff-onboarding", "n": "Welcoming new staff", "d": "Plan a first month so a new person knows the job, the tools and who to ask.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "performance-reviews", "n": "Performance reviews", "d": "Set clear goals, use real examples and agree what happens next.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "workplace-disputes", "n": "Handling workplace complaints", "d": "Hear both sides, keep notes and reach a decision people can accept.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "payroll", "n": "Running payroll", "d": "Pay everyone the right amount on the right day, with tax and leave correct.", "t": "tool", "w": 0, "k": 0, "a": "both"},
+      {"id": "employment-law", "n": "Employment law", "d": "Know the rules on hours, leave, contracts and dismissal before you need them.", "t": "know", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Charity and community","skills":[
+      {"id": "volunteering", "n": "Volunteering", "d": "Offer a few useful hours to a cause and turn up when you said you would.", "t": "habit", "w": 1, "k": 1, "a": "you"},
+      {"id": "fundraising", "n": "Fundraising", "d": "Ask the right people for the right amount, then thank them properly.", "t": "sell", "w": 1, "k": 1, "a": "both"},
+      {"id": "charity-storytelling", "n": "Charity storytelling", "d": "Film and write true stories for a cause, with the consent of those in them.", "t": "craft", "w": 2, "k": 3, "a": "both"},
+      {"id": "volunteer-management", "n": "Leading volunteers", "d": "Give unpaid people clear jobs, short shifts and a reason to come back.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "impact-measurement", "n": "Measuring impact", "d": "Work out whether a project changed anything, and report it honestly.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "community-organising", "n": "Community organising", "d": "Knock on doors, find shared worries and help neighbours act on one of them.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "committee-running", "n": "Running a committee", "d": "Set an agenda, get quiet people heard, keep fair minutes and finish on time.", "t": "talk", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Faith and ceremony","skills":[
+      {"id": "scripture-study", "n": "Studying sacred texts", "d": "Read a passage slowly, learn its history and see how people live by it.", "t": "know", "w": 0, "k": 0, "a": "you"},
+      {"id": "leading-worship", "n": "Leading worship", "d": "Guide a group through prayer, song and readings at a gentle pace.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "pastoral-care", "n": "Pastoral care", "d": "Visit, listen and sit with people in grief, illness or doubt.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "leading-ceremonies", "n": "Leading weddings and funerals", "d": "Write and hold a ceremony that sounds like the people it is for.", "t": "talk", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Events","skills":[
+      {"id": "event-planning", "n": "Event planning", "d": "Take a gathering from an idea to a date, a venue, a budget and a plan B.", "t": "think", "w": 1, "k": 1, "a": "both"},
+      {"id": "event-running", "n": "Running the day", "d": "Write a minute-by-minute run sheet and keep crew, speakers and lunch on time.", "t": "talk", "w": 0, "k": 1, "a": "you"},
+      {"id": "online-events", "n": "Webinars and online events", "d": "Host a live event online, with slides, guests, chat and a clean recording.", "t": "craft", "w": 2, "k": 2, "a": "both"},
+      {"id": "wedding-planning", "n": "Wedding planning", "d": "Guide a couple from wish list to last dance, on budget and mostly calm.", "t": "talk", "w": 0, "k": 1, "a": "both"},
+      {"id": "crowd-safety", "n": "Crowd safety", "d": "Plan entrances, exits and numbers so a busy event never turns into a crush.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]}
+  ]},
+  {"id":"travelwork","name":"Travel and transport","say":"Driving, flying, boats, hotels","families":[
+    {"name":"Driving","skills":[
+      {"id": "car-driving", "n": "Driving a car", "d": "Drive, park and merge calmly enough to pass the test.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "defensive-driving", "n": "Defensive driving", "d": "Read the road ahead and leave room for other people's mistakes.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "motorbike-riding", "n": "Motorbike and scooter riding", "d": "Ride safely in traffic, in rain and round bends.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "van-driving", "n": "Driving vans and trailers", "d": "Load a van evenly, tow a trailer and reverse it where you meant to.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "truck-driving", "n": "Truck driving", "d": "Back a long trailer into a tight bay and keep the load still.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "bus-driving", "n": "Bus and coach driving", "d": "Keep a full bus smooth, safe and nearly on time.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "train-driving", "n": "Train driving", "d": "Read the signals and stop hundreds of tonnes at the right mark.", "t": "body", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Flying","skills":[
+      {"id": "light-aircraft-flying", "n": "Flying a light aircraft", "d": "Plan a flight, talk to the tower and land a small plane well.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "helicopter-flying", "n": "Helicopter flying", "d": "Hover, turn and land on a small patch of ground, using both hands and feet.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "air-traffic-control", "n": "Air traffic control", "d": "Keep planes safely apart with a screen, a calm voice and exact words.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "aircraft-maintenance", "n": "Aircraft maintenance", "d": "Inspect and repair a plane, then sign your name to the work.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "cabin-safety", "n": "Cabin safety and service", "d": "Calm a nervous flyer, serve 200 meals and empty a plane fast if it matters.", "t": "talk", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Boats and ships","skills":[
+      {"id": "rope-and-knots", "n": "Ropes and knots", "d": "Tie the few knots that hold a boat, a load or a tent, and still come undone.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "sailing", "n": "Sailing", "d": "Use wind, ropes and a rudder to get a boat to where you want it.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "motor-boat-handling", "n": "Motor boat handling", "d": "Bring a boat into its space on a windy day and leave the neighbours unscratched.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "sea-navigation", "n": "Sea navigation", "d": "Plot a safe course with charts, tides and GPS, then check it by eye.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "marine-radio", "n": "Marine radio", "d": "Ask for a berth or for help in short words that every ship understands.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "deck-work", "n": "Deck work on ships", "d": "Moor, anchor, keep watch and stay ahead of the rust.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "ship-engines", "n": "Ship engine care", "d": "Keep engines, pumps and power running when the nearest shop is a week away.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "commercial-diving", "n": "Working under water", "d": "Weld, cut and inspect in the dark before your dive time runs out.", "t": "body", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Shipping and warehouses","skills":[
+      {"id": "parcel-packing", "n": "Packing and posting goods", "d": "Pack a fragile thing so well that it survives being dropped twice.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "stock-control", "n": "Stock control", "d": "Know what is on every shelf and order more before it runs out.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "forklift-driving", "n": "Forklift driving", "d": "Lift a heavy pallet to a high shelf and set it down gently.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "freight-booking", "n": "Freight booking", "d": "Move a load across the world by ship, plane and truck, and know where it is.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "customs-paperwork", "n": "Customs paperwork", "d": "Fill in the right codes and forms so goods do not sit at the border.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "supply-chain-planning", "n": "Supply chain planning", "d": "Line up makers, ships and shops so the shelves stay full.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "dangerous-goods", "n": "Handling dangerous goods", "d": "Label, load and document things that burn, leak or explode.", "t": "know", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Travel and hotels","skills":[
+      {"id": "trip-planning", "n": "Trip planning", "d": "Plan a trip with real travel times, a budget and a plan for rain.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "tour-guiding", "n": "Tour guiding", "d": "Walk a group through a place and make them care about it.", "t": "talk", "w": 0, "k": 1, "a": "you"},
+      {"id": "short-stay-hosting", "n": "Short stay hosting", "d": "Run a rental on Airbnb with honest photos, clean sheets and quick replies.", "t": "sell", "w": 0, "k": 1, "a": "both"},
+      {"id": "front-desk", "n": "Hotel front desk", "d": "Check in a tired guest in two minutes and fix the room they did not like.", "t": "talk", "w": 0, "k": 0, "a": "you"},
+      {"id": "hotel-housekeeping", "n": "Hotel housekeeping", "d": "Turn a used room into a spotless one, corners and taps included.", "t": "body", "w": 0, "k": 0, "a": "you"},
+      {"id": "concierge-service", "n": "Concierge service", "d": "Find a guest the right table, ticket or doctor in a town they do not know.", "t": "talk", "w": 0, "k": 0, "a": "both"},
+      {"id": "visas-and-borders", "n": "Visas and border rules", "d": "Work out which papers a trip needs and get them in time.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "group-travel", "n": "Group travel", "d": "Get forty people, their bags and one lost passport to the same place.", "t": "talk", "w": 0, "k": 1, "a": "both"},
+      {"id": "room-pricing", "n": "Hotel room pricing", "d": "Set room prices by season, demand and how many beds are still empty.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]}
+  ]},
+  {"id":"building","name":"Building","say":"Architecture, trades, interiors","families":[
+    {"name":"Planning a building","skills":[
+      {"id": "floor-plans", "n": "Drawing floor plans", "d": "Measure a room, draw it to scale and find out if the sofa fits.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "architectural-design", "n": "Architectural design", "d": "Shape a building that stands up, lets in light and is good to live in.", "t": "craft", "w": 0, "k": 1, "a": "both"},
+      {"id": "building-models", "n": "Building models in Revit (BIM)", "d": "Model a whole building, down to the doors, pipes and wiring.", "t": "tool", "w": 0, "k": 1, "a": "both"},
+      {"id": "low-energy-building", "n": "Low energy building", "d": "Use shade, air and thick walls so a house needs little power to stay comfortable.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "building-permits", "n": "Building rules and permits", "d": "Read the local rules and get a plan approved the first time.", "t": "know", "w": 0, "k": 0, "a": "both"},
+      {"id": "structural-engineering", "n": "Structural engineering", "d": "Work out how thick a beam must be to keep the roof where it is.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Building trades","skills":[
+      {"id": "home-repairs", "n": "Small home repairs", "d": "Fix a dripping tap, hang a heavy mirror and fill the hole from your first try.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "house-painting", "n": "House painting", "d": "Fill, tape and roll a wall so the colour is even and the edges are sharp.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "tiling", "n": "Tiling", "d": "Lay tiles in straight lines, even around the awkward corner by the toilet.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "flooring", "n": "Floor laying", "d": "Level a floor and lay wood, vinyl or carpet that does not creak.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "carpentry", "n": "Carpentry", "d": "Frame walls, hang doors and build stairs that are square and solid.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "plumbing", "n": "Plumbing", "d": "Join pipes, stop leaks and get hot water to where people want it.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "electrical-wiring", "n": "Electrical wiring", "d": "Wire sockets and lights safely, and pass the inspection.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "bricklaying", "n": "Bricklaying and stonework", "d": "Lay brick or stone in straight, level rows that outlive you.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "plastering", "n": "Plastering", "d": "Spread wet plaster thin and smooth before it sets.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "concrete-work", "n": "Concrete work", "d": "Build the frame, pour the mix and smooth the slab before it goes hard.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "roofing", "n": "Roofing", "d": "Lay tiles, sheets and metal edges until rain has no way in.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "heating-and-cooling", "n": "Heating and air conditioning", "d": "Fit, clean and repair the machines that keep a room at the right temperature.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "solar-installation", "n": "Solar panel installation", "d": "Fix panels to a roof, wire them up and check the power they give.", "t": "make", "w": 0, "k": 0, "a": "you"},
+      {"id": "excavator-operation", "n": "Digger operation", "d": "Move tonnes of earth with two joysticks and miss the water pipe.", "t": "body", "w": 0, "k": 0, "a": "you"}
+    ]},
+    {"name":"Interiors","skills":[
+      {"id": "interior-design", "n": "Interior design", "d": "Plan colour, furniture and flow so a room works well and feels good.", "t": "craft", "w": 0, "k": 1, "a": "both"},
+      {"id": "home-staging", "n": "Home staging", "d": "Tidy and dress a home so buyers and cameras see it at its best.", "t": "craft", "w": 1, "k": 1, "a": "both"},
+      {"id": "room-lighting", "n": "Room lighting", "d": "Place lamps so a room is bright for work and soft in the evening.", "t": "craft", "w": 0, "k": 2, "a": "you"},
+      {"id": "materials-and-finishes", "n": "Materials and finishes", "d": "Choose floors, fabrics and worktops that look good and wear well.", "t": "think", "w": 0, "k": 1, "a": "both"},
+      {"id": "kitchen-planning", "n": "Kitchen and bathroom planning", "d": "Place the sink, stove and storage so nobody walks in circles.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Site work and surveying","skills":[
+      {"id": "land-surveying", "n": "Land surveying", "d": "Measure a plot to the centimetre and mark where the boundary really is.", "t": "make", "w": 0, "k": 0, "a": "both"},
+      {"id": "building-inspection", "n": "Building inspection", "d": "Walk through a house and spot the damp, the cracks and the bad wiring.", "t": "think", "w": 0, "k": 0, "a": "you"},
+      {"id": "building-costs", "n": "Building cost estimates", "d": "Count every brick, hour and screw to price a job before it starts.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "site-safety", "n": "Site safety", "d": "See the loose cable, the deep hole and the missing rail before they hurt someone.", "t": "habit", "w": 0, "k": 0, "a": "you"},
+      {"id": "site-management", "n": "Running a building site", "d": "Get trades, deliveries and weather to arrive in a useful order.", "t": "talk", "w": 0, "k": 0, "a": "both"}
+    ]},
+    {"name":"Towns and land","skills":[
+      {"id": "urban-planning", "n": "Urban planning", "d": "Decide where homes, shops, parks and buses go as a town grows.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "landscape-architecture", "n": "Landscape architecture", "d": "Shape ground, paths and planting into a park that people use.", "t": "craft", "w": 0, "k": 0, "a": "both"},
+      {"id": "transport-planning", "n": "Transport planning", "d": "Count trips and design roads, buses and bike lanes that move people well.", "t": "think", "w": 0, "k": 0, "a": "both"},
+      {"id": "civil-engineering", "n": "Civil engineering", "d": "Design bridges, drains and roads that will still work in fifty years.", "t": "think", "w": 0, "k": 0, "a": "both"}
+    ]}
+  ]}
+]}
