@@ -17,5 +17,7 @@ the portfolio project at `/demos/murai/` (short link `/murai`), so it **redeploy
   opened directly. Refresh them every few months, change `asOf` and the date in `js/main.js`, and never add a number without a source.
 - Do not call murai the Indonesian word for magpie: it mostly means the magpie-robin. Murai is the bird's name.
 - The only outside request is the scout's Wikipedia lookup. No analytics, no CDN files. A paid AI needs the owner's yes first.
-- Not tested yet on a real phone, with a real screen reader, or with Chrome's own AI (only with a stand-in). Say so if asked.
+- Not tested yet on a real phone, with a real screen reader, with Chrome's own AI or with the live Wikipedia (both only with
+  stand-ins: Wikipedia answers 429 to cloud sessions, so do not hammer it). Say so if asked.
+- Upwork and the World Economic Forum refuse automated reading (403), so their figures can only be opened by a person.
 - `noindex` stays on until the owner decides otherwise. Use relative file paths in the page.
