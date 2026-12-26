@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex">
+<title>Ronda: the night watch, contact sheet</title>
+<style>
+  @font-face { font-family: Londrina; src: url(vendor/fonts/londrina-400.woff2); }
+  @font-face { font-family: Gantari; src: url(vendor/fonts/gantari.woff2); }
+  body { margin: 0; padding: 24px; background: #2436a8; color: #fbf1cf; font: 14px Gantari, sans-serif; width: max-content; }
+  h1 { font: 30px Londrina; margin: 0 0 4px; }
+  .bar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+  button { font: 16px Londrina; padding: 6px 12px; border: 0; background: #ffc21a; color: #141a4f; }
+  .row { display: grid; grid-template-columns: 90px repeat(7, 200px); gap: 6px; align-items: end; margin-bottom: 14px; }
+  .row b { font: 22px Londrina; align-self: center; }
+  .cell { position: relative; width: 200px; height: 200px; }
+  .cell::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; background: #1b2880; z-index: -1; }
+  .cell svg, .small svg { width: 100%; height: 100%; display: block; }
+  .cell i { position: absolute; left: 4px; top: 0; font-style: normal; color: #9fb2f0; font-size: 12px; }
+  .small { display: flex; gap: 14px; padding: 12px; }
+  .small > div { width: 48px; height: 48px; }
+  .pink { background: #ffd3cf; } .deep { background: #1b2880; }
+</style>
+<h1>The night watch</h1>
+<div class="bar"><button data-flip>Flip</button><button data-boo>Boo</button><button data-cycle>Cycle poses</button><span>Pupils follow the pointer. Add ?still for the reduced version, ?only=laci for one creature, ?flip to start flipped.</span></div>
+<main></main>
+<script type="module">
+  import { createMonster, MONSTER_IDS } from './js/art/monsters.js';
+  const q = new URLSearchParams(location.search), reduced = q.has('still');
+  const ids = q.get('only') ? q.get('only').split(',') : MONSTER_IDS;
+  const poses = ['sit', 'idle', 'walk', 'half', 'boo', 'tired', 'asleep'];
+  const main = document.querySelector('main'), made = [];
+  const add = (host, id, pose) => {
+    const m = createMonster(id, { reduced });
+    host.append(m.el); m.pose(pose); m.flip(q.has('flip')); made.push({ m, id, pose });
+  };
+  for (const id of ids) {
+    const row = main.appendChild(document.createElement('div'));
+    row.className = 'row'; row.innerHTML = `<b>${id}</b>`;
+    for (const pose of poses) {
+      const cell = row.appendChild(document.createElement('div'));
+      if (pose === 'half' && id !== 'payung') continue;
+      cell.className = 'cell'; cell.innerHTML = `<i>${pose}</i>`;
+      add(cell, id, pose);
+    }
+  }
+  for (const [ground, pose] of [['', 'idle'], ['pink', 'idle'], ['deep', 'walk'], ['', 'boo'], ['pink', 'sit']]) {
+    const strip = main.appendChild(document.createElement('div'));
+    strip.className = 'small ' + ground;
+    for (const id of ids) { const d = strip.appendChild(document.createElement('div')); add(d, id, pose); }
+  }
+  let flipped = q.has('flip');
+  document.querySelector('[data-flip]').onclick = () => { flipped = !flipped; made.forEach(({ m }) => m.flip(flipped)); };
+  document.querySelector('[data-boo]').onclick = () => { made.forEach(({ m }) => m.pose('idle')); setTimeout(() => made.forEach(({ m }) => m.pose('boo')), 500); setTimeout(() => made.forEach(({ m, pose }) => m.pose(pose)), 2000); };
+  document.querySelector('[data-cycle]').onclick = () => poses.forEach((p, i) => setTimeout(() => made.forEach(({ m }) => m.pose(p)), i * 1200));
+  addEventListener('pointermove', (e) => made.forEach(({ m }) => {
+    const r = m.el.getBoundingClientRect();
+    m.lookAt((e.clientX - r.x - r.width / 2) / 260, (e.clientY - r.y - r.height / 2) / 260);
+  }));
+  window.made = made; window.createMonster = createMonster;
+</script>
+</html>
