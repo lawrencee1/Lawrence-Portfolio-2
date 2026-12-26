@@ -5,12 +5,12 @@
 <script>if(/\/ronda$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)/* the files are relative, so the address needs its last slash */</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ronda | A night watch dispatch game</title>
-<meta name="description" content="Past bedtime, some kids are still up. Read the clue, work out the fear and send the night watch monsters who can cover it. A free browser game.">
+<meta name="description" content="Some nights a kid is so afraid that the fear gets out and stands in the room. You are the voice at the watch post. You choose who goes in. A free browser game.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141a4f">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ronda: a night watch dispatch game">
-<meta property="og:description" content="Past bedtime, some kids are still up. Send the monsters who can cover it.">
+<meta property="og:description" content="The fear got out, and somebody has to go in. You choose who.">
 <meta property="og:url" content="https://lawrencenathan.vercel.app/demos/ronda/">
 <meta property="og:image" content="https://lawrencenathan.vercel.app/demos/ronda/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -27,14 +27,18 @@ setTimeout(function(){location.reload()},[400,1200,3000,6000][n]);say('Some file
 function say(t){var v=document.querySelector('#veil p');if(v)v.textContent=t}
 function lost(){if(!tryAgain())say('Ronda could not load. Check your connection, then open the page again. Your nights are safe.')}</script>
 <link rel="stylesheet" href="style.css" onerror="lost()">
-<link rel="modulepreload" href="js/content.js">
+<link rel="modulepreload" href="js/crew.js">
+<link rel="modulepreload" href="js/calls.js">
+<link rel="modulepreload" href="js/voices.js">
+<link rel="modulepreload" href="js/line.js">
 <link rel="modulepreload" href="js/rules.js">
 <link rel="modulepreload" href="js/state.js">
 <link rel="modulepreload" href="js/audio.js">
 <link rel="modulepreload" href="js/art/monsters.js">
 <link rel="modulepreload" href="js/art/town.js">
 <link rel="modulepreload" href="js/art/room.js">
-<link rel="modulepreload" href="js/art/shadow.js">
+<link rel="modulepreload" href="js/art/lantern.js">
+<link rel="modulepreload" href="js/art/fear.js">
 </head>
 <body>
 <div id="veil"><p>Waking the watch</p></div>
@@ -43,6 +47,7 @@ function lost(){if(!tryAgain())say('Ronda could not load. Check your connection,
   <header id="bar" hidden>
     <p id="clock"><span class="sr">Time </span><b></b></p>
     <p id="tally"></p>
+    <p id="kit" aria-hidden="true"></p>
     <nav aria-label="Game">
       <button type="button" id="b-pause" class="ic"></button>
       <button type="button" id="b-sound" class="ic"></button>
@@ -52,6 +57,7 @@ function lost(){if(!tryAgain())say('Ronda could not load. Check your connection,
   <div id="town"></div>
   <section id="slip" aria-labelledby="slip-h" hidden></section>
   <section id="bench" aria-label="The bench"></section>
+  <div id="line" aria-hidden="true" hidden></div>
 </main>
 <div id="sheet" hidden></div>
 <div id="say" aria-hidden="true"></div>

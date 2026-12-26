@@ -6,7 +6,7 @@
 <script type="module">
 import { createTown } from './js/art/town.js';
 const q = new URLSearchParams(location.search);
-let houses; try { ({ HOUSES: houses } = await import('./js/content.js')); } catch { /* not there yet */ }
+let houses; try { ({ HOUSES: houses } = await import('./js/crew.js')); } catch { /* not there yet */ }
 houses ||= Array.from({ length: 14 }, (_, i) => ({ id: `h${i + 1}`, name: `House ${i + 1}`, travel: 4 + i * 0.7, next: [] }));
 let make = null; try { ({ createMonster: make } = await import('./js/art/monsters.js')); } catch { /* placeholders */ }
 const $ = (s) => document.querySelector(s); const out = $('#out');

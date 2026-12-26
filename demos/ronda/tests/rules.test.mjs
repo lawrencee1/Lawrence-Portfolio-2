@@ -1,317 +1,334 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNight, shadow, coverage, pairOf, moonsFor, TUNE, IDS } from '../js/rules.js';
-import { MONSTERS, HOUSES, NIGHTS, CALLS } from '../js/content.js';
-import { table } from './sim.mjs';
+import { createNight, teamShape, overlap, inside, corner, bondKey, bondOf, useCalls, TUNE } from '../js/rules.js';
+import { WATCH, NIGHTS, HOUSES, FRIENDS, RIVALS } from '../js/crew.js';
+import { book, call, member, start, until, at, who, solo, rng, IDS } from './fixtures.mjs';
 
-const M = Object.fromEntries(MONSTERS.map((m) => [m.id, m]));
-const team = (...ids) => ids.map((id) => ({ id, skills: M[id].skills }));
-const fingers = (...ids) => shadow(team(...ids)).fingers;
-const added = (...ids) => IDS.map((_, i) => ids.reduce((n, id) => n + M[id].skills[i], 0)); // plain sums, before anybody gets along or not
-const mood = (list, by) => list.map((v) => (v ? Math.min(10, Math.max(0, v + by)) : 0));
-const top = (id) => Math.max(...M[id].skills), CRAWL = M.remah.skills[1];
-const kase = (need, slots = 1, more = {}) => ({ id: 'x', kid: { name: 'Tes', age: 7 }, clue: '', need, min: 1, slots, ...more });
-const near = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-6, `${m || ''} ${a} is not ${b}`);
-const mate = (night, id) => night.crew.find((m) => m.id === id);
-const SURE = { crawl: 1 }, NEVER = { stare: 9 }; // Remah always manages the first, and never the second
+const near = (a, b, by = 0.02) => assert.ok(Math.abs(a - b) <= by, `${a} is not about ${b}`);
+const EASY = [1, 1, 1, 1, 1], NEVER = [10, 10, 10, 10, 10];
+const LOST = { limit: { ability: 'might', max: -1, text: '' } }; // goes wrong whoever comes
+const everybody = (more = {}) => WATCH.map((m) => member(m.id, more[m.id]));
+const jobs = (n, more = {}) => Array.from({ length: n }, (_, i) => call(`c${i}`, { house: `h${i + 1}`, wait: 200, ...more }));
 
-function rig(call, k, house = 'h1') {
-  return Object.assign(call, { case: k, houseId: house, slots: k.slots, twist: k.twist || null, patience: 1000, left: 1000, left01: 1 });
-}
-// A night with some calls of our own choosing on the line
-function calls(list, { n = 7, seed = 1, crew } = {}) {
-  const night = createNight({ n, seed, crew });
-  while (night.calls.length < list.length) night.step(0.1);
-  night.calls.forEach((c) => rig(c, kase({ dark: 5 }))); // the rest wait politely
-  list.forEach(([k, house], i) => rig(night.calls[i], k, house));
-  return { night, list: night.calls, call: night.calls[0] };
-}
-function until(night, type, about, max = 120) {
-  const seen = [];
-  for (let t = 0; t < max; t += 0.1) {
-    const ev = night.step(0.1); seen.push(...ev);
-    const hit = ev.find((e) => e.type === type && (!about || e.callId === about || e.team?.includes(about)));
-    if (hit) return Object.assign(hit, { before: seen });
+// ---- the chart ----
+test('share is the area of the overlap over the area of the need', () => {
+  const r = rng(11);
+  for (let k = 0; k < 6; k++) {
+    const team = [0, 0, 0, 0, 0].map(() => Math.floor(r() * 11)), need = [0, 0, 0, 0, 0].map(() => 1 + Math.floor(r() * 10));
+    let all = 0, both = 0;
+    for (let i = 0; i < 60000; i++) { const p = { x: r() * 2 - 1, y: r() * 2 - 1 }; if (inside(need, p)) { all++; both += inside(team, p); } }
+    near(overlap(team, need).share, both / all);
   }
-  assert.fail(`no ${type}`);
-}
-function play(night, call, ids) { assert.equal(night.send(call.id, ids).length, 1, night.canSend(call.id, ids).why); until(night, 'ready', call.id); return night.open(call.id); }
-
-// ---- the shadow and what it covers
-test('skills add up, and a pair in step or a pair that bickers moves every finger', () => {
-  assert.deepEqual(fingers('gorden'), M.gorden.skills);
-  assert.deepEqual(fingers('gorden', 'remah'), added('gorden', 'remah'));
-  const step = added('gorden', 'kipas'), bicker = added('remah', 'kipas');
-  assert.ok(step.includes(0) && bicker.includes(1), 'the pairs still show both edges');
-  assert.deepEqual(fingers('gorden', 'kipas'), step.map((v) => (v ? v + 1 : 0))); // in step: one more on what they have, nothing on what they lack
-  assert.deepEqual(fingers('remah', 'kipas'), bicker.map((v) => Math.max(0, v - 1))); // bickering: one less, never under zero
-  assert.equal(shadow(team('kipas', 'gorden')).pair.kind, 'step'); assert.equal(shadow(team('gorden', 'remah')).pair, null);
-  assert.deepEqual(shadow([]).fingers, [0, 0, 0, 0, 0]); assert.equal(pairOf(['laci']), null);
+  assert.equal(overlap([5, 5, 5, 5, 5], [5, 5, 5, 5, 5]).share, 1); assert.equal(overlap([9, 9, 9, 9, 9], [3, 7, 1, 2, 4]).share, 1);
+  near(overlap([5, 5, 5, 5, 5], NEVER).share, 0.25, 1e-9);
+  assert.equal(overlap([0, 0, 0, 0, 0], [3, 3, 3, 3, 3]).share, 0);
+});
+test('neighbouring abilities help each other, far ones do not', () => {
+  assert.ok(overlap([8, 8, 1, 1, 1], [8, 8, 2, 2, 2]).share > overlap([8, 1, 8, 1, 1], [8, 8, 2, 2, 2]).share);
+});
+test('the first corner is straight up and the rest go clockwise', () => {
+  near(corner(0).x, 0, 1e-9); near(corner(0).y, -1, 1e-9); assert.ok(corner(1).x > 0.9 && corner(4).x < -0.9 && corner(2).y > 0);
 });
 
-test('three of them: each pair counts once', () => {
-  const s = shadow(team('gorden', 'kipas', 'payung')); // one in step, one bickering
-  assert.deepEqual(s.fingers, added('gorden', 'kipas', 'payung')); assert.deepEqual(s.pairs.map((p) => p.kind).sort(), ['bicker', 'step']); assert.ok(s.pair);
-  assert.deepEqual(fingers('gorden', 'kipas', 'potret'), mood(added('gorden', 'kipas', 'potret'), 2)); // two in step
+// ---- teams and powers ----
+test('a team is everybody added up, and never more than 10', () => {
+  const t = teamShape([member('laci'), member('akar'), member('gorden')], { slots: 3 });
+  assert.deepEqual(t.shape, [10, 9, 3, 5, 6]); assert.deepEqual(t.parts.map((p) => p.id), ['laci', 'akar', 'gorden']);
+  assert.deepEqual(teamShape([], { slots: 2 }).shape, [0, 0, 0, 0, 0]);
 });
-
-test('a finger never goes past ten', () => {
-  const m = [{ id: 'payung', skills: [0, 0, 0, 0, 8] }, { id: 'akar', skills: [0, 0, 0, 0, 8] }];
-  assert.equal(shadow(m).fingers[4], 10);
+test('Remah is many when a place is empty', () => {
+  assert.deepEqual(teamShape([member('remah')], { slots: 2 }).shape, start('remah').map((v) => v + 1));
+  assert.deepEqual(teamShape([member('remah')], { slots: 1 }).shape, start('remah'));
+  assert.deepEqual(teamShape([member('remah')], { empty: 1 }).shape, start('remah').map((v) => v + 1));
+  assert.deepEqual(teamShape([member('remah', { power1: false })], { slots: 2 }).shape, start('remah'), 'not before its second night');
 });
-
-test('a shaken monster counts for less, never under zero', () => {
-  const less = (id) => M[id].skills.map((v) => Math.max(0, v - 1));
-  assert.ok(M.gorden.skills.includes(0)); assert.deepEqual(shadow([{ ...team('gorden')[0], shaken: true }]).fingers, less('gorden'));
-  assert.deepEqual(shadow([...team('gorden'), { ...team('potret')[0], shaken: true }]).fingers, mood(M.gorden.skills.map((v, i) => v + less('potret')[i]), 1));
+test('Gorden is stronger beside somebody hurt, once taught', () => {
+  const two = (more) => teamShape([member('gorden', more), member('kipas', { hurt: true })], { slots: 2 }).shape[0];
+  assert.equal(two({ power2: true }), two({}) + 2);
+  assert.equal(teamShape([member('gorden', { power2: true, hurt: true })], { slots: 1 }).shape[0], 2, 'somebody else, not itself');
 });
-
-test('Laci copies the best skill of a partner, and has nothing to copy alone', () => {
-  const dark = M.gorden.skills[0]; assert.equal(dark, top('gorden')); assert.equal(CRAWL, top('remah')); assert.ok(M.laci.skills.every((v) => v < dark - 1));
-  assert.deepEqual(fingers('laci'), M.laci.skills);
-  assert.deepEqual(fingers('laci', 'gorden'), added('laci', 'gorden').map((v, i) => (i ? v : dark * 2)));
-  assert.equal(shadow([{ id: 'laci', skills: [1, 1, 2, 1, 2] }, { id: 'remah', skills: [1, 3, 1, 0, 0] }, { id: 'gorden', skills: [3, 0, 1, 1, 2] }]).fingers[1], 6, 'the first of the best, when two are as good');
-  assert.equal(shadow([...team('laci'), { ...team('gorden')[0], shaken: true }]).fingers[0], (dark - 1) * 2, 'a shaken partner has less to copy');
-  assert.equal(shadow([{ ...team('laci')[0], shaken: true }, ...team('gorden')]).fingers[0], dark * 2 - 1);
+test('Payung is shut alone and open in company, and once taught it is what was asked', () => {
+  const p = (more) => member('payung', more), open = WATCH.find((m) => m.id === 'payung').open, sum = (a, b) => a.map((v, i) => v + b[i]);
+  assert.deepEqual(teamShape([p()], { slots: 2 }).shape, start('payung'));
+  assert.deepEqual(teamShape([p(), member('bantal')], { slots: 2 }).shape, sum(open, start('bantal')));
+  assert.deepEqual(teamShape([p(), member('bantal')], { slots: 2, open: false }).shape, sum(open, start('bantal')), 'only when taught');
+  assert.deepEqual(teamShape([p({ power2: true }), member('bantal')], { slots: 2, open: false }).shape, sum(start('payung'), start('bantal')));
+  assert.deepEqual(teamShape([p({ power2: true })], { slots: 1, open: true }).shape, open);
+  assert.deepEqual(teamShape([p({ power1: false }), member('bantal')], { slots: 2 }).shape, sum(start('payung'), start('bantal')));
+  const night = createNight({ n: 2, calls: jobs(2, { slots: 2, work: 30 }), seed: 1 }); until(night, () => night.calls.length === 2);
+  assert.equal(who(night, 'payung').open, false); assert.deepEqual(night.preview('c0', ['payung', 'bantal']).shape, sum(open, start('bantal')));
+  const id = night.calls[0].id; night.send(id, ['payung', 'bantal']);
+  assert.equal(who(night, 'payung').open, true); assert.deepEqual(who(night, 'payung').stats, open); assert.deepEqual(night.preview(id, ['payung', 'bantal']).shape, sum(open, start('bantal')));
+  until(night, () => at(night, id).status === 'ready'); night.open(id); until(night, () => !who(night, 'payung').place);
+  assert.equal(who(night, 'payung').open, false); assert.deepEqual(who(night, 'payung').base, start('payung'));
 });
-
-test('coverage is the covered share of the need', () => {
-  const f = [4, 0, 1, 1, 2]; near(coverage({ dark: 4, noise: 2 }, f), 5 / 6); near(coverage([4, 0, 2, 0, 0], f), 5 / 6);
-  near(coverage({ dark: 9, noise: 9 }, fingers('gorden')), (M.gorden.skills[0] + M.gorden.skills[2]) / 18); // more than enough of one never makes up for the other
-  assert.equal(coverage({ dark: 4 }, f), 1); assert.equal(coverage({ dark: 1 }, f), 1); assert.equal(coverage({ crawl: 4 }, f), 0); assert.equal(coverage({}, [1, 1, 1, 1, 1]), 0);
+test('Potret adds 2 for the team in a choice, once taught, and only there', () => {
+  const c = call('a', { slots: 1, choice: { text: '', options: [{ label: 'Work it out', ability: 'comfort', need: 3, ok: '', bad: '' }] } });
+  assert.equal(solo([c]).do('a', ['potret']).outcome, 'bad');
+  const r = solo([c], { crew: everybody({ potret: { power2: true } }) }).do('a', ['potret']);
+  assert.equal(r.outcome, 'ok'); assert.deepEqual([r.byChoice.need, r.byChoice.had, r.byChoice.ability, r.byChoice.who], [3, 3, 'comfort', null]);
+  assert.deepEqual(r.shape, start('potret'));
 });
-
-// ---- one job, from the knock to the moth
-test('a call goes from waiting to coming, busy, ready and done', () => {
-  const { night, call } = calls([[kase(SURE), 'h2']]), remah = mate(night, 'remah');
-  assert.equal(call.status, 'waiting'); assert.equal(night.open(call.id), null);
-  assert.deepEqual(night.send(call.id, ['remah'])[0], { type: 'left', callId: call.id, houseId: 'h2', team: ['remah'] });
-  assert.equal(call.status, 'coming'); assert.equal(remah.state, 'out'); assert.deepEqual(night.send(call.id, ['gorden']), []);
-  const from = night.t; until(night, 'arrive', call.id); near(Math.round((night.t - from) * 5) / 5, HOUSES[1].travel / M.remah.pace, 'travel');
-  assert.equal(call.status, 'busy'); assert.equal(remah.state, 'busy');
-  night.step(TUNE.busy[0] / 2); assert.ok(call.busy01 > 0.4 && call.busy01 < 0.6);
-  until(night, 'ready', call.id); assert.equal(call.busy01, 1);
-  night.step(30); assert.equal(call.status, 'ready'); assert.equal(remah.state, 'busy', 'it stays until somebody opens the door');
-  const o = night.open(call.id);
-  assert.equal(o.outcome, 'sleep'); assert.equal(call.status, 'done'); assert.equal(call.outcome, 'sleep'); assert.equal(night.open(call.id), null);
-  assert.deepEqual(o.need, [0, 1, 0, 0, 0]); assert.deepEqual(o.fingers, M.remah.skills); assert.equal(o.chance, 1); assert.equal(o.only, null); assert.equal(o.land.finger, 1); assert.ok(o.line);
-  assert.equal(remah.state, 'back'); until(night, 'back', 'remah'); assert.equal(remah.state, 'resting');
-  assert.match(night.canSend(night.calls[1].id, ['remah']).why, /breath/);
-  const rest = night.t; until(night, 'rested', 'remah'); assert.ok(Math.abs(night.t - rest - TUNE.rest) < 0.25); assert.equal(remah.state, 'ready'); assert.equal(remah.rest01, 1);
+test('Potret shows one exact need on every slip, only from the bench and from its second night', () => {
+  const night = createNight({ n: 3, calls: jobs(3, { need: [1, 7, 6, 2, 5] }), seed: 3, ask: 1 }); until(night, () => night.calls.length === 3);
+  for (const c of night.calls) { const i = IDS.indexOf(c.peek.ability); assert.equal(c.peek.amount, c.call.need[i]); assert.ok(c.peek.amount >= 5); }
+  const [a, b] = night.calls, was = b.peek; night.send(a.id, ['potret']); assert.equal(b.peek, null); assert.equal(a.peek, null);
+  until(night, () => a.status === 'ready'); night.open(a.id); until(night, () => who(night, 'potret').state === 'resting'); assert.equal(b.peek, null, 'not while it rests');
+  until(night, () => who(night, 'potret').state === 'bench'); assert.deepEqual(b.peek, was);
+  const early = createNight({ n: 2, calls: jobs(1), seed: 3 }); until(early, () => early.calls.length); assert.equal(early.calls[0].peek, null);
 });
-
-test('the moth lands anywhere on the need, evenly, and the shadow decides', () => {
-  const [dark, , noise] = M.gorden.skills, k = kase({ dark, noise: noise + 1, huge: 1 }), all = dark + noise + 2, chance = (all - 1) / all, land = [0, 0, 0, 0, 0]; let slept = 0; const runs = 1200;
-  for (let seed = 1; seed <= runs; seed++) {
-    const { night, call } = calls([[k]], { seed });
-    const o = play(night, call, ['gorden']); land[o.land.finger]++; if (o.outcome === 'sleep') slept++;
-    assert.ok(o.land.at >= 0 && o.land.at < o.need[o.land.finger]);
-    assert.equal(o.outcome === 'sleep', o.land.at <= o.fingers[o.land.finger]); near(o.chance, chance);
+test('Gorden takes the fall: only Gorden is hurt', () => {
+  const r = solo([call('a', { slots: 3, ...LOST })], { fair: true, seed: 5 }).do('a', ['bantal', 'gorden', 'remah']);
+  assert.equal(r.outcome, 'bad'); assert.deepEqual(r.hurt, ['gorden']); assert.deepEqual(r.down, []);
+  const first = solo([call('a', { slots: 2, ...LOST })], { n: 1, fair: true, seed: 5 }).do('a', ['bantal', 'gorden']);
+  assert.deepEqual(first.hurt.sort(), ['bantal', 'gorden'], 'not on its first night');
+});
+test('Kipas may go again without its rest, and is down at once if that goes wrong', () => {
+  const list = [call('a', { need: EASY, wait: 200 }), call('b', { ...LOST, house: 'h2', wait: 200 })], night = solo(list, { fair: true });
+  night.do('a', ['kipas']); until(night, () => who(night, 'kipas').state === 'resting');
+  assert.equal(who(night, 'kipas').free, true); assert.equal(who(night, 'kipas').skips, true); assert.match(night.preview('b', ['kipas']).notes.join(), /not rested/);
+  const r = night.do('b', ['kipas']); assert.equal(r.outcome, 'bad'); assert.deepEqual([r.hurt, r.down], [[], ['kipas']]); assert.equal(who(night, 'kipas').state, 'down');
+  const calm = solo(list, { fair: true }); calm.do('a', ['kipas']); until(calm, () => who(calm, 'kipas').state === 'bench');
+  assert.deepEqual(calm.do('b', ['kipas']).hurt, ['kipas'], 'rested, it is only hurt');
+  const other = solo(list, { fair: true }); other.do('a', ['remah']); until(other, () => who(other, 'remah').state === 'resting'); assert.match(other.canSend('b', ['remah']).why, /resting/);
+  const first = solo(list, { n: 1 }); first.do('a', ['kipas']); until(first, () => who(first, 'kipas').state === 'resting'); assert.equal(who(first, 'kipas').free, false);
+});
+test('Bantal mends somebody hurt when the job works, and taught, its own first hurt does not count', () => {
+  const list = [call('a', { ...LOST, slots: 2, wait: 300 }), call('b', { need: EASY, slots: 2, house: 'h2', wait: 300 }), call('c', { ...LOST, house: 'h3', wait: 300 })];
+  const night = solo(list, { fair: true }); assert.deepEqual(night.do('a', ['remah']).hurt, ['remah']);
+  const r = night.do('b', ['remah', 'bantal']); assert.deepEqual(r.mended, ['remah']); assert.equal(who(night, 'remah').hurt, false);
+  const soft = solo(list, { fair: true, crew: everybody({ bantal: { power2: true } }) });
+  assert.deepEqual(soft.do('a', ['bantal']).hurt, []); assert.equal(who(soft, 'bantal').hurt, false); assert.deepEqual(soft.do('c', ['bantal']).hurt, ['bantal']);
+});
+test('Laci holds it shut: one more try of 25 seconds, once a night, and only the end counts', () => {
+  const list = [call('a', { ...LOST, slots: 2, wait: 300 }), call('b', { ...LOST, house: 'h2', wait: 300 })], night = solo(list, { n: 4, fair: true });
+  const r = night.do('a', ['laci', 'akar']), c = at(night, 'a'); assert.equal(r.outcome, 'bad'); assert.equal(r.retry, true); assert.deepEqual(r.hurt.sort(), ['akar', 'laci']); assert.deepEqual(r.xp, []);
+  assert.deepEqual([c.status, c.leftSeconds, c.left01, c.outcome, c.team.length], ['waiting', 25, 1, null, 0]); assert.deepEqual(night.review().wrong, []); assert.equal(night.log.length, 0);
+  const again = night.do('a', ['remah']); assert.equal(again.retry, false); assert.deepEqual(night.review().wrong, ['a']); assert.deepEqual(night.log, [['a', 'bad']]);
+  assert.equal(night.do('b', ['laci']).retry, false, 'only once');
+  const lost = solo(list, { n: 4, fair: true }); lost.do('a', ['laci']); until(lost, () => at(lost, 'a').status === 'missed', 26); assert.deepEqual(lost.review().missed, ['a']);
+  assert.equal(solo(list, { n: 3, fair: true }).do('a', ['laci']).retry, false, 'not on its first night');
+});
+test('Akar takes root: +1 might and nerve per 40 seconds on the bench, up to 3, used up by the next job', () => {
+  const night = solo([call('a', { need: EASY, wait: 900 }), call('b', { need: EASY, house: 'h2', wait: 900 })], { n: 4 }), akar = who(night, 'akar');
+  night.step(39); assert.deepEqual(akar.stats, start('akar')); night.step(1.5); assert.deepEqual(akar.stats, [5, 4, 1, 1, 2]); assert.deepEqual(akar.base, start('akar'));
+  night.step(200); assert.deepEqual(akar.stats, [7, 6, 1, 1, 2]); assert.deepEqual(night.preview('a', ['akar']).shape, [7, 6, 1, 1, 2]);
+  assert.deepEqual(night.do('a', ['akar']).shape, [7, 6, 1, 1, 2]); assert.deepEqual(akar.stats, start('akar'));
+  until(night, () => akar.state === 'resting'); assert.equal(akar.free, false, 'it rests like the others'); assert.deepEqual(night.do('b', ['akar']).shape, start('akar'));
+  const first = createNight({ n: 3, calls: jobs(1), seed: 1 }); first.step(100); assert.deepEqual(who(first, 'akar').stats, start('akar'));
+});
+test('the taught powers of Remah, Kipas, Akar and Laci', () => {
+  const list = [call('a', { need: EASY, house: 'h14', wait: 300 }), call('b', { ...LOST, house: 'h2', wait: 300 })];
+  const home = (id, crew) => { const n = solo(list, { n: 4, crew }); n.do('a', [id]); const from = n.t; until(n, () => !who(n, id).place); const back = n.t - from; until(n, () => who(n, id).state === 'bench'); return [back, n.t - from - back]; };
+  near(home('remah', everybody({ remah: { power2: true } }))[0], home('remah', everybody())[0] / 2, 0.2);
+  near(home('kipas', everybody())[1], TUNE.rest, 0.2); near(home('kipas', everybody({ kipas: { power2: true } }))[1], TUNE.rest / 2, 0.2);
+  for (const power2 of [true, false]) {
+    const n = solo(list, { n: 4, fair: true, crew: everybody({ akar: { power2 } }) }); n.do('b', ['akar']); until(n, () => !who(n, 'akar').place); n.step(89); assert.equal(who(n, 'akar').hurt, true); n.step(2); assert.equal(who(n, 'akar').hurt, !power2);
   }
-  assert.ok(Math.abs(slept / runs - chance) < 0.035, slept / runs);
-  [dark, 0, noise + 1, 0, 1].map((v) => v / all).forEach((v, i) => assert.ok(Math.abs(land[i] / runs - v) < 0.05, `${land}`));
+  assert.equal(createNight({ n: 4, crew: everybody({ laci: { power2: true } }) }).items.bandage, 2); assert.equal(createNight({ n: 4, crew: everybody({ laci: { power2: true, still: true } }) }).items.bandage, 1);
 });
 
-test('the same seed sends the moth to the same place, whoever goes', () => {
-  const go = (id) => { const { night, call } = calls([[kase({ dark: 4, noise: 4 })]], { seed: 5 }); return play(night, call, [id]).land; };
-  assert.deepEqual(go('gorden'), go('kipas'));
+// ---- bonds ----
+test('friends start in step, rivals need 5 jobs, and the best pair adds 5, 10 or 15 points', () => {
+  for (const [a, b] of FRIENDS) assert.equal(bondOf(a, b, {}).level, 1);
+  for (const [a, b] of RIVALS) { assert.equal(bondOf(a, b, { [bondKey(a, b)]: 4 }).level, 0); assert.equal(bondOf(b, a, { [bondKey(a, b)]: 5 }).level, 1); }
+  const team = [member('gorden'), member('kipas')], pair = (k) => teamShape(team, { slots: 2, bonds: { 'gorden+kipas': k } }).pair;
+  assert.deepEqual([pair(0), pair(3), pair(6)].map((p) => [p.level, p.points]), [[1, 5], [2, 10], [3, 15]]); assert.equal(bondKey('kipas', 'gorden'), 'gorden+kipas');
+  const need = [6, 7, 7, 5, 5]; near(solo([call('a', { slots: 2, need })]).do('a', ['gorden', 'kipas']).chance, overlap([5, 5, 5, 3, 4], need).share + 0.05, 1e-9);
+});
+test('rivals let each other down 40% of the time until 2 jobs have worked, and the weaker one does not count', () => {
+  const c = call('a', { slots: 2, need: [5, 8, 5, 6, 3] }), crew = everybody({ gorden: { stats: [2, 6, 1, 2, 2] } });
+  const seen = []; for (let seed = 0; seed < 400; seed++) seen.push(solo([c], { seed, crew }).do('a', seed % 2 ? ['gorden', 'payung'] : ['payung', 'gorden']));
+  const down = seen.filter((r) => r.letDown); near(down.length / 400, 0.4, 0.07);
+  for (const r of down) { assert.deepEqual(r.letDown, ['payung', 'gorden']); assert.deepEqual(r.shape, [2, 6, 1, 2, 2]); near(r.chance, overlap(r.shape, c.need).share, 1e-9); }
+  assert.deepEqual(seen.find((r) => !r.letDown).shape, [6, 10, 2, 3, 3]);
+  for (let seed = 0; seed < 60; seed++) assert.equal(solo([c], { seed, bonds: { 'gorden+payung': 2 } }).do('a', ['gorden', 'payung']).letDown, null);
+  for (let seed = 0; seed < 60; seed++) assert.equal(solo([c], { seed }).do('a', ['gorden', 'kipas']).letDown, null, 'friends never do');
+  assert.deepEqual(teamShape([member('gorden'), member('payung')], { slots: 2 }).rivals, [['gorden', 'payung']]); assert.deepEqual(teamShape([member('gorden'), member('payung')], { slots: 2, bonds: { 'gorden+payung': 2 } }).rivals, []);
+});
+test('every job that works adds one to every pair in the team, and a failure adds nothing', () => {
+  const night = solo([call('a', { need: EASY, slots: 3, wait: 300 }), call('b', { ...LOST, slots: 2, house: 'h2', wait: 300 })], { fair: true, bonds: { 'gorden+kipas': 2, 'gorden+payung': 4 } });
+  const r = night.do('a', ['gorden', 'kipas', 'payung']);
+  assert.deepEqual(night.bonds, { 'gorden+kipas': 3, 'gorden+payung': 5, 'kipas+payung': 1 });
+  const of = (a, b) => { const x = r.bond.find((y) => bondKey(...y.ids) === bondKey(a, b)); return [x.level, x.up, x.became]; };
+  assert.deepEqual(of('gorden', 'kipas'), [2, true, false]); assert.deepEqual(of('gorden', 'payung'), [1, true, true]); assert.deepEqual(of('kipas', 'payung'), [0, false, false]);
+  assert.deepEqual(night.do('b', ['gorden', 'kipas']).bond, []); assert.equal(night.bonds['gorden+kipas'], 3);
 });
 
-test('a twist waits for an answer, and then only that answer counts', () => {
-  const k = kase({ dark: 2, crawl: 5 }, 1, { twist: { text: '', options: [{ label: '*a*', fear: 'crawl', need: CRAWL + 1 }, { label: '*b*', fear: 'dark', need: 9 }] } });
-  const one = (i, seed) => {
-    const { night, call } = calls([[k]], { seed });
-    assert.equal(night.choose(call.id, i).ok, false);
-    night.send(call.id, ['remah']); until(night, 'twist', call.id);
-    assert.equal(call.status, 'twist'); assert.ok(call.busy01 < 0.6);
-    for (let t = 0; t < 60; t++) assert.ok(!night.step(1).some((e) => e.callId === call.id)); // no clock on it
-    assert.equal(night.open(call.id), null); assert.equal(night.choose(call.id, 7).ok, false);
-    assert.equal(night.choose(call.id, i).ok, true); assert.equal(call.chosen, i); assert.equal(call.status, 'busy');
-    until(night, 'ready', call.id); return night.open(call.id);
-  };
-  const a = one(0, 1); assert.equal(a.only, 1); assert.deepEqual(a.need, [2, CRAWL + 1, 0, 0, 0]); near(a.chance, CRAWL / (CRAWL + 1)); assert.equal(a.land.finger, 1);
-  const b = one(1, 1); assert.equal(b.only, 0); assert.equal(b.need[0], 9); near(b.chance, M.remah.skills[0] / 9); assert.equal(b.land.finger, 0);
-  let n = 0; for (let s = 1; s <= 200; s++) if (one(0, s).outcome === 'sleep') n++; assert.ok(Math.abs(n / 200 - CRAWL / (CRAWL + 1)) < 0.09);
+// ---- the odds ----
+test('from 76% it simply works, until that has saved the player three times', () => {
+  const need = [2, 5, 1, 2, 2], share = overlap(start('gorden'), need).share; assert.ok(share > 0.76 && share < 0.9, share);
+  let lost = 0;
+  for (let seed = 0; seed < 60; seed++) {
+    const night = solo(jobs(14, { need, wait: 3000 }), { n: 7, seed });
+    for (let i = 0; i < 14 && !who(night, 'gorden').hurt; i++) { const r = night.do(`c${i}`, ['gorden']); near(r.chance, share, 1e-9); if (r.outcome === 'bad') { lost++; assert.equal(night.saved, 3); } }
+  }
+  assert.ok(lost > 2, `after three, the true odds: ${lost}`);
+  let plain = 0; for (let seed = 0; seed < 300; seed++) plain += solo([call('a', { need })], { seed, fair: true }).do('a', ['gorden']).outcome === 'ok'; near(plain / 300, share, 0.07);
 });
-
-// ---- what a job does to the team
-test('a kid asleep teaches everybody who went, and a level gives a point to spend at once', () => {
-  const { night, list } = calls([[kase(SURE), 'h1'], [kase(SURE, 2), 'h1'], [kase(NEVER), 'h2']]), remah = mate(night, 'remah');
-  assert.deepEqual([remah.level, remah.xp, remah.xpNext, remah.points], [1, 0, 2, 0]); assert.equal(night.train('remah', 'crawl').ok, false);
-  assert.deepEqual(play(night, list[0], ['remah']).xp, [{ id: 'remah', gained: 1, level: 1, up: false }]); until(night, 'rested', 'remah');
-  assert.deepEqual(play(night, list[1], ['remah', 'gorden']).xp, [{ id: 'remah', gained: 1, level: 2, up: true }, { id: 'gorden', gained: 1, level: 1, up: false }]);
-  assert.deepEqual([remah.level, remah.xp, remah.xpNext, remah.points], [2, 0, 3, 1]);
-  assert.equal(night.train('remah', 'crawl').ok, true); assert.equal(remah.skills[1], CRAWL + 1); assert.equal(remah.points, 0); assert.equal(M.remah.skills[1], CRAWL);
-  until(night, 'rested', 'remah'); assert.deepEqual(play(night, list[2], ['remah']).xp, [], 'a kid who is still up teaches nothing');
-  remah.points = 9; remah.skills[1] = 8; assert.match(night.train('remah', 'crawl').why, /better/); assert.equal(night.train('nobody', 'dark').ok, false);
+test('a small chance is never under 15%, no overlap is no chance, and in between the number is true', () => {
+  const rate = (need, id, runs = 700) => { let k = 0, r; for (let seed = 0; seed < runs; seed++) { r = solo([call('a', { need, choice: undefined })], { seed }).do('a', [id]); k += r.outcome === 'ok'; } return [k / runs, r.chance]; };
+  const [low, told] = rate([9, 9, 9, 9, 9], 'gorden'); assert.ok(told > 0.01 && told < 0.12); near(low, 0.15, 0.045);
+  const [mid, half] = rate([3, 5, 4, 3, 3], 'gorden'); assert.ok(half > 0.3 && half < 0.75, half); near(mid, half, 0.06);
+  const zero = createNight({ n: 2, calls: [call('a', { need: [3, 3, 3, 3, 3] })], crew: [member('gorden', { stats: [0, 0, 0, 0, 0] })] }); until(zero, () => zero.calls.length); zero.send('a', ['gorden']); until(zero, () => zero.calls[0].status === 'ready'); const r = zero.open('a'); assert.deepEqual([r.chance, r.outcome], [0, 'bad']);
 });
-
-test('a job is done with the skills the team left with', () => {
-  const { night, call } = calls([[kase({ crawl: 8 })]]), remah = mate(night, 'remah');
-  night.send(call.id, ['remah']); remah.points = 1; night.train('remah', 'crawl'); until(night, 'ready', call.id);
-  assert.equal(remah.skills[1], CRAWL + 1); assert.equal(night.open(call.id).fingers[1], CRAWL);
-});
-
-test('a job that goes wrong shakes the team, and sitting still puts it right', () => {
-  const { night, list } = calls([[kase(NEVER, 2), 'h1'], [kase(SURE), 'h1']]), remah = mate(night, 'remah');
-  const o = play(night, list[0], ['remah', 'bantal']);
-  assert.equal(o.outcome, 'up'); assert.deepEqual(o.shaken, ['remah', 'bantal']); assert.deepEqual(o.hiding, []); assert.ok(remah.shaken); assert.equal(o.chance, 0);
-  until(night, 'rested', 'remah'); assert.ok(remah.shaken && remah.free, 'it may go again, but it is weaker');
-  assert.equal(play(night, list[1], ['remah']).fingers[1], CRAWL - 1); assert.ok(remah.shaken, 'walking about does not help');
-  until(night, 'back', 'remah'); const from = night.t; while (remah.shaken) night.step(0.1);
-  assert.ok(night.t - from > TUNE.calm - TUNE.rest * 1.2 && night.t - from <= TUNE.calm, 'the first sit counted as well');
-});
-
-test('shaken twice, it hides under the bench for a while, and comes out as good as new', () => {
-  const { night, list } = calls([[kase(NEVER), 'h1'], [kase(NEVER), 'h1'], [kase(SURE), 'h1']]), remah = mate(night, 'remah');
-  play(night, list[0], ['remah']); until(night, 'rested', 'remah');
-  const o = play(night, list[1], ['remah']); assert.deepEqual(o.shaken, []); assert.deepEqual(o.hiding, ['remah']); assert.equal(remah.free, false);
-  until(night, 'back', 'remah'); assert.equal(remah.state, 'hiding'); assert.match(night.canSend(list[2].id, ['remah']).why, /under the bench/);
-  night.step(TUNE.hide / 2); assert.ok(Math.abs(remah.rest01 - 0.5) < 0.05); until(night, 'rested', 'remah'); assert.equal(remah.state, 'ready'); assert.equal(remah.shaken, false);
-});
-
-// ---- tricks
-test('nobody who went with Gorden is shaken', () => {
-  const { night, call } = calls([[kase({ crawl: 9, noise: 1 }, 2)]], { seed: 3 });
-  const o = play(night, call, ['gorden', 'payung']); assert.equal(o.outcome, 'up'); assert.deepEqual(o.shaken, []); assert.equal(mate(night, 'payung').shaken, false); assert.equal(mate(night, 'gorden').shaken, false);
-});
-
-test('Remah can be out twice, not three times', () => {
-  const { night, list } = calls([[kase(SURE), 'h13'], [kase(SURE), 'h14'], [kase(SURE), 'h12']]), remah = mate(night, 'remah');
-  night.send(list[0].id, ['remah']); assert.equal(remah.free, true); night.send(list[1].id, ['remah']);
-  assert.equal(remah.places.length, 2); assert.equal(remah.free, false); assert.match(night.canSend(list[2].id, ['remah']).why, /two places/);
-  until(night, 'ready', list[1].id); night.open(list[0].id); night.open(list[1].id); until(night, 'back', 'remah'); assert.equal(remah.state, 'resting'); assert.equal(remah.free, false);
-  while (remah.places.length) night.step(0.1); until(night, 'rested', 'remah'); assert.ok(remah.free);
-});
-
-test('Remah shaken on both jobs hides once', () => {
-  const { night, list } = calls([[kase(NEVER), 'h1'], [kase(NEVER), 'h14']]), remah = mate(night, 'remah');
-  night.send(list[0].id, ['remah']); night.send(list[1].id, ['remah']); until(night, 'ready', list[1].id);
-  assert.deepEqual(night.open(list[0].id).shaken, ['remah']); assert.deepEqual(night.open(list[1].id).hiding, ['remah']);
-  until(night, 'back', 'remah'); const from = night.t; until(night, 'rested', 'remah'); assert.ok(Math.abs(night.t - from - TUNE.hide) < 0.3); assert.equal(remah.places.length, 0);
-});
-
-test('waiting kids wait 30% longer while Kipas is out', () => {
-  const drain = (id) => { const { night, list } = calls([[kase({ dark: 5 }), 'h14'], [kase({ dark: 5 }), 'h3']]); if (id) night.send(list[0].id, [id]); const from = list[1].left; night.step(5); return from - list[1].left; };
-  near(drain(null), 5); near(drain('gorden'), 5); near(drain('kipas'), 5 / TUNE.white);
-});
-
-test('Potret reads a kid from the bench and then has to rest', () => {
-  const { night, list } = calls([[kase({ dark: 5 }), 'h1'], [kase({ dark: 5 }), 'h2']]), potret = mate(night, 'potret');
-  assert.ok(night.canRead(list[0].id).ok); assert.equal(night.read(list[0].id)[0].type, 'read'); assert.equal(list[0].read, true); assert.equal(list[1].read, false);
-  assert.equal(potret.state, 'resting'); assert.equal(potret.free, false); assert.match(night.canRead(list[1].id).why, /rest/); assert.deepEqual(night.read(list[1].id), []);
-  until(night, 'rested', 'potret'); assert.match(night.canRead(list[0].id).why, /has read/);
-  night.send(list[0].id, ['potret']); assert.match(night.canRead(list[1].id).why, /bench/);
-  const early = createNight({ n: 1, seed: 1 }); early.step(2); assert.match(early.canRead('c1').why, /not on the watch/);
-});
-
-test('whoever goes with Payung travels as fast as Payung', () => {
-  const time = (...ids) => { const { night, call } = calls([[kase({ dark: 5 }, 2), 'h9']]), from = night.t; night.send(call.id, ids); until(night, 'arrive', call.id); return night.t - from; };
-  const far = HOUSES[8].travel;
-  assert.ok(Math.abs(time('laci', 'gorden') - far / 0.7) < 0.25, 'the slow one decides'); assert.ok(Math.abs(time('laci', 'payung') - far / 1.3) < 0.25);
-});
-
-test('everyone who went with Bantal rests half as long', () => {
-  for (const id of ['remah', 'bantal']) {
-    const { night, call } = calls([[kase(SURE, 2)]]), m = mate(night, id);
-    play(night, call, ['remah', 'bantal']); until(night, 'back', id);
-    const from = night.t; until(night, 'rested', id); assert.ok(Math.abs(night.t - from - TUNE.rest / 2) < 0.25, id);
+test('the firefly stops in the need, over the team when it worked and beside it when it did not', () => {
+  for (let seed = 0; seed < 300; seed++) {
+    const r = solo([call('a', { need: [3, 6, 4, 3, 3] })], { seed }).do('a', ['gorden']);
+    assert.ok(inside(r.need, { x: r.spot.x * 0.999, y: r.spot.y * 0.999 })); assert.equal(inside(r.shape, r.spot), r.outcome === 'ok');
   }
 });
-
-test('Akar can be sent on from the road, skips its rest, and arrives sooner', () => {
-  const { night, list } = calls([[kase(SURE), 'h12'], [kase(SURE), 'h13']]), akar = mate(night, 'akar');
-  night.send(list[0].id, ['akar']); assert.match(night.canSend(list[1].id, ['akar']).why, /still out/); until(night, 'ready', list[0].id); assert.equal(akar.free, false);
-  night.open(list[0].id); assert.equal(akar.state, 'back'); assert.equal(akar.free, true); night.step(1);
-  assert.equal(night.send(list[1].id, ['akar']).length, 1); assert.equal(akar.places.length, 1); assert.ok(akar.places[0].t01 > 0.5 && akar.places[0].t01 <= TUNE.short);
-  const from = night.t; until(night, 'arrive', list[1].id); assert.ok(night.t - from < (HOUSES[12].travel / M.akar.pace) * 0.5);
-  until(night, 'ready', list[1].id); night.open(list[1].id); until(night, 'back', 'akar'); assert.equal(akar.state, 'resting', 'unless it does come home');
-  const k = calls([[kase(SURE), 'h12'], [kase(SURE), 'h13']]); play(k.night, k.list[0], ['kipas']); assert.match(k.night.canSend(k.list[1].id, ['kipas']).why, /still out/);
+test('it says where the team fell short, two at the most, the biggest first', () => {
+  assert.deepEqual(solo([call('a', { need: [4, 9, 1, 3, 3] })]).do('a', ['gorden']).gap, [{ ability: 'nerve', need: 9, had: 4 }, { ability: 'might', need: 4, had: 2 }]);
+  assert.deepEqual(solo([call('a', { need: EASY })]).do('a', ['gorden']).gap, []);
+});
+test('a limit goes wrong at once when the team is above it', () => {
+  const c = call('a', { need: EASY, slots: 2, work: 20, limit: { ability: 'might', max: 4, text: '' } }), night = solo([c]);
+  until(night, () => at(night, 'a')); night.send('a', ['gorden', 'kipas']); const ev = until(night, () => at(night, 'a').status === 'ready');
+  assert.deepEqual(ev.map((e) => [e.type, e.by]), [['arrive', undefined], ['ready', 'limit']]);
+  const r = night.open('a'); assert.equal(r.outcome, 'bad'); assert.deepEqual(r.limit, { ability: 'might', max: 4, had: 5 }); assert.deepEqual(r.hurt, ['gorden']);
+  const fine = solo([c]).do('a', ['gorden', 'bantal']); assert.equal(fine.limit, null); assert.equal(fine.outcome, 'ok');
+});
+test('a mark is double experience, and experience is the need over 4', () => {
+  const c = (min) => call('a', { need: [1, 4, 1, 1, 2], mark: { ability: 'nerve', min, text: '' } }), xp = (min) => solo([c(min)], { seed: 2 }).do('a', ['gorden']).xp[0];
+  assert.deepEqual(xp(4), { id: 'gorden', gained: 4, double: true, rank: 1, up: false }); assert.deepEqual(xp(5), { id: 'gorden', gained: 2, double: false, rank: 1, up: false });
+});
+test('something comes up halfway, and there is no luck in it', () => {
+  const c = call('a', { slots: 2, need: NEVER, choice: { text: '', options: [{ label: 'Hold it', ability: 'nerve', need: 6 }, { label: 'Catch it', ability: 'speed', need: 6 }, { label: 'Let Bantal', who: 'bantal' }, { label: 'Let Laci', who: 'laci' }] } });
+  for (let seed = 0; seed < 25; seed++) {
+    const run = (option, ids = ['gorden', 'bantal']) => solo([c], { seed }).do('a', ids, { option });
+    assert.equal(run(0).outcome, 'ok'); assert.equal(run(1).outcome, 'bad'); const r = run(2); assert.equal(r.outcome, 'ok'); assert.equal(r.byChoice.who, 'bantal'); assert.equal(r.xp[0].gained, 13);
+    assert.deepEqual(run(1).hurt, ['gorden']);
+  }
+  for (const [ids, more, hurt, down] of [[['kipas', 'bantal'], {}, ['bantal'], []], [['gorden', 'bantal'], {}, ['gorden'], []], [['kipas', 'bantal'], { bantal: { power2: true } }, [], []]]) {
+    const n = solo([c, { ...c, id: 'b', house: 'h2', wait: 300 }], { crew: everybody(more) }); until(n, () => at(n, 'a')); n.send('a', ids); until(n, () => at(n, 'a').status === 'choice');
+    const o = n.choices('a').find((x) => x.who), pays = hurt[0] || 'bantal'; assert.deepEqual([o.cost, o.pays], [hurt.length ? 'hurt' : null, pays]); n.choose('a', 2); until(n, () => at(n, 'a').status === 'ready');
+    const r = n.open('a'); assert.deepEqual([r.outcome, r.hurt, r.down, r.mended], ['ok', hurt, down, []], 'it works, and it costs'); assert.equal(who(n, pays).hurt, !!hurt.length); assert.equal(r.bond.length, 1);
+    if (!hurt.length) continue; // and a second time it is down
+    until(n, () => ids.every((id) => who(n, id).free)); n.send('b', ids); until(n, () => at(n, 'b').status === 'choice'); assert.equal(n.choices('b').find((x) => x.who).cost, 'down'); n.choose('b', 2); until(n, () => at(n, 'b').status === 'ready'); assert.deepEqual(n.open('b').down, [pays]);
+  }
+  const night = solo([c]); until(night, () => at(night, 'a')); night.send('a', ['gorden', 'bantal']); const ev = until(night, () => at(night, 'a').status === 'choice'); assert.equal(ev.at(-1).type, 'choice'); near(at(night, 'a').work01, 0.5, 0.02);
+  assert.deepEqual(night.choices('a').map((o) => [o.index, o.who]), [[0, null], [1, null], [2, 'bantal']]); assert.ok(!('need' in night.choices('a')[0]));
+  assert.equal(night.choose('a', 3).ok, false, 'Laci is not there'); night.step(30); assert.equal(at(night, 'a').status, 'choice', 'it waits'); assert.equal(night.choose('a', 0).ok, true); assert.equal(night.choose('a', 1).ok, false);
 });
 
-test('Akar shaken twice goes home first', () => {
-  const { night, list } = calls([[kase({ noise: 9 }), 'h12'], [kase(SURE), 'h13']]), akar = mate(night, 'akar');
-  akar.shaken = true; play(night, list[0], ['akar']); assert.equal(akar.free, false); assert.match(night.canSend(list[1].id, ['akar']).why, /enough/);
+// ---- what it costs ----
+test('there and back: out, working, back, resting, bench, and a faster team is there sooner', () => {
+  const night = solo([call('a', { need: EASY, house: 'h14', wait: 200, work: 10, slots: 2 }), call('z', { need: [9, 9, 9, 9, 9], wait: 300 })]), m = who(night, 'remah'), seen = [];
+  until(night, () => at(night, 'a')); const from = night.t; night.send('a', ['remah']);
+  const events = []; let there = 0; until(night, () => { if (seen.at(-1) !== m.state) seen.push(m.state); if (m.state === 'working' && !there) there = night.t; if (at(night, 'a').status === 'ready') night.open('a'); return m.state === 'bench'; });
+  assert.deepEqual(seen, ['out', 'working', 'back', 'resting', 'bench']); near(there - from, HOUSES[13].travel * 10 / 11, 0.3, 'a place is empty: speed 5');
+  const slow = solo([call('a', { need: EASY, house: 'h14', wait: 200, slots: 2 })]); until(slow, () => at(slow, 'a')); const t = slow.t; slow.send('a', ['remah', 'gorden']); until(slow, () => at(slow, 'a').status === 'working'); near(slow.t - t, HOUSES[13].travel * 10 / 7, 0.3);
+  assert.equal(events.length, 0);
+});
+test('hurt is -1 in everything, hurt again is down for the night', () => {
+  const night = solo(jobs(3, { ...LOST, wait: 300 }), { fair: true }), m = who(night, 'remah');
+  assert.deepEqual(night.do('c0', ['remah']).hurt, ['remah']); assert.deepEqual(m.stats, [0, 1, 3, 2, 0]); assert.deepEqual(m.base, start('remah'));
+  const r = night.do('c1', ['remah']); assert.deepEqual([r.hurt, r.down], [[], ['remah']]); assert.deepEqual([m.state, m.free, m.place], ['down', false, null]); assert.match(night.canSend('c2', ['remah']).why, /down/); assert.deepEqual(night.review().out, { remah: 1 });
+});
+test('a bandage from night 3 and a bell from night 5, one each', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 7].map((n) => createNight({ n, calls: [] }).items).map((i) => [i.bandage, i.bell]), [[0, 0], [0, 0], [1, 0], [1, 0], [1, 1], [1, 1]]);
+  const night = solo(jobs(5, { ...LOST, wait: 900 }), { n: 5, fair: true });
+  night.do('c0', ['remah']); assert.equal(night.bandage('remah').ok, false, 'still out'); until(night, () => who(night, 'remah').state === 'bench'); assert.equal(night.bandage('gorden').ok, false);
+  assert.equal(night.bandage('remah').ok, true); assert.deepEqual(who(night, 'remah').stats, start('remah')); night.do('c1', ['remah']); until(night, () => who(night, 'remah').state === 'bench'); assert.equal(night.bandage('remah').ok, false, 'used up');
+  night.do('c2', ['remah']); assert.equal(night.bandage('remah').ok, false); assert.equal(night.bell('kipas').ok, false); assert.equal(night.bell('remah').ok, true); assert.deepEqual([who(night, 'remah').state, who(night, 'remah').hurt], ['bench', true]);
+  night.do('c3', ['remah']); assert.equal(who(night, 'remah').state, 'down'); assert.equal(night.bell('remah').ok, false); assert.deepEqual(night.review().out, { remah: 2 });
+});
+test('ranks take 6 + 4n, each gives a point, and points can be used at once', () => {
+  const night = solo(jobs(3, { need: [8, 8, 8, 8, 8], slots: 4, wait: 300, mark: { ability: 'might', min: 0, text: '' }, choice: { text: '', options: [{ label: '', who: 'gorden' }] } })), m = who(night, 'gorden');
+  assert.equal(m.xpNext, 10); assert.equal(night.train('gorden', 'might').ok, false); const r = night.do('c0', ['gorden']); assert.deepEqual(r.xp, [{ id: 'gorden', gained: 20, double: true, rank: 2, up: true }]); assert.deepEqual([m.rank, m.xp, m.xpNext, m.points], [2, 10, 14, 1]);
+  assert.equal(night.train('gorden', 'magic').ok, false); assert.equal(night.train('gorden', 'might').ok, true); assert.equal(m.points, 0); assert.deepEqual(m.trained, [3, 4, 1, 2, 2]);
+  night.do('c1', ['gorden']); assert.deepEqual([m.rank, m.xp], [3, 16]);
+  const full = createNight({ n: 2, calls: [], crew: [member('gorden', { points: 1, stats: [10, 4, 1, 2, 2] }), member('payung', { points: 9, stats: [6, 1, 4, 4, 1] })] }); assert.equal(full.train('gorden', 'might').ok, false); assert.equal(who(full, 'gorden').points, 1);
+  assert.equal(full.train('payung', 'might').ok, true); assert.equal(full.train('payung', 'might').ok, false, 'open it is at 10 already'); assert.equal(full.train('payung', 'speed').ok, true);
+});
+test('nobody sent in time is missed, and it counts', () => {
+  const night = createNight({ n: 1, calls: jobs(2, { wait: 25 }), seed: 1 }), ev = until(night, () => night.over); assert.equal(ev.filter((e) => e.type === 'missed').length, 2); assert.equal(ev.at(-1).type, 'over');
+  assert.equal(night.review().missed.length, 2); assert.equal(night.review().grade, 'E'); assert.equal(night.calls[0].outcome, null); assert.match(night.canSend('c0', ['gorden']).why, /over/);
+  const mid = createNight({ n: 1, calls: jobs(2, { wait: 25 }), seed: 1 }); until(mid, () => mid.calls.some((c) => c.status === 'missed')); assert.match(mid.canSend(mid.calls[0].id, ['gorden']).why, /stopped/);
+});
+test('the friend of the one let go refuses until somebody else has been sent, and never goes with a rival again', () => {
+  const crew = everybody({ laci: { still: true } }), refuse = { who: 'potret', night: 4 }, night = solo(jobs(4, { slots: 2, need: EASY, wait: 300 }), { n: 4, crew, refuse });
+  until(night, () => night.calls.length === 4); assert.equal(night.canSend('c0', ['potret']).ok, false); const ev = night.send('c0', ['potret', 'gorden']); assert.deepEqual(ev.map((e) => [e.type, e.by]), [['refuse', 'potret']]); assert.equal(at(night, 'c0').status, 'waiting');
+  night.do('c0', ['gorden']); assert.equal(night.canSend('c1', ['potret']).ok, true); assert.match(night.canSend('c1', ['potret', 'kipas']).why, /any more/); assert.equal(night.canSend('c1', ['potret', 'bantal']).ok, true);
+  const later = solo(jobs(2, { slots: 2, wait: 300 }), { n: 6, crew, refuse }); until(later, () => later.calls.length === 2); assert.equal(later.canSend('c0', ['potret']).ok, true); assert.equal(later.canSend('c0', ['potret', 'kipas']).ok, false); assert.equal(later.canSend('c0', ['laci']).ok, false);
+  assert.deepEqual([who(later, 'laci').state, who(later, 'laci').free], ['still', false]);
+  const friends = createNight({ n: 6, crew, refuse, calls: jobs(1, { slots: 2 }), bonds: { 'kipas+potret': 5 } }); until(friends, () => friends.calls.length); assert.equal(friends.canSend('c0', ['potret', 'kipas']).ok, true, 'unless they get on by now');
+});
+test('canSend says why, in words', () => {
+  const night = createNight({ n: 1, calls: jobs(2), seed: 1 }); until(night, () => night.calls.length === 2);
+  for (const [ids, why] of [[[], /Pick/], [['gorden', 'kipas'], /room for one/], [['laci'], /not on the watch tonight/], [['zzz'], /Nobody by that name/]]) { const r = night.canSend('c0', ids); assert.equal(r.ok, false); assert.match(r.why, why); }
+  assert.match(night.canSend('nope', ['gorden']).why, /Nobody is calling/); assert.deepEqual(night.send('c0', []), []); assert.equal(night.open('c0'), null);
+  night.send('c0', ['gorden']); assert.match(night.canSend('c0', ['kipas']).why, /already on it/); assert.match(night.canSend('c1', ['gorden']).why, /still out/);
+});
+test('a night is graded A to E, names who did best, and only A and B give the extra point', () => {
+  const night = solo(jobs(4, { need: EASY, wait: 300 })); for (let i = 0; i < 4; i++) night.do(`c${i}`, [i < 3 ? 'gorden' : 'remah']);
+  const r = night.review(); assert.deepEqual([r.grade, r.best, r.bonus, r.worked.length], ['A', 'gorden', true, 4]);
+  const grade = (ok, all) => { const n = solo(jobs(all, { need: EASY, wait: 600 })); until(n, () => n.calls.length === all); for (let i = 0; i < ok; i++) n.do(`c${i}`, ['gorden']); until(n, () => n.over, 900); return n.review(); };
+  assert.deepEqual([grade(3, 4), grade(3, 5), grade(2, 4), grade(1, 4)].map((x) => x.grade + x.bonus), ['Btrue', 'Cfalse', 'Dfalse', 'Efalse']);
 });
 
-// ---- the rules of sending
-test('it says why somebody cannot go', () => {
-  const { night, list } = calls([[kase({ dark: 5 }), 'h1'], [kase({ dark: 5 }, 2), 'h2'], [kase({ dark: 5 }, 3), 'h3']]), why = (c, ...ids) => night.canSend(c.id, ids).why;
-  assert.match(why(list[0], 'gorden', 'kipas'), /Only one/); assert.match(why(list[1], 'gorden', 'kipas', 'laci'), /Only two/); assert.match(why(list[2], 'gorden', 'kipas', 'laci', 'akar'), /Only three/);
-  assert.equal(night.canSend(list[2].id, ['gorden', 'kipas', 'laci']).ok, true); assert.match(why(list[0]), /Pick/); assert.match(why(list[0], 'gorden', 'gorden'), /twice/);
-  assert.match(why(list[0], 'nobody'), /Nobody/); assert.match(night.canSend('c99', ['gorden']).why, /Nobody/); assert.deepEqual(night.send('c99', ['gorden']), []);
-  night.send(list[0].id, ['gorden']); assert.match(why(list[0], 'kipas'), /already on it/); assert.match(why(list[1], 'gorden'), /still out/);
+// ---- which calls, and when ----
+const BOOK = book();
+const comes = (o) => { const night = createNight({ calls: BOOK, ...o }), out = []; until(night, () => night.over, 900); night.calls.forEach((c) => out.push(c.id)); return { night, out }; };
+test('the same seed gives the same night, another seed another one', () => {
+  const run = (seed) => { const night = createNight({ n: 5, calls: BOOK, seed }), log = []; until(night, () => { const c = night.calls.find((x) => x.status === 'waiting'), m = night.crew.find((x) => x.free); if (c && m) night.send(c.id, [m.id]); const r = night.calls.find((x) => x.status === 'ready'), q = night.calls.find((x) => x.status === 'choice'); if (q) night.choose(q.id, 0); if (r) log.push(r.id, JSON.stringify(night.open(r.id))); return night.over; }, 900); return log.join(); };
+  assert.equal(run(4), run(4)); assert.notEqual(run(4), run(5));
 });
-
-test('patience stops once somebody is on the way, and runs out if nobody is', () => {
-  const { night, list } = calls([[kase({ dark: 5 }), 'h14'], [kase({ dark: 5 }), 'h2']]);
-  list[0].left = 3; list[1].left = 6; assert.ok(night.canSend(list[0].id, ['laci']).ok, 'far away is not a reason to refuse'); night.send(list[0].id, ['laci']);
-  const e = until(night, 'giveup', list[1].id); assert.ok(e.line); assert.equal(list[1].outcome, 'up'); near(list[0].left, 3); assert.equal(night.score().up, 1); assert.match(night.canSend(list[1].id, ['gorden']).why, /up for good/);
-});
-
-// ---- the night
-test('the night is over when the time is up and every job has been opened', () => {
-  const night = createNight({ n: 1, seed: 2 });
-  while (night.t < night.length - 1) night.step(0.5);
-  for (const c of night.calls) if (c.status !== 'done') rig(c, kase(SURE));
-  const last = night.calls.at(-1); Object.assign(last, { status: 'waiting', outcome: null }); rig(last, kase(SURE)); night.calls.filter((c) => c !== last).forEach((c) => Object.assign(c, { status: 'done', outcome: 'up' }));
-  night.send(last.id, ['remah']); until(night, 'ready', last.id); night.step(60); assert.equal(night.over, false, 'it waits for you');
-  night.open(last.id); assert.equal(night.over, false, 'first the page shows how it went'); assert.deepEqual(night.step(1), [{ type: 'over' }]); assert.equal(night.over, true); assert.deepEqual(night.step(1), []);
-  assert.match(night.canSend(last.id, ['remah']).why, /over/); const s = night.score(); assert.deepEqual([s.asleep, s.up, s.seen, s.moons], [1, NIGHTS[0].calls - 1, NIGHTS[0].calls, 0]);
-});
-
-test('moons', () => assert.deepEqual([0, 0.34, 0.35, 0.59, 0.6, 0.79, 0.8, 1].map(moonsFor), [0, 0, 1, 1, 2, 2, 3, 3]));
-
-test('the same seed gives the same night, whatever the player does', () => {
-  const run = (seed, dt, n = 6, act) => {
-    const night = createNight({ n, seed });
-    for (let t = 0; t < 185; t += dt) { night.step(dt); if (act) for (const c of night.calls) { if (c.status === 'waiting') night.send(c.id, night.crew.filter((m) => m.free).slice(0, 1).map((m) => m.id)); if (c.status === 'twist') night.choose(c.id, 0); night.open(c.id); } }
-    return night.calls.map((c) => [c.id, c.case.id, Math.round(c.patience * 100)]);
-  };
-  assert.deepEqual(run(4, 0.1), run(4, 0.1)); assert.deepEqual(run(4, 0.1), run(4, 1)); assert.deepEqual(run(4, 0.25), run(4, 0.25, 6, true)); assert.notDeepEqual(run(4, 0.1), run(5, 0.1));
-  assert.deepEqual(run(4, 0.25, 8), run(4, 0.25, 8));
-});
-
-test('each night brings what it promises, and nobody twice', () => {
-  for (let n = 1; n <= 7; n++) for (let seed = 1; seed <= 15; seed++) {
-    const night = createNight({ n, seed }), plan = NIGHTS[n - 1], many = [0, 0];
-    while (!night.over) { night.step(1); const open = night.calls.filter((c) => c.status !== 'done').map((c) => c.houseId); assert.equal(new Set(open).size, open.length); }
-    assert.equal(night.calls.length, plan.calls); assert.equal(new Set(night.calls.map((c) => c.case.id)).size, plan.calls); assert.ok(night.calls.every((c) => c.case.min <= n));
-    night.calls.forEach((c) => { if (c.slots > 1) many[c.slots - 2]++; }); assert.ok(many[0] >= plan.twos && many[1] === plan.threes, `night ${n}: ${many}`);
-    assert.equal(night.calls.filter((c) => c.twist).length, plan.twists); assert.ok(night.calls[0].slots === 1 && !night.calls[0].twist && night.t < 250);
+test('every night has its number of calls, inside their nights, with never two at one house', () => {
+  for (const { n, calls } of NIGHTS) for (let seed = 1; seed < 9; seed++) {
+    const night = createNight({ n, calls: BOOK, seed });
+    until(night, () => { const live = night.calls.filter((c) => !['done', 'missed'].includes(c.status)).map((c) => c.houseId); assert.equal(new Set(live).size, live.length); return night.over; }, 900);
+    assert.equal(night.calls.length, calls); assert.equal(new Set(night.calls.map((c) => c.id)).size, calls); for (const c of night.calls) assert.ok(c.call.min <= n && (c.call.max || 9) >= n, `${c.id} on night ${n}`); assert.ok(night.t < 340);
   }
 });
-
-test('kids from earlier nights stay away while there is anybody new', () => {
-  const met = CALLS.filter((c) => c.min === 1).slice(0, 5).map((c) => c.id); let again = 0;
-  for (let seed = 1; seed <= 30; seed++) { const night = createNight({ n: 1, seed, met }); while (!night.over) night.step(1); again += night.calls.filter((c) => met.includes(c.case.id)).length; }
-  assert.ok(again < 15, `${again}`);
+test('it starts gently: one plain call first', () => {
+  for (let seed = 1; seed < 12; seed++) { const night = createNight({ n: 1, calls: BOOK, seed }); night.step(12); assert.equal(night.calls.length, 1); const { need, choice, limit } = night.calls[0].call; assert.ok(!choice && !limit); assert.ok(need.reduce((a, b) => a + b) <= 16); }
 });
-
-test('the Long Night gets busier and ends when five kids are up', () => {
-  const night = createNight({ n: 8, seed: 1 }); assert.equal(night.endless, true); assert.equal(night.lives, 5);
-  const ev = []; while (!night.over) ev.push(...night.step(0.5)); assert.equal(ev.at(-1).type, 'over'); assert.equal(night.score().up, 5); assert.equal(night.lives, 0);
-  const calm = createNight({ n: 8, seed: 1 }), at = [];
-  while (calm.t < 900) { for (const e of calm.step(0.5)) if (e.type === 'call') at.push(calm.t); calm.calls.forEach((c) => { if (c.status === 'waiting') Object.assign(c, { status: 'done', outcome: 'sleep' }); }); }
-  assert.ok(at.filter((t) => t > 300 && t <= 420).length > at.filter((t) => t <= 120).length * 1.4); assert.ok(calm.calls.length > CALLS.length / 2 && calm.score().moons === 3);
-  assert.ok(calm.calls.some((c) => c.slots === 3));
-});
-
-test('nothing breaks on odd input', () => {
-  const night = createNight({ n: 3, seed: 1 });
-  for (const dt of [0, -1, NaN, undefined]) assert.deepEqual(night.step(dt), []);
-  assert.equal(night.choose('nope', 0).ok, false); assert.equal(night.open('nope'), null); assert.equal(night.score().share, 0); assert.equal(IDS.length, 5);
-});
-
-test('reading the clue beats strength, and both leave luck behind by the end', () => {
-  const t = table(60, 7);
-  for (let n = 1; n <= 7; n++) {
-    const [r, s, c, g] = ['random', 'strongest', 'careless', 'reader'].map((k) => t[k][n - 1]);
-    const say = `night ${n}: random ${r.moons.toFixed(2)} strongest ${s.moons.toFixed(2)} careless ${c.moons.toFixed(2)} reader ${g.moons.toFixed(2)}`;
-    assert.ok(g.moons >= (n < 6 ? 2.25 : 1.9), say); assert.ok(r.moons <= (n > 1 ? 1.1 : 1.4), say);
-    if (n > 1) assert.ok(g.share > s.share + 0.15, say);
-    if (n < 5) assert.ok(c.share > s.share + 0.08 && c.moons > s.moons + 0.2, say);
-    if (n < 4) assert.ok(c.moons >= 1.4 && c.moons <= 2.2, say);
+test('from night 2 two call within 15 seconds, and the town is never empty for long, however fast it goes', () => {
+  for (const n of [2, 3, 5, 7]) for (let seed = 1; seed < 8; seed++) {
+    const night = createNight({ n, calls: BOOK, seed, ask: 0.1 }); let quiet = 0, most = 0;
+    until(night, () => {
+      const live = night.calls.filter((c) => !['done', 'missed'].includes(c.status)); quiet = live.length || night.crew.some((m) => m.place) ? 0 : quiet + 0.1; most = Math.max(most, quiet);
+      for (const c of live) { const m = night.crew.find((x) => x.free); if (c.status === 'waiting' && m && night.t > 15) night.send(c.id, [m.id]); if (c.status === 'choice') night.choose(c.id, 0); if (c.status === 'ready') night.open(c.id); }
+      if (night.t < 15) assert.ok(night.calls.length < 4); else if (night.t < 15.2) assert.ok(night.calls.length >= 2, `night ${n}: ${night.calls.length}`);
+      return night.over;
+    }, 900);
+    assert.ok(most <= 12, `night ${n}: ${most} s of nothing`); assert.equal(night.calls.length, NIGHTS[n - 1].calls); assert.ok(night.over);
   }
-  assert.ok(t.reader[3].torn > 0.2, `night 4: somebody better is busy for ${t.reader[3].torn} of the jobs`);
+});
+test('from night 3 on calls overlap, and two at a time often want the same monsters', () => {
+  const like = (a, b) => a.reduce((t, v, i) => t + v * b[i], 0) / Math.hypot(...a) / Math.hypot(...b); let two = 0, ticks = 0, close = 0, far = 0, k = 0;
+  for (let seed = 1; seed < 16; seed++) for (const n of [3, 5, 7]) {
+    const night = createNight({ n, calls: BOOK, seed }); until(night, () => { if (night.t > 10 && night.t < night.length - 45) { ticks++; two += night.calls.filter((c) => c.status === 'waiting').length > 1; } return night.over; }, 900);
+    const list = night.calls; for (let i = 1; i < list.length; i++) { close += like(list[i].call.need, list[i - 1].call.need); far += like(list[i].call.need, list[(i + 5) % list.length].call.need); k++; }
+  }
+  assert.ok(two / ticks > 0.55, `two waiting ${two / ticks}`); assert.ok(close / k > far / k + 0.015, `${close / k} ${far / k}`);
+});
+test('a call that is due comes, and one that is not does not', () => {
+  const list = [...jobs(20), call('worse', { house: 'h9', min: 3, when: { call: 'c0', was: 'missed' } }), call('next', { house: 'h10', min: 3 }), call('sad', { house: 'h11', min: 3 }), call('late', { house: 'h12', min: 5, when: { call: 'c0', was: 'missed' } })].map((c, i) => ({ ...c, house: `h${(i % 14) + 1}` }));
+  list[1].after = { ok: 'next', bad: 'sad' };
+  const has = (n, history) => { const { out } = comes({ n, calls: list, history, seed: 3 }); return ['worse', 'next', 'sad', 'late'].filter((id) => out.includes(id)); };
+  assert.deepEqual(has(3, { c0: 'missed', c1: 'ok' }), ['worse', 'next']); assert.deepEqual(has(3, { c0: 'ok', c1: 'bad' }), ['sad']); assert.deepEqual(has(3, { c0: 'bad', c1: 'missed' }), ['sad'], 'nobody came: as bad as going wrong');
+  assert.deepEqual(has(5, { c0: 'missed', c1: 'ok', worse: 'ok', next: 'ok' }), ['late'], 'and only once');
+});
+test('what happens tonight can bring a call tonight, in place of another', () => {
+  const list = [...jobs(12, { min: 3 }), call('worse', { house: 'h14', min: 3, when: { call: 'c0', was: 'missed' } })]; list.slice(1, 12).forEach((c) => { c.need = [5, 5, 5, 5, 5]; }); list[0].wait = 25;
+  const { night, out } = comes({ n: 3, calls: list, seed: 1 }); assert.equal(out[0], 'c0', 'the plainest first'); assert.ok(out.includes('worse')); assert.equal(out.length, 12); assert.equal(night.log.find((x) => x[0] === 'worse')[1], 'missed');
+});
+test('new kids first: nobody calls again while there is somebody new', () => {
+  const list = Array.from({ length: 24 }, (_, i) => call(`c${i}`, { house: `h${(i % 14) + 1}` })), history = Object.fromEntries(list.slice(0, 10).map((c, i) => [c.id, i % 2 ? 'ok' : 'bad']));
+  const { out } = comes({ n: 3, calls: list, history, seed: 2 }); assert.ok(out.every((id) => !history[id]));
+  const short = comes({ n: 3, calls: list.slice(0, 18), history, seed: 2 }).out, old = short.filter((id) => history[id]); assert.equal(old.length, 4); assert.ok(old.every((id) => history[id] === 'bad'), 'those it went wrong for come first');
+});
+test('a call about somebody only comes while that one is on the watch', () => {
+  const list = [...jobs(12), call('his', { about: 'laci', house: 'h13', max: 4 })], crew = everybody({ laci: { still: true } }); let with_ = 0, without = 0;
+  for (let seed = 0; seed < 20; seed++) { with_ += comes({ n: 4, calls: list, seed }).out.includes('his'); without += comes({ n: 4, calls: list, seed, crew }).out.includes('his'); }
+  assert.ok(with_ > 0); assert.equal(without, 0);
+});
+test('useCalls hands in the calls once', () => { useCalls(jobs(12)); assert.equal(createNight({ n: 1 }).calls.length, 0); const n = createNight({ n: 1 }); until(n, () => n.calls.length); assert.match(n.calls[0].id, /^c/); useCalls([]); });
+test('the Long Night never runs dry, gets busier, and ends at five gone wrong or missed', () => {
+  const night = createNight({ n: 8, calls: BOOK, seed: 2 }); assert.equal(night.lives, 5); const ev = until(night, () => night.over, 900); assert.equal(ev.filter((e) => e.type === 'missed').length, 5); assert.equal(night.lives, 0); assert.equal(night.review().bonus, false);
+  const long = createNight({ n: 8, calls: BOOK.slice(0, 20), seed: 2 }); for (let i = 0; i < 9000 && !long.over; i++) { long.step(0.1); long.lives = 5; }
+  assert.ok(long.calls.length > 30); assert.equal(new Set(long.calls.map((c) => c.id)).size, long.calls.length, 'every slip has its own id'); assert.ok(long.review().missed.every((id) => BOOK.some((c) => c.id === id)));
 });

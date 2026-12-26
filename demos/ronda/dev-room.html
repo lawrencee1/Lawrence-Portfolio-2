@@ -23,9 +23,12 @@ table{border-collapse:collapse;font-size:13px}td,th{padding:3px 12px 3px 0;text-
 <h2>Every state</h2><div class="grid" id="states"></div>
 <h2>Every house</h2><div class="grid" id="houses"></div>
 <h2>Kids</h2><div class="grid" id="kids"></div>
+<h2>Grown-ups, and nobody</h2><div class="grid" id="grown"></div>
 <script type="module">
 import { createRoom } from './js/art/room.js';
 import { createAudio } from './js/audio.js';
+import { VOICE } from './js/voices.js';
+import { createFear } from './js/art/fear.js';
 const q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s);
 const STATES = ['peek', 'shiver', 'asleep', 'giggle', 'wail', 'up'], LIGHTS = ['lamp', 'dark', 'torch'];
 const IDS = ['gorden', 'remah', 'kipas', 'potret', 'payung', 'bantal', 'laci', 'akar'];
@@ -43,13 +46,14 @@ const make = (host, o) => { const r = createRoom(host, { reduced: q.has('still')
 const card = (host, o, text) => { const f = document.createElement('figure'), c = document.createElement('figcaption'); c.textContent = text; host.append(f); const r = make(f, o); f.append(c); return r; };
 
 // one big room
-const now = { houseId: q.get('house') || 'h1', kidSeed: q.get('seed') || '1', kid: q.get('kid') || 'peek', light: q.get('light') || 'lamp', guests: (q.get('guests') ?? 'gorden').split(',').filter(Boolean) };
+const now = { houseId: q.get('house') || 'h1', kidSeed: q.get('seed') || '1', kid: q.get('kid') || 'peek', light: q.get('light') || 'lamp', guests: (q.get('guests') ?? 'gorden').split(',').filter(Boolean), body: q.get('body') || 'child' };
 let big = null;
 const again = () => { big?.destroy(); big = make($('#stage'), now); window.room = big; };
 const btn = (host, text, fn) => { const b = document.createElement('button'); b.textContent = text; b.onclick = fn; host.append(b); return b; };
 STATES.forEach((s) => btn($('#ctl'), s, () => { now.kid = s; big.kid(s); }));
 LIGHTS.forEach((s) => btn($('#ctl'), s, () => { now.light = s; big.light(s); }));
 [1, 2, 3].forEach((n) => btn($('#ctl'), `${n} in the room`, () => { now.guests = IDS.slice().sort(() => Math.random() - 0.5).slice(0, n); again(); }));
+['child', 'adult', 'old', 'none'].forEach((b) => btn($('#ctl'), b, () => { now.body = b; again(); }));
 btn($('#ctl'), 'next house', () => { now.houseId = `h${(parseInt(now.houseId.slice(1), 10) % 14) + 1}`; again(); });
 btn($('#ctl'), 'next kid', () => { now.kidSeed = String(+now.kidSeed + 1); again(); });
 again();
@@ -61,22 +65,47 @@ if (!q.has('one')) {
   for (let i = 0; i < 12; i++) card($('#kids'), { houseId: 'h2', kidSeed: i + 1, kid: STATES[i % 2 ? 5 : 3], light: 'lamp' }, `kid ${i + 1}`);
 }
 
+if (!q.has('one')) {
+  const loose = (r, seed) => r.el.querySelector('[data-part=kid]').parentNode.before(createFear(seed, { reduced: q.has('still') }).el);
+  [['old', 'Opa Frans'], ['adult', 'Pak Gun'], ['old', 'Popo Lan'], ['adult', 'Ines'], ['old', 'Kakek Darmo'], ['adult', 'Bu Halim']].forEach(([body, kidSeed], j) => STATES.forEach((kid, i) => {
+    const r = card($('#grown'), { body, kidSeed, kid, houseId: `h${(i * 3 + j * 5) % 14 + 1}`, light: (i + j) % 2 ? 'lamp' : 'dark' }, `${body}, ${kidSeed}, ${kid}`); if (kid !== 'asleep') loose(r, kidSeed + kid);
+  }));
+  ['lamp', 'dark', 'torch'].forEach((light, i) => loose(card($('#grown'), { body: 'none', kidSeed: light, houseId: `h${i * 4 + 1}`, light }, `none, ${light}`), light));
+}
+
 // sounds
-const CUES = ['knock', 'pick', 'send', 'door', 'sleep', 'giggle', 'wail', 'relight', 'twist', 'moon', 'over'];
+const CUES = ['knock', 'pick', 'send', 'door', 'sleep', 'giggle', 'wail', 'relight', 'twist', 'moon', 'over', 'lost', 'held', 'hurt', 'down', 'bandage', 'bell', 'choice', 'grade'];
 const audio = createAudio();
 CUES.forEach((n) => btn($('#snd'), n, () => { audio.unlock(); audio.play(n); }));
+btn($('#snd'), 'knock, urgent', () => { audio.unlock(); audio.play('knock', { urgent: true }); });
 $('#snd').append(document.createElement('br'));
 IDS.forEach((n) => btn($('#snd'), `boo: ${n}`, () => { audio.unlock(); audio.boo(n); }));
+$('#snd').append(document.createElement('br'));
+// what each of them says: a new line on every press. The murmur follows the words shown.
+const said = document.createElement('q'); let turn = 0;
+const lines = (id) => ['picked', 'sent', 'worked', 'wrong', 'hurt', 'back', 'tired'].flatMap((k) => VOICE[id][k] || []);
+const talk = (id, open) => { audio.unlock(); const all = lines(id), text = all[turn++ % all.length]; said.textContent = text; audio.speak(id, text, { open }); };
+IDS.forEach((n) => { btn($('#snd'), `${n} says`, () => talk(n)); if (n === 'payung') btn($('#snd'), 'payung, open, says', () => talk(n, true)); });
+btn($('#snd'), 'stop talking', () => audio.speak(null));
+$('#snd').append(document.createElement('br'), said, document.createElement('br'));
+IDS.forEach((n) => btn($('#snd'), `still: ${n}`, () => { audio.unlock(); audio.still(n); on = false; nb.classList.remove('on'); }));
+btn($('#snd'), 'sound again', () => audio.unmute());
 $('#snd').append(document.createElement('br'));
 let on = false;
 const nb = btn($('#snd'), 'night bed', () => { audio.unlock(); on = !on; audio.night(on); nb.classList.toggle('on', on); });
 const mb = btn($('#snd'), 'mute', () => { audio.mute(!audio.muted); mb.classList.toggle('on', audio.muted); });
 const sl = document.createElement('input'); sl.type = 'range'; sl.min = 0; sl.max = 1; sl.step = 0.01; sl.value = 0.1; sl.oninput = () => audio.t(sl.value); $('#snd').append(' hour of the night ', sl);
+const tn = sl.cloneNode(); tn.value = 0; tn.oninput = () => audio.tension(tn.value); $('#snd').append(' tension ', tn);
 
 // K-weighted loudness, peak, length, and the biggest jump between samples (a click shows up as a jump)
 async function render(kind, name, secs = 4) {
   const rate = 48000, off = new OfflineAudioContext(2, rate * secs, rate), a = createAudio({ context: off });
-  if (kind === 'night') { a.t(name); a.night(true); } else kind === 'boo' ? a.boo(name) : a.play(name);
+  if (kind === 'night') { a.t(name); a.night(true); }
+  else if (kind === 'tense') { a.t(0.5); a.tension(name); a.night(true); }
+  else if (kind === 'speak') { const [id, i] = name.split('/'); a.speak(id.replace('Open', ''), lines(id.replace('Open', ''))[+i || 0], { open: id.endsWith('Open') }); }
+  else if (kind === 'still') a.still(name);
+  else if (kind === 'boo') a.boo(name);
+  else name === 'urgent' ? a.play('knock', { urgent: true }) : a.play(name);
   return off.startRendering();
 }
 async function weigh(buf) {
@@ -85,18 +114,21 @@ async function weigh(buf) {
   s.connect(hs); hs.connect(hp); hp.connect(off.destination); s.start();
   return off.startRendering();
 }
-window.measure = async (kind, name, secs) => {
+window.measure = async (kind, name, secs, from = 0) => {
   const b = await render(kind, name, secs), k = await weigh(b), L = b.getChannelData(0), R = b.getChannelData(1), kl = k.getChannelData(0), kr = k.getChannelData(1);
   let peak = 0, jump = 0, end = 0;
   for (let i = 1; i < L.length; i++) { const v = Math.max(Math.abs(L[i]), Math.abs(R[i])); if (v > peak) peak = v; if (v > 0.001) end = i; jump = Math.max(jump, Math.abs(L[i] - L[i - 1])); }
   const w = Math.floor(b.sampleRate * 0.2); let loud = 0, all = 0;
-  for (let i = 0; i + w < kl.length; i += w >> 2) { let e = 0; for (let j = i; j < i + w; j++) e += kl[j] * kl[j] + kr[j] * kr[j]; loud = Math.max(loud, e / w); }
+  for (let i = Math.floor(from * b.sampleRate); i + w < kl.length; i += w >> 2) { let e = 0; for (let j = i; j < i + w; j++) e += kl[j] * kl[j] + kr[j] * kr[j]; loud = Math.max(loud, e / w); }
   for (let j = 0; j < kl.length; j++) all += kl[j] * kl[j] + kr[j] * kr[j];
   const db = (x) => Math.round(200 * Math.log10(Math.max(x, 1e-6))) / 10, lu = (x) => Math.round((-0.691 + 10 * Math.log10(Math.max(x, 1e-9))) * 10) / 10;
   return { name: `${kind} ${name}`, peak: db(peak), loud: lu(loud), avg: lu(all / kl.length), secs: Math.round(end / b.sampleRate * 100) / 100, last: db(Math.abs(L[L.length - 1])), jump: Math.round(jump * 1000) / 1000 };
 };
 window.wave = async (kind, name, secs) => { const b = await render(kind, name, secs); return [Array.from(b.getChannelData(0)), Array.from(b.getChannelData(1))]; };
-window.measureAll = async () => { const o = []; for (const n of CUES) o.push(await measure('play', n)); for (const n of IDS) o.push(await measure('boo', n)); for (const t of [0.1, 0.5, 0.95]) o.push(await measure('night', t, 40)); return o; };
+window.measureAll = async () => { const o = []; for (const n of CUES) o.push(await measure('play', n)); for (const n of IDS) o.push(await measure('boo', n)); o.push(await measure('play', 'urgent'));
+  for (const id of [...IDS, 'payungOpen']) { const r = []; for (let i = 0; i < 8; i++) r.push(await measure('speak', `${id}/${i}`)); r.sort((x, y) => x.loud - y.loud); o.push({ ...r[4], name: `speak ${id}`, peak: Math.max(...r.map((x) => x.peak)), secs: Math.max(...r.map((x) => x.secs)), least: r[0].loud, most: r[7].loud }); }
+  for (const id of IDS) { const m = await measure('still', id, 5); o.push({ ...m, least: (await measure('still', id, 5, 1.5)).loud, most: m.loud }); }
+  for (const t of [0.1, 0.5, 0.95]) o.push(await measure('night', t, 40)); for (const t of [0.4, 1]) o.push(await measure('tense', t, 40)); return o; };
 $('#measure').onclick = async () => { const rows = await measureAll(); $('#levels').innerHTML = `<table><tr>${Object.keys(rows[0]).map((h) => `<th>${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${Object.values(r).map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>`; };
 window.ready = true;
 </script>

@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Ronda: lantern and fears</title><body style="margin:0;background:#ffd3cf;padding:14px"><div id="a" style="display:grid;grid-template-columns:repeat(5,260px);gap:12px"></div><div id="b" style="display:grid;grid-template-columns:repeat(5,260px);gap:12px;margin-top:14px"></div><script type="module">
+import { createLantern } from './js/art/lantern.js'; import { createFear } from './js/art/fear.js'; import { createRoom } from './js/art/room.js'; import { createMonster } from './js/art/monsters.js';
+const L = (f) => { const s = createLantern({}); s.el.style.height = '214px'; a.append(s.el); f(s); };
+L((s) => s.team([2, 4, 1, 2, 2], true));
+L((s) => { s.team([2, 4, 1, 2, 2], true); s.ghost([6, 6, 2, 4, 4]); s.marks({ limit: { ability: 'might', max: 5 }, mark: { ability: 'comfort', min: 6 }, peek: { ability: 'wits', amount: 5 } }); });
+L((s) => { s.team([6, 6, 2, 4, 4], true); s.need([4, 7, 3, 5, 3], true); s.settle({ x: 0.1, y: -0.3 }, 1); });
+L((s) => { s.team([1, 2, 4, 3, 1], true); s.need([6, 5, 2, 2, 7], true); s.settle({ x: -0.3, y: -0.2 }, 1500); });
+L((s) => { s.team([9, 6, 3, 4, 8], true); s.only('comfort'); });
+['h1gate', 'h2coat', 'h3stairs', 'h9drain', 'h14door', 'x', 'yy', 'zed', 'q1', 'w9'].forEach((k, i) => { const d = document.createElement('div'); d.style.cssText = 'aspect-ratio:480/270'; b.append(d); const r = createRoom(d, { houseId: 'h' + (i + 1), kidSeed: k }); r.el.style.width = '100%'; r.light(i % 3 ? 'dark' : 'lamp'); r.kid(i > 6 ? 'shiver' : 'peek'); const f = createFear(k, {}); r.el.querySelector('[data-part=kid]').parentNode.before(f.el); if (i > 6) f.state('stays'); const m = createMonster(['gorden', 'akar', 'laci', 'payung', 'bantal'][i % 5]); m.pose('boo'); m.flip(true); r.enter(m.el, 0); });
+</script>

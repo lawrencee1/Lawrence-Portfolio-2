@@ -1,37 +1,33 @@
 # Ronda
 
-A dispatch game for the browser. It is past bedtime, some kids are still up, and the night watch are the household
-things kids mistake for monsters in the dark. Read the clue, work out the fear, build a team, and see if its shadow covers it.
+A dispatch game for the browser. Some nights a kid is so afraid that the fear gets out and stands in the room. You are Post, the
+voice at the watch post, and you choose who goes in: household things that woke up one night and never went back to sleep.
 
 Open `/demos/ronda/` (short link `/ronda`). Plain ES modules, no build step, no outside requests.
 
+`CORE.md` is the exact spec of the rules. The systems follow how a good dispatch game works. Characters, calls, words, art, town and
+sound are Ronda's own, and have to stay that way.
+
 ## The loop
-1. A call: a kid's clue with a few marked hint words. How much of each fear there is stays hidden.
-2. One to three places. Skills add up to one five-fingered shadow on the wall, one finger per fear.
-3. The team walks there, is busy, and the job becomes ready. Now and then something comes up and only the ability you choose is tested.
-4. Open the job: the need stands up in red behind the shadow and a moth settles somewhere on the red. Covered means asleep.
-   The drawing is to scale, so the share of red that is covered is the real chance. `open()` in `rules.js` decides, the page only shows it.
-5. Everybody walks back and rests. A job that goes wrong leaves them shaken, twice sends them under the bench.
-6. Kids asleep teach the team. Points are spent at once, in the middle of a night or after it.
+1. The drum knocks. A call has a voice, what has to be done with a few *marked* words, and one to four places. The need stays hidden.
+2. Whoever goes adds up to one five-cornered shape. Friends get better together, rivals may let each other down.
+3. They walk, are inside for a while, and sometimes need an answer. That is pass or fail on what the team has. No luck.
+4. Opening the job lays the need over the team. The share covered is the chance. A firefly stops somewhere in the red.
+5. Wrong means hurt until morning, hurt twice means down. The fear stays, the window stays black, and most of those kids call again.
+6. After night 3 one of two monsters is let go for good. It sits on the bench as an ordinary thing from then on.
 
 ## Files
 | file | what |
 | --- | --- |
-| `js/content.js` | every word and case: fears, monsters, pairs, houses, nights, kids, result lines |
-| `js/rules.js` | shadow, coverage and how a night runs. Pure and seeded. All tuned numbers are in `TUNE` |
-| `js/state.js` | the save (`ronda.v1` in localStorage), levels, which night is open |
-| `js/main.js` | the page: clock, bench, slips, choices, results, training, sheets, keys |
-| `js/icons.js` | the five fear signs and the buttons |
-| `js/art/` | drawings: `monsters.js`, `town*.js`, `room.js`, `shadow.js` (the wall and the moth) |
+| `js/crew.js` | abilities, the eight monsters and their powers, friends, rivals, houses, nights |
+| `js/calls.js` | the 119 calls. Families keep calling, and `when` and `after` make it depend on what happened |
+| `js/voices.js` | who they are (read the top before adding a line), what they say, and 112 conversations |
+| `js/rules.js`, `js/state.js` | the rules and the save (`ronda.v2`). Pure, seeded, tested. Difficulty: `TUNE.ask` and `TUNE.room` |
+| `js/line.js` | who talks when, and what gets interrupted |
+| `js/main.js` | the page |
+| `js/art/` | `monsters.js`, `town*.js`, `room.js`, `lantern.js` (the chart), `fear.js` (what got out) |
 | `js/audio.js` | all sound, made with WebAudio |
 | `tests/` | `node --test demos/ronda/tests/*.test.mjs`, and `sim.mjs` for the difficulty of every night |
-| `CONTRACT.md` | the brief the look was built from: colours, creatures, what each drawing module offers. Its rules section is out of date |
-| `dev-*.html` | contact sheets for the drawings and sounds |
+| `CONTRACT.md` | only for the look and the drawing modules. Its rules are from the first build |
 
-## Changing things
-- **A new kid**: add a line to `CALLS`. Mark one hint per need of 2 or more with asterisks, in the order of `need`. Never name the fear.
-- **Difficulty**: change `TUNE`, a row in `NIGHTS` or a `need`, then run `tests/sim.mjs` and compare the four players it prints.
-- **What the player may know**: the clue, the shadow, and the need only after Potret has read it or the job is opened. No message may
-  give it away sooner. The share covered is shown when a job is opened, never before.
-- **Saves**: `mend()` in `state.js` keeps whatever makes sense from an old save. Never change `KEY` without a way to carry it over.
-- **Trying things**: `?test` in the address puts `ronda` on `window` (`ronda.speed = 6`, `ronda.showIntro(5)`).
+`?test` in the address puts `ronda` on `window` (`ronda.speed = 8`, `ronda.save.next = 5; ronda.showIntro(5)`).

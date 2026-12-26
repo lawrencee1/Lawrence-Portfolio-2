@@ -45,7 +45,8 @@ ${r} .h{--g:${C.ink}}${paletteCss(`${r} .h`)}
 ${r} .pane{fill:${C.ink}}${r} .h[data-lit="1"] .pane{fill:${C.lamp}}
 ${r} .h[data-lit="1"] .mull,${r} .h[data-s="asleep"] .mull,${r} .rays,${r} .kid,${r} .sit,${r} .curt,${r} .cres,${r} .tok{display:none}
 ${r} [data-s="waiting"] .kid,${r} [data-s="coming"] .kid,${r} [data-s="woken"] .kid,${r} [data-s="woken"] .rays,${r} [data-s="up"] .sit,${r} [data-s="there"] .curt,${r} [data-s="twist"] .curt,${r} [data-s="busy"] .curt,${r} [data-s="ready"] .curt,${r} [data-s="asleep"] .cres{display:block}
-${r} [data-s="woken"]{--g:${C.lamp}!important}
+${r} .h[data-s="lost"] .pane{fill:#0d1138}${r} .h[data-s="lost"] .mull{display:none}${r} .slits{display:none}${r} [data-s="lost"] .slits{display:block}
+${r}.mv [data-s="lost"] .slits{animation:${u}bk 5.3s steps(1) infinite}${r} [data-s="woken"]{--g:${C.lamp}!important}
 ${r} .h[data-act="1"]{cursor:pointer}
 ${r} .m{cursor:pointer;pointer-events:all;outline:none}${r} .m[data-s=""]{display:none}
 ${r} .m .mat,${r} .m .eyes,${r} .m .feet,${r} .m .ask,${r} .m .mth,${r} .m .stone,${r} .route{display:none}

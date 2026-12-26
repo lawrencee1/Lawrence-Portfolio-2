@@ -1,140 +1,184 @@
-// Plays every night many times with a few kinds of player and prints how it went.
-// node demos/ronda/tests/sim.mjs [campaigns] [--more: details per night]
-import { createNight, shadow, coverage, IDS } from '../js/rules.js';
-import { freshSave, crewFor, applyNight } from '../js/state.js';
-import { MONSTERS } from '../js/content.js';
+// Plays the seven nights many times with a few kinds of player and prints how it went.
+// node demos/ronda/tests/sim.mjs [campaigns] [--fixtures: made-up calls] [--calls: how each call goes for the sensible player]
+import { createNight, overlap, asked } from '../js/rules.js';
+import { NIGHTS } from '../js/crew.js';
+import { freshSave, crewFor, bondsOf, finishNight, letGo, teach, spend, bonus } from '../js/state.js';
+import { book, rng, start, IDS } from './fixtures.mjs';
 
-function rng(a) { return () => { a = (a + 0x6d2b79f5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
-const pick = (list, r) => list[Math.floor(r() * list.length)];
 const sum = (a) => a.reduce((x, y) => x + y, 0);
-const waiting = (night) => night.calls.filter((c) => c.status === 'waiting').sort((a, b) => a.left - b.left);
+const pick = (list, r) => list[Math.floor(r() * list.length)];
+export async function theCalls(made = false) {
+  if (!made) try { return { calls: (await import('../js/calls.js')).CALLS, real: true }; } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }
+  return { calls: book(), real: false };
+}
 export function teamsOf(list, slots) {
   const out = [];
   const add = (team, from) => { if (team.length) out.push(team); if (team.length < slots) for (let i = from; i < list.length; i++) add([...team, list[i]], i + 1); };
   add([], 0);
   return out;
 }
-const pace = Object.fromEntries(MONSTERS.map((m) => [m.id, m.pace]));
+const waiting = (night) => night.calls.filter((c) => c.status === 'waiting').sort((a, b) => a.leftSeconds - b.leftSeconds);
+const free = (night) => night.crew.filter((m) => m.free);
+const send = (call, team) => ({ call, ids: team.map((m) => m.id) });
+const anyway = (call, night, r) => pick(night.choices(call.id), r).index;
 
-// what somebody who reads the marked words can guess: which fears, not how much of each
-const guess = (call) => {
-  if (call.read) return IDS.map((f) => call.case.need[f] || 0);
-  const main = IDS.filter((f) => call.case.need[f] >= 2), size = [5.5, 10.5, 15.5][call.slots - 1] / main.length;
-  return IDS.map((f) => (main.includes(f) ? size : 0));
-};
-const highest = (call, night) => { // the option whose word points at the team's longest finger
-  const f = shadow(call.team.map((id) => night.crew.find((m) => m.id === id))).fingers;
-  return call.twist.options.map((o, i) => [f[IDS.indexOf(o.fear)], i]).sort((a, b) => b[0] - a[0])[0][1];
-};
-const chance = (call, night, r) => Math.floor(r() * call.twist.options.length);
-
-// wait, look: seconds of the clock lost around a slip and around opening a finished job. The page stops the clock while
-// either is open, so these are small.
+// What somebody understands who reads the marked words: which abilities, in one case out of eight one of them wrong, and never how much.
+const HIGH = [4.5, 6.5, 8, 9], LOW = [1.8, 2.8, 3.8, 4.5];
+function reads(call, r) {
+  if (call.guess) return call.guess;
+  const marks = Math.max(1, Math.min(4, (call.call.todo.join(' ').match(/\*[^*]+\*/g) || []).length));
+  const top = call.need.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, marks).map((x) => x[1]);
+  if (r() < 1 / 8) top[top.length - 1] = pick([0, 1, 2, 3, 4].filter((i) => !top.includes(i)), r);
+  const big = Math.min(4, call.slots) - 1;
+  return (call.guess = IDS.map((_, i) => (top.includes(i) ? HIGH[big] : LOW[big])));
+}
+function sensible(night, r) {
+  const ready = free(night), open = waiting(night);
+  if (!ready.length) return null;
+  const hope = (call, team, all) => {
+    const ids = team.map((m) => m.id), look = night.preview(call.id, ids), { limit, mark } = call.call, of = (a) => look.shape[IDS.indexOf(a)], need = reads(call, r).slice();
+    if (limit && of(limit.ability) > limit.max) return -1;
+    if (call.peek) need[IDS.indexOf(call.peek.ability)] = call.peek.amount;
+    const seen = overlap(look.shape, need).share + (look.pair?.points || 0) / 100;
+    return seen - 0.03 * (team.length - 1) - (all - team.length < 1 ? 0.06 : 0) - 0.12 * look.rivals.length - 0.05 * team.filter((m) => m.hurt).length - (team.some((m) => m.skips) ? 0.2 : 0)
+      + (mark && of(mark.ability) >= mark.min ? 0.03 : 0);
+  };
+  let best = null;
+  for (const call of open) {
+    const now = teamsOf(ready, call.slots).filter((t) => night.canSend(call.id, t.map((m) => m.id)).ok).map((t) => [hope(call, t, ready.length), t]).sort((a, b) => b[0] - a[0])[0];
+    if (!now) continue;
+    const later = teamsOf(night.crew.filter((m) => m.free || m.state === 'resting' || m.state === 'back'), call.slots).reduce((m, t) => Math.max(m, hope(call, t, 9)), 0);
+    if (call.leftSeconds > 12 && (now[0] < 0.55 || later > now[0] + 0.12)) continue; // the right one is nearly home
+    if (now[0] < 0.45) continue; // better nobody than somebody hurt for nothing
+    const value = now[0] + (call.leftSeconds < 15 ? 0.3 : 0);
+    if (!best || value > best.value) best = { value, ...send(call, now[1]) };
+  }
+  return best;
+}
+// wait: seconds of the clock lost around a slip. The page stops the clock while it is open, so it is short.
 export const PLAYERS = {
-  random: { wait: 1, look: 0.5, twist: chance, go(night, r) {
-    const call = pick(waiting(night), r), free = night.crew.filter((m) => m.free);
-    return call && free.length && [call, pick(teamsOf(free, call.slots), r)];
+  random: { choose: anyway, go(night, r) {
+    const call = pick(waiting(night), r);
+    return call && free(night).length && r() < 0.5 && send(call, pick(teamsOf(free(night), call.slots), r));
   } },
-  // fills the room with whoever has the most skill in total
-  strongest: { wait: 1, look: 0.5, twist: chance, go(night) {
-    const call = waiting(night)[0], free = night.crew.filter((m) => m.free).sort((a, b) => sum(b.skills) - sum(a.skills));
-    return call && free.length && [call, free.slice(0, call.slots)];
+  biggest: { choose: anyway, go(night) { // whoever has the most of everything
+    const call = waiting(night)[0], list = free(night).sort((a, b) => sum(b.stats) - sum(a.stats));
+    return call && list.length && send(call, list.slice(0, call.slots));
   } },
-  // reads the first marked word, sends the best free one for that, and adds whoever is nearest
-  careless: { wait: 4, look: 1, twist: chance, go(night, r) {
-    const call = pick(waiting(night), r), free = night.crew.filter((m) => m.free);
-    if (!call || !free.length) return null;
-    const f = IDS.indexOf(Object.keys(call.case.need)[0]);
-    free.sort((a, b) => b.skills[f] - a.skills[f]);
-    return [call, free.slice(0, 1 + Math.floor(r() * call.slots))];
+  reckless: { choose: anyway, go(night, r) { // always everybody that fits
+    const call = waiting(night)[0], list = free(night).sort(() => r() - 0.5);
+    return call && list.length && send(call, list.slice(0, call.slots));
   } },
-  // reads every marked word, minds pairs and shaken monsters, and waits a little when the right one is nearly back
-  reader: { wait: 2, look: 1, twist: highest, go: (night) => careful(night, 0.12) },
+  sensible: { careful: true, go: sensible, choose(call, night) {
+    const options = night.choices(call.id), sure = options.find((o) => o.who), { shape } = night.preview(call.id, call.team);
+    // the one that always works is hurt by it, so only when nobody there looks good enough, or when it costs nothing
+    const best = Math.max(...options.filter((o) => !o.who).map((o) => shape[IDS.indexOf(call.call.choice.options[o.index].ability)]));
+    if (sure && (!sure.cost || (sure.cost === 'hurt' && best < [4, 6, 8, 9][call.slots - 1]))) return sure.index;
+    return options.filter((o) => !o.who).map((o) => [shape[IDS.indexOf(call.call.choice.options[o.index].ability)], o.index]).sort((a, b) => b[0] - a[0])[0][1];
+  } },
 };
-export function careful(night, patience) {
-  for (const call of waiting(night)) {
-    const need = guess(call), rate = (t) => coverage(need, shadow(t).fingers) - 0.06 * (t.length - 1) - 0.004 * Math.max(...t.map((m) => 10 / pace[m.id]));
-    const best = (list) => teamsOf(list, call.slots).map((t) => [rate(t), t]).sort((a, b) => b[0] - a[0])[0];
-    const now = best(night.crew.filter((m) => m.free));
-    const soon = best(night.crew.filter((m) => m.free || m.state === 'resting' || m.state === 'back'));
-    if (soon && call.left > 14 && (!now || soon[0] > now[0] + patience)) continue;
-    if (!now || (now[0] < 0.3 && call.left > 8)) continue;
-    const kids = night.calls.filter((c) => c.status === 'waiting').length;
-    if (!call.read && kids < 3 && call.slots > 1 && !now[1].some((m) => m.id === 'potret') && night.canRead(call.id).ok) { night.read(call.id); return 'read'; }
-    return [call, now[1]];
-  }
-  return null;
-}
 
-// everybody spends points the same way: more of what the monster is already good at, then the next thing
-export function practise(crew, train) {
-  for (const m of crew) while (m.points > 0) {
-    const order = IDS.map((f, i) => [m.skills[i], f]).sort((a, b) => b[0] - a[0]);
-    const next = m.level % 3 ? order[0] : order[1];
-    if (!train(m.id, next[0] < 8 ? next[1] : order.find((x) => x[0] < 8)[1]).ok) break;
+// everybody spends points the same way: mostly more of what it is good at
+function practise(m, train) {
+  for (let left = m.points; left > 0; left--) {
+    const order = IDS.map((id, i) => [m.stats[i], id]).sort((a, b) => b[0] - a[0]), first = (m.rank + left) % 3 ? order : [order[1], order[0], ...order.slice(2)];
+    if (!first.some(([, id]) => train(m.id, id).ok)) return;
   }
 }
 
-export function playNight(n, player, seed, crew) {
-  const night = createNight({ n, crew, seed }), r = rng(seed * 31 + n), p = PLAYERS[player];
-  const use = { size: 0, sent: 0, chance: 0, opened: 0, wait: 0, giveup: 0, shaken: 0, hiding: 0, short: 0, ticks: 0, twist: 0, twistOk: 0, torn: 0 };
-  let busy = 0;
-  while (!night.over && night.t < 3000) {
-    for (const e of night.step(0.25)) {
-      if (e.type === 'giveup') use.giveup++;
-      if (e.type === 'call') { // is somebody clearly better out or resting just now?
-        const call = night.calls.find((c) => c.id === e.callId), top = (list) => Math.max(0, ...teamsOf(list, call.slots).map((t) => coverage(call.case.need, shadow(t).fingers)));
-        if (top(night.crew) > top(night.crew.filter((m) => m.free)) + 0.1) use.torn++;
-      }
-    }
-    use.ticks++; if (night.crew.filter((m) => m.free).length < 2 && waiting(night).length) use.short++;
-    if ((busy -= 0.25) > 0) continue;
-    const twist = night.calls.find((c) => c.status === 'twist'), ready = night.calls.find((c) => c.status === 'ready');
+export function playNight(n, player, seed, { calls, crew, bonds, history, refuse }) {
+  const night = createNight({ n, crew, bonds, calls, history, refuse, seed }), r = rng(seed * 31 + n), p = PLAYERS[player];
+  const use = { opened: 0, share: 0, hurt: 0, down: 0, size: 0, busy: 0, two: 0, ticks: 0, letDown: 0, limit: 0, choice: 0, choiceOk: 0, paid: 0, quiet: 0, shares: [] };
+  let still = 0;
+  let pause = 0;
+  while (!night.over && night.t < 4000) {
+    night.step(0.25);
+    const live = night.calls.filter((c) => c.status !== 'done' && c.status !== 'missed').length;
+    still = live || night.crew.some((m) => m.place) ? 0 : still + 0.25; use.quiet = Math.max(use.quiet, still);
+    if (night.t > 8 && night.t < night.length - 40) { use.ticks++; use.busy += live; use.two += live >= 2; }
+    if ((pause -= 0.25) > 0) continue;
+    const ready = night.calls.find((c) => c.status === 'ready'), ask = night.calls.find((c) => c.status === 'choice');
     if (ready) {
-      const o = night.open(ready.id); busy = p.look; use.opened++; use.chance += o.chance; use.shaken += o.shaken.length; use.hiding += o.hiding.length;
-      if (o.only !== null) { use.twist++; use.twistOk += o.chance; }
-      practise(night.crew, night.train);
-    } else if (twist) { night.choose(twist.id, p.twist(twist, night, r)); busy = p.look; } else {
+      const { call } = ready, o = night.open(ready.id);
+      use.opened++; use.hurt += o.hurt.length; use.down += o.down.length; use.letDown += !!o.letDown; use.limit += !!o.limit;
+      if (o.byChoice) { use.choice++; use.choiceOk += o.outcome === 'ok'; use.paid += !!o.byChoice.who; }
+      use.shares.push([call.id, o.share, o.outcome, o.byChoice ? 'choice' : o.limit ? 'limit' : '']); use.share += o.share;
+      night.crew.forEach((m) => { if (!m.still) practise(m, night.train); });
+      if (p.careful) {
+        const down = night.crew.find((m) => m.down), hurt = night.crew.filter((m) => m.hurt && !m.down && !m.place);
+        if (down) night.bell(down.id);
+        if (hurt.length) night.bandage(hurt[0].id);
+      }
+      pause = 1;
+    } else if (ask) { night.choose(ask.id, p.choose(ask, night, r)); pause = 1; } else {
       const act = p.go(night, r);
-      if (act === 'read') busy = 2;
-      else if (act) {
-        if (!night.send(act[0].id, act[1].map((m) => m.id)).length) continue;
-        busy = p.wait; use.sent++; use.size += act[1].length; }
+      if (!act) continue;
+      if (night.send(act.call.id, act.ids).some((e) => e.type === 'left')) { use.size += act.ids.length; pause = 1.5; } else pause = 0.5;
     }
   }
-  return { ...night.score(), t: night.t, use, crew: night.crew };
+  return { night, use };
 }
 
-export function campaign(player, seed, nights = 8) {
-  const save = freshSave(), out = [];
-  for (let n = 1; n <= nights; n++) {
-    const s = playNight(n, player, seed * 100 + n, crewFor(save, n));
-    out.push(s); applyNight(save, n, s, s.crew);
+export function campaign(player, seed, calls) {
+  let save = freshSave();
+  const out = [], r = rng(seed * 7);
+  for (let n = 1; n <= 8; n++) {
+    const { night, use } = playNight(n, player, seed * 100 + n, { calls, crew: crewFor(save, n), bonds: bondsOf(save), history: save.history, refuse: save.refuse });
+    const end = finishNight(save, night);
+    save = end.save;
+    out.push({ ...end, use, t: night.t, stats: sum(crewFor(save, n).filter((m) => !m.still).map((m) => sum(m.stats))) });
+    if (end.cut) letGo(save, player === 'sensible' ? end.cut.slice().sort((a, b) => sum(save.crew[a].stats) - sum(save.crew[b].stats))[0] : pick(end.cut, r)); // the weaker of the two
+    if (end.teach) teach(save, pick(end.teach, r));
+    if (end.review.bonus) bonus(save, end.review.best, IDS[Math.floor(r() * 5)]);
+    for (const m of crewFor(save, n)) if (!m.still) practise(m, (id, a) => spend(save, id, a));
   }
   return out;
 }
 
-export function table(runs = 60, nights = 8, players = Object.keys(PLAYERS)) {
-  const rows = {};
-  for (const player of players) {
-    const all = Array.from({ length: runs }, (_, i) => campaign(player, i + 1, nights));
-    rows[player] = Array.from({ length: nights }, (_, i) => {
-      const s = all.map((a) => a[i]), mean = (f) => sum(s.map(f)) / runs, use = (k) => mean((x) => x.use[k]);
-      return { share: mean((x) => x.share), moons: mean((x) => x.moons), seen: mean((x) => x.seen), asleep: mean((x) => x.asleep), t: mean((x) => x.t),
-        spread: [0, 1, 2, 3].map((k) => s.filter((x) => x.moons === k).length / runs), level: mean((x) => sum(x.crew.map((m) => m.level)) / x.crew.length),
-        cover: use('chance') / use('opened'), size: use('size') / use('sent'), giveup: use('giveup'), shaken: use('shaken'), hiding: use('hiding'), short: use('short') / use('ticks'), torn: use('torn') / mean((x) => x.seen), twist: use('twistOk') / (use('twist') || 1) };
-    });
-  }
-  return rows;
+// Who is the best single pick, as they start, for the one-place calls each night can bring
+export function singles(calls) {
+  return NIGHTS.map(({ n, crew }) => {
+    const list = calls.filter((c) => c.slots === 1 && c.min <= n && (c.max ?? 9) >= n && (!c.about || crew.includes(c.about))), wins = {};
+    for (const c of list) {
+      const rate = crew.map((id) => [c.limit && start(id)[IDS.indexOf(c.limit.ability)] > c.limit.max ? 0 : overlap(start(id), c.need.map((v) => asked(v, n, 1))).share, id]), top = Math.max(...rate.map((x) => x[0]));
+      const best = rate.filter((x) => x[0] > top - 1e-9).map((x) => x[1]);
+      best.forEach((id) => (wins[id] ||= []).push({ id: c.id, part: 1 / best.length, by: top - Math.max(0, ...rate.filter((x) => !best.includes(x[1])).map((x) => x[0])) }));
+    }
+    return { n, count: list.length, wins: Object.entries(wins).map(([id, w]) => ({ id, share: sum(w.map((x) => x.part)) / list.length, calls: w.sort((a, b) => a.by - b.by).map((x) => x.id) })).sort((a, b) => b.share - a.share) };
+  });
+}
+
+export function table(calls, runs = 60, players = Object.keys(PLAYERS)) {
+  return Object.fromEntries(players.map((player) => {
+    const all = Array.from({ length: runs }, (_, i) => campaign(player, i + 1, calls));
+    return [player, Array.from({ length: 8 }, (_, i) => {
+      const s = all.map((a) => a[i]), mean = (f) => sum(s.map(f)) / runs;
+      const seen = mean((x) => x.review.worked.length + x.review.wrong.length + x.review.missed.length);
+      return {
+        seen, worked: mean((x) => x.review.worked.length), wrong: mean((x) => x.review.wrong.length), missed: mean((x) => x.review.missed.length), hurt: mean((x) => x.use.hurt), down: mean((x) => x.use.down),
+        anyDown: mean((x) => +(x.use.down > 0)), share: mean((x) => x.use.share) / mean((x) => x.use.opened || 1), two: mean((x) => x.use.two) / (mean((x) => x.use.ticks) || 1), busy: mean((x) => x.use.busy) / (mean((x) => x.use.ticks) || 1), t: mean((x) => x.t),
+        size: mean((x) => x.use.size) / mean((x) => x.use.opened || 1), scars: mean((x) => x.scars.length), letDown: mean((x) => x.use.letDown), choice: mean((x) => x.use.choiceOk) / (mean((x) => x.use.choice) || 1), choices: mean((x) => x.use.choice), limit: mean((x) => x.use.limit), paid: mean((x) => x.use.paid), quiet: Math.max(...s.map((x) => x.use.quiet)),
+        grades: 'ABCDE'.split('').map((g) => s.filter((x) => x.review.grade === g).length / runs), stats: mean((x) => x.stats), s,
+      };
+    })];
+  }));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const runs = Number(process.argv[2]) || 100, rows = table(runs);
-  console.log(`${runs} campaigns each. share asleep / average moons. Seven nights, then the Long Night (kids asleep).`);
-  console.log('night'.padEnd(11) + [1, 2, 3, 4, 5, 6, 7].map((n) => String(n).padEnd(11)).join('') + 'long');
-  for (const [name, r] of Object.entries(rows)) {
-    console.log(name.padEnd(11) + r.slice(0, 7).map((x) => `${Math.round(x.share * 100)}% ${x.moons.toFixed(1)}`.padEnd(11)).join('') + `${r[7].asleep.toFixed(0)} ${r[7].moons.toFixed(1)}`);
+  const runs = Number(process.argv[2]) || 60, { calls, real } = await theCalls(process.argv.includes('--fixtures')), rows = table(calls, runs), pc = (v) => `${Math.round(v * 100)}%`;
+  console.log(`${runs} campaigns each, ${calls.length} ${real ? 'real' : 'made-up'} calls. Share of calls that worked, then hurt / down per night.`);
+  console.log('night'.padEnd(10) + [1, 2, 3, 4, 5, 6, 7].map((n) => String(n).padEnd(14)).join('') + 'long night');
+  for (const [name, r] of Object.entries(rows)) console.log(name.padEnd(10) + r.map((x, i) => (i < 7 ? `${pc(x.worked / x.seen)} ${x.hurt.toFixed(1)}/${x.down.toFixed(1)}`.padEnd(14) : `${x.worked.toFixed(0)} worked, ${x.t.toFixed(0)} s`)).join(''));
+  console.log('\nsensible, night by night');
+  rows.sensible.forEach((x, i) => console.log(`${i + 1}  calls ${x.seen.toFixed(1)} wrong ${x.wrong.toFixed(1)} missed ${x.missed.toFixed(1)}  covered ${pc(x.share)}  team ${x.size.toFixed(1)}  two or more open ${pc(x.two)} (${x.busy.toFixed(1)})  a night with somebody down ${pc(x.anyDown)}  scars ${x.scars.toFixed(2)}  let down ${x.letDown.toFixed(1)}  choices ${x.choices.toFixed(1)} ${pc(x.choice)}, ${x.paid.toFixed(1)} paid for  longest quiet ${x.quiet.toFixed(0)} s  ${x.t.toFixed(0)} s  abilities ${x.stats.toFixed(0)}  A-E ${x.grades.map((v) => Math.round(v * 100)).join('/')}`));
+  const cuts = {};
+  rows.sensible[2].s.forEach((x) => (x.cut || []).forEach((id) => { cuts[id] = (cuts[id] || 0) + 1 / runs; }));
+  console.log('up for the cut:', Object.entries(cuts).sort((a, b) => b[1] - a[1]).map(([id, v]) => `${id} ${pc(v)}`).join(', '));
+  console.log('\nbest single pick for the one-place calls');
+  for (const { n, count, wins } of singles(calls)) console.log(`${n}  ${String(count).padEnd(2)} calls  ${wins.map((w) => `${w.id} ${pc(w.share)}`).join(', ')}${wins[0].share > 1 / 3 + 1e-9 ? `   too many, closest first: ${wins[0].calls.join(' ')}` : ''}`);
+  if (process.argv.includes('--calls')) {
+    const by = {};
+    rows.sensible.slice(0, 7).forEach((x) => x.s.forEach((y) => { y.use.shares.forEach(([id, share, how, why]) => { const b = (by[id] ||= { n: 0, share: 0, ok: 0, missed: 0, why }); b.n++; b.share += share; b.ok += how === 'ok'; }); y.review.missed.forEach((id) => { (by[id] ||= { n: 0, share: 0, ok: 0, missed: 0, why: '' }).missed++; }); }));
+    for (const c of calls) { const b = by[c.id]; console.log(c.id.padEnd(14), String(c.min).padEnd(2), c.need.join(' ').padEnd(12), `${c.slots}p`, b ? `opened ${b.n} covered ${pc(b.share / (b.n || 1))} worked ${pc(b.ok / (b.n || 1))} missed ${b.missed} ${b.why}` : 'never seen'); }
   }
-  if (process.argv.includes('--more')) for (const [name, r] of Object.entries(rows)) r.forEach((x, i) => console.log(name.padEnd(9), i + 1,
-    `kids ${x.seen.toFixed(1)} cover ${Math.round(x.cover * 100)}% twist ${Math.round(x.twist * 100)}% team ${x.size.toFixed(1)} gaveup ${x.giveup.toFixed(1)} shaken ${x.shaken.toFixed(1)} hid ${x.hiding.toFixed(1)} short ${Math.round(x.short * 100)}% torn ${Math.round(x.torn * 100)}% level ${x.level.toFixed(1)} secs ${x.t.toFixed(0)} moons ${x.spread.map((v) => Math.round(v * 100)).join('/')}`));
 }

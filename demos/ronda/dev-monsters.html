@@ -9,51 +9,62 @@
   @font-face { font-family: Gantari; src: url(vendor/fonts/gantari.woff2); }
   body { margin: 0; padding: 24px; background: #2436a8; color: #fbf1cf; font: 14px Gantari, sans-serif; width: max-content; }
   h1 { font: 30px Londrina; margin: 0 0 4px; }
+  h2 { font: 20px Londrina; margin: 18px 0 4px; }
   .bar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
   button { font: 16px Londrina; padding: 6px 12px; border: 0; background: #ffc21a; color: #141a4f; }
-  .row { display: grid; grid-template-columns: 90px repeat(7, 200px); gap: 6px; align-items: end; margin-bottom: 14px; }
+  .row { display: grid; grid-template-columns: 80px repeat(10, 200px); gap: 6px; align-items: end; margin-bottom: 14px; }
   .row b { font: 22px Londrina; align-self: center; }
   .cell { position: relative; width: 200px; height: 200px; }
   .cell::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; background: #1b2880; z-index: -1; }
-  .cell svg, .small svg { width: 100%; height: 100%; display: block; }
+  svg { width: 100%; height: 100%; display: block; }
   .cell i { position: absolute; left: 4px; top: 0; font-style: normal; color: #9fb2f0; font-size: 12px; }
-  .small { display: flex; gap: 14px; padding: 12px; }
-  .small > div { width: 48px; height: 48px; }
-  .pink { background: #ffd3cf; } .deep { background: #1b2880; }
+  .grounds { display: flex; }
+  .small { display: grid; grid-template-columns: repeat(8, var(--s)); gap: 8px 14px; padding: 12px; }
+  .small > div { width: var(--s); height: var(--s); }
+  .blue { background: #2436a8; } .pink { background: #ffd3cf; }
 </style>
 <h1>The night watch</h1>
-<div class="bar"><button data-flip>Flip</button><button data-boo>Boo</button><button data-cycle>Cycle poses</button><span>Pupils follow the pointer. Add ?still for the reduced version, ?only=laci for one creature, ?flip to start flipped.</span></div>
+<div class="bar"><button data-flip>Flip</button><button data-hurt>Hurt</button><button data-boo>Boo</button><button data-cycle>Cycle poses</button><span>Pupils follow the pointer. ?reduced for no motion, ?only=laci for one creature, ?flip, ?hurt.</span></div>
 <main></main>
 <script type="module">
   import { createMonster, MONSTER_IDS } from './js/art/monsters.js';
-  const q = new URLSearchParams(location.search), reduced = q.has('still');
+  const q = new URLSearchParams(location.search), reduced = q.has('reduced') || q.get('still') === '';
   const ids = q.get('only') ? q.get('only').split(',') : MONSTER_IDS;
-  const poses = ['sit', 'idle', 'walk', 'half', 'boo', 'tired', 'asleep'];
+  const poses = ['sit', 'idle', 'walk', 'hurt', 'half', 'boo', 'tired', 'asleep', 'down', 'still'];
   const main = document.querySelector('main'), made = [];
-  const add = (host, id, pose) => {
+  const add = (host, id, pose, hurt = q.has('hurt'), face = false) => {
     const m = createMonster(id, { reduced });
-    host.append(m.el); m.pose(pose); m.flip(q.has('flip')); made.push({ m, id, pose });
+    host.append(m.el); m.pose(pose); m.hurt(hurt); m.face(face); m.flip(q.has('flip')); made.push({ m, id, pose, hurt });
   };
+  const div = (host, cls, html = '') => { const d = host.appendChild(document.createElement('div')); d.className = cls; d.innerHTML = html; return d; };
   for (const id of ids) {
-    const row = main.appendChild(document.createElement('div'));
-    row.className = 'row'; row.innerHTML = `<b>${id}</b>`;
+    const row = div(main, 'row', `<b>${id}</b>`);
     for (const pose of poses) {
-      const cell = row.appendChild(document.createElement('div'));
-      if (pose === 'half' && id !== 'payung') continue;
-      cell.className = 'cell'; cell.innerHTML = `<i>${pose}</i>`;
+      const cell = div(row, pose === 'half' && id !== 'payung' ? '' : 'cell');
+      if (!cell.className) continue;
+      cell.innerHTML = `<i>${pose}</i>`;
       add(cell, id, pose);
     }
   }
-  for (const [ground, pose] of [['', 'idle'], ['pink', 'idle'], ['deep', 'walk'], ['', 'boo'], ['pink', 'sit']]) {
-    const strip = main.appendChild(document.createElement('div'));
-    strip.className = 'small ' + ground;
-    for (const id of ids) { const d = strip.appendChild(document.createElement('div')); add(d, id, pose); }
+  // Small sizes, on the night and on a slip: whole, hurt on other poses, down, still, and the speaking portraits.
+  const strips = [['92 px', 92, [['idle'], ['hurt'], ['down'], ['still']]], ['48 px', 48, [['idle'], ['hurt'], ['walk', true], ['boo', true], ['tired'], ['asleep'], ['down'], ['still']]],
+    ['Faces, 48 px', 48, [['idle', false, true], ['hurt', false, true], ['tired', true, true], ['boo', false, true], ['down', false, true], ['still', false, true]]]];
+  for (const [title, size, lines] of strips) {
+    div(main, '', `<h2>${title}</h2>`);
+    const grounds = div(main, 'grounds');
+    for (const ground of ['blue', 'pink']) {
+      const strip = div(grounds, 'small ' + ground);
+      strip.style.setProperty('--s', size + 'px');
+      for (const [pose, hurt, face] of lines) for (const id of ids) add(div(strip, ''), id, pose, hurt, face);
+    }
   }
-  let flipped = q.has('flip');
-  document.querySelector('[data-flip]').onclick = () => { flipped = !flipped; made.forEach(({ m }) => m.flip(flipped)); };
-  document.querySelector('[data-boo]').onclick = () => { made.forEach(({ m }) => m.pose('idle')); setTimeout(() => made.forEach(({ m }) => m.pose('boo')), 500); setTimeout(() => made.forEach(({ m, pose }) => m.pose(pose)), 2000); };
-  document.querySelector('[data-cycle]').onclick = () => poses.forEach((p, i) => setTimeout(() => made.forEach(({ m }) => m.pose(p)), i * 1200));
-  addEventListener('pointermove', (e) => made.forEach(({ m }) => {
+  let flipped = q.has('flip'), hurt = q.has('hurt');
+  const every = (fn) => made.forEach(fn), on = (name, fn) => { document.querySelector(`[data-${name}]`).onclick = fn; };
+  on('flip', () => { flipped = !flipped; every(({ m }) => m.flip(flipped)); });
+  on('hurt', () => { hurt = !hurt; every(({ m }) => m.hurt(hurt)); });
+  on('boo', () => { every(({ m }) => m.pose('idle')); setTimeout(() => every(({ m }) => m.pose('boo')), 500); setTimeout(() => every(({ m, pose }) => m.pose(pose)), 2000); });
+  on('cycle', () => poses.forEach((p, i) => setTimeout(() => every(({ m }) => m.pose(p)), i * 1200)));
+  addEventListener('pointermove', (e) => every(({ m }) => {
     const r = m.el.getBoundingClientRect();
     m.lookAt((e.clientX - r.x - r.width / 2) / 260, (e.clientY - r.y - r.height / 2) / 260);
   }));

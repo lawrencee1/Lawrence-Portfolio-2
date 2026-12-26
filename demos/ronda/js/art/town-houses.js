@@ -222,6 +222,7 @@ export function windowArt(c, w, uid, i) {
   c.raw(`<clipPath id="${id}"><path d="${pane}"/></clipPath><path class="pane" d="${pane}"/>`);
   c.open(`clip-path="url(#${id})"`);
   // asleep: a sliver of moon
+  c.raw(`<path class="slits" fill="${C.roof}" d="M${n(-11)} ${n(-H * 0.56)}L${n(-3)} ${n(-H * 0.5)}L${n(-10)} ${n(-H * 0.46)}ZM${n(11)} ${n(-H * 0.56)}L${n(3)} ${n(-H * 0.5)}L${n(10)} ${n(-H * 0.46)}Z"/>`);
   c.raw(`<path class="cres" fill="${C.moon}" d="M${n(5)} ${n(-H * 0.72)}A11 11 0 1 0 ${n(9)} ${n(-H * 0.32)}A9.5 9.5 0 0 1 ${n(5)} ${n(-H * 0.72)}Z"/>`);
   // awake: kid jumping on the bed, arms up
 c.raw(`<g class="kid"><g transform="translate(0 ${n(-H * 0.5)}) scale(${n(S * 9.6) / 10})"><path fill="${C.ink}" d="${hair(0.74)}"/><path fill="${C.ink}" d="${c.db(0, -1.6, 8, 7.4, 0.03)}"/><path fill="${C.ink}" d="M-3 5L3 5L8.5 8.5L14.4 -6.4Q17.6 -9.6 18.4 -5.4L11.6 14.6L10 34L-10 34L-11.6 14.6L-18.6 -4.6Q-18 -9 -14.4 -6L-8.5 8.5Z"/></g></g>`);
