@@ -3,22 +3,20 @@ paths:
   - "/demos/pelan/**"
 ---
 
-## Habit game (`demos/pelan/`, "Pelan")
+## Habit app (`demos/pelan/`, "Pelan")
 
-A habit and focus game: real-life quests move a snail up a 3D mountain. Plain modules, no build step,
-vendored three.js. Served from the portfolio project at `/demos/pelan/` (short link `/pelan`), so it
-**redeploys on every push**. It is not linked from the homepage.
+One screen: pick a small habit, open Pelan, tap once, a plant grows in a snail's garden. Plain modules, no build step,
+vendored three.js. Served at `/demos/pelan/` (short link `/pelan`), so it **redeploys on every push**. Not linked from the homepage.
 
-- `demos/pelan/README.md` is the guide: files, rules, saving. Run `node --test demos/pelan/tests/*.test.mjs` after any change.
-- Everything in it is original: name, snail, creatures, words, sounds. The genre (habits as a game) was the owner's
-  idea after seeing another habit app. Never copy a name, character, art, text or layout from that app or any other.
-- Nothing is taken from the player: no streaks to lose, no guilt, no countdown offers, no paid items. Keep it that way
-  unless the owner decides otherwise.
-- Privacy promise on the page: saves stay in the browser and nothing is sent. No analytics, no CDN files, no outside requests.
-- The three research notes in the introduction link to their sources. Do not add a claim without one, and do not say
-  Pelan itself is proven. It is a game, not treatment.
-- Never break old saves: see "Saving" in the README.
-- Not tested yet on a real phone, with a real screen reader, or by a psychologist. Say so if asked.
-- The three research links could not be opened from the build session, only checked through search. Keep the wording cautious.
-- `noindex` stays on until the owner decides to make it public for search. Use relative file paths in the page.
-- `og.jpg` and the icons are pictures of the game itself. Remake them if the snail changes.
+- **Keep it simple. This is the owner's main rule:** "purely habits, and for me to get used to opening it". The first version had a
+  map, currency, shop, levels and a timer, and the owner found it "too daunting, too much". Do not bring any of that back, and do not
+  add screens, menus, pop-ups or rewards without the owner asking.
+- `demos/pelan/README.md` is the guide. Run `node --test demos/pelan/tests/*.test.mjs` after any change.
+- Everything in it is original. The owner has seen another habit app with gorillas and an island. Never copy a name, character, art,
+  text, currency or layout from it or any other.
+- No streaks, no guilt, no counts of missed days, nothing for sale.
+- Saves stay in the browser and nothing is sent: no analytics, no CDN files, no outside requests. Never break old saves (see the README).
+- The reasons in `app/ui/why.js` each link to a source. They were checked through search summaries only. Do not add a claim without a
+  source, and do not say Pelan is proven. It is not treatment.
+- Not tested yet on a real phone or with a real screen reader. Say so if asked.
+- `noindex` stays on until the owner decides. Use relative file paths. `og.jpg` and the icons are pictures of the app itself.

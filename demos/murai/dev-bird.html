@@ -1,8 +1,0 @@
-<!doctype html><canvas id="c" width="1500" height="900"></canvas><script type="module">
-import { drawBird, drawTwig, SHINIES, drawEgg } from './js/bird.js'
-const g = c.getContext('2d'); g.fillStyle = '#f4b9a7'; g.fillRect(0,0,1500,900)
-const at = (x,y,s,f) => { g.save(); g.translate(x,y); g.scale(s,s); f(g); g.restore() }
-at(330,330,1.9,g=>drawBird(g)); at(820,330,1.9,g=>drawBird(g,{head:-.35,tail:.2,tilt:-.1,beak:1,look:[1,-1]})); at(1250,330,1.6,g=>drawBird(g,{head:.3,lid:.5,puff:1,tail:-.1}))
-at(300,760,1.5,g=>drawBird(g,{flap:-1,legs:0,tilt:-.15,tail:.25,carry:g=>drawTwig(g,120,'#148c6b',3)})); at(720,740,1.5,g=>drawBird(g,{flap:.7,legs:0,tilt:-.1,tail:.2}))
-Object.values(SHINIES).forEach((f,i)=>at(950+i*60,600,1.6,f)); for(let i=0;i<7;i++) at(950+i*70,760,1.4,g=>drawEgg(g,'s'+i,['#0f7c86','#2a47b8','#5b2f97'][i%3]))
-</script>
