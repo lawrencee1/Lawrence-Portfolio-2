@@ -28,3 +28,5 @@ demos/ronda/dev-*.html
 demos/ronda/tests
 demos/ronda/README.md
 demos/ronda/CONTRACT.md
+demos/too-much-stuff/tests
+demos/too-much-stuff/README.md

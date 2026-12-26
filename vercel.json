@@ -5,7 +5,8 @@
     { "source": "/pelan", "destination": "/demos/pelan/", "permanent": false },
     { "source": "/murai", "destination": "/demos/murai/", "permanent": false },
     { "source": "/ronda", "destination": "/demos/ronda/", "permanent": false },
-    { "source": "/juicy", "destination": "/demos/juicy-heist/", "permanent": false }
+    { "source": "/juicy", "destination": "/demos/juicy-heist/", "permanent": false },
+    { "source": "/stuff", "destination": "/demos/too-much-stuff/", "permanent": false }
   ],
   "headers": [
     {
