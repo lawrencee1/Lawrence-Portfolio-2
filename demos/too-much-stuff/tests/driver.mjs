@@ -3,7 +3,7 @@ import { Ride, TUNE, pace } from '../js/rules.js';
 import { HALF, LEG, makeRoad } from '../js/route.js';
 import { FIRST, opened, poolFor, rideFor } from '../js/stuff.js';
 
-export const PLAYERS = { careful: { lag: 0.16, shake: 0.12, care: 1.25 }, normal: { lag: 0.24, shake: 0.35 }, clumsy: { lag: 0.36, shake: 0.9, care: 0.75 } };
+export const PLAYERS = { careful: { lag: 0.16, shake: 0.12 }, normal: { lag: 0.24, shake: 0.35 }, clumsy: { lag: 0.36, shake: 0.9, care: 0.75 } };
 export const dice = (seed) => { let s = (seed * 7919) % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
 export function drive({ lag = 0.25, shake = 0.25, seed = 1, care = 1, settle = () => false, pop = 0, piles = [], fresh = [], towns = [], steer = null, save = true, lesson = 0, limit = 500 } = {}) {

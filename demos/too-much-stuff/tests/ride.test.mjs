@@ -13,8 +13,8 @@ const many = (o, f, n = 16) => Array.from({ length: n }, (_, i) => f(drive({ ...
 
 test('it is fun early: over five metres tall within ten seconds', () => assert.ok(many(PLAYERS.normal, (r) => r.heights.filter(([s]) => s <= 10).pop()[1]) > 4.8));
 test('skill decides how far you get, and every ride ends in a fall if you never settle', () => {
-  const far = Object.fromEntries(Object.entries(PLAYERS).map(([k, o]) => [k, many(o, (r) => r.z)])), lazy = many({ steer: () => 0 }, (r) => r.z);
-  assert.ok(far.careful >= far.normal * 0.93 && far.normal > far.clumsy && far.clumsy > LEG, JSON.stringify(far)); assert.ok(lazy < far.normal, `never steering: ${lazy}`);
+  const far = Object.fromEntries(Object.entries(PLAYERS).map(([k, o]) => [k, Array.from({ length: 60 }, (_, i) => drive({ ...o, seed: i + 1 }).z).reduce((a, b) => a + b, 0) / 60])), lazy = many({ steer: () => 0 }, (r) => r.z);
+  assert.ok(far.careful > far.normal && far.normal > far.clumsy * 1.1 && far.clumsy > LEG, JSON.stringify(far)); assert.ok(lazy < far.normal, `never steering: ${lazy}`);
   assert.ok(many(PLAYERS.careful, (r) => (r.crash ? 1 : 0)) === 1);
 });
 test('tipping over ends the ride and leaves your things on the road', () => {
