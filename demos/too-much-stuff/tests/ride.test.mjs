@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Ride } from '../js/rules.js';
+import { HALF, LEG, PLACES, makeRoad } from '../js/route.js';
+import { FIRST, RIDES, STUFF, UNLOCKS, opened, poolFor, rideFor } from '../js/stuff.js';
+import { after, fresh, read, write } from '../js/save.js';
+import { allWords } from '../js/words.js';
+import { PLAYERS, dice, drive } from './driver.mjs';
+
+const TALL = ['mattress', 'box', 'pot', 'melon', 'case', 'box'], KNOWN = Object.keys(STUFF);
+const go = (events, items, want = 0, s = 12, ride = 'scooter') => { const R = new Ride({ events, length: 5000 }, { roll: dice(3), ride }), log = []; for (const i of items) R.add(i, true); for (let i = 0; i < s * 90 && R.phase !== 'done'; i++) { R.step(1 / 90, typeof want === 'function' ? want(R) : want); log.push(...R.drain()); } return { R, log, had: (t) => log.filter((e) => e.type === t).length }; };
+const many = (o, f, n = 16) => Array.from({ length: n }, (_, i) => f(drive({ ...o, seed: i + 1 }))).sort((a, b) => a - b)[Math.floor(n / 2)];
+
+test('it is fun early: over five metres tall within ten seconds', () => assert.ok(many(PLAYERS.normal, (r) => r.heights.filter(([s]) => s <= 10).pop()[1]) > 4.8));
+test('skill decides how far you get, and every ride ends in a fall if you never settle', () => {
+  const far = Object.fromEntries(Object.entries(PLAYERS).map(([k, o]) => [k, many(o, (r) => r.z)])), lazy = many({ steer: () => 0 }, (r) => r.z);
+  assert.ok(far.careful >= far.normal && far.normal > far.clumsy && far.clumsy > LEG, JSON.stringify(far)); assert.ok(lazy < far.normal, `never steering: ${lazy}`);
+  assert.ok(many(PLAYERS.careful, (r) => (r.crash ? 1 : 0)) === 1);
+});
+test('tipping over ends the ride and leaves your things on the road', () => {
+  const { R, had } = go([], [...TALL, 'house', 'lamp'], (r) => (Math.floor(r.t * 2.4) % 2 ? 2.9 : -2.9), 40);
+  assert.equal(had('over'), 1); assert.equal(R.phase, 'done'); assert.ok(R.crash.ids.length >= 6); assert.equal(R.items.length, 1);
+});
+test('your pile jumps back on when you reach it, and you get a moment to settle', () => {
+  const ids = ['hens', 'box', 'pot', 'house', 'melon', 'case', 'granny'], { R, had } = go([{ z: 70, type: 'pile', x: 0, ids }], ['mattress'], 0, 9);
+  assert.equal(had('pile'), 1); assert.ok(R.items.length >= 2 + ids.length); assert.equal(had('over'), 0);
+  assert.equal(go([{ z: 70, type: 'pile', x: 2, ids }], ['mattress'], -2.5, 9).had('pilemiss'), 1);
+});
+test('a fork: left builds a village here, right rides on', () => {
+  const f = [{ z: 60, type: 'fork', place: 3 }], a = go(f, TALL, -1.5, 14).R, b = go(f, TALL, 1.5, 9).R;
+  assert.equal(a.settled, 3); assert.equal(a.phase, 'done'); assert.equal(b.settled, 0); assert.equal(b.phase, 'ride');
+});
+test('things do what their sign says', () => {
+  const at = (type, more = {}) => [{ z: 60, type, ...more }], had = (ev, extra, what, want = 0, s = 7) => go(ev, [...TALL, ...extra], want, s).had(what);
+  assert.equal(had(at('holes', { xs: [0] }), [], 'hole'), 1); assert.equal(had(at('holes', { xs: [0] }), ['balloons'], 'hole'), 0);
+  assert.equal(had(at('cable'), [], 'snag'), 1); assert.equal(had(at('cable'), ['pole'], 'snag'), 0); assert.equal(had(at('cable'), [], 'snag', 2.6), 0, 'the side of the road is safe');
+  assert.equal(had(at('river', { len: 13 }), [], 'jump'), 1); assert.equal(had(at('river', { len: 13 }), ['boat'], 'jump'), 0);
+  assert.equal(had(at('cow', { x: 0.7 }), [], 'bump'), 1); assert.equal(had(at('cow', { x: 0.7 }), ['horn'], 'bump'), 0); assert.equal(had(at('cow', { x: 0.2 }), ['rocket'], 'blast'), 1);
+  assert.equal(had(at('thief', { side: 1 }), [], 'stolen'), 1); assert.equal(had(at('thief', { side: 1 }), ['lamp'], 'stolen'), 0); assert.equal(had(at('thief', { side: 1 }), [], 'stolen', -1.5), 0);
+  assert.equal(had(at('toss', { side: 1, id: 'box' }), [], 'missed', -2), 1); assert.equal(had(at('toss', { side: 1, id: 'box' }), ['magnet'], 'missed', -2), 0);
+  const stop = at('stop', { left: 'hens', right: 'bath' }), m = go(stop, ['magnet'], 1, 8).R; assert.ok(m.has('hens') && m.has('bath'), 'the magnet takes both');
+  assert.ok(go([], ['stall'], 0, 20).R.guests >= 3, 'people climb aboard the stall');
+const worst = (extra) => { let m = 0; go(at('wind', { len: 70, f: 1.1 }), [...TALL, ...extra], (r) => { if (r.z > 62) m = Math.max(m, r.strain || 0); return 0; }, 9); return m; }; assert.ok(worst(['mill']) < worst(['pot']) * 0.6, 'the mill stops the wind');
+});
+test('hens and the monkey save a tower that would have gone', () => {
+  const wild = (r) => (Math.floor(r.t * 1.7) % 2 ? 1.9 : -1.9), dies = (extra) => { const r = go([], [...TALL, ...extra], wild, 60); return r.R.t; };
+  assert.ok(dies(['monkey']) > dies(['pot'])); assert.ok(go([], ['hens', ...TALL], wild, 30).had('flap') >= 1);
+});
+test('roads: always something on the way, in order, fair choices, no two equal things', () => {
+  for (let n = 1; n < 60; n++) {
+    const pool = poolFor(n * 9), piles = [{ z: 410, x: 0, ids: ['box', 'pot', 'hens'] }], r = makeRoad({ roll: dice(n), pool, piles, fresh: pool.slice(5, 6), towns: [0, 9, 0, 40] }); let z = -1;
+    for (const e of r.events) { assert.ok(e.z >= z, 'in order'); z = e.z; if (e.type === 'stop') { assert.ok(pool.includes(e.left) && pool.includes(e.right)); assert.notEqual(e.left, e.right); } if (e.type === 'gate') assert.ok(Math.abs(e.x) < HALF - 1.2); if (e.type === 'holes') assert.ok(e.xs.length < 3, 'a way through'); }
+    if (pool[5]) { const s = r.events.find((e) => e.type === 'stop'); assert.ok([s.left, s.right].includes(pool[5]), 'new things show up at the first stop'); }
+    for (let p = 1; p < 8; p++) assert.equal(r.events.filter((e) => e.type === 'fork' && e.z === p * LEG).length, 1);
+    assert.ok(r.events.every((e) => e.type === 'pile' || Math.abs(e.z - 410) > 8 || e.type === 'fork' || e.local), 'the pile lies free');
+  }
+});
+test('new things keep opening, and the first steps are close together', () => {
+  const all = UNLOCKS.map(([, id]) => id); assert.equal(new Set([...FIRST, ...all]).size, FIRST.length + all.length); for (const id of all) assert.ok(STUFF[id] || RIDES[id]);
+  assert.ok(UNLOCKS[0][0] <= 8); for (let i = 1; i < UNLOCKS.length; i++) assert.ok(UNLOCKS[i][0] > UNLOCKS[i - 1][0]);
+  assert.equal(rideFor(0), 'scooter'); assert.equal(rideFor(50), 'cart'); assert.equal(rideFor(999), 'pickup'); assert.equal(opened(0).length, 0); assert.equal(PLACES.length, 6);
+});
+test('between rides: villages add people, piles wait, nothing is lost by a bad save', () => {
+  const a = after(fresh(), { z: 500, crash: { z: 500, x: 1, ids: ['box', 'pot', 'hens'] }, settled: 0, folk: 5, tall: 9 }); assert.equal(a.pop, 0); assert.equal(a.piles.length, 1); assert.equal(a.best, 500);
+  const b = after(a, { z: 300, crash: { z: 300, x: 0, ids: ['box', 'pot', 'case'] }, settled: 0, folk: 2, tall: 5 }); assert.deepEqual(b.piles.map((p) => p.z), [300, 500], 'the old pile still waits further on');
+  const c = after(b, { z: 706, crash: null, settled: 2, folk: 7, tall: 12 }); assert.equal(c.pop, 14); assert.equal(c.towns[2], 14); assert.equal(c.piles.length, 0);
+  assert.deepEqual(read(write(b), KNOWN), { ...fresh(), rides: 2, best: 500, tall: 9, piles: b.piles });
+  for (const bad of ['', null, '{', '7', '{"v":2,"pop":"x","towns":5,"piles":[{"z":"a"},{"z":300,"ids":["nope","box"]}],"best":-4}', '{"v":1,"rides":4,"best":13}']) { const r = read(bad, KNOWN); assert.ok(r.pop === 0 && r.towns.length === 6 && r.piles.length === 0 && r.best >= 0); }
+});
+test('every language has every word', () => {
+  const keys = (o) => Object.keys(o).sort(); for (const w of Object.values(allWords)) { assert.deepEqual(keys(w), keys(allWords.en)); assert.deepEqual(keys(w.n), keys(allWords.en.n)); assert.equal(w.places.length, 6); }
+  for (const id of [...FIRST, ...UNLOCKS.map(([, i]) => i)]) assert.ok(allWords.en.n[id === 'house' ? 'hut' : id], id); assert.doesNotMatch(JSON.stringify(allWords), /[\u2013\u2014]/);
+});

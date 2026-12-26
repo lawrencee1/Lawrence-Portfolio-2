@@ -19,7 +19,14 @@ demos/pelan/README.md
 demos/murai/dev-*.html
 demos/murai/tests
 demos/murai/README.md
+demos/juicy-heist/tests
+demos/juicy-heist/tools
+demos/juicy-heist/README.md
+demos/juicy-heist/NOTES.md
+demos/juicy-heist/upload
 demos/ronda/dev-*.html
 demos/ronda/tests
 demos/ronda/README.md
 demos/ronda/CONTRACT.md
+demos/too-much-stuff/tests
+demos/too-much-stuff/README.md

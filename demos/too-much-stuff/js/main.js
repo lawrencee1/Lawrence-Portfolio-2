@@ -1,0 +1,134 @@
+// Puts it together: loading, your finger, what is said and heard, and what happens between two rides.
+import { platform } from './platform.js';
+import { Ride } from './rules.js';
+import { HALF, LEG, makeRoad, placeAt } from './route.js';
+import { RIDES, STUFF, UNLOCKS, opened, poolFor, rideFor } from './stuff.js';
+import { after, fresh, read, write } from './save.js';
+import { Show } from './view/show.js';
+import { play, sound } from './sound.js';
+import { called, place, say, speak } from './words.js';
+import { showCard } from './card.js';
+
+const $ = (q) => document.querySelector(q), calm = matchMedia('(prefers-reduced-motion: reduce)');
+let show, ride, S = fresh(), mode = 'load', t = 0, held = false, want = 0, creak = 0, slowed = 1, shown = null, known = false, pics = {}, warned = {}, beat = false, wake = null, count = 0, dead = 0;
+const finger = { down: false, x: 0, at: 0 }, keys = new Set(), todo = [], later = (s, fn) => todo.push([t + s, fn]);
+
+/** Roll a new road and stand at the start of it. */
+function ready(quick) {
+  const pool = poolFor(S.pop), news = pool.slice(S.seen); S.seen = pool.length;
+  const road = makeRoad({ pool, fresh: news, piles: S.piles, towns: S.towns }); if (S.best > 120) { road.events.push({ z: S.best, type: 'best' }); road.events.sort((a, b) => a.z - b.z); }
+  ride = new Ride(road, { ride: rideFor(S.pop) }); if (S.rides < 2) ride.R = { ...ride.R, calm: ride.R.calm * 0.86 };      // the first two rides are a little kinder
+  todo.length = 0; warned = S.rides > 6 ? { cable: 9, branch: 9, thief: 9 } : {}; beat = S.best < 120; want = 0; shown = null; wake = null; count = 0; slowed = 1;
+  show.start(ride, road, { towns: S.towns, best: S.best }); show.stage = 'title'; mode = 'title'; $('#card').hidden = true; $('#pick').classList.remove('on'); $('#shout').className = '';
+  $('#title').classList.toggle('off', !!quick); $('#hud').classList.remove('on'); const p = S.piles[0]; $('#wait').innerHTML = p ? `${`${say('yours')} ${p.ids.length} ${say('waiting')} ${say('at')} ${p.z} m`.trim()}` : ''; sound.size(0); hud();
+  if (quick) go();
+}
+function go() { if (mode !== 'title') return; mode = 'ride'; show.stage = 'ride'; $('#title').classList.add('off'); $('#hud').classList.add('on'); sound.size(ride.items.length); }
+
+let shoutT; function shout(text, cls = '') { const e = $('#shout'); e.className = ''; void e.offsetWidth; e.textContent = text; e.className = `on ${cls}`; clearTimeout(shoutT); shoutT = setTimeout(() => { e.className = ''; }, 1500); }
+function hud() {
+  const h = ride.height.toFixed(1); if ($('#tall').textContent !== h) $('#tall').textContent = h; $('#folk').textContent = ride.folk; const w = say(ride.folk === 1 ? 'person' : 'people'); if ($('#people').textContent !== w) $('#people').textContent = w;
+  const p = ride.route.events.find((e) => e.type === 'pile' && e.z > ride.z + 2), n = placeAt(ride.z), left = Math.ceil((n + 1) * LEG - ride.z), goal = $('#goal');
+  const near = p && p.z - ride.z < left + 40; goal.classList.toggle('pile', !!near); const text = near ? `${p.ids.length} ${say('things')} ${say('inn')} ${Math.ceil(p.z - ride.z)} m` : `${place(n + 1)} ${say('inn')} ${left} m`; if (goal.firstChild.textContent !== text) goal.firstChild.textContent = text; goal.lastChild.style.transform = `scaleX(${near ? 1 - Math.min(1, (p.z - ride.z) / 300) : 1 - left / LEG})`;
+}
+
+/** The two banners: who holds out what, or build here and ride on. */
+function banners() {
+  const e = ride.live.find((q) => (q.type === 'stop' || q.type === 'fork') && !q.done && q.z - ride.z < 78), box = $('#pick');
+  if (!e) { if (shown) { box.classList.remove('on'); shown = null; } return; }
+  if (shown !== e) { shown = e; box.className = e.type; if (e.type === 'stop') for (const s of ['left', 'right']) { const [a, b] = called(e[s]); $(`#pick .${s}`).innerHTML = `${pics[e[s]] ? `<img src="${pics[e[s]]}" alt="">` : ''}<b>${a}</b><span>${b}</span>`; } void box.offsetWidth; box.classList.add('on'); }
+  if (e.type === 'fork') { const a = `<b>${say('build')}</b><span>${ride.folk} × ${e.place} = <em>${ride.folk * e.place}</em> ${say('people')}</span>`, b = `<b>${say('onward')}</b><span>${place(e.place + 1)}: × ${e.place + 1}</span>`; if ($('#pick .left').innerHTML !== a) { $('#pick .left').innerHTML = a; $('#pick .right').innerHTML = b; } }
+  box.dataset.side = ride.x < 0 ? 'left' : 'right';
+}
+/** Say what to do about a danger, the first few times only. */
+function warn() {
+  const e = ride.live.find((q) => ['cable', 'branch', 'thief'].includes(q.type) && !q.done && !q.said && q.z - ride.z < 46 && q.z - ride.z > 15); if (!e || (e.type !== 'thief' && ride.has('pole')) || (e.type === 'thief' && (ride.has('lamp') || ride.has('monkey')))) return;
+  if (e.type === 'cable' ? Math.abs(ride.x) > 1.7 : e.side * ride.x < -1.1) return; e.said = true; warned[e.type] = (warned[e.type] || 0) + 1; if (warned[e.type] > 2) return;
+  shout(say(e.type === 'cable' ? 'side' : e.type === 'branch' ? (e.side > 0 ? 'left' : 'right') : e.side > 0 ? 'tl' : 'tr'), 'warn');
+}
+
+function tell(e) {
+  if (e.type === 'ahead') show.ahead(e.e);
+  else if (e.type === 'add') { show.sync(ride); if (!show.source) play('toss'); sound.size(ride.items.length); }
+  else if (e.type === 'fall') { show.fall(e.list, ride); if (ride.phase !== 'over') play('fall'); show.shake = 0.35; sound.size(ride.items.length); show.seat(ride, ride.guests); }
+  else if (e.type === 'over') { mode = 'crash'; dead = t; show.over = { t: 0 }; show.source = null; play('crash'); shout(say('tipped'), 'bad'); show.shake = 0.7; $('#pick').classList.remove('on'); $('#hud').classList.remove('on'); sound.size(0); }
+  else if (e.type === 'ended') later(Math.max(0, 1.7 - (t - dead)), () => finish({ crash: ride.crash }));
+  else if (e.type === 'caught') { show.sync(ride); show.tell('caught'); play('caught'); shout(say('caught')); show.shake = 0.3; }
+  else if (e.type === 'taller') later(0.4, () => { if (mode !== 'ride') return; play('taller'); shout(say(e.than), 'big'); });
+  else if (e.type === 'phew') { play('phew'); shout(say('phew'), 'good'); show.seat(ride, e.n); }
+  else if (e.type === 'flap') { show.tell('flap'); play('flap'); shout(say('flap')); const o = show.tower.find((q) => q.id === 'hens'); if (o) show.puff(o.root.position.x, o.root.position.y + 0.6, -ride.z, 16, ['#ffffff', '#ffe6b8'], { v: 3, g: 3, s: 0.12, life: 1.2 }); }
+  else if (e.type === 'honk') { show.tell('honk'); play('honk'); }
+  else if (e.type === 'lifted') { show.tell('lifted'); const o = show.world.things.get(e.e.n); if (o) o.lift = 1.7; play('guest'); }
+  else if (e.type === 'snag') { play('snag'); const o = show.world.things.get(e.e.n); if (o) o.hit = t; }
+  else if (e.type === 'hole') { play('hole'); show.shake = 0.18; show.puff(e.x, 0.1, -ride.z, 8, ['#6fb4d8', '#ffffff'], { v: 2.6 }); }
+  else if (e.type === 'float') { play('jump'); shout(say('float')); }
+  else if (e.type === 'gate') { play('hole'); show.shake = 0.25; }
+  else if (e.type === 'bump') { play('bump'); show.shake = 0.3; if (e.what === 'ducks') show.puff(e.x, 0.5, -ride.z, 14, ['#ffffff'], { v: 3, g: 4 }); }
+  else if (e.type === 'blast') { play('blast'); shout(say('blast'), 'good'); show.shake = 0.4; show.puff(ride.x, 1.6, -ride.z - 2, 40, ['#ff2e7e', '#ffd21f', '#35b8f0', '#7dff8e', '#ffffff'], { v: 9, s: 0.26, g: 3, life: 1.2 }); }
+  else if (e.type === 'stolen') { show.stolen(e.uid, e.e, ride); play('steal'); shout(say('stolen'), 'bad'); }
+  else if (e.type === 'pile') { play('pile'); shout(say('pile'), 'big'); show.source = { x: ride.x, z: ride.z }; show.shake = 0.3; later(0.4 + e.n * 0.11, () => { show.source = null; }); }
+  else if (e.type === 'pilemiss') shout(say('pilemiss'), 'bad');
+  else if (e.type === 'jump') play('jump');
+  else if (e.type === 'down') { play('down'); show.shake = 0.3 * e.hard; show.puff(ride.x, 0.1, -ride.z, 10, ['#ffe6b8', '#ffffff'], { v: 3 }); }
+  else if (e.type === 'sail') { play('splash'); shout(say('sail')); wake = e.e; }
+  else if (e.type === 'wind') { play('wind'); shout(say('wind'), 'warn'); }
+  else if (e.type === 'guest') { show.seat(ride, e.n); play('guest'); }
+  else if (e.type === 'onward') { play('place'); shout(`${place(e.place)}!`, 'big'); }
+  else if (e.type === 'land') { show.world.stopRoad(ride.z + 29); $('#hud').classList.remove('on'); play('place'); ride.folkThen = ride.folk; ride.tallThen = ride.height; }
+  else if (e.type === 'stopped') { mode = 'village'; show.unload(ride); }
+}
+/** The ride is over, one way or the other. */
+function finish({ crash = null } = {}) {
+  const r = { z: ride.z, crash, settled: ride.settled, folk: ride.folkThen || ride.folk, tall: ride.best }, before = S;
+  S = after(S, r); const w = S.won; store(); S.won = w; platform.score(S.pop); mode = 'card'; $('#hud').classList.remove('on');
+  showCard({ r, before, s: S, pics, tick: () => play('count'), unlock: () => play('open') });
+}
+async function store() { if (!known) { const text = await platform.load(); if (text === null) return; const o = read(text, Object.keys(STUFF)); if (o.pop > S.pop) S = { ...o, won: S.won }; known = true; } platform.save(write(S)); }
+
+function tick(raw) {
+  // time stretches a little when the tower is about to go, so you can save it
+  const goal = mode === 'crash' && t - dead < 0.7 ? 0.35 : mode === 'ride' && ride.strain > 0.75 && ride.shield <= 0 ? 0.6 : 1; slowed += (goal - slowed) * Math.min(1, raw * 10); const dt = raw * slowed; t += dt;
+  for (let i = todo.length - 1; i >= 0; i--) if (t >= todo[i][0]) todo.splice(i, 1)[0][1]();
+  if (mode === 'ride' || mode === 'crash') {
+    if (keys.size) want = Math.max(-HALF, Math.min(HALF, want + ((keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0)) * dt * 9));
+    let left = dt; while (left > 1e-4 && ride.phase !== 'done') { const s = Math.min(left, 1 / 90); ride.step(s, want); left -= s; }
+    for (const e of ride.drain()) tell(e);
+    if (wake) { if (ride.z < wake.z + wake.len) show.puff(ride.x + (Math.random() - 0.5), 0.1, -ride.z + 0.4, 2, ['#ffffff', '#bdeeff'], { v: 2.4, s: 0.14 }); else wake = null; }
+    if (mode === 'ride') {
+      if (ride.strain > 0.7 && (creak -= dt) < 0) { creak = 0.22; play('creak'); }
+      if (!beat && ride.z > S.best) { beat = true; play('taller'); shout(say('newbest'), 'big'); }
+      if (ride.phase === 'ride') { banners(); warn(); } else $('#pick').classList.remove('on'); hud(); sound.engine(ride.speed, ride.items.length);
+    } else sound.engine(ride.speed, 0);
+  } else sound.engine(mode === 'title' ? 1 : 0, 0);
+  show.frame(dt, t, ride);
+}
+
+const pad = $('#touch'), metres = () => (HALF * 2.6) / Math.min(innerWidth * 0.66, 400);
+pad.addEventListener('pointerdown', (e) => { if (finger.down) return; sound.wake(); try { pad.setPointerCapture(e.pointerId); } catch { /* fine */ } Object.assign(finger, { down: true, id: e.pointerId, x: e.clientX, at: want }); });
+pad.addEventListener('pointermove', (e) => { if (!finger.down || e.pointerId !== finger.id) return; const dx = e.clientX - finger.x; if (mode === 'title' && Math.abs(dx) > 8) go(); if (mode !== 'ride') return; want = finger.at + dx * metres(); const m = HALF - 0.4; if (Math.abs(want) > m) { want = Math.sign(want) * m; finger.x = e.clientX; finger.at = want; } });
+const up = (e) => { if (e.pointerId === finger.id) finger.down = false; }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(n, up);
+addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('keydown', (e) => { if (!['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code) || e.ctrlKey || e.metaKey) return; e.preventDefault(); sound.wake(); go(); keys.add(e.code); });
+addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); finger.down = false; });
+$('#again').addEventListener('click', () => { sound.wake(); play('tap'); ready(true); });
+
+let before = 0, slow = 0, seen = 0;
+function frame(now) {
+  requestAnimationFrame(frame); if (held) { before = now; return; }
+  const raw = Math.min(0.25, (now - before) / 1000 || 0.016); before = now; sound.tick();
+  slow += raw; if (++seen === 80) { if (slow / seen > 0.027) show.lower(); slow = seen = 0; }
+  tick(Math.min(raw, 0.05)); show.render();
+}
+(async () => {
+  addEventListener('error', () => platform.error()); addEventListener('unhandledrejection', () => platform.error());
+  await platform.start(); platform.firstFrame();
+  const [text, lang] = await Promise.all([platform.load(), platform.language(), document.fonts?.load('20px Sigmar').catch(() => {})]);
+  known = text !== null; S = read(text, Object.keys(STUFF)); document.documentElement.lang = speak(lang); $('#hint b').textContent = say('drag');
+  show = new Show($('#view')); show.calm = calm.matches;
+  show.landed = (o, x, y, z) => { play('land'); show.shake = Math.max(show.shake, 0.08); show.puff(x, y + 0.1, z + 0.4, o.quick ? 3 : 8, ['#ffffff', '#ffd21f', '#ff2e7e'], { v: 2.6, s: 0.1 }); }; show.settled = () => play('settle', count++); show.finished = () => finish(); show.boom = () => play('boom');
+  addEventListener('resize', () => show.resize());
+  sound.enable(platform.audioOn()); platform.onAudio((v) => sound.enable(v)); platform.onPause(() => { held = true; finger.down = false; keys.clear(); sound.hold(true); }); platform.onResume(() => { held = false; sound.hold(false); });
+  ready(); tick(0.016); show.render();
+  requestAnimationFrame((n) => { before = n; frame(n); $('#load').classList.add('off'); setTimeout(() => { $('#load').remove(); platform.ready(); }, 260); setTimeout(() => { pics = show.icons([...Object.keys(STUFF), ...Object.keys(RIDES)]); }, 500); });
+  if (!platform.inside && new URLSearchParams(location.search).has('dev')) globalThis.tms = { show, go, tick, ready, finish, UNLOCKS, opened, get pics() { return pics; }, get ride() { return ride; }, get mode() { return mode; }, get S() { return S; }, set S(v) { S = { ...S, ...v }; }, set want(v) { want = v; }, set held(v) { held = v; } };
+})();

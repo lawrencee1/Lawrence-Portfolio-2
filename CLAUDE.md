@@ -63,6 +63,8 @@ page, a question about a demo), read its rule file first:
 | Pelan, the one-tap habit app, `/demos/pelan/` (short link `/pelan`) | `.claude/rules/demo-pelan.md` |
 | Murai, the goal game, `/demos/murai/` (short link `/murai`) | `.claude/rules/demo-murai.md` |
 | Ronda, the night watch dispatch game, `/demos/ronda/` (short link `/ronda`) | `.claude/rules/demo-ronda.md` |
+| Too Much Stuff, the scooter test ride, `/demos/too-much-stuff/` (short link `/stuff`) | `.claude/rules/demo-stuff.md` |
+| Juicy Heist, the YouTube Playables game, `/demos/juicy-heist/` (short link `/juicy`) | `.claude/rules/demo-juicy.md` |
 
 - Do not read whole: root `index.html`, `studio.html`, `clinics.html` (generated; read the
   template in `scripts/build/` instead), anything in a `vendor/` folder, and
