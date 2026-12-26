@@ -62,6 +62,7 @@ page, a question about a demo), read its rule file first:
 | Keliling, the Bali bike ride, `/demos/bali/` (short link `/bali`) | `.claude/rules/demo-bali.md` |
 | Pelan, the snail habit game, `/demos/pelan/` (short link `/pelan`) | `.claude/rules/demo-pelan.md` |
 | Murai, the skill tree game, `/demos/murai/` (short link `/murai`) | `.claude/rules/demo-murai.md` |
+| Ronda, the night watch dispatch game, `/demos/ronda/` (short link `/ronda`) | `.claude/rules/demo-ronda.md` |
 
 - Do not read whole: root `index.html`, `studio.html`, `clinics.html` (generated; read the
   template in `scripts/build/` instead), anything in a `vendor/` folder, and

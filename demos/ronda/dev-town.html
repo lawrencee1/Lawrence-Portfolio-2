@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Ronda, town bench test</title>
+<style>*{box-sizing:border-box}body{margin:0;font:13px system-ui;background:#141a4f;color:#fbf1cf;display:flex;flex-direction:column;height:100vh}#stage{flex:1;min-height:0;position:relative}#ui{padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}body.bare #ui{display:none}button{font:inherit;padding:4px 8px}</style>
+<div id="stage"></div>
+<div id="ui"><button data-l="wide">wide</button><button data-l="tall">tall</button><label>night <input id="t" type="range" min="0" max="1" step="0.002" value="0.3" style="width:260px"></label>
+<select id="h"></select><span id="states"></span><label>patience <input id="p" type="range" min="0" max="1" step="0.01" value="0.7"></label><button id="all">all call</button><button id="mix">mix</button><button id="quiet">quiet</button><button id="knock">knock</button><button id="walk">walkers</button><span id="out"></span></div>
+<script type="module">
+import { createTown } from './js/art/town.js';
+const q = new URLSearchParams(location.search);
+let houses; try { ({ HOUSES: houses } = await import('./js/content.js')); } catch { /* not there yet */ }
+houses ||= Array.from({ length: 14 }, (_, i) => ({ id: `h${i + 1}`, name: `House ${i + 1}`, travel: 4 + i * 0.7, next: [] }));
+let make = null; try { ({ createMonster: make } = await import('./js/art/monsters.js')); } catch { /* placeholders */ }
+const $ = (s) => document.querySelector(s); const out = $('#out');
+if (q.has('bare')) document.body.classList.add('bare');
+const town = createTown($('#stage'), { houses, reduced: q.has('reduced'), onPick: (id) => { out.textContent = `picked ${id}`; houses.forEach((h) => set(h.id, { picked: h.id === id })); } });
+const cur = {}; const set = (id, o) => { cur[id] = { left01: 0.7, ...cur[id], ...o }; town.setHouse(id, { label: houses.find((h) => h.id === id).name, ...cur[id] }); };
+const STATES = ['dark', 'waiting', 'coming', 'there', 'twist', 'asleep', 'up', 'woken'];
+$('#h').innerHTML = houses.map((h) => `<option>${h.id}</option>`).join('');
+STATES.forEach((s) => { const b = document.createElement('button'); b.textContent = s; b.onclick = () => set($('#h').value, { state: s }); $('#states').append(b); });
+const all = () => houses.forEach((h, i) => set(h.id, { state: 'waiting', left01: 0.15 + ((i * 37) % 80) / 100, picked: false }));
+const mix = (n = 0) => houses.forEach((h, i) => set(h.id, { state: ['dark', 'waiting', 'asleep', 'dark', 'coming', 'up', 'dark', 'there', 'dark', 'waiting', 'woken', 'asleep', 'twist', 'dark'][(i + n) % 14], left01: 0.2 + ((i * 29) % 70) / 100, picked: false }));
+$('#all').onclick = all; $('#mix').onclick = () => mix(); $('#quiet').onclick = () => houses.forEach((h) => set(h.id, { state: 'dark', picked: false }));
+$('#p').oninput = (e) => set($('#h').value, { left01: +e.target.value }); $('#t').oninput = (e) => town.setTime(+e.target.value); $('#knock').onclick = () => town.knock();
+document.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => town.setLayout(b.dataset.l); });
+const blob = (col) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 200 200'); s.innerHTML = `<path fill="${col}" d="M40 180Q20 70 90 40Q170 30 168 180L140 192L110 180L80 192Z"/><circle cx="110" cy="90" r="16" fill="#fbf1cf"/><circle cx="146" cy="92" r="12" fill="#fbf1cf"/><circle cx="116" cy="92" r="7" fill="#141a4f"/><circle cx="150" cy="94" r="5" fill="#141a4f"/>`; return s; };
+let ws = []; const IDS = ['gorden', 'remah', 'kipas', 'potret', 'payung', 'bantal', 'laci', 'akar'];
+function walkers(n = 5, still = null) { ws.forEach((w) => w.n.remove()); ws = Array.from({ length: n }, (_, i) => { let el; if (make && !q.has('blobs')) { const m = make(IDS[i % 8], { reduced: q.has('reduced') }); m.pose('walk'); el = m.el; } else el = blob(['#ff9fa6', '#ffc21a', '#fbf1cf', '#e8472b', '#9fb2f0'][i % 5]); return { n: town.walker(`w${i}`, el), h: houses[(i * 5 + 3) % houses.length].id, t: still ?? i / n, d: 1 }; }); ws.forEach((w, i) => w.n.place(w.h, still === null ? w.t : (0.35 + i * 0.13) % 1, i % 2 === 1)); }
+$('#walk').onclick = () => walkers(ws.length ? 0 : 6);
+let last = performance.now(); if (!q.has('still')) requestAnimationFrame(function f(t) { const dt = (t - last) / 1000; last = t; ws.forEach((w) => { w.t += (dt / 9) * w.d; if (w.t > 1) { w.t = 1; w.d = -1; } if (w.t < 0) { w.t = 0; w.d = 1; } w.n.place(w.h, w.t, w.d < 0); }); requestAnimationFrame(f); });
+if (q.has('l')) town.setLayout(q.get('l')); else town.setLayout(innerWidth < 800 ? 'tall' : 'wide');
+town.setTime(+(q.get('t') ?? 0.3)); $('#t').value = q.get('t') ?? 0.3;
+if (q.get('s') === 'all') all(); if (q.get('s') === 'mix') mix(+(q.get('n') || 0)); if (q.get('s') === 'one') { set('h7', { state: 'waiting' }); } if (q.has('w')) walkers(+q.get('w'), q.has('still') ? 0 : null); if (q.has('pick')) set(q.get('pick'), { state: 'waiting', picked: true });
+window.town = town; window.houses = houses; window.setH = set; document.title = 'ready';
+</script></html>
