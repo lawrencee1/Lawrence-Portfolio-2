@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rootwo type specimen</title>
+<meta name="claude:search" content="Specimen page for Rootwo, a geometric typeface family drawn entirely by one equation. Move two sliders to morph live letters from diamonds to circles to squares and from thin to black, type your own words in 21 styles, see the rules behind the shapes, browse 361 characters and download the font files. Bold flat fields of yellow, red, blue and black, like a colour-printed geometry book.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:RV;src:url(fonts/woff2/Rootwo-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131313);--ink:light-dark(#111,#fff);--soft:light-dark(#555,#bbb);--rule:light-dark(#111,#777);
+--c2:light-dark(#1746a2,#7fa8ff);--y:#ffc71c;--r:#d92b1c;--b:#1746a2;--k:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 RV,Futura,"Century Gothic",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+h1{font-size:clamp(36px,5vw,52px);line-height:1;font-weight:700}
+h2{font-size:clamp(32px,4.4vw,48px);line-height:1.05;font-weight:700;text-wrap:balance}
+h3{font-size:22px;line-height:1.2;font-weight:700}
+sup{font-size:.72em;line-height:0}a{color:inherit;text-underline-offset:.2em}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.band{padding:clamp(40px,6vw,84px) max(4vw,16px)}
+.in{max-width:1240px;margin:auto}
+.lead{max-width:60ch;margin-top:14px}
+
+/* hero */
+.hero{background:var(--y);color:var(--k);padding-block:18px clamp(24px,3vw,40px)}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;font-weight:600;font-size:16px;margin-bottom:clamp(18px,3vw,34px)}
+nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 40px;align-items:end}
+.top p{max-width:46ch;justify-self:end}
+.stage{position:relative;margin:clamp(6px,1.5vw,18px) calc(-1*max(4vw,16px)) 0;font-size:var(--fs,40vw);height:1.24em;overflow:hidden}
+.stage input{display:block;width:100%;height:1.207em;line-height:1.207;padding:0;border:0;background:none;text-align:center;font-family:RV;outline-offset:-6px;color:var(--k)}
+.stage i{position:absolute;left:0;right:0;border-top:1.5px solid var(--r);pointer-events:none;z-index:1}
+.stage i span{position:absolute;left:max(4vw,16px);bottom:3px;font:600 13px/1 RV,sans-serif;color:#a81a0d;background:var(--y);padding-right:8px}
+.ctl{display:grid;grid-template-columns:3fr 2fr;gap:14px 48px;margin-top:10px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600}
+.eq{font-size:clamp(20px,2.4vw,28px);font-weight:500;white-space:nowrap}.eq sup{font-size:.62em;font-weight:700;color:#a81a0d;line-height:0}
+input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--k)}
+input[type=range]::-moz-range-track{height:4px;background:var(--k)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:30px;margin-top:-13px;background:var(--r);border:0;border-radius:50%}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;background:var(--r);border:0;border-radius:50%}
+.stops{display:flex;justify-content:space-between;gap:6px;margin-top:-4px}
+.stops button{border:0;background:none;padding:8px 0;min-height:44px;cursor:pointer;font-size:15px;text-decoration:underline;text-underline-offset:.25em}
+
+/* weights */
+.wt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 24px;border-top:1.5px solid var(--rule)}
+.wt:last-child{border-bottom:1.5px solid var(--rule)}
+.wt b{font-weight:400;font-size:clamp(38px,8.4vw,112px);line-height:1.2;white-space:nowrap;overflow:hidden}
+.pen{display:flex;align-items:center;gap:16px;font-size:15px;text-align:right;white-space:nowrap}
+.pen u{width:84px;background:var(--ink)}
+
+/* wall */
+.try{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;margin-bottom:28px}
+.try label{font-weight:600;font-size:15px;flex:1 1 320px;max-width:520px}
+.try input{display:block;width:100%;height:52px;margin-top:6px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);font-size:20px;border-radius:0}
+.wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{padding:clamp(18px,2.6vw,36px) max(4vw,16px) 22px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:clamp(250px,29vw,400px)}
+.tile .s{height:clamp(120px,17vw,240px);display:flex;align-items:center;overflow:visible}
+.tile .s span{flex:none;white-space:pre;line-height:1.2;display:inline-block}
+.tile footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:end}
+.tile p{font-size:16px;line-height:1.42;max-width:44ch}
+.get{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:16px}
+.fy{background:var(--y);color:#111}.fr{background:var(--r);color:#fff}.fb{background:var(--b);color:#fff}.fk{background:#111;color:#fff}.fw{background:#fff;color:#111}
+
+/* rules */
+.rule{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 56px;align-items:center;padding-block:clamp(24px,3.4vw,48px);border-top:1.5px solid var(--rule)}
+.rule:first-of-type{margin-top:36px}
+.rule p{margin-top:10px;max-width:52ch}
+.rule svg{display:block;width:100%;height:auto;overflow:visible}
+.rule svg text{font-family:RV,sans-serif;fill:var(--ink)}
+.rule .lab{font-size:22px;font-weight:600}
+.cells{display:flex;font-size:clamp(52px,10.4vw,140px);line-height:1.207;font-kerning:none}
+.cells span:nth-child(odd){background:var(--y);color:#111}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px;margin-top:32px}
+.nums dt{font-size:clamp(52px,8vw,104px);line-height:1;font-weight:700}
+.nums dd{font-size:16px;max-width:32ch;margin-top:8px}
+
+/* text */
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 48px;margin-top:32px}
+.cols h3{margin-bottom:12px}.cols p+p{margin-top:.8em}
+
+/* characters */
+.set{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:36px;margin-top:28px;align-items:start}
+.big{position:sticky;top:16px;border:1.5px solid var(--rule)}
+.big div{position:relative;height:1.207em;font-size:clamp(200px,27vw,340px);line-height:1.207;text-align:center;overflow:hidden}
+.big i{position:absolute;left:0;right:0;border-top:1px solid var(--r)}
+.big p{padding:12px 14px;border-top:1.5px solid var(--rule);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:1px}
+.grid button{aspect-ratio:1;border:0;background:none;font-size:28px;line-height:1;padding:0;cursor:pointer}
+.grid button:hover{background:var(--y);color:#111}.grid button[aria-pressed=true]{background:var(--r);color:#fff}
+select{height:48px;padding:0 12px;border:2px solid var(--ink);background:var(--bg);border-radius:0;font-size:17px}
+
+/* files */
+.dl{background:var(--b);color:#fff}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 28px;margin-top:28px}
+.files a{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:52px;border-top:1.5px solid #fff;text-decoration:none;font-size:20px}
+.files a:hover span{text-decoration:underline}.files small{font:500 14px RV,sans-serif}
+.btn{display:inline-flex;align-items:center;min-height:56px;padding:0 26px;margin-top:24px;border:0;background:var(--y);color:#111;font-weight:700;font-size:19px;cursor:pointer}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px;margin-top:44px}
+pre{margin:10px 0 0;padding:16px;background:#0f3277;overflow-x:auto;font-size:15px;line-height:1.5}
+#msg{min-height:1.5em;margin-top:12px;font-weight:600}
+@media(max-width:760px){.top,.ctl,.rule,.cols,.set,.how,.wall{grid-template-columns:minmax(0,1fr)}.top p{justify-self:start}.nums{grid-template-columns:minmax(0,1fr)}
+.pen u{width:40px}.pen{gap:10px;white-space:normal;max-width:132px}.wt b{font-size:min(9.6vw,64px)}.stage i span{display:none}.stage{margin-top:8px}.lab{font-size:34px!important}.tile{min-height:0}.big{position:static}.big div{font-size:210px}.stage i span{font-size:13px}.tile footer{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band hero" id="top"><div class="in">
+<nav aria-label="Sections"><a href="#styles">Styles</a><a href="#rules">Rules</a><a href="#text">In use</a><a href="#characters">Characters</a><a href="#download">Download</a></nav>
+<div class="top"><h1>Rootwo</h1><p>A typeface drawn by one equation. 21 styles and a variable font, 361 characters in each. Type in the big word and move the sliders.</p></div>
+</div>
+<div class="stage" id="stage"><i style="top:.25em"><span>cap height</span></i><i style="top:.457em"><span>x-height</span></i><i style="top:.957em"><span>baseline</span></i><i style="top:1.207em"><span>descender</span></i>
+<input id="word" value="Bodega" maxlength="16" aria-label="Your word" spellcheck="false" autocomplete="off"></div>
+<div class="in ctl">
+<div><label for="p"><span>Shape of every curve</span><span class="eq">|x|<sup class="pv">2</sup> + |y|<sup class="pv">2</sup> = 1</span></label><input type="range" id="p" min="0" max="3" step="0.005" value="1">
+<div class="stops"><button data-p="1">1 diamond</button><button data-p="2">2 circle</button><button data-p="4">4 squircle</button><button data-p="8">8 square</button></div></div>
+<div><label for="w"><span>Weight</span><span class="eq" id="wv">400</span></label><input type="range" id="w" min="100" max="900" step="1" value="400">
+<div class="stops"><button data-w="100">Thin</button><button data-w="400">Regular</button><button data-w="700">Bold</button><button data-w="900">Black</button></div></div>
+</div></header>
+
+<main>
+<section class="band" id="styles"><div class="in">
+<h2>Five weights, each √2 times the last</h2>
+<p class="lead">Technical drawing pens step up by √2 so that enlarged drawings still match. These weights do the same: type set two weights up at half the size has strokes of the same thickness.</p>
+<div id="weights" style="margin-top:32px"></div>
+</div></section>
+
+<section aria-labelledby="wh">
+<div class="band" style="padding-bottom:0"><div class="in try"><div><h2 id="wh">Fourteen variations</h2><p class="lead">The skeleton never changes. Each style changes one number or applies one operation.</p></div>
+<label for="t">Try your own words in every style<input id="t" maxlength="24" placeholder="Type here" autocomplete="off" spellcheck="false"></label></div></div>
+<div class="wall" id="wall"></div>
+</section>
+
+<section class="band" id="rules"><div class="in">
+<h2>What “perfect” means here</h2>
+<p class="lead">No typeface is perfect in every sense, because taste is not a theorem. This one is perfect in a narrower sense that can be checked: no outline was placed by hand, every measurement follows from a rule, and where the eye needs a correction, the correction is a formula too.</p>
+
+<div class="rule"><figure id="f1"></figure><div><h3>Heights in the ratio of paper sizes</h3><p>Type size, cap height and x-height stand as 2 : √2 : 1, like A3 to A4 to A5. Descender, x-height and ascender stand as 1 : 2 : 1 and fill the type size exactly. Capitals sit in the exact middle of their line, so a word in a button centres itself.</p></div></div>
+<div class="rule"><figure id="f2"></figure><div><h3>Round letters are pieces of one circle</h3><p>At Regular weight and lighter, o is a true circle. c is three quarters of it, and the tail of g is the same circle moved down by half an x-height. Cuts point at the centre.</p></div></div>
+<div class="rule"><figure id="f3"></figure><div><h3>One drawing makes four letters</h3><p>b, d, p and q are a single shape, mirrored, flipped and turned. This only works because ascender and descender are equal. n turns into u, and 6 into 9, the same way.</p></div></div>
+<div class="rule"><figure><div class="cells" id="cells" aria-label="nobel"></div></figure><div><h3>Spacing is solved, not guessed</h3><p>For each letter a program measures the average white at its sides, then sets the margins so that every letter gets the same amount. Pairs that still leave a gap, such as To and AV, are pulled together by the same measure.</p></div></div>
+<div class="rule"><figure id="f5"></figure><div><h3>Corrections are formulas</h3><p>A circle as tall as a square looks smaller, so round letters pass the line by 1/64 of their height. Horizontal strokes look heavier than vertical ones, so they are thinned by a power of two that fades out as the weight gets lighter.</p></div></div>
+
+<h3 style="margin-top:48px">Measured on the finished files</h3>
+<dl class="nums"><div><dt>0.6</dt><dd>units is the furthest that o strays from a true circle. The type size is 2,048 units, so at 100 px that is 0.03 px.</dd></div>
+<div><dt>0.4</dt><dd>units is the furthest the curve of a capital O strays from its equation in any style. At in-between positions of the slider the gap stays under 2.5.</dd></div>
+<div><dt>1.1</dt><dd>units is the largest mismatch between letters that should be exact mirrors or turns of each other.</dd></div></dl>
+</div></section>
+
+<section class="band fy" id="text"><div class="in">
+<h2>In use</h2>
+<div class="cols">
+<div style="font-family:'Rootwo Regular',RV"><h3 style="font-family:'Rootwo Bold',RV;font-weight:400">Regular, Bold, Italic</h3><p>In 1818 the French mathematician Gabriel Lamé described a family of curves that share one equation. Change the exponent and a diamond swells into a circle, then flattens into a square.</p><p style="font-family:'Rootwo Italic',RV">The Danish poet Piet Hein chose the exponent 2.5 for a traffic roundabout in Stockholm, and called the result a superellipse.</p></div>
+<div style="font-family:'Rootwo Slab',RV"><h3 style="font-weight:400">Slab</h3><p>In 1818 the French mathematician Gabriel Lamé described a family of curves that share one equation. Change the exponent and a diamond swells into a circle, then flattens into a square.</p><p>21 styles, 361 characters, 1 rule.</p></div>
+<div style="font-family:'Rootwo Mono',RV;font-size:15px"><h3 style="font-weight:400">Mono</h3><p>def lame(t, p):<br>&nbsp;&nbsp;x = cos(t) ** (2 / p)<br>&nbsp;&nbsp;y = sin(t) ** (2 / p)<br>&nbsp;&nbsp;return x, y</p><p># 0O 1lI {} [] () != &lt;=<br># p = 1.0 diamond<br># p = 2.0 circle<br># p = 4.0 squircle</p></div>
+</div></div></section>
+
+<section class="band" id="characters"><div class="in">
+<div class="try" style="margin:0"><div><h2>361 characters</h2><p class="lead">Latin letters for Western and Central Europe, figures, currency, maths and arrows. Three are invisible: two spaces and a soft hyphen.</p></div><label for="cs" style="flex:0 1 240px">Style<br><select id="cs" style="width:100%;margin-top:6px"></select></label></div>
+<div class="set"><div class="big"><div id="big"></div><p id="cap"></p></div><div class="grid" id="grid"></div></div>
+</div></section>
+
+<section class="band dl" id="download"><div class="in">
+<h2>Download</h2>
+<p class="lead">TrueType files for Mac, Windows, Linux, iOS and Android, and for apps such as Figma, Canva and Adobe’s. Pick one style or take them all.</p>
+<button class="btn" id="all">Download all 22 fonts (zip)</button>
+<p id="msg" role="status"></p>
+<div class="files" id="files"></div>
+<div class="how"><div><h3>Install</h3><p style="margin-top:10px">Unzip, select the files and open them, then choose Install. In Figma, restart the desktop app. In Canva, upload them under Brand Kit.</p></div>
+<div><h3>Curve and weight on a website</h3><pre id="css">font-family: "Rootwo Variable";
+font-weight: 650;                      /* 100 to 900 */
+font-variation-settings: "NORM" 2.5;   /* 1 to 8 */</pre></div></div>
+</div></section>
+</main>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const W=[['Thin','2<sup>−9/2</sup>',9],['Light','2<sup>−8/2</sup>',8],['Regular','2<sup>−7/2</sup>',7],['Bold','2<sup>−6/2</sup>',6],['Black','2<sup>−5/2</sup>',5]];
+const T=[
+['Diamond','fr','p = 1. Every curve becomes a straight slope.'],
+['Squircle','fw','p = 4. Between circle and square, like a phone icon.'],
+['Square','fk','p = ∞. The equation’s limit: nothing but right angles.'],
+['Narrow','fy','Widths scaled by 2<sup>−3/4</sup>. The pen keeps its full width, so nothing looks squashed.'],
+['Mono','fb','Each letter is solved until it fills the same cell, 0.6 of the type size.'],
+['Slab','fr','A flat bar added at the end of each stem.'],
+['Contrast','fw','The pen is squeezed to 2<sup>−5/2</sup> of its width. Rising strokes thin, falling strokes full.'],
+['Round','fy','The skeleton plus a disc: a Minkowski sum.'],
+['Nib','fk','The skeleton plus a flat nib held at 38 degrees.'],
+['Contour','fb','Level sets of the distance to the edge, like height lines on a map.'],
+['Stencil','fr','One cut through every closed loop, so no piece can fall out.'],
+['Solid','fy','The path the letter sweeps when it slides at 45 degrees.'],
+['Beads','fk','Equal discs at equal steps along the skeleton.'],
+['Harmonic','fw','A Fourier series of the outline, stopped after 18 terms at most.']];
+const all=[...W.map(w=>w[0]),'Italic','Bold Italic',...T.map(t=>t[0])];
+const ps=n=>'Rootwo-'+n.replace(' ',''),fam=n=>`'Rootwo ${n}',RV`;
+document.head.append(Object.assign(document.createElement('style'),{textContent:all.map(n=>`@font-face{font-family:"Rootwo ${n}";src:url(fonts/woff2/${ps(n)}.woff2) format("woff2");font-display:swap}`).join('')}));
+
+$('#weights').innerHTML=[...W,['Italic',''],['Bold Italic','']].map(([n,f,k])=>`<div class="wt"><b style="font-family:${fam(n)}">${n}</b><span class="pen">${k?`<span>pen ${f} of size</span><u style="height:${(100*2**(-k/2)).toFixed(1)}px"></u>`:`<span>slope 2<sup>−5/2</sup>, 10 degrees</span>`}</span></div>`).join('');
+$('#wall').innerHTML=T.map(([n,c,d])=>`<article class="tile ${c}"><div class="s"><span data-n="${n}" style="font-family:${fam(n)}">${n}</span></div><footer><div><h3>${n}</h3><p>${d}</p></div><a class="get" href="fonts/ttf/${ps(n)}.ttf" download="${ps(n)}.ttf">Download</a></footer></article>`).join('');
+$('#files').innerHTML=[...all,'Variable'].map(n=>`<a href="fonts/ttf/${ps(n)}.ttf" download="${ps(n)}.ttf" style="font-family:${n==='Variable'?'RV':fam(n)}"><span>${n}</span><small>TTF</small></a>`).join('');
+
+/* fit a line of type to its box */
+const fit=(s,max)=>{const box=s.parentElement;if(!box.clientWidth)return;s.style.fontSize='100px';const w=s.offsetWidth||1;const c=getComputedStyle(box);s.style.fontSize=Math.min(max,100*(box.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight))/w*.97)+'px'};
+const wall=()=>$$('.tile .s span').forEach(s=>{s.textContent=$('#t').value||s.dataset.n;fit(s,Math.min(210,innerWidth*.2+50))});
+
+/* hero */
+const word=$('#word'),stage=$('#stage'),P=$('#p'),Wt=$('#w');
+const probe=document.body.appendChild(Object.assign(document.createElement('span'),{ariaHidden:'true'}));
+probe.style.cssText='position:absolute;visibility:hidden;white-space:pre;font:900 100px RV;font-variation-settings:"NORM" 8;top:0;left:0';
+const size=()=>{probe.textContent=word.value||'a';const g=innerWidth>760?170:26;const fs=Math.min(100*(stage.clientWidth-g*1.2)/probe.offsetWidth,innerWidth*.42,Math.max(260,innerHeight*.52));probe.textContent='';stage.style.setProperty('--fs',Math.max(40,fs)+'px')};
+const show=()=>{const p=2**+P.value;word.style.fontVariationSettings=`"NORM" ${p.toFixed(3)}`;word.style.fontWeight=Wt.value;$$('.pv').forEach(e=>e.textContent=p.toFixed(p<9.95&&Math.abs(p-Math.round(p))<.02?0:1));$('#wv').textContent=Wt.value};
+let live=!matchMedia('(prefers-reduced-motion: reduce)').matches,t0=0;
+const stop=()=>live=false;
+for(const e of['pointerdown','keydown'])addEventListener(e,stop,{once:true,passive:true});
+const tick=t=>{if(!live)return;t0=t0||t;const s=(t-t0)/1000;if(s<1.2)return requestAnimationFrame(tick);const u=(s-1.2)/13;if(u>=1){P.value=1;show();return}
+ /* circle to square to diamond and back to circle */
+ const a=2*Math.PI*u,v=1+Math.sin(a)*(a<Math.PI?2:1);P.value=v;show();requestAnimationFrame(tick)};
+P.oninput=Wt.oninput=()=>{stop();show()};word.oninput=()=>{stop();size()};
+$$('[data-p]').forEach(b=>b.onclick=()=>{stop();P.value=Math.log2(b.dataset.p);show();P.dispatchEvent(new Event('input',{bubbles:true}))});
+$$('[data-w]').forEach(b=>b.onclick=()=>{stop();Wt.value=b.dataset.w;show();Wt.dispatchEvent(new Event('input',{bubbles:true}))});
+
+/* rule drawings: coordinates in type units /2 with y down, type size 400 */
+const F=400,U=F/2048,txt=(s,x,y,o='')=>`<text x="${x}" y="${y}" font-size="${F}" ${o}>${s}</text>`;
+const ln=(x1,y,x2)=>`<path d="M${x1} ${y}H${x2}" stroke="#d92b1c" stroke-width="2"/>`;
+const M={o:[1243,94],c:[1036,94],e:[1210,94],g:[1313,94],H:[1371,174],d:[1313,94],x:[987,45],p:[1313,164]};/* advance, left margin */
+{const b=315,h=[.75,.7071,.5,0,-.25],e=10+[...'Hdxp'].reduce((n,c)=>n+M[c][0],0)*U+10,V=Math.ceil(e+110);
+$('#f1').innerHTML=`<svg viewBox="0 0 ${V} 430" role="img" aria-label="The letters H, d, x and p on their height lines, with bars showing ascender, x-height and descender as one to two to one"><rect x="${e}" y="${b-300}" width="58" height="100" fill="#1746a2"/><rect x="${e}" y="${b-200}" width="58" height="200" fill="#ffc71c"/><rect x="${e}" y="${b}" width="58" height="100" fill="#1746a2"/>${txt('Hdxp',10,b)}${h.map(v=>ln(0,b-v*F,e)).join('')}${[[1,-242],[2,-92],[1,58]].map(([n,y])=>`<text class="lab" x="${e+74}" y="${b+y}">${n}</text>`).join('')}</svg>`}
+{const b=225,r=528*U;let x=0,g='';for(const c of'oceg'){const[w,l]=M[c],cx=x+l*U+r;g+=txt(c,x,b)+`<circle cx="${cx}" cy="${b-512*U}" r="${r}" fill="none" stroke="#d92b1c" stroke-width="3"/>`+(c==='g'?`<circle cx="${cx}" cy="${b}" r="${r}" fill="none" stroke="var(--c2)" stroke-width="3" stroke-dasharray="9 7"/>`:'');x+=w*U+(c==='c'?56:26)}
+$('#f2').innerHTML=`<svg viewBox="0 0 ${Math.ceil(x-10)} 345" role="img" aria-label="The letters o, c, e and g with the same circle drawn over each">${g}</svg>`}
+$('#f3').innerHTML=`<svg viewBox="0 0 980 366" role="img" aria-label="The letters b, d, p and q around two mirror axes"><rect x="0" y="0" width="980" height="366" fill="#d92b1c"/>${[...'bdpq'].map((c,i)=>`<text x="${125+i*243}" y="265" font-size="330" text-anchor="middle" style="fill:#fff">${c}</text>`).join('')}<g fill="none" stroke="#ffc71c" stroke-width="3" stroke-dasharray="10 8"><path d="M247 18V348M490 18V348M733 18V348"/></g></svg>`;
+$('#cells').innerHTML=[...'nobelfast'].map(c=>`<span>${c}</span>`).join('');
+$('#f5').innerHTML=`<svg viewBox="0 0 980 436" role="img" aria-label="H and O side by side. The O passes the height lines slightly">${`<text x="40" y="380" font-size="480" style="font-family:'Rootwo Bold',RV">HO</text>`}${ln(0,380,980)}${ln(0,380-.7071*480,980)}<text class="lab" x="975" y="424" text-anchor="end">1/64 past the line, top and bottom</text></svg>`;
+
+/* characters */
+const C="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!\"#$%&'()*+,-./:;\u003c=>?@[\\]^_{|}~ÀÁÂÃÄÅĀĂĄǍÇĆĈĊČĎÈÉÊËĒĔĖĘĚẼĜĞĠĢǴĤÌÍÎÏĨĪĬĮİǏĴĶĹĻÑŃŅŇǸÒÓÔÕÖŌŎŐǑŔŖŘŚŜŞŠȘŢŤȚÙÚÛÜŨŪŬŮŰŲǓŴẀẂẄÝŶŸỲŹŻŽÆÐØÞĐĦŁŒΔàáâãäåāăąǎçćĉċčèéêëēĕėęěẽĝğġǵĥìíîïĩīĭįǐĵķĺļñńņňǹòóôõöōŏőǒŕŗřśŝşšșţțùúûüũūŭůűųǔŵẁẃẅýÿŷỳźżžªµºßæðøþđħıłœȷθμπφ¡¢£¥¦©«®°±²³·¹»¼½¾¿×÷‐‑–—‘’‚“”„•…‰‹›⁄€™←↑→↓↗↘∆∑−∙√∞∫≈≠≤≥";
+const cs=$('#cs'),grid=$('#grid'),big=$('#big');cs.innerHTML=all.map(n=>`<option${n==='Regular'?' selected':''}>${n}</option>`).join('');
+grid.append(...[...C].map(c=>{const b=document.createElement('button');b.textContent=c;b.setAttribute('aria-pressed','false');return b}));
+const pick=c=>{big.textContent=c;for(const y of[.25,.457,.957]){const i=document.createElement('i');i.style.top=y+'em';big.append(i)}$$('button',grid).forEach(b=>b.setAttribute('aria-pressed',b.textContent===c));$('#cap').textContent=`${c}   U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')}   ${cs.value}`};
+grid.onclick=e=>{if(e.target.tagName==='BUTTON')pick(e.target.textContent)};
+const style=()=>{grid.style.fontFamily=big.style.fontFamily=fam(cs.value);$$('button',grid).forEach(b=>b.style.fontFamily='inherit');pick(big.firstChild?.textContent||'R')};
+cs.onchange=style;style();
+
+/* downloads: the Claude viewer saves files through its own prompt, a normal website uses the link */
+const msg=s=>$('#msg').textContent=s;
+const save=async(name,make)=>{let d=null;if(self.claude?.use){d=await claude.use('downloads')}
+ const data=await make();if(d){await d.save({filename:name,data});return}
+ if(self.claude?.use){throw{code:'unavailable'}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
+const run=async(name,make)=>{msg('Preparing '+name);try{await save(name,make);msg(name+' saved')}catch(e){msg(e?.code==='declined'?'Download cancelled':e?.code==='rate_limited'?'One download at a time. Try again in a moment.':'Downloads are not available in this view. Open the page in a browser on a computer.')}};
+const file=async u=>{const r=await fetch(u);if(!r.ok)throw r;return r.blob()};
+addEventListener('click',e=>{const a=e.target.closest?.('a[download]');if(a&&a.isConnected){e.preventDefault();run(a.download,()=>file(a.getAttribute('href')))}});
+const crcT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
+const crc=b=>{let c=~0;for(const x of b)c=crcT[(c^x)&255]^c>>>8;return~c>>>0};
+const zip=files=>{const parts=[],dir=[];let off=0;const enc=new TextEncoder;
+ for(const[n,b]of files){const nm=enc.encode(n),h=new DataView(new ArrayBuffer(30)),c=crc(b);
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,b.length,true);h.setUint32(22,b.length,true);h.setUint16(26,nm.length,true);
+  const d=new DataView(new ArrayBuffer(46));d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(14,0x21,true);d.setUint32(16,c,true);d.setUint32(20,b.length,true);d.setUint32(24,b.length,true);d.setUint16(28,nm.length,true);d.setUint32(42,off,true);
+  parts.push(h.buffer,nm,b);dir.push(d.buffer,nm);off+=30+nm.length+b.length}
+ const ds=dir.reduce((s,x)=>s+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,ds,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...dir,e.buffer],{type:'application/zip'})};
+self.rootwoZip=async()=>{const n=[...all,'Variable'];return zip(await Promise.all(n.map(async x=>[ps(x)+'.ttf',new Uint8Array(await(await file(`fonts/ttf/${ps(x)}.ttf`)).arrayBuffer())])))};
+$('#all').onclick=()=>run('Rootwo-fonts.zip',self.rootwoZip);
+
+$('#t').oninput=wall;
+const lay=()=>{size();wall()};
+show();lay();addEventListener('resize',lay);
+document.fonts.load('400 40px RV').then(()=>{lay();requestAnimationFrame(tick)});
+Promise.all(all.map(n=>document.fonts.load(`40px "Rootwo ${n}"`))).then(()=>wall);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
