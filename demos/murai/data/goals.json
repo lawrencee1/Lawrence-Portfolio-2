@@ -1,0 +1,158 @@
+[
+{"id":"director","name":"AI video director","line":"You make films for brands without a camera, a crew or a flight.","money":{"price":"$500 to $3,000","per":"for one film","month":"2 films at $1,500","src":"StudioList, 2026","url":"https://studiolist.co/guides/ai-video-production-cost-2026/"},"life":["A perfume in Paris on Monday, a hotel in Lisbon on Thursday, all from your desk","You think of a shot in the morning and watch it before lunch","You are the one with the idea, so the tools can change and you stay"],"stops":[
+  {"name":"Your first shot","won":"Your first AI shot exists. You directed it.","steps":[
+    {"q":"Get into Google Flow","h":"It gives free credits every day. Sign in with any Google account and look around. If it is not open in your country, use Kling instead.","m":5,"open":["Open Google Flow","https://labs.google/fx/tools/flow"]},
+    {"q":"Paste this and press create","h":"You are about to direct your first shot. Watch it twice.","m":5,"open":["Open Google Flow","https://labs.google/fx/tools/flow"],"copy":"Slow push in on a wooden cafe counter at sunrise. Steam rises from one white cup, dust floats in warm side light. 35mm film look, shallow focus, quiet and calm. No text, no people."},
+    {"q":"Make the same shot in the rain","h":"One change, a whole new mood. That is what directors do all day.","m":5,"open":["Open Google Flow","https://labs.google/fx/tools/flow"],"copy":"Slow push in on a wooden cafe counter on a rainy night. Steam rises from one white cup, blue street light through a wet window. 35mm film look, shallow focus, quiet and lonely. No text, no people."},
+    {"q":"Cut both shots to one piece of music","h":"Ten seconds, two shots, one song. Mixkit has free music. That is a film.","m":15,"open":["Open Mixkit","https://mixkit.co"]}
+  ]},
+  {"name":"A film that looks paid","won":"You have a brand film to show. Most people who dream about this never get here.","steps":[
+    {"q":"Let AI write your shot list","h":"Paste this. Swap the hotel for a place you would love to film.","m":5,"open":["Open Claude","https://claude.ai"],"copy":"You are a film director. Write a 20 second brand film for a small hotel by the sea. Give me 5 shots. For each one: what we see, the camera move, the light, the mood, and a prompt I can paste into an AI video tool. One simple story, the same place and the same light in every shot. No text inside the shots."},
+    {"q":"Make the first three shots","h":"Paste the prompts one by one. Make each shot twice and keep the better one.","m":20,"open":["Open Google Flow","https://labs.google/fx/tools/flow"]},
+    {"q":"Make the last two shots","h":"If your free credits are finished, do this tomorrow. Look for the same light as in the first three.","m":15,"open":["Open Google Flow","https://labs.google/fx/tools/flow"]},
+    {"q":"Cut it and end on the name","h":"You know this part. Add a little room sound under the music, and put the name on the last shot.","m":30}
+  ]},
+  {"name":"Your first paid film","won":"Somebody is paying you to direct. Guides in 2026 start at $500 a film.","steps":[
+    {"q":"Post the film with these words","h":"Instagram or LinkedIn, wherever people already know you.","m":5,"copy":"I made this film at my desk. No camera, no crew, no flight. Made with AI, directed and cut by me. Who should I make one for next?"},
+    {"q":"Find five places with weak video","h":"Search hotels or cafes in a city you love and open their Instagram. No video, or a shaky one? Save it. Stop at five.","m":15,"open":["Open Google Maps","https://www.google.com/maps"]},
+    {"q":"Send this to all five","h":"Change only the name, the place and the link.","m":15,"copy":"Hi [name], I make short films for places like yours, without a film crew. I had an idea for [place]: one calm 20 second film of a morning there. Here is one I made: [link]. Want me to send you the idea? It costs nothing to look."},
+    {"q":"Send five a day until one says yes","h":"Most people will not answer, and that happens to everybody. This step needs one yes. If someone went quiet, send this.","m":10,"copy":"Hi [name], just checking that this reached you. I can send the idea in two lines if that is easier. No rush.","yes":"Somebody said yes"}
+  ]},
+  {"name":"Films every month","won":"You direct films every month. This is the leaf you picked.","steps":[
+    {"q":"Send them this offer","h":"A clear price and a clear end. Raise it a little with every film.","m":5,"copy":"Here is what you get: one film of 20 to 30 seconds, up to 6 shots, music and sound, one round of changes, ready in 5 days. The price is $500, half to start and half when you are happy. The shots are made with AI, and I direct and cut them. Shall I start on Monday?"},
+    {"q":"Make it, and send it a day early","h":"First switch to a paid plan that allows business use. Early is what people remember.","m":30,"open":["Open Google Flow","https://labs.google/fx/tools/flow"]},
+    {"q":"Ask for two small things","h":"The best moment is the minute they say they love it.","m":5,"copy":"I am so glad you like it. Two quick things: may I show it as my work, and do you know one other place that would want one?"},
+    {"q":"Offer a new film every month","h":"Send this to every happy client until one says yes.","m":5,"copy":"Would you like a new film every month? The same look and a new story each time: a season, a dish, a room. $500 each, and you can stop whenever you want.","yes":"They said yes"}
+  ]}
+]},
+{"id":"ads","name":"Video ad maker","line":"You make the ads that brands pay to show, and they always need the next one.","money":{"price":"$100 to $500","per":"for one ad","month":"10 ads at $300","src":"FreelanceNation, 2026","url":"https://freelancenation.com/blog/how-much-do-ugc-creators-charge"},"life":["You scroll past your own ad, and it stops you too","You can say which second sold the most, and that is why they call you back","Skincare in Seoul before lunch, running shoes in Berlin after"],"stops":[
+  {"name":"Your first ad","won":"Your first ad exists, and it starts with your line.","steps":[
+    {"q":"Look at ads that are running now","h":"Type a brand you like. An ad that has been running for months is probably working. Watch five.","m":10,"open":["Open the Ad Library","https://www.facebook.com/ads/library/"]},
+    {"q":"Get ten openings from AI","h":"Paste this and pick the one that makes you smile.","m":5,"open":["Open Claude","https://claude.ai"],"copy":"Give me 10 opening lines for a 15 second video ad for a reusable water bottle. Each one under 9 words. Mix them: a question, a common mistake, a true surprising fact, a before and after, a dare. Plain words, no hype."},
+    {"q":"Film five shots with your phone","h":"Stand by a window. The problem, the bottle, hands using it, the result, the name. Ten seconds each.","m":15},
+    {"q":"Cut it to 15 seconds","h":"Put your line in the first second. Big words, fast cuts, done.","m":25,"open":["Open CapCut","https://www.capcut.com"]}
+  ]},
+  {"name":"A set that looks paid","won":"You have three ads for one product. That is what brands buy.","steps":[
+    {"q":"Make a second opening","h":"Keep the ad and change only the first two seconds. Use another line from your ten.","m":15,"open":["Open CapCut","https://www.capcut.com"]},
+    {"q":"Make a third one with a voice","h":"Paste your lines, pick a voice and lay it under the cut. The free plan is fine for a sample.","m":15,"open":["Open ElevenLabs","https://elevenlabs.io"]},
+    {"q":"Hand your phone to somebody","h":"Say nothing. Watch where their eyes leave, then cut that second.","m":10},
+    {"q":"Put the three ads in one folder","h":"Call it \"3 ads, 1 product\" and add the word sample. Copy the link. You now have something to send.","m":10}
+  ]},
+  {"name":"Your first paid set","won":"A brand is paying for your cuts. Guides in 2026 say $100 to $500 for one ad.","steps":[
+    {"q":"Find five small brands with tired ads","h":"Look for the ones that run only photos, or the same video everywhere. Save five.","m":15,"open":["Open the Ad Library","https://www.facebook.com/ads/library/"]},
+    {"q":"Make a new opening for your favourite","h":"Use their own product photos. Three seconds is enough. It is a gift, so do not post it.","m":25,"open":["Open CapCut","https://www.capcut.com"]},
+    {"q":"Send them the gift","h":"Then send the first two lines to the other four.","m":10,"copy":"Hi [name], I saw your ads for [product]. I made you a new first three seconds, for free: [link]. If you like it, I can make a set of three full ads this week. Want to see what they would look like?"},
+    {"q":"Send five a day until one says yes","h":"Most people will not answer, and that happens to everybody. This step needs one yes. If someone went quiet, send this.","m":10,"copy":"Hi [name], just checking that this reached you. I can send the idea in two lines if that is easier. No rush, and the opening is yours either way.","yes":"Somebody said yes"}
+  ]},
+  {"name":"Ads every month","won":"Brands wait for your next set. This is the leaf you picked.","steps":[
+    {"q":"Send them this offer","h":"Three ads is the easiest thing to say yes to.","m":5,"copy":"Here is what you get: three video ads of 15 to 20 seconds, each with a different opening, one round of changes, ready in 5 days. The price is $450 for the set, half to start and half when you are happy. Shall I start on Monday?"},
+    {"q":"Name the files A, B and C","h":"Write one line under each that says what is different. Nobody does this, and everybody loves it.","m":10},
+    {"q":"Ask which one won","h":"Send this a week after the ads start running.","m":5,"copy":"Which of the three did best so far? I would like to make the next three from the winner. If you send me a picture of the numbers, I will tell you what I would change."},
+    {"q":"Offer a fresh set every two weeks","h":"Ads wear out, so this is a kindness.","m":5,"copy":"Ads get tired after a few weeks. Shall I send you three new ones every two weeks, always built on the last winner? $450 a set, and you can stop whenever you want.","yes":"They said yes"}
+  ]}
+]},
+{"id":"motion","name":"Motion designer","line":"You make brands move, and you are paid by the day.","money":{"price":"$350 to $800","per":"for one day","month":"6 days at $500","src":"School of Motion, 2026","url":"https://schoolofmotion.com/blog/motion-design-salaries-in-2026-your-complete-guide-to-what-you-can-earn-and-how-to-earn-more"},"life":["Your work opens the show, fills the app and closes the ad","Six good days pay for the month, and the rest are yours","Teams in three countries, and a desk wherever you like the light"],"stops":[
+  {"name":"Your first move","won":"You made something move the way you wanted.","steps":[
+    {"q":"Make one word slide in and stop softly","h":"Open After Effects or any editor with keyframes. Type one word, move it in from the side, and turn on ease for the last keyframe.","m":10},
+    {"q":"Make it land three ways","h":"Copy the clip twice. One lazy, one snappy, one that goes too far and comes back. Same word, three moods.","m":15},
+    {"q":"Build a small thing from circles and boxes","h":"A cup, a shop, a rocket. Let the parts pop in one after another, three frames apart.","m":25},
+    {"q":"Add three small sounds","h":"A pop, a click, a swoosh. Slide the keyframes until they land on the sound.","m":10,"open":["Open Mixkit","https://mixkit.co"]}
+  ]},
+  {"name":"An explainer that looks paid","won":"You have a 15 second explainer. Companies pay for exactly this.","steps":[
+    {"q":"Let AI write the script","h":"Paste this. Swap the app if you have a better idea.","m":5,"open":["Open Claude","https://claude.ai"],"copy":"Write a 35 word script for a 15 second explainer video about a food delivery app for one small city. First line: the problem. Second line: what it does. Third line: what to do next. Then describe 4 simple frames I can build from shapes, icons and text, with one idea in each frame."},
+    {"q":"Build the four frames, nothing moves yet","h":"One font, two colours, lots of empty space.","m":30},
+    {"q":"Make the first two frames move","h":"Something should move in the first half second. Let one thing arrive before the next one leaves.","m":30},
+    {"q":"Finish it and add sound","h":"End on a calm, still frame with the name on it. Export. Stop fixing it.","m":30}
+  ]},
+  {"name":"Your first paid job","won":"A company is paying you to explain it.","steps":[
+    {"q":"Post it with these words","h":"LinkedIn works well for this one.","m":5,"copy":"15 seconds, 4 frames, one idea. I make explainers for apps that are hard to explain. Which app should I do next?"},
+    {"q":"Find five apps you had to read twice","h":"Open the launches of today. If you do not get it in five seconds, save it. Stop at five.","m":15,"open":["Open Product Hunt","https://www.producthunt.com"]},
+    {"q":"Send this to all five","h":"Change the name, the app and the link.","m":15,"copy":"Hi [name], I like what [app] does, but I had to read the page twice to get it. I make 15 second explainers that fix that. Here is one: [link]. Shall I sketch four frames for yours? Free, and you can keep them."},
+    {"q":"Send five a day until one says yes","h":"Most people will not answer, and that happens to everybody. This step needs one yes. If someone went quiet, send this.","m":10,"copy":"Hi [name], just checking that this reached you. I can send the idea in two lines if that is easier. No rush, and the sketch is free.","yes":"Somebody said yes"}
+  ]},
+  {"name":"Booked every month","won":"You have days booked ahead. This is the leaf you picked.","steps":[
+    {"q":"Send them this offer","h":"That is about three days of work at the low end of a day rate.","m":5,"copy":"Here is what you get: one explainer of 15 to 20 seconds, with script, four to six scenes, music and sound, one round of changes, ready in 8 days. The price is $1,000, half to start and half when you are happy. Shall I start on Monday?"},
+    {"q":"Add a square one and a silent one","h":"It takes ten minutes and nobody asked for it. That is why they will tell others.","m":10},
+    {"q":"Ask for two small things","h":"Send it the minute they say thank you.","m":5,"copy":"I am so glad you like it. Two quick things: may I show it as my work, and do you know one other team that is hard to explain?"},
+    {"q":"Offer them two days a month","h":"Being booked ahead is what makes this a job.","m":5,"copy":"I keep two days free every month for teams I like working with. App screens, launch clips, small animations. $400 a day, booked ahead. Shall I hold two days for you?","yes":"They said yes"}
+  ]}
+]},
+{"id":"youtube","name":"YouTube producer","line":"You run the show behind a person that people love to watch.","money":{"price":"$800 to $2,500","per":"a month for one channel","month":"2 channels at $1,500","src":"Novacut, 2026","url":"https://novacut.ai/guides/freelance-video-editor-rates"},"life":["Two channels, paid every month, and no new pitch each week","You watch the line stay high in the minute that you fixed","The first message after the upload is for you"],"stops":[
+  {"name":"Your first great minute","won":"You cut a minute that nobody would skip.","steps":[
+    {"q":"Watch one video with a finger on pause","h":"Pick a channel you love. Stop whenever you get bored or excited. Count the cuts in the first 30 seconds.","m":10,"open":["Open YouTube","https://www.youtube.com"]},
+    {"q":"Cut a boring minute down to 40 seconds","h":"Any clip you have. Take out every breath, every repeat, every slow bit.","m":20},
+    {"q":"Move the best line to the front","h":"The first five seconds decide. Put the strongest thing there, even if it comes from the end.","m":10},
+    {"q":"Make one thumbnail","h":"One face or one object, three words at most. Look at it as small as a stamp.","m":15,"open":["Open Canva","https://www.canva.com"]}
+  ]},
+  {"name":"A gift for a real channel","won":"You made a real channel better. Now you have proof.","steps":[
+    {"q":"Pick one small channel you like","h":"Between 5,000 and 50,000 subscribers. Good ideas, rough edit.","m":10,"open":["Open YouTube","https://www.youtube.com"]},
+    {"q":"Let AI find the cuts","h":"Open the transcript under the video and copy it. Paste this first, then the transcript.","m":5,"open":["Open Claude","https://claude.ai"],"copy":"This is the transcript of a YouTube video. Find me a stronger first minute. Tell me which line to start on, five cuts to make, three places for a picture or words on screen, and one title with fewer than 8 words. Here is the transcript:"},
+    {"q":"Recut their first minute","h":"Keep it private. It is only for them.","m":30},
+    {"q":"Put before and after side by side","h":"One short clip, old on the left, new on the right. That is your whole portfolio for now.","m":15}
+  ]},
+  {"name":"Your first paid edit","won":"A creator is paying you. Now it is a real job.","steps":[
+    {"q":"Send them the gift","h":"Find the email on the About page of the channel.","m":10,"copy":"Hi [name], I have been watching [channel] for a while. I recut the first minute of [video] to see if more people would stay. Before and after: [link]. It is yours to keep. If you like it, I would love to edit your next one."},
+    {"q":"Pick four more channels","h":"Same size, same kind of topic. You already know what works there.","m":15,"open":["Open YouTube","https://www.youtube.com"]},
+    {"q":"Send all four one idea","h":"One idea each, taken from their last video.","m":15,"copy":"Hi [name], one small idea for [channel]: start your next video with [the best moment] and explain it after. I edit for YouTube, and here is a before and after: [link]. Want me to try it on your next one?"},
+    {"q":"Send five a day until one says yes","h":"Most people will not answer, and that happens to everybody. This step needs one yes. If someone went quiet, send this.","m":10,"copy":"Hi [name], just checking that this reached you. I can send the idea in two lines if that is easier. No rush, and the idea is yours either way.","yes":"Somebody said yes"}
+  ]},
+  {"name":"Two channels a month","won":"Two channels count on you. This is the leaf you picked.","steps":[
+    {"q":"Send them this offer","h":"One video first. Easy to say yes to.","m":5,"copy":"Here is what you get: one video of up to 15 minutes, edited, with sound, captions and a thumbnail, one round of changes, ready in 4 days. The price is $250. Send me the files and I start tomorrow."},
+    {"q":"Add one short clip they did not ask for","h":"Take the best 30 seconds and make it vertical.","m":15,"open":["Open CapCut","https://www.capcut.com"]},
+    {"q":"Look at the graph together","h":"Send this a week after the upload.","m":5,"copy":"Could you send me a picture of the audience graph for this video? I want to see where people leave, so that the next one holds them longer."},
+    {"q":"Offer to run it every week","h":"This is the message that turns edits into a salary.","m":5,"copy":"Shall we make it four videos a month? Same day every week, thumbnails included, and two short clips from each video. $1,500 a month, and you can stop whenever you want.","yes":"They said yes"}
+  ]}
+]},
+{"id":"travel","name":"Travel film maker","line":"Hotels, boats and islands pay you to show how it feels to be there.","money":{"price":"$250 to $1,200","per":"for one filming day","month":"5 days at $600","src":"Vidico, 2026","url":"https://vidico.com/news/how-much-do-videographers-charge/"},"life":["You film the sunrise for work, and then you swim in it","Some hotels pay you in money, some also in nights","One small bag, and a new place on the calendar"],"stops":[
+  {"name":"Your first scene","won":"You made an ordinary morning look like a holiday.","steps":[
+    {"q":"Film five shots from your window","h":"Your phone is fine. Hold still for ten seconds each: wide, close, hands, light, something that moves.","m":10},
+    {"q":"Film one cup of coffee like a hotel ad","h":"Steam, side light, a slow hand. Five more shots.","m":10},
+    {"q":"Cut the ten shots to one song","h":"Change the shot when the music changes. Thirty seconds at most.","m":25,"open":["Open Mixkit","https://mixkit.co"]},
+    {"q":"Give every shot the same morning light","h":"A little warmer, a little softer, all of them the same.","m":10}
+  ]},
+  {"name":"A real place","won":"You filmed a real place, and they are showing it to their guests.","steps":[
+    {"q":"Pick the nicest cafe you can walk to","h":"Good light and kind people beat a famous name.","m":5,"open":["Open Google Maps","https://www.google.com/maps"]},
+    {"q":"Ask with these words","h":"Send it, or say it at the counter.","m":5,"copy":"Hi, I make short travel films. May I film your place for 30 minutes on a quiet morning? You get the finished film for free, and I may show it as my work.","yes":"They said yes"},
+    {"q":"Film these eight shots","h":"The door. The light. Hands at work. Steam or water. One detail. One smile. A wide view. The last look back. Ask people before you film them.","m":30},
+    {"q":"Cut 30 seconds and send it the same day","h":"Same day is the magic. They will post it before dinner.","m":30}
+  ]},
+  {"name":"Your first paid stay","won":"A hotel is paying you to be there.","steps":[
+    {"q":"Post the film with these words","h":"Tag the cafe. They will share it.","m":5,"copy":"[Place] at 8 in the morning, before everybody else arrives. I make 30 second films for places worth waking up for. Where should I go next?"},
+    {"q":"Find five small hotels you want to sleep in","h":"Ten to thirty rooms, a lovely view, a sleepy Instagram. Save five.","m":15,"open":["Open Google Maps","https://www.google.com/maps"]},
+    {"q":"Send this to all five","h":"Change the name, the hotel and the link.","m":15,"copy":"Hi [name], I make 30 second films for small hotels. I would love to film a morning at [hotel]. One day with you, three films you can use everywhere. Here is my last one: [link]. When is your quietest week?"},
+    {"q":"Send five a day until one says yes","h":"Most people will not answer, and that happens to everybody. This step needs one yes. If someone went quiet, send this.","m":10,"copy":"Hi [name], just checking that this reached you. I can send the idea in two lines if that is easier. No rush, and any quiet week works for me.","yes":"Somebody said yes"}
+  ]},
+  {"name":"A calendar full of places","won":"Places are waiting for you. This is the leaf you picked.","steps":[
+    {"q":"Send them this offer","h":"Money, or part money and part nights. You choose.","m":5,"copy":"Here is what you get: one filming day, three films of 30 seconds, one round of changes, ready in 7 days. The price is $600, or $300 and two nights with you. Half to start, half when you are happy. Which week is good?"},
+    {"q":"Let AI plan the day","h":"Paste this and send them the plan. They will relax, and so will you.","m":5,"open":["Open Claude","https://claude.ai"],"copy":"Plan one filming day at a small hotel by the sea. I work alone with a phone or a small camera. Give me a simple timetable from sunrise to sunset, 20 shots in order of light, what the staff should prepare, and what to film if it rains."},
+    {"q":"Ask who else you should meet","h":"Send it with the finished films.","m":5,"copy":"Thank you for a lovely day. Two quick things: may I show these films as my work, and which other place around here would you send me to?"},
+    {"q":"Offer one visit every season","h":"Four trips a year, already sold.","m":5,"copy":"Would you like a new film for every season? I come four times a year, one day each time, and you always have something new to show. The same price as today, and you can stop whenever you want.","yes":"They said yes"}
+  ]}
+]},
+{"id":"web","name":"Web studio owner","line":"A studio of one. Small businesses, beautiful pages, your name on the door.","money":{"price":"$500 to $2,000","per":"for one page","month":"2 pages at $1,500","src":"FramerLab, 2026","url":"https://www.framerlab.dev/insights/framer-website-cost"},"life":["A shop opens on Friday, and you made the front door","You put your own video at the top, and few builders can do both","Old clients pay you every month to keep it fresh"],"stops":[
+  {"name":"Your first page","won":"Your first page is online, with a real address.","steps":[
+    {"q":"Pick a free template you like","h":"Do not start from nothing. Nobody asks how you started.","m":10,"open":["Open Framer","https://www.framer.com"]},
+    {"q":"Turn it into a bakery","h":"Change only the words, the colours and the pictures. Do not move anything.","m":25,"open":["Open Framer","https://www.framer.com"]},
+    {"q":"Put a silent video at the top","h":"Eight seconds of bread or hands. This is your edge, because you know video.","m":15,"open":["Open Pexels","https://www.pexels.com/videos/"]},
+    {"q":"Put it online","h":"Press publish and use the free address. Send the link to yourself.","m":5,"open":["Open Framer","https://www.framer.com"]}
+  ]},
+  {"name":"A page that looks paid","won":"You have a page you can show to anybody.","steps":[
+    {"q":"Let AI write the page","h":"Paste this. Swap the clinic for a business near you.","m":5,"open":["Open Claude","https://claude.ai"],"copy":"Write a one page website for a small dental clinic. Parts: a first line that says what they do and where, three services, why people trust them, how to book, and four common questions. Short sentences, plain words. Do not invent reviews, prices or awards. Leave a clear gap where a real fact is needed."},
+    {"q":"Build it from an empty page","h":"One font, two colours, one video. Copy the order from the text.","m":30,"open":["Open Framer","https://www.framer.com"]},
+    {"q":"Open it on your phone and fix three things","h":"Words too small, buttons too close, pictures too slow. Fix three and stop.","m":15},
+    {"q":"Film your screen for 30 seconds","h":"Scroll slowly from top to bottom. That clip is your sample. Say that it is one.","m":10}
+  ]},
+  {"name":"Your first paid page","won":"A business is paying for its new front door. Guides in 2026 start at $500 a page.","steps":[
+    {"q":"Find five businesses with a broken page","h":"Search one kind of business in one city and open every page on your phone. Slow, tiny or gone? Save it.","m":15,"open":["Open Google Maps","https://www.google.com/maps"]},
+    {"q":"Talk over your favourite for one minute","h":"Record your screen and say what you would fix first and why. Be kind. You are helping.","m":10},
+    {"q":"Send them the minute","h":"Then send the first line and an offer to look to the other four.","m":10,"copy":"Hi [name], I looked for [business] on my phone and [the booking button did not work]. I recorded one minute that shows the fix: [link]. It is free. If it helps, I can build you a new page in a week."},
+    {"q":"Send five a day until one says yes","h":"Most people will not answer, and that happens to everybody. This step needs one yes. If someone went quiet, send this.","m":10,"copy":"Hi [name], just checking that this reached you. I can send the idea in two lines if that is easier. No rush, and the video is yours either way.","yes":"Somebody said yes"}
+  ]},
+  {"name":"A studio with your name","won":"Pages every month, and clients who stay. This is the leaf you picked.","steps":[
+    {"q":"Send them this offer","h":"One page, one week, one price.","m":5,"copy":"Here is what you get: one page that works on phones, your words tidied up, a short video at the top, a booking button, one round of changes, online in 7 days. The price is $600, half to start and half when you are happy. Shall I start on Monday?"},
+    {"q":"Launch it together","h":"Get on a call and let them press the button. They will remember it.","m":15},
+    {"q":"Ask for two small things","h":"Right after the launch.","m":5,"copy":"Congratulations on the new page. Two quick things: may I show it as my work, and do you know one other business that needs one?"},
+    {"q":"Offer to look after it","h":"Small money that comes every month, from everybody you ever built for.","m":5,"copy":"Shall I look after the page for you? One small change a week, backups, and a new video at the top every season. $100 a month, and you can stop whenever you want.","yes":"They said yes"}
+  ]}
+]}
+]

@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <script>if(/\/murai$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)/* the files are relative, so the address needs its last slash */</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>Murai | One skill at a time</title>
-<meta name="description" content="Every leaf on the tree is a skill. Pick one, do one small task, and a magpie adds a twig to the nest. New ideas wait in a tin.">
+<title>Murai | Where do you want to end up?</title>
+<meta name="description" content="Six lives you can reach from video editing and websites. Pick one, and a magpie walks you there in 16 small steps.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f4b9a7">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Murai: one skill at a time">
-<meta property="og:description" content="Every leaf on the tree is a skill. Pick one, do one small task, and a magpie adds a twig to the nest.">
+<meta property="og:title" content="Murai: where do you want to end up?">
+<meta property="og:description" content="Six lives you can reach from video editing and websites. Pick one and walk there in 16 small steps.">
 <meta property="og:url" content="https://lawrencenathan.vercel.app/demos/murai/">
 <meta property="og:image" content="https://lawrencenathan.vercel.app/demos/murai/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A magpie beside a nest of coloured twigs in a large tree">
+<meta property="og:image:alt" content="A magpie on a branch that leads to a leaf with a film director's life inside">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -24,13 +24,12 @@
 <script>/* One lost file must not leave an empty page: load again a few times, then say so. */
 function lost(){var k='murai.tries',n=9;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1)}catch(e){}
 var v=document.querySelector('#veil p');if(n<3){setTimeout(function(){location.reload()},[500,1500,4000][n]);if(v)v.textContent='Some files did not arrive. Trying again.'}
-else if(v)v.textContent='Murai could not load. Check your connection, then open the page again. Your nest is safe.'}</script>
+else if(v)v.textContent='Murai could not load. Check your connection, then open the page again. Your place is safe.'}</script>
 <link rel="stylesheet" href="style.css" onerror="lost()">
 </head>
 <body>
-<div id="scene"><canvas id="view" aria-hidden="true"></canvas><div id="tags"></div><p id="leafname" aria-hidden="true" hidden></p></div>
+<div id="scene"><canvas id="view" aria-hidden="true"></canvas><div id="tags" aria-hidden="true"></div></div>
 <main id="panel" tabindex="-1"></main>
-<nav id="nav" aria-label="Screens"></nav>
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="veil"><p>Waking the magpie</p></div>
 <noscript><p class="nojs">Murai needs JavaScript. Please switch it on and reload the page.</p></noscript>

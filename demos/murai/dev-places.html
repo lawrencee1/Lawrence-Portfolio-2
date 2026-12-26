@@ -1,0 +1,4 @@
+<!doctype html><style>body{margin:0;background:#fff}canvas{display:block}</style><canvas id="c" width="1660" height="1040"></canvas><script type="module">
+import { PLACES } from './js/places.js'
+const g = c.getContext('2d'); Object.entries(PLACES).forEach(([id, f], i) => { g.save(); g.beginPath(); g.rect((i % 3) * 555, Math.floor(i / 3) * 522, 545, 512); g.clip(); g.translate((i % 3) * 555 + 272, Math.floor(i / 3) * 522 + 256); f(g, 2.2); g.restore() })
+</script>

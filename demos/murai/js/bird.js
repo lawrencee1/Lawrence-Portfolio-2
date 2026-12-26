@@ -1,5 +1,5 @@
 // The magpie. Drawn facing right, standing at 0,0, about 130 units tall with a tail that is far too long.
-import { INK, C, TAU, clamp, dice } from './kit.js'
+import { INK, C, TAU, clamp } from './kit.js'
 
 const P = d => new Path2D(d)
 const BODY = P('M8-104C34-110 56-92 54-66C52-40 28-24 0-25C-24-26-48-36-62-50C-54-66-32-80-20-90C-12-97-4-102 8-104Z')
@@ -24,9 +24,9 @@ function sheens(g) {
   sheenTail.addColorStop(0, INK); sheenTail.addColorStop(.3, '#0f7c86'); sheenTail.addColorStop(.62, '#2a47b8'); sheenTail.addColorStop(.88, '#6a35a6'); sheenTail.addColorStop(1, INK)
 }
 
-/** pose: tilt, head, nod, tail, flap (null when folded), lid 0..1, beak 0..1, legs 0..1, puff, carry(g) */
+/** pose: tilt, head, nod, tail, flap (null when folded), lid 0..1, beak 0..1, legs 0..1, puff, wear(g) draws a hat or glasses in head space */
 export function drawBird(g, pose = {}) {
-  const { tilt = 0, head = 0, nod = 0, tail = 0, flap = null, lid = 0, beak = 0, legs = 1, puff = 0, carry, look = [0, 0] } = pose
+  const { tilt = 0, head = 0, nod = 0, tail = 0, flap = null, lid = 0, beak = 0, legs = 1, puff = 0, wear, look = [0, 0] } = pose
   if (!sheenWing) sheens(g)
   g.save()
   g.lineCap = g.lineJoin = 'round'
@@ -54,7 +54,6 @@ export function drawBird(g, pose = {}) {
   // head
   g.save(); g.translate(30, -104 + nod); g.rotate(head)
   g.fillStyle = INK; g.fill(HEAD)
-  if (carry) { g.save(); g.translate(62, -4); carry(g); g.restore() }
   g.fillStyle = '#0c0c1c'
   g.save(); g.translate(28, -5); g.rotate(beak * .34); g.translate(-28, 5); g.fill(BEAK_LOW); g.restore()
   g.save(); g.translate(28, -8); g.rotate(-beak * .2); g.translate(-28, 8); g.fillStyle = INK; g.fill(BEAK_TOP)
@@ -67,6 +66,7 @@ export function drawBird(g, pose = {}) {
   g.fillStyle = '#fff'; g.beginPath(); g.arc(16.6 + lx, -16.4 + ly, 2.2, 0, TAU); g.fill()
   if (lid > .01) { g.fillStyle = '#33305a'; g.fillRect(-4, -26, 32, 22 * lid + 1) }
   g.restore()
+  wear?.(g)
   g.restore()
   if (flap !== null) {
     g.save(); g.translate(8, -80); g.scale(1, -flap || .01)
@@ -77,47 +77,4 @@ export function drawBird(g, pose = {}) {
   g.restore()
 }
 
-// ---- things a magpie might bring ----
-export function drawTwig(g, len, color, seed = 1, width = 6) {
-  const r = dice(seed), bend = (r() - .5) * len * .22, a = -len / 2, b = len / 2
-  g.lineCap = 'round'
-  const stroke = (w, c, dy = 0) => {
-    g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(a, dy); g.quadraticCurveTo(0, bend + dy, b, dy); g.stroke()
-  }
-  const k = r() * .5 - .1, fx = k * len * .5, fy = bend * .45, up = r() > .5 ? -1 : 1
-  g.strokeStyle = INK; g.lineWidth = width * .75 + 3; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + len * .13, fy + up * len * .12); g.stroke()
-  stroke(width + 3, INK)
-  g.strokeStyle = color; g.lineWidth = width * .75; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + len * .13, fy + up * len * .12); g.stroke()
-  stroke(width, color)
-  g.globalAlpha *= .4; stroke(1.4, C.white, -width * .2); g.globalAlpha /= .4
-}
-
-const gold = C.gold
-export const SHINIES = {
-  button(g) { disc(g, 13, gold); g.fillStyle = INK; for (const [x, y] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) { g.beginPath(); g.arc(x, y, 1.9, 0, TAU); g.fill() } ring(g, 9.5, 1.4) },
-  ring(g) { g.lineWidth = 8; g.strokeStyle = INK; g.beginPath(); g.arc(0, 4, 11, 0, TAU); g.stroke(); g.lineWidth = 4.4; g.strokeStyle = gold; g.stroke(); g.fillStyle = '#bfeef2'; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(-8, -13); g.lineTo(0, -5); g.lineTo(8, -13); g.lineTo(4, -18); g.lineTo(-4, -18); g.closePath(); g.fill(); g.stroke() },
-  key(g) { g.strokeStyle = INK; g.lineWidth = 8; keyline(g); g.strokeStyle = gold; g.lineWidth = 4.2; keyline(g) },
-  cap(g) { g.fillStyle = gold; g.strokeStyle = INK; g.lineWidth = 2.2; g.beginPath(); for (let i = 0; i < 28; i++) { const r = i % 2 ? 12 : 15, a = i / 28 * TAU; g.lineTo(Math.cos(a) * r, Math.sin(a) * r) } g.closePath(); g.fill(); g.stroke(); g.fillStyle = C.white; star(g, 0, 0, 7) },
-  marble(g) { disc(g, 12, '#9fe0e4'); g.fillStyle = C.blue; g.beginPath(); g.moveTo(-9, 4); g.quadraticCurveTo(0, -10, 9, 0); g.quadraticCurveTo(0, 0, -9, 4); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-4, -5, 2.6, 0, TAU); g.fill() },
-  spoon(g) { g.strokeStyle = INK; g.lineWidth = 7; line(g, 0, -2, 0, 18); g.strokeStyle = '#e8eef2'; g.lineWidth = 3.6; line(g, 0, -2, 0, 18); g.fillStyle = '#e8eef2'; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.ellipse(0, -11, 7, 10, 0, 0, TAU); g.fill(); g.stroke() },
-}
-export const SHINY_KINDS = Object.keys(SHINIES)
-function line(g, a, b, c, d) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke() }
-function disc(g, r, c) { g.fillStyle = c; g.strokeStyle = INK; g.lineWidth = 2.2; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.stroke() }
-function ring(g, r, w) { g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke() }
-function keyline(g) { g.beginPath(); g.arc(0, -10, 7, 0, TAU); g.moveTo(0, -3); g.lineTo(0, 17); g.moveTo(0, 16); g.lineTo(7, 16); g.moveTo(0, 9); g.lineTo(6, 9); g.stroke() }
 export function star(g, x, y, r) { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU - Math.PI / 2, q = i % 2 ? r * .26 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) } g.closePath(); g.fill() }
-
-/** Every finished round is an egg. Its pattern comes from the skill, so no two skills look alike. */
-export function drawEgg(g, seed, tone, s = 1) {
-  const r = dice(seed), base = ['#bfe6e0', '#cfe0f4', '#e3d5f2', '#d6ecc9'][Math.floor(r() * 4)]
-  g.save(); g.scale(s, s)
-  const egg = P('M0-24C12-24 18-6 18 5C18 16 10 22 0 22C-10 22-18 16-18 5C-18-6-12-24 0-24Z')
-  g.fillStyle = base; g.fill(egg); g.save(); g.clip(egg); g.fillStyle = g.strokeStyle = tone
-  const kind = Math.floor(r() * 3)
-  if (kind === 0) for (let i = 0; i < 26; i++) { g.beginPath(); g.ellipse((r() - .5) * 36, (r() - .5) * 46, 1 + r() * 2.6, 1 + r() * 2, r() * 3, 0, TAU); g.fill() }
-  if (kind === 1) { g.lineWidth = 3.4; for (let y = -16; y < 22; y += 10) { g.beginPath(); for (let x = -20; x <= 20; x += 5) g.lineTo(x, y + (x / 5 % 2 ? 3 : -3)); g.stroke() } }
-  if (kind === 2) { g.lineWidth = 2; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc((r() - .5) * 30, (r() - .5) * 40, 3 + r() * 5, 0, 4 + r() * 2); g.stroke() } }
-  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-7, -10, 3, 6, .4, 0, TAU); g.fill()
-  g.restore(); g.strokeStyle = INK; g.lineWidth = 2.4; g.stroke(egg); g.restore()
-}
