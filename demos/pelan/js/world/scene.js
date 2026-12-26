@@ -63,7 +63,7 @@ export class Scene {
     this.touch();
     for (const v of visitors) if (!this.guests[v.id]) this.invite(v.id, this.ready);
     for (const id in this.guests) if (!visitors.some(v => v.id === id)) { this.scene.remove(this.guests[id]); this.guests[id].geometry.dispose(); delete this.guests[id]; }
-    if (items.some(x => x.at === fresh[0] && x.kind !== 'grass')) { const p = spot(fresh[0]), a = Math.atan2(p[1], p[0]), near = [a + 0.5, a - 0.5].map(x => FRONT + Math.atan2(Math.sin(x - FRONT), Math.cos(x - FRONT))).sort((x, y) => Math.abs(x - FRONT) - Math.abs(y - FRONT))[0]; this.show = { a: near, x: p[0], z: p[1], t: 0 }; }
+    if (items.some(x => x.at === fresh[0] && x.kind !== 'grass')) { const p = spot(fresh[0]), a = Math.atan2(p[1], p[0]), aside = Math.asin(Math.min(0.5, 0.6 / p[2])), near = [a + aside, a - aside].map(x => FRONT + Math.atan2(Math.sin(x - FRONT), Math.cos(x - FRONT))).sort((x, y) => Math.abs(x - FRONT) - Math.abs(y - FRONT))[0]; this.show = { a: near, x: p[0], z: p[1], t: 0 }; }
     this.items = items; const last = items.at(-1); this.want = 1.45 + (last ? spot(items.reduce((m, x) => Math.max(m, x.at), 0))[2] - 0.35 : 0);
     if (!this.ready) this.green.value = this.want;
     for (const s of this.sprouts) this.scene.remove(s.mesh); this.sprouts = [];
@@ -120,7 +120,7 @@ export class Scene {
 
     for (const k in this.cover) this.cover[k] = this.calm ? this.insets[k] : damp(this.cover[k], this.insets[k], 6, dt);
     const clear = Math.max(140, this.h - this.cover.top - this.cover.bottom), fit = this.h / clear, wide = clamp((this.w - this.cover.right) / clear, 0.45, 2.2), size = this.green.value;
-    const far = (3.35 + 1.35 * Math.min(6.5, size - 1.3)) * fit * Math.max(1, 1.08 / wide), up = 0.13 + 0.042 * Math.min(6, size - 1.3) + this.tilt * 0.6, sh = this.show, a = (sh ? sh.a : FRONT) - this.spin; if (sh && (sh.t += dt) > 3) this.show = null;
+    const far = (3.35 + 1.1 * Math.min(3.2, size - 1.3)) * fit * Math.max(1, 1.08 / wide), up = 0.13 + 0.042 * Math.min(6, size - 1.3) + this.tilt * 0.6, sh = this.show, a = (sh ? sh.a : FRONT) - this.spin; if (sh && (sh.t += dt) > 3) this.show = null;
     const c = (this.cam ??= { d: far, up, a }), k = this.calm ? 1 : 1 - Math.exp(-(this.held ? 14 : 2.6) * dt); c.d = lerp(c.d, far, k); c.up = lerp(c.up, clamp(up, 0.05, 1.1), k); c.a = lerp(c.a, a, k);
     if (!this.held) { this.spin += this.spinV; this.spinV *= Math.exp(-4 * dt); this.spin = damp(this.spin, 0, 0.5, dt); this.tilt = damp(this.tilt, 0, 0.5, dt); }
     const y = 0.42; const L = this.look0, lk = sh ? 0.34 : 0; L.x = lerp(L.x, sh ? sh.x * lk : 0, k); L.z = lerp(L.z, sh ? sh.z * lk : 0, k); this.camera.position.set(L.x + Math.cos(c.a) * Math.cos(c.up) * c.d, y + Math.sin(c.up) * c.d, L.z + Math.sin(c.a) * Math.cos(c.up) * c.d); this.camera.lookAt(L.x, y, L.z);
@@ -128,7 +128,7 @@ export class Scene {
     const d = new Date(), hour = this.hour ?? d.getHours() + d.getMinutes() / 60; this.sky.setHour(hour, c.a, c.a); this.scene.fog.near = c.d * 0.95 + size * 0.5; this.scene.fog.far = c.d + size * 1.2 + 9;
     this.flyU.on.value = this.sky.night; this.flies.visible = this.sky.night > 0.05; this.flyU.px.value = this.ratio;
     if (this.drops.visible) { const o = this._o; let live = false; this.dropAt.forEach((d, i) => { d.t += dt; d.v.y -= 6.5 * dt; d.p.addScaledVector(d.v, dt); if (d.t < 1.25) live = true; o.position.copy(d.p); o.rotation.set(0, 0, 0); o.scale.setScalar(Math.max(1e-4, d.s * smooth(1.25, 0.7, d.t))); o.updateMatrix(); this.drops.setMatrixAt(i, o.matrix); }); this.drops.instanceMatrix.needsUpdate = true; this.drops.visible = live; }
-    this.zs.forEach(z => { const f = (t * 0.3 + z.userData.i / 3) % 1; z.position.set(Math.cos(c.a + 1.6) * -(0.2 + f * 0.3), 0.85 + f * 0.7, Math.sin(c.a + 1.6) * -(0.2 + f * 0.3)); z.scale.setScalar((0.16 + f * 0.2) * Math.max(1, c.d / 5)); z.material.opacity = s.tuck * (this.calm ? 0.9 : Math.sin(f * Math.PI)); z.visible = s.tuck > 0.05; });
+    const big = clamp(c.d / 5, 1, 1.6); this.zs.forEach(z => { const f = (t * 0.3 + z.userData.i / 3) % 1, away = -(0.15 + f * 0.55) * big; z.position.set(Math.cos(c.a + 1.6) * away, 0.9 + f * 0.95 * big, Math.sin(c.a + 1.6) * away); z.scale.setScalar((0.12 + f * 0.16) * big); z.material.opacity = s.tuck * (this.calm ? 0.9 : Math.sin(f * Math.PI)); z.visible = s.tuck > 0.05; });
     this.beat = (this.beat || 0) + 1; this.renderer.shadowMap.autoUpdate = false; if (busy || this.beat % 3 === 0) this.renderer.shadowMap.needsUpdate = true;
     this.sky.follow(this._mid ??= new THREE.Vector3(), Math.min(11, size + 1.6), this.camera, t); this.renderer.render(this.scene, this.camera);
   }

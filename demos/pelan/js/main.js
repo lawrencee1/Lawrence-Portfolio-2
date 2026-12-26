@@ -29,6 +29,7 @@ const app = {
     this.day = G.dayKey(Date.now()); document.documentElement.dataset.calm = String(this.calm);
     const body = !this.list.length ? this.choose() : this.today();
     root.replaceChildren(h('main', { class: 'now' }, ...body.flat().filter(Boolean)), this.save.habits.length > 0 && btn(icon('days'), () => this.look(), 'corner', { 'aria-label': 'Your days and settings', title: 'Your days and settings', 'data-key': 'look' }) || '');
+    const head = root.querySelector('h1'), line = root.querySelector('.now > .cue'); if (head && line) { line.id = 'line'; head.setAttribute('aria-describedby', 'line'); } // the heading gets the focus, so the line beside it is read too
     if (inside && !document.querySelector('dialog')) { const next = key && root.querySelector(`[data-key="${CSS.escape(key)}"]`), t = root.querySelector('h1'); if (next) next.focus({ preventScroll: true }); else if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } }
     this.steady = performance.now() + 450; this.scene(); // a second tap of a double tap must not land on the next screen
   },
@@ -173,7 +174,7 @@ async function boot() {
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); app.prompt = e; });
   await document.fonts.load('20px "Bagel Fat One"').catch(() => {});
   try {
-    const { Scene } = await import('./world/scene.js'); app.world = await Scene.open($('view'), { calm: app.calm }); app.world.start(); app.scene();
+    const { Scene } = await import('./world/scene.js'); app.world = await Scene.open($('view'), { calm: app.calm }); app.world.start(); app.scene(); $('view').classList.add('on');
     try { sessionStorage.removeItem('pelan.tries'); } catch { /* nothing was counted */ }
   } catch (e) {
     if (/import|module|fetch/i.test(e?.message) && app.list.length && !document.querySelector('dialog') && window.tryAgain?.()) return;

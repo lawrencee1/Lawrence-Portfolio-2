@@ -12,6 +12,7 @@ function fronds(colors, n = 7, size = 0.5) {
   const parts = [];
   for (let i = 0; i < n; i++) {
     const a = i / n * TAU + (i % 2) * 0.2, s = size * (0.85 + (i % 3) * 0.13);
+    parts.push([blade(0.04, 1, 6), colors[0], [0, 0, 0], s, [0, a, 0]]); // the stem they sit on
     for (let k = 1; k < 8; k++) { // leaflets along a bent stem
       const t = k / 8, y = Math.sin(t * 1.5) * 0.62 * s, z = (1 - Math.cos(t * 1.7)) * 0.75 * s, w = Math.sin(PI * (0.15 + t * 0.85)) * 0.3 * s;
       for (const side of [-1, 1]) parts.push([blade(0.22, 0.4, 1), colors[k % 2], [Math.cos(a) * side * 0.004 + Math.sin(a) * z, y, Math.cos(a) * z], w, [1.25 - t * 0.5, a + side * 1.25, 0]]);
