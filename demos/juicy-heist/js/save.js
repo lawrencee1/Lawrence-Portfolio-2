@@ -19,6 +19,14 @@ export function read(text) {
   for (const [k, v] of Object.entries(o.seen || {})) if (v && /^[a-z0-9]{1,12}$/.test(k)) s.seen[k] = 1;
   return s;
 }
+/** Two saves of the same player: keep the best of both. */
+export function join(a, b) {
+  const s = { ...a, stars: { ...a.stars }, up: { ...a.up }, seen: { ...a.seen, ...b.seen } };
+  s.done = Math.max(a.done, b.done); s.at = Math.max(a.at, b.at); s.pips = Math.max(a.pips, b.pips);
+  for (const [k, v] of Object.entries(b.stars)) s.stars[k] = Math.max(s.stars[k] || 0, v);
+  for (const k of UPGRADES) s.up[k] = Math.max(a.up[k], b.up[k]);
+  return s;
+}
 export const write = (s) => JSON.stringify(s);
 
 export const perks = (up) => ({ speed: 1 + up.paws * 0.045, cover: 1 + up.bin * 0.18, pips: 1, blade: 13 + up.knife * 5, time: 7 + up.knife * 0.6 });

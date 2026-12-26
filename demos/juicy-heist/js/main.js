@@ -3,7 +3,7 @@ import { platform } from './platform.js';
 import { level, COUNT, TIPS } from './levels.js';
 import { Heist } from './rules.js';
 import { PLANETS } from './planets.js';
-import { MAX_UP, TOOLS, fresh, kitchenOpen, perks, price, read, write } from './save.js';
+import { MAX_UP, TOOLS, fresh, join, perks, price, read, write } from './save.js';
 import { play, sound } from './sound.js';
 import { say, speak } from './words.js';
 import { $, ui } from './ui.js';
@@ -17,7 +17,15 @@ let paused = false, held = false, t = 0, clock = 0, tool = 'knife', kitchenAt = 
 const finger = { down: false, moved: false, o: { x: 0, y: 0 }, p: { x: 0, y: 0 }, q: { x: 0, y: 0 } };
 const keys = new Set();
 
-const store = () => platform.save(write(S));
+let known = false;                 // have we seen the player's old save? Until then nothing may be written over it.
+async function store() {
+  if (!known) {
+    const text = await platform.load();
+    if (text === null) return;
+    S = join(S, read(text)); known = true; ui.pips(S.pips);
+  }
+  platform.save(write(S));
+}
 const lookOf = (k) => PLANETS[(k - 1) % PLANETS.length];
 
 // ---------------------------------------------------------------- heist
@@ -317,6 +325,7 @@ async function start() {
   platform.firstFrame();                                    // the loading picture is on screen
   const [text, lang] = await Promise.all([platform.load(), platform.language(), document.fonts?.load('20px Shrikhand').catch(() => {})]);
   document.documentElement.lang = speak(lang);
+  known = text !== null;
   S = read(text);
   try { stage = new Stage($('#view')); } catch (e) { $('#load').innerHTML = '<p>Juicy Heist</p><span>WebGL?</span>'; platform.error(); return; }
   stage.calm = calm.matches;

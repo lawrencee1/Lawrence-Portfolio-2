@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { angle, dot, flat, reach, toward, walk } from '../js/ball.js';
 import { BODY, Heist, lit, ready } from '../js/rules.js';
 import { COUNT, level } from '../js/levels.js';
-import { MAX_UP, fresh, perks, price, read, write } from '../js/save.js';
+import { MAX_UP, fresh, join, perks, price, read, write } from '../js/save.js';
 import { LANGS, allWords, speak, say } from '../js/words.js';
 import { PLANETS } from '../js/planets.js';
 import { play } from './bot.mjs';
@@ -91,6 +91,11 @@ test('saves survive a round trip, and rubbish never breaks the game', () => {
   assert.deepEqual(read(write(s)), s);
   for (const bad of ['', null, undefined, '{', '[]', '7', '{"done":-4,"at":999,"pips":"x","stars":{"99":3,"1":9},"up":{"paws":77}}']) { const r = read(bad); assert.ok(r.at >= 1 && r.at <= r.done + 1 && r.pips >= 0 && r.up.paws <= MAX_UP); }
   assert.ok(write({ ...s, stars: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [i + 1, 3])) }).length < 2000);
+});
+test('joining two saves never loses progress', () => {
+  const a = { ...fresh(), done: 3, at: 4, pips: 50, stars: { 1: 1, 2: 3 }, up: { paws: 1, bin: 0, knife: 0 } }, b = { ...fresh(), done: 9, at: 10, pips: 20, stars: { 1: 3, 9: 2 }, up: { paws: 0, bin: 4, knife: 0 } };
+  const j = join(a, b);
+  assert.deepEqual(j, join(b, a)); assert.equal(j.done, 9); assert.equal(j.pips, 50); assert.deepEqual(j.stars, { 1: 3, 2: 3, 9: 2 }); assert.deepEqual(j.up, { paws: 1, bin: 4, knife: 0 });
 });
 test('upgrades always help and always cost more', () => {
   for (let i = 1; i < MAX_UP; i++) assert.ok(price(i) > price(i - 1));
