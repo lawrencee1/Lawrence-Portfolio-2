@@ -24,3 +24,7 @@ demos/juicy-heist/tools
 demos/juicy-heist/README.md
 demos/juicy-heist/NOTES.md
 demos/juicy-heist/upload
+demos/ronda/dev-*.html
+demos/ronda/tests
+demos/ronda/README.md
+demos/ronda/CONTRACT.md

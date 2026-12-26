@@ -1,7 +1,11 @@
 # Pelan
 
-A habit and focus game. You do small things in real life, a snail climbs a mountain. "Pelan" is Indonesian for "slow".
-The characters, world, words, sounds and code were made for this game. (A snail on a mountain is an old idea: Kobayashi Issa has a haiku about one.) Plain ES modules, no build step.
+One small habit a day. You pick something, open Pelan, tap "Did it", and a plant grows in a snail's garden. That is all.
+"Pelan" is Indonesian for "slow". The snail, creatures, words, sounds and code were made for this app. No build step.
+
+The first Pelan was a climb with steps, currency, a shop, paths and a timer. The owner found it too much, and an audit
+counted 26 systems around one tick. It is in the history at commit `45ac7fa`. **Before adding anything, ask whether it helps
+someone do the habit. If not, leave it out.**
 
 ## Run it
 
@@ -10,33 +14,38 @@ python3 -m http.server 8000        # from the repo root, then open /demos/pelan/
 node --test demos/pelan/tests/*.test.mjs
 ```
 
-`/demos/pelan/?dev` puts `pelan.app` and `pelan.G` on the window. `dev.html` shows the 3D world alone: call
-`shot({ steps: 2000, mode: 'climb', hour: 18 })` in the console. Neither `dev.html` nor `tests/` is deployed.
+`?dev` puts `pelan.app` and `pelan.G` on the window. `dev.html` shows the garden alone: `shot({ days: 40, hour: 18 })`.
 
-## Where things are
+## Files
 
 | File | What it does |
 | --- | --- |
-| `js/content.js` | Prices, stops, sizes, creatures and other numbers and world text. Screen text sits in `js/ui/` and `js/main.js` |
-| `js/state.js` | The rules. Pure functions, no page and no clock, covered by the tests |
-| `js/main.js` | Joins rules, world and screens. The only file that uses storage |
-| `js/ui/` | The five screens, the forms, the introduction, small page helpers |
-| `js/world/` | The 3D world: `mountain.js` (path and ground), `props.js` (plants, creatures, gates, clouds), `snail.js`, `sky.js`, `world.js` (camera and frame loop), `finds.js` (pocket items) |
-| `js/audio.js` | Sounds, made note by note |
-| `js/shells.js` | Shell colours, shared by the 3D view and the plain fallback |
-| `sw.js` | Opens the game offline. **Add every new file to its list** (a test checks this) |
+| `app/state.js` | The rules. Pure functions, covered by the tests |
+| `app/main.js` | The one screen, the "Your days" window, storage |
+| `app/content.js` | Habit ideas, cues, and who moves into the garden when |
+| `app/ui/why.js` | The reasons shown to people, each with a source |
+| `app/world/` | `scene.js` (garden and camera), `plants.js`, `snail.js`, `sky.js`, `kit.js` |
+| `sw.js` | Opens the app offline. **Add every new file to its list** (a test checks this) |
 
-## The rules in short
+## The rules
 
-- A quest has a cue ("After I..."), a size, chosen days and a tiny version. Small, medium and big give 15, 22 and 30 steps. The tiny version gives 60% of that and counts the same for the habit. The first quest of a day gives 15 extra, and so does finishing them all: showing up matters more than size.
-- Steps, dew and items are never taken away. After missed days the snail naps, and the first quest back gives double steps.
-- Habit strength: each time done closes 4.44% of the gap to 100%, so 66 in a row reach 95%. A missed planned day costs 1.5% of what is there.
-- Focus: one step a minute, five extra for finishing. Time comes from the clock. After time away the player says whether they were on it.
-- The mountain is 6,600 steps, six regions, 25 stops. Each gate offers two paths with a small rule for that region.
-- Dew comes only from playing. There is nothing to pay for.
-- Once a week the player can look back and change quests that did not fit.
+- A visit grows a tuft of grass, once a day. A habit done grows a plant. The tiny version counts the same.
+- Nothing is taken away: no streaks, no counts of missed days. The first tick after a gap grows one extra plant.
+- Three habits at most, one shown at a time, in the order of the day. An evening habit is not asked for in the morning.
+- The last seven days can be corrected in "Your days".
+- A day starts at 4 am. Every thing that grows keeps its place for good (`at`, a number given once).
+- At 30, 44, 58... days it asks once whether the habit happens almost by itself.
 
 ## Saving
 
-One JSON object in `localStorage` (`pelan.save.v1`), checked by `readSave` when it loads. If the shape changes, raise
-`VERSION` and convert old saves there, so nobody loses a climb.
+`localStorage` key `pelan.save.v2`, checked and repaired by `readSave`. A save from the first Pelan (`pelan.save.v1`) is
+converted once and left untouched. If the shape changes, raise `VERSION` and convert old saves there.
+
+The code lives in `app/` and not `js/`, so a browser that still keeps files of the first version can never mix the two.
+
+## What the design rests on
+
+Five research agents looked at habit studies, game elements, app retention, reviews and the old version (26 December 2026).
+They could only read search summaries, not the papers. Short version: tie the habit to an existing routine, repeat it, keep
+it easy, soften misses, reward coming back, and drop points and shops. "Simpler is better" itself is the owner's judgement;
+no study was found that tests it.

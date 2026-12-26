@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ronda dev: rooms and sounds</title>
+<style>
+body{margin:0;padding:16px;background:#141a4f;color:#fbf1cf;font:15px/1.4 system-ui,sans-serif}
+h2{font-size:16px;margin:22px 0 8px}
+button,select,input{font:inherit;color:#141a4f;background:#fbf1cf;border:0;border-radius:4px;padding:7px 11px;margin:0 4px 6px 0}
+button:hover,button.on{background:#ffc21a}
+#stage{width:min(960px,100%)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+figure{margin:0}figcaption{font-size:12px;color:#9fb2f0}
+table{border-collapse:collapse;font-size:13px}td,th{padding:3px 12px 3px 0;text-align:left}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<p id="ctl"></p>
+<h2>Sounds</h2><p id="snd"></p><p><button id="measure">Measure every sound</button></p><div id="levels"></div>
+<h2>Every state</h2><div class="grid" id="states"></div>
+<h2>Every house</h2><div class="grid" id="houses"></div>
+<h2>Kids</h2><div class="grid" id="kids"></div>
+<script type="module">
+import { createRoom } from './js/art/room.js';
+import { createAudio } from './js/audio.js';
+const q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s);
+const STATES = ['peek', 'shiver', 'asleep', 'giggle', 'wail', 'up'], LIGHTS = ['lamp', 'dark', 'torch'];
+const IDS = ['gorden', 'remah', 'kipas', 'potret', 'payung', 'bantal', 'laci', 'akar'];
+let real = null;
+if (!q.has('stub')) try { real = (await import('./js/art/monsters.js')).createMonster; } catch { /* the monster artist is still drawing */ }
+const NS = 'http://www.w3.org/2000/svg', INK = ['#e8472b', '#ffc21a', '#9fb2f0', '#b32f2a', '#ffd3cf', '#fbf1cf', '#127a55', '#e8472b'];
+function monster(id) {
+  if (real) try { const m = real(id, { reduced: q.has('still') }); m.flip?.(true); m.pose?.('boo'); m.lookAt?.(1, 0); return m.el; } catch (e) { console.warn(id, e); }
+  const el = document.createElementNS(NS, 'svg'), i = IDS.indexOf(id);
+  el.setAttribute('viewBox', '0 0 200 200');
+  el.innerHTML = `<path d="M46 178L54 40L96 22L150 44L156 180L132 172L112 184L88 172L66 184Z" fill="${INK[i]}"/><path d="M70 176h22v16h-22zM114 176h22v16h-22z" fill="#141a4f"/><circle cx="78" cy="76" r="13" fill="#fbf1cf"/><circle cx="112" cy="76" r="13" fill="#fbf1cf"/><circle cx="73" cy="78" r="6" fill="#141a4f"/><circle cx="107" cy="78" r="6" fill="#141a4f"/>`;
+  return el;
+}
+const make = (host, o) => { const r = createRoom(host, { reduced: q.has('still'), ...o }); r.light(o.light || 'lamp'); r.kid(o.kid || 'peek'); (o.guests || []).forEach((id, i) => r.enter(monster(id), i)); return r; };
+const card = (host, o, text) => { const f = document.createElement('figure'), c = document.createElement('figcaption'); c.textContent = text; host.append(f); const r = make(f, o); f.append(c); return r; };
+
+// one big room
+const now = { houseId: q.get('house') || 'h1', kidSeed: q.get('seed') || '1', kid: q.get('kid') || 'peek', light: q.get('light') || 'lamp', guests: (q.get('guests') ?? 'gorden').split(',').filter(Boolean) };
+let big = null;
+const again = () => { big?.destroy(); big = make($('#stage'), now); window.room = big; };
+const btn = (host, text, fn) => { const b = document.createElement('button'); b.textContent = text; b.onclick = fn; host.append(b); return b; };
+STATES.forEach((s) => btn($('#ctl'), s, () => { now.kid = s; big.kid(s); }));
+LIGHTS.forEach((s) => btn($('#ctl'), s, () => { now.light = s; big.light(s); }));
+[1, 2, 3].forEach((n) => btn($('#ctl'), `${n} in the room`, () => { now.guests = IDS.slice().sort(() => Math.random() - 0.5).slice(0, n); again(); }));
+btn($('#ctl'), 'next house', () => { now.houseId = `h${(parseInt(now.houseId.slice(1), 10) % 14) + 1}`; again(); });
+btn($('#ctl'), 'next kid', () => { now.kidSeed = String(+now.kidSeed + 1); again(); });
+again();
+window.createRoom = createRoom; window.monster = monster;
+
+if (!q.has('one')) {
+  STATES.forEach((s, i) => LIGHTS.forEach((l, j) => card($('#states'), { houseId: `h${i + 1}`, kidSeed: i + 3, kid: s, light: l, guests: [IDS[(i + j) % 8]] }, `${s}, ${l}`)));
+  for (let i = 1; i <= 14; i++) card($('#houses'), { houseId: `h${i}`, kidSeed: i * 7, kid: STATES[i % 6], light: i % 4 === 0 ? 'dark' : 'lamp', guests: IDS.slice(0, i % 4) }, `h${i}`);
+  for (let i = 0; i < 12; i++) card($('#kids'), { houseId: 'h2', kidSeed: i + 1, kid: STATES[i % 2 ? 5 : 3], light: 'lamp' }, `kid ${i + 1}`);
+}
+
+// sounds
+const CUES = ['knock', 'pick', 'send', 'door', 'sleep', 'giggle', 'wail', 'relight', 'twist', 'moon', 'over'];
+const audio = createAudio();
+CUES.forEach((n) => btn($('#snd'), n, () => { audio.unlock(); audio.play(n); }));
+$('#snd').append(document.createElement('br'));
+IDS.forEach((n) => btn($('#snd'), `boo: ${n}`, () => { audio.unlock(); audio.boo(n); }));
+$('#snd').append(document.createElement('br'));
+let on = false;
+const nb = btn($('#snd'), 'night bed', () => { audio.unlock(); on = !on; audio.night(on); nb.classList.toggle('on', on); });
+const mb = btn($('#snd'), 'mute', () => { audio.mute(!audio.muted); mb.classList.toggle('on', audio.muted); });
+const sl = document.createElement('input'); sl.type = 'range'; sl.min = 0; sl.max = 1; sl.step = 0.01; sl.value = 0.1; sl.oninput = () => audio.t(sl.value); $('#snd').append(' hour of the night ', sl);
+
+// K-weighted loudness, peak, length, and the biggest jump between samples (a click shows up as a jump)
+async function render(kind, name, secs = 4) {
+  const rate = 48000, off = new OfflineAudioContext(2, rate * secs, rate), a = createAudio({ context: off });
+  if (kind === 'night') { a.t(name); a.night(true); } else kind === 'boo' ? a.boo(name) : a.play(name);
+  return off.startRendering();
+}
+async function weigh(buf) {
+  const off = new OfflineAudioContext(2, buf.length, buf.sampleRate), s = off.createBufferSource(), hs = off.createBiquadFilter(), hp = off.createBiquadFilter();
+  s.buffer = buf; hs.type = 'highshelf'; hs.frequency.value = 1500; hs.gain.value = 4; hp.type = 'highpass'; hp.frequency.value = 60; hp.Q.value = 0.5;
+  s.connect(hs); hs.connect(hp); hp.connect(off.destination); s.start();
+  return off.startRendering();
+}
+window.measure = async (kind, name, secs) => {
+  const b = await render(kind, name, secs), k = await weigh(b), L = b.getChannelData(0), R = b.getChannelData(1), kl = k.getChannelData(0), kr = k.getChannelData(1);
+  let peak = 0, jump = 0, end = 0;
+  for (let i = 1; i < L.length; i++) { const v = Math.max(Math.abs(L[i]), Math.abs(R[i])); if (v > peak) peak = v; if (v > 0.001) end = i; jump = Math.max(jump, Math.abs(L[i] - L[i - 1])); }
+  const w = Math.floor(b.sampleRate * 0.2); let loud = 0, all = 0;
+  for (let i = 0; i + w < kl.length; i += w >> 2) { let e = 0; for (let j = i; j < i + w; j++) e += kl[j] * kl[j] + kr[j] * kr[j]; loud = Math.max(loud, e / w); }
+  for (let j = 0; j < kl.length; j++) all += kl[j] * kl[j] + kr[j] * kr[j];
+  const db = (x) => Math.round(200 * Math.log10(Math.max(x, 1e-6))) / 10, lu = (x) => Math.round((-0.691 + 10 * Math.log10(Math.max(x, 1e-9))) * 10) / 10;
+  return { name: `${kind} ${name}`, peak: db(peak), loud: lu(loud), avg: lu(all / kl.length), secs: Math.round(end / b.sampleRate * 100) / 100, last: db(Math.abs(L[L.length - 1])), jump: Math.round(jump * 1000) / 1000 };
+};
+window.wave = async (kind, name, secs) => { const b = await render(kind, name, secs); return [Array.from(b.getChannelData(0)), Array.from(b.getChannelData(1))]; };
+window.measureAll = async () => { const o = []; for (const n of CUES) o.push(await measure('play', n)); for (const n of IDS) o.push(await measure('boo', n)); for (const t of [0.1, 0.5, 0.95]) o.push(await measure('night', t, 40)); return o; };
+$('#measure').onclick = async () => { const rows = await measureAll(); $('#levels').innerHTML = `<table><tr>${Object.keys(rows[0]).map((h) => `<th>${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${Object.values(r).map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>`; };
+window.ready = true;
+</script>
+</body>
+</html>
