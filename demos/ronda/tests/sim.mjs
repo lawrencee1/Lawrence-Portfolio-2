@@ -140,7 +140,7 @@ export function singles(calls) {
   return NIGHTS.map(({ n, crew }) => {
     const list = calls.filter((c) => c.slots === 1 && c.min <= n && (c.max ?? 9) >= n && (!c.about || crew.includes(c.about))), wins = {};
     for (const c of list) {
-      const rate = crew.map((id) => [c.limit && start(id)[IDS.indexOf(c.limit.ability)] > c.limit.max ? 0 : overlap(start(id), c.need.map((v) => asked(v, n, 1))).share, id]), top = Math.max(...rate.map((x) => x[0]));
+      const rate = crew.map((id) => [c.limit && start(id)[IDS.indexOf(c.limit.ability)] > c.limit.max ? 0 : overlap(start(id), c.need.map((v, i) => asked(v, n, c, i))).share, id]), top = Math.max(...rate.map((x) => x[0]));
       const best = rate.filter((x) => x[0] > top - 1e-9).map((x) => x[1]);
       best.forEach((id) => (wins[id] ||= []).push({ id: c.id, part: 1 / best.length, by: top - Math.max(0, ...rate.filter((x) => !best.includes(x[1])).map((x) => x[0])) }));
     }

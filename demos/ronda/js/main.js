@@ -190,7 +190,7 @@ function openChoice(callId) {
   choice = callId; audio.play('choice'); lastFocus = document.activeElement; line.cut();
   const opts = night.choices(callId), shape = night.preview(callId, c.team).shape;
   raiseSlip(c, `${slipTop(c.call.title, `${names(c.team)} inside`)}<div class="scroll"><div class="stagebox big"></div><div class="asked"><p class="said">${marks(c.call.choice.text)}</p><div class="lamp"></div></div>
-    <div class="choices">${opts.map(o => `<button type="button" data-do="choice${o.index}" class="${o.who ? 'only' : ''}">${o.who ? `<span class="face" data-face="${o.who}"></span>` : ''}<span>${marks(o.label)}${o.cost ? `<small>${M(o.who).name} will ${o.cost === 'down' ? 'not get up again tonight' : 'be hurt'}</small>` : ''}</span></button>`).join('')}</div></div>`);
+    <div class="choices">${opts.map(o => `<button type="button" data-do="choice${o.index}" class="${o.who ? 'only' : ''}">${o.who ? `<span class="face" data-face="${o.who}"></span>` : ''}<span>${marks(o.label)}${o.cost ? `<small>${M(o.pays || o.who).name} will ${o.cost === 'down' ? 'not get up again tonight' : 'be hurt'}</small>` : ''}</span></button>`).join('')}</div></div>`);
   room(c, slip.querySelector('.stagebox')); chart = createLantern({ reduced, label: `What they can do. ${ABILITIES.map((a, i) => `${a.name} ${shape[i]}`).join(', ')}` }); chart.team(shape, true); slip.querySelector('.lamp').append(chart.el);
   fit(); slip.querySelectorAll('[data-face]').forEach(x => { const m = monsterIn(x, x.dataset.face, 'idle'); m.face?.(true); slotMons.push(m); });
 }

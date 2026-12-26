@@ -19,7 +19,7 @@ export const TUNE = {
   scars: 2, late: 6, still: 3, // nights running down for a scar, from which night once is enough, and scars until it goes still
   grades: [0.85, 0.7, 0.55, 0.4], longGrades: [24, 18, 12, 7], // A, B, C, D: share that worked; in the Long Night, how many
   // How hard it is: every need in calls.js times the number of the night, times the number for its places
-  ask: [0.8, 0.82, 0.96, 1.02, 1.02, 1.07, 1.18, 1.05], room: [0.9, 1.08, 1.12, 1.1],
+  ask: [0.8, 0.81, 0.98, 1, 1.03, 1.08, 1.18, 1.05], room: [0.9, 1.08, 1.12, 1.1],
   // how calls come in, by night
   first: [2, 2, 1.5, 1.5, 1.5, 1.5, 1.5], wave: [[1, 2], [2, 2], [2, 3], [2, 3], [2, 3], [2, 3], [2, 3]],
   alike: [0, 0.4, 0.75, 0.75, 0.8, 0.8, 0.85], // how often the next one in a wave wants the same monsters
@@ -177,8 +177,9 @@ function firefly(need, shape, worked, draw) {
   return corner(i, need[i] * 0.98);
 }
 
-// What a need in calls.js comes to on night n, on a job with this many places
-export const asked = (v, n, slots, ask) => clamp(Math.round(v * (ask ?? TUNE.ask[Math.min(n, TUNE.ask.length) - 1] * TUNE.room[slots - 1])), 1, TUNE.cap);
+// What the i-th need of a call comes to on night n. Where it rounds differs a little from call to call, always the same way,
+// so a small turn of the dial is a small change to the night.
+export const asked = (v, n, call, i, ask) => clamp(Math.floor(v * (ask ?? TUNE.ask[Math.min(n, TUNE.ask.length) - 1] * TUNE.room[call.slots - 1]) + 0.2 + 0.6 * luck(call.id, i)), 1, TUNE.cap);
 
 // ---- which calls, and when -----------------------------------------------------------------
 const likeness = (a, b) => sum(a.need.map((v, i) => v * b.need[i])) / Math.sqrt(sum(a.need.map((v) => v * v)) * sum(b.need.map((v) => v * v)) || 1);
@@ -241,7 +242,7 @@ function plan({ n, calls, history, here, draw }) {
 // crew: from crewFor(save, n). refuse: save.refuse. fair: the true odds, with no quiet help either way. ask: a number in place of TUNE.ask and TUNE.room.
 export function createNight({ n = 1, crew, bonds = {}, calls = BOOK, history = {}, seed = 1, fair = false, refuse = null, ask } = {}) {
   n = Math.max(1, Math.round(n) || 1);
-  const asks = (v, slots) => asked(v, n, slots, ask);
+  const asks = (v, call, i) => asked(v, n, call, i, ask);
   const endless = n > NIGHTS.length, table = endless ? LONG_NIGHT : NIGHTS[n - 1];
   const night = {
     n, title: table.title, endless, t: 0, length: table.length || Infinity, over: false, lives: endless ? table.lives : null,
@@ -280,7 +281,7 @@ export function createNight({ n = 1, crew, bonds = {}, calls = BOOK, history = {
   }
   function add(call, wait, id = call.id) {
     night.calls.push({
-      id, houseId: call.house, call, need: call.need.map((v) => asks(v, call.slots)), slots: call.slots, status: 'waiting', left01: 1, leftSeconds: wait, wait, work01: 0, team: [], open: undefined, tries: 0, peek: null, outcome: null, chosen: null,
+      id, houseId: call.house, call, need: call.need.map((v, i) => asks(v, call, i)), slots: call.slots, status: 'waiting', left01: 1, leftSeconds: wait, wait, work01: 0, team: [], open: undefined, tries: 0, peek: null, outcome: null, chosen: null,
     });
     return { type: 'call', callId: id, houseId: call.house, ids: [] };
   }
@@ -418,7 +419,7 @@ export function createNight({ n = 1, crew, bonds = {}, calls = BOOK, history = {
     const share = () => overlap(v.shape, v.need).share;
     if (tripped) return { ...v, share: share(), chance: 0, worked: false, limit: tripped };
     if (call.chosen !== null) {
-      const o = data.choice.options[call.chosen], i = IDS.indexOf(o.ability), had = i < 0 ? null : teamShape(members, { ...about, choice: true }).shape[i], needs = o.who ? null : asks(o.need, call.slots), worked = !!o.who || had >= needs;
+      const o = data.choice.options[call.chosen], i = IDS.indexOf(o.ability), had = i < 0 ? null : teamShape(members, { ...about, choice: true }).shape[i], needs = o.who ? null : asks(o.need, data, i), worked = !!o.who || had >= needs;
       return { ...v, share: share(), chance: worked ? 1 : 0, worked, byChoice: { label: o.label, index: call.chosen, ability: o.ability || null, need: needs, had, who: o.who || null } };
     }
     const feud = look.rivals.find(([a, b]) => luck(seed, n, call.id, call.tries, bondKey(a, b)) < TUNE.letDown);
