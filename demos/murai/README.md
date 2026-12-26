@@ -16,7 +16,7 @@ pictures side by side. Neither it nor `tests/` is deployed.
 
 ## Three screens
 
-1. **The tree.** Six leaves. Each leaf is a window on a life, with its name and what $3,000 a month takes.
+1. **The tree.** Six leaves. Each leaf is a window on a life, with its name and what people ask for that work.
 2. **One life.** The picture close up, the money with its source, three lines about what it is like, one button.
 3. **The branch.** One step, the words to copy, the page to open, one button. The life stays in sight at the end of the branch,
    the sun rises as the bird gets closer, and a lantern lights after every four steps.
@@ -33,8 +33,9 @@ pictures side by side. Neither it nor `tests/` is deployed.
 | `js/main.js` | The three screens, and the only file that uses storage |
 | `js/ui.js` | Page helpers, dialogs, sounds |
 
-A step is `{"q","h","m","open","copy","yes"}`: the task, how, minutes, `[button, address]`, words to copy, and another text for the
-Done button when somebody else has to say yes. A test keeps steps short.
+A step is `{"q","h","m","day","open","copy","yes","ask"}`: the task, how, minutes (`day`: that many each day), `[button, address]`,
+words to copy, another text for the Done button when somebody else decides, and how many messages go out in a day. A goal also has
+`first` (what one steady client really pays, said on arrival) and `next` (the step where client 2 starts). A test keeps steps short.
 
 ## Why it works like this
 
@@ -42,7 +43,9 @@ Done button when somebody else has to say yes. A test keeps steps short.
   seeing the goal next to what comes next, with a plan, helps (Wang and others 2021).
 - The player never types. Prompts and messages are written for them, with `[gaps]` in gold.
 - One step at a time, 5 to 30 minutes, the first ones easiest. The end is always visible and the count goes down.
-- Nothing is lost by stopping or by changing branch.
+- Nothing is lost by stopping or by changing branch. Clients that were found stay counted.
+- It never claims more than happened: money is celebrated only after somebody paid, and arriving means one steady client.
+- Asking for work has no end date, so that step has "Sent today": the bird hops, and that is enough for a day.
 
 ## Saving
 

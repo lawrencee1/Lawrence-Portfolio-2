@@ -12,7 +12,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)')
 const TREE = { w: 900, h: 860, fork: [450, 612] }
 const SPOTS = [[450, 168, 1], [182, 318, 1], [718, 318, -1], [168, 566, 1], [732, 566, -1], [450, 424, 1]]
 const ROAD = [[-30, 560], [84, 536], [214, 520], [330, 486], [392, 424], [350, 366], [250, 346], [150, 318], [92, 262], [124, 206], [214, 182], [300, 176], [372, 150]]
-const END = { x: 500, y: 128, s: 122 }, ROADBOX = { x: 292, y: 304, w: 664, h: 616 }
+const END = { x: 500, y: 128, s: 122 }, ROADBOX = { x: 304, y: 304, w: 716, h: 616 }
 
 // ---- the branch as one long measured line ----
 const line = (() => {
@@ -99,7 +99,7 @@ export function createScene(canvas, { goals, onGoal, onHover }) {
     g.fillStyle = C.sun; g.beginPath(); g.arc(640, 210, 150, 0, TAU); g.fill(); g.fillStyle = C.cloud; for (const [x, y, w] of [[-120, 170, 170], [800, 90, 200], [-60, 520, 120], [860, 480, 160]]) cloud(x + Math.sin(t * .05 + x) * 14, y, w)
     flat(C.hill, 744, 30, .0052, 1); flat(C.hill2, 806, 20, .007, 3.4)
     g.fillStyle = C.blob; g.globalAlpha = .75; for (const [x, y, r] of [[190, 236, 128], [340, 110, 128], [566, 104, 128], [716, 236, 128], [108, 450, 104], [796, 448, 104], [450, 250, 150], [450, 70, 104], [124, 640, 82], [784, 640, 82]]) { g.beginPath(); g.ellipse(x, y, r * 1.12, r, 0, 0, TAU); g.fill() } g.globalAlpha = 1
-    g.fillStyle = C.bark; limbs.forEach(p => g.fill(p)); g.fill(trunk); g.beginPath(); g.ellipse(450, 700, 62, 34, 0, 0, TAU); g.fill(); g.fillRect(-1400, 900, 3700, 900)
+    g.fillStyle = C.bark; limbs.forEach(p => g.fill(p)); g.fill(trunk); g.beginPath(); g.ellipse(450, 700, 62, 34, 0, 0, TAU); g.fill(); g.fillRect(322, 900, 256, 900)
     g.strokeStyle = C.bark2; g.lineWidth = 3; g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const x = 412 + i * 9.6; g.beginPath(); g.moveTo(x, 730 + (i % 3) * 22); g.lineTo(x + (x - 450) * .16, 790 + (i % 4) * 22); g.stroke() }
     for (const l of leaves) { g.save(); g.translate(l.x, l.y); g.rotate(l.r + (still.matches ? 0 : Math.sin(t * .9 + l.w) * .06)); g.scale(l.s, l.s); g.fillStyle = C.sleep[l.c]; g.fill(LEAF); g.strokeStyle = C.sky; g.lineWidth = .08; g.beginPath(); g.moveTo(-.9, 0); g.lineTo(.8, 0); g.stroke(); g.restore() }
     order.forEach((id, i) => { const [x, y, f] = SPOTS[i], on = hover === id; leafWindow(id, x, y + (still.matches ? 0 : Math.sin(t * .8 + i * 1.3) * 3), on ? 109 : 101, f, { glow: on ? 1 : marks[id] ? .5 : 0, done: marks[id] >= of }) })
@@ -164,5 +164,5 @@ export function createScene(canvas, { goals, onGoal, onHover }) {
   canvas.addEventListener('pointerleave', () => { hover = null; dirty = 3; onHover?.(null) })
   canvas.addEventListener('click', e => { const h = hit(e); if (h) onGoal?.(h) })
   new ResizeObserver(resize).observe(canvas); resize(); raf = requestAnimationFrame(loop)
-  return { show, resize, toScreen, get still() { return still.matches }, spot: i => [SPOTS[i][0], SPOTS[i][1] + 102], set hover(v) { hover = v; dirty = 3 }, get flying() { return bird.k < 1 }, celebrate() { burst(0, 0, 26); dirty = 3 }, draw: () => frame(performance.now()) }
+  return { show, resize, toScreen, get still() { return still.matches }, spot: i => [SPOTS[i][0], SPOTS[i][1] + 102], set hover(v) { hover = v; dirty = 3 }, get flying() { return bird.k < 1 }, /** a happy hop on the spot */ cheer() { if (view !== 'road') return; const [x, y] = along(bird.u); burst(x, y - 8, 9); bird.joy = 1.2; dirty = 3 }, draw: () => frame(performance.now()) }
 }
