@@ -27,7 +27,7 @@ Play: https://lawrencenathan.vercel.app/juicy . Why it is built this way: [NOTES
 | `js/platform.js` | The only file that talks to YouTube (`ytgame`) |
 | `js/web.js` | Stand-in for ordinary web pages (saving in the browser). Never uploaded to YouTube |
 | `js/words.js`, `js/sound.js`, `js/save.js`, `js/ui.js` | Text in six languages, sound, saving and upgrades, the page |
-| `upload/` | What goes to YouTube: the zip and three thumbnails |
+| `upload/` | What goes to YouTube: the zip, three thumbnails, and `LISTING.md` with the steps and the text to paste |
 
 ## Check and pack
 
@@ -40,6 +40,15 @@ node demos/juicy-heist/tools/pack.mjs             # makes upload/juicy-heist-you
 
 `?dev` puts `juicy` on the window (`juicy.land(12)`, `juicy.openKitchen(3)`, `juicy.S` is the save). `?lang=id` changes the language.
 Changed a level, a guard's speed or a light? Run `solve.mjs`. If a level fails, `solve.mjs --pick` finds new dice rolls (over a minute).
+
+## YouTube's rules, and where they are kept
+
+Google's pages: [integration](https://developers.google.com/youtube/gaming/playables/certification/requirements_integration),
+[design](https://developers.google.com/youtube/gaming/playables/certification/requirements_design),
+[size and speed](https://developers.google.com/youtube/gaming/playables/certification/requirements_stability),
+[privacy](https://developers.google.com/youtube/gaming/playables/certification/requirements_privacydata).
+Loading, saving, sound and pausing are in `js/platform.js` and at the end of `js/main.js`. `vercel.json` serves the page with YouTube's
+own security policy, so anything YouTube would block also breaks here first. `tests/pack.test.mjs` checks what a script can check.
 
 ## Saving
 

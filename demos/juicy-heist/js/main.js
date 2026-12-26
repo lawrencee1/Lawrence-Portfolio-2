@@ -249,7 +249,7 @@ function keyCut(dx, dy) {
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.code === 'Escape') { e.preventDefault(); if (!$('#book').hidden) closeBook(); else if (paused) resume(); else if (mode === 'heist') pause(); else if (mode === 'kitchen') land(S.at); return; }
+  if (e.code === 'Escape') { if (!$('#book').hidden) closeBook(); else if (paused) resume(); else if (mode === 'heist') pause(); else if (mode === 'kitchen') land(S.at); return; }
   if (!ARROWS[e.code] || paused || !$('#book').hidden) return;
   if (e.target.closest?.('#tools, .sheet')) return;
   e.preventDefault(); sound.wake();
@@ -265,14 +265,15 @@ let before = null;
 const trap = (box) => { before = document.activeElement; box.querySelector('button:not([disabled])')?.focus({ preventScroll: true }); };
 function pause() { if (mode !== 'heist' || paused) return; paused = true; keys.clear(); finger.down = finger.moved = false; ui.stick(null); $('#stop').hidden = false; trap($('#stop')); sound.hold(true); }
 function resume() { paused = false; $('#stop').hidden = true; sound.hold(held); sound.wake(); before?.focus?.({ preventScroll: true }); }
-function closeBook() { $('#book').hidden = true; before?.focus?.({ preventScroll: true }); }
+function closeBook() { play('tap'); $('#book').hidden = true; before?.focus?.({ preventScroll: true }); }
 const tap = (q, fn) => $(q).addEventListener('click', (e) => { sound.wake(); fn(e); });
 tap('#pause', pause); tap('#goOn', resume);
 tap('#redo', () => { const n = L.n; resume(); land(n, true); });
-tap('#toHome', () => { resume(); land(S.done + 1); });
+tap('#toBook2', () => { resume(); land(S.at); openBook(); });
 tap('#next', (e) => { e.stopPropagation(); nextPlanet(); });
 tap('#result', nextPlanet);
-tap('#toBook', () => { play('tap'); ui.book(S); trap($('#book')); });
+const openBook = () => { play('tap'); ui.book(S); trap($('#book')); };
+tap('#toBook', openBook);
 tap('#book', (e) => { const b = e.target.closest('[data-level]'); if (e.target.closest('.close')) closeBook(); else if (b) { play('tap'); land(+b.dataset.level); } });
 tap('#toKitchen', () => { play('tap'); openKitchen(((Math.max(1, S.done) - 1) % PLANETS.length) + 1); });
 tap('#kitchen .close', () => { play('tap'); land(S.at); });
@@ -337,12 +338,12 @@ async function start() {
   $('#view').addEventListener('webglcontextrestored', () => { stage.planet.look = null; land(S.at); });
   sound.enable(platform.audioOn());
   platform.onAudio((v) => sound.enable(v));
-  platform.onPause(() => { held = true; finger.down = finger.moved = false; keys.clear(); ui.stick(null); sound.hold(true); });
+  platform.onPause(() => { if (mode !== 'load') store(); held = true; finger.down = finger.moved = false; keys.clear(); ui.stick(null); sound.hold(true); });
   platform.onResume(() => { held = false; sound.hold(paused); });
   land(S.at);
   stage.cameraFrame(0, 0); stage.heistFrame(0.016, 0, H); stage.render();
   requestAnimationFrame((n) => { last = n; frame(n); });
-  requestAnimationFrame(() => requestAnimationFrame(() => { $('#load').classList.add('off'); setTimeout(() => $('#load').remove(), 400); platform.ready(); }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { $('#load').classList.add('off'); setTimeout(() => { $('#load').remove(); platform.ready(); }, 260); }));   // ready only once the loading picture is gone
   if (!platform.inside && new URLSearchParams(location.search).has('dev')) globalThis.juicy = { stage, smash, get S() { return S; }, set S(v) { S = v; }, get H() { return H; }, get mode() { return mode; }, get L() { return L; }, land, begin, openKitchen, finger, sound, tick, keys, set held(v) { held = v; }, draw: () => stage.render(), set tool(v) { tool = v; } };
 }
 start();

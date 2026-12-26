@@ -35,9 +35,9 @@ export const ui = {
   words() {
     $('#hint b').textContent = say('drag'); $('#toBook b').textContent = say('book'); $('#toKitchen b').textContent = say('kitchen');
     $('#next').textContent = say('next'); $('#book h2').textContent = say('book'); $('#stop h2').textContent = say('paused');
-    $('#goOn').textContent = say('resume'); $('#redo').textContent = say('restart'); $('#toHome').textContent = say('back');
+    $('#goOn').textContent = say('resume'); $('#redo').textContent = say('restart'); $('#toBook2').textContent = say('book');
     $('#kitchen .close b').textContent = say('back'); $('#regrow').textContent = say('regrow'); $('#splat b').textContent = say('splat');
-    $('#pause').setAttribute('aria-label', say('paused')); $('#book .close').setAttribute('aria-label', say('back'));
+    $('#pause').setAttribute('aria-label', say('paused')); $('#book .close b').textContent = say('back');
     $('#kitchen .prev').setAttribute('aria-label', '←'); $('#kitchen .nextp').setAttribute('aria-label', '→');
   },
   pips(n) { $('#pips b').textContent = n; },
