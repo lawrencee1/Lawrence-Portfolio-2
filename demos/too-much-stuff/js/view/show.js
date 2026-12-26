@@ -1,6 +1,6 @@
 // Puts the ride on the screen: the camera that backs away as you grow, the leaning tower, people, falling things, the first village.
 import { G, THREE, ball, bent, cone, crowd, glow, mesh, part, tube } from './kit.js';
-import { MAKE, VEHICLE, arrow, bead, bird, flag, lane, lights, party, person, snakeHead, ufo, villa } from './models.js';
+import { MAKE, VEHICLE, arrow, astro, balloon, bead, bird, flag, lane, lights, moonball, party, person, plane, puffs, ringed, sat, shuttle, snakeHead, ufo, villa } from './models.js';
 import { HALF } from '../route.js';
 import { World } from './world.js';
 import { STUFF } from '../stuff.js';
@@ -130,7 +130,7 @@ export class Show {
     this.loose = this.loose.filter((o) => o.life > 0);
     const m = new THREE.Matrix4(); this.dot.forEach((d, i) => { if (d.life <= 0) { if (d.s) { d.s = 0; this.dots.setMatrixAt(i, m.makeScale(0, 0, 0)); } return; } d.life -= dt; d.v.y -= d.g * dt; d.p.addScaledVector(d.v, dt); const s = d.s * Math.min(1, (d.life / d.max) * 2.5); this.dots.setMatrixAt(i, m.makeScale(s, s, s).setPosition(d.p)); }); this.dots.instanceMatrix.needsUpdate = true;
     if (ride.speed > 4 && ride.y <= 0 && Math.random() < dt * 14) this.puff(ride.x + (Math.random() - 0.5) * 0.4, 0.1, z + 0.7, 1, ['#ffffff', '#ffe6b8'], { v: 0.5, s: 0.1, g: -1, life: 0.6 });
-    const top = spots[spots.length - 1]; this.birds.forEach((b, k) => { b.visible = this.stage === 'ride' && !!top && this.H > 11.5 + k * 2.5 && !this.build && !this.over; if (!b.visible) return; const a = t * (0.9 + k * 0.13) + k * 1.7, r = 1.7 + (k % 2) * 0.7; b.position.set(top.topX + Math.cos(a) * r, top.topY + 0.9 + Math.sin(t * 2 + k) * 0.3 + k * 0.25, z + Math.sin(a) * r); b.rotation.y = -a; b.userData.w.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * Math.sin(t * 13 + k) * 0.8; }); });
+    const top = spots[spots.length - 1]; this.heaven(dt, t, ride, top, z); this.birds.forEach((b, k) => { b.visible = this.stage === 'ride' && !!top && this.H > 11.5 + k * 2.5 && !this.build && !this.over; if (!b.visible) return; const a = t * (0.9 + k * 0.13) + k * 1.7, r = 1.7 + (k % 2) * 0.7; b.position.set(top.topX + Math.cos(a) * r, top.topY + 0.9 + Math.sin(t * 2 + k) * 0.3 + k * 0.25, z + Math.sin(a) * r); b.rotation.y = -a; b.userData.w.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * Math.sin(t * 13 + k) * 0.8; }); });
     { const h = this.hint, on = ride.teeter && ride.phase === 'ride' && !this.over, s = Math.sign(ride.B) || 1; h.visible = on; if (on) { const k = 1 + Math.sin(t * 22) * 0.12; h.position.set(ride.x + s * (1.25 + Math.abs(Math.sin(t * 11)) * 0.3), 0.35 + ride.y, z + 0.9); h.rotation.set(0.5, s < 0 ? Math.PI : 0, 0); h.scale.setScalar(k * Math.min(1.7, 0.95 + this.H * 0.035)); } }
     this.swing = top ? (top.topX - ride.x) * 0.34 : 0; this.camera(dt, t, ride); this.world.frame(dt, t, ride, this.cam.position);
     if (this.build) this.village(dt, t, ride);
@@ -156,7 +156,7 @@ export class Show {
     const tall = 2 * Math.tan((this.cam.fov * Math.PI) / 360), H = this.H, asp = this.cam.aspect;
     let D = Math.max((H * 1.12 + 6.4) / tall, 9.8 / (tall * asp)), yaw = -0.15, pitch = 0.32, midY = H * 0.5 + 0.95 - D * tall * 0.075, ahead = 2.2;
     if (asp > 1) { D = (H * 1.15 + 5.4) / tall; yaw = -0.4; midY = H * 0.5 + 0.3; }
-    if (this.close > 0.01) { const k = ease(clamp(this.close, 0, 1)); D += (Math.max(6.4 / tall, 5.4 / (tall * asp)) - D) * k; yaw += (-0.62 - yaw) * k; pitch += (0.2 - pitch) * k; midY += (1.55 - midY) * k; ahead *= 1 - k; }
+    if (this.close > 0.01) { const k = ease(clamp(this.close, 0, 1)); D += (Math.max(6.4 / tall, Math.min(17, 5.4 / (tall * asp))) - D) * k; yaw += (-0.62 - yaw) * k; pitch += (0.2 - pitch) * k; midY += (1.55 - midY) * k; ahead *= 1 - k; }
     if (this.over) { const k = ease(clamp(this.over.t / 1.1, 0, 1)), W = Math.max(8.5 / tall, 9.4 / (tall * asp)); D += (W - D) * k; yaw += (-0.55 + this.over.t * 0.05 - yaw) * k; pitch += (0.42 - pitch) * k; midY += (0.2 - midY) * k; ahead += (1.5 - ahead) * k; }
     if (this.build) { const k = ease(clamp(this.build.t / 3, 0, 1)), W = Math.max(13.5 / tall, 13.8 / (tall * asp)); D += (W - D) * k; yaw += (-0.42 + Math.min(this.build.t, 16) * 0.045 - yaw) * k; pitch += (0.36 - pitch) * k; midY += ((asp > 1 ? 1.6 : 0.4) - midY) * k; ahead += (2.2 - ahead) * k; }
     const x = ride.x * 0.12 + (this.stage === 'ride' && !this.over && !this.build ? this.swing || 0 : 0);                                     // the camera hardly follows, so both sides of the road stay in view
@@ -195,6 +195,27 @@ export class Show {
     if (b.t > 4.4 && (b.rocket -= dt) < 0) { b.rocket = 0.55 + Math.random() * 0.5; const c = ['#ff2e7e', '#ffd21f', '#35b8f0', '#7dff8e', '#ff8a1f', '#ffffff']; this.speed = 0; const x = (Math.random() - 0.5) * 13; this.puff(x, 9 + Math.random() * 4, this.town.position.z - 9, 26, [c[(Math.random() * 6) | 0], c[(Math.random() * 6) | 0]], { v: 6.5, s: 0.24, g: 2.4, up: 0.4, life: 1.5 }); this.boom?.(); }
     if (!b.over && b.t > Math.max(5.6, 0.6 + b.left.length * each + 1.6)) { b.over = true; this.finished?.(); }
   }
+  // ---------------------------------------------- what you meet on the way up, always behind the tower
+  heaven(dt, t, ride, top, z) {
+    const all = this.fliers ||= [      // what, from and to how many metres, how far out, how fast, how big, how far below the top
+      [balloon(), 17, 44, 0.3, 0.22, 1.1, -0.12], [puffs(), 19, 46, 0.42, 0.16, 1.5, -0.1], [puffs(), 22, 46, 0.36, 0.13, 1.2, -0.28], [puffs(), 25, 46, 0.4, 0.19, 1.35, -0.2], [plane(), 25, 52, 0.42, 0.75, 1.0, -0.06],
+      [sat(), 33, 1e9, 0.36, 0.3, 1.0, -0.05], [moonball(), 37, 80, 0, 0, 1.25, -0.13], [astro(), 41, 1e9, 0.27, 0.38, 1.7, -0.1], [shuttle(), 47, 1e9, 0.42, 0.5, 1.1, -0.15], [ringed(), 56, 1e9, 0, 0, 1.2, -0.3], [ufo(), 68, 1e9, 0.4, 0.6, 1.2, -0.2],
+    ].map(([g, from, to, r, sp, s, dy], k) => { g.visible = false; this.scene.add(g); if (g.userData.beam) g.userData.beam.visible = false; return { g, from, to, r, sp, s, dy, k, on: 0 }; });
+    const h = ride.height, show = this.stage === 'ride' && !!top && !this.over && !this.build && ride.phase === 'ride', H = this.H;
+    for (const f of all) {
+      f.on += ((show && h > f.from && h < f.to ? 1 : 0) - f.on) * Math.min(1, dt * 1.6); f.g.visible = f.on > 0.02 && !!top; if (!f.g.visible) continue;
+      const a = t * f.sp + f.k * 1.7;
+      if (f.r) { const r = H * f.r; f.g.position.set(top.topX * 0.6 + Math.cos(a) * r, top.topY + H * f.dy + Math.sin(t * 1.3 + f.k) * 0.4, z - 3 - (1 + Math.sin(a)) * r * 0.4); f.g.rotation.y = f.g.userData.tick ? -a : f.g.rotation.y + dt * 0.3; if (f.from === 41) f.g.rotation.set(Math.sin(t * 0.7) * 0.4, Math.sin(t * 0.4) * 0.7, Math.sin(t * 0.5) * 0.5); if (f.from === 47) f.g.rotation.set(0, 0, -0.9); }
+      else f.g.position.set(top.topX * 0.3 + (f.from < 50 ? -0.23 : 0.24) * H, top.topY + H * f.dy, z - 9);
+      f.g.scale.setScalar(f.s * (0.75 + H * 0.02) * Math.min(1, f.on * 1.1)); f.g.userData.tick?.(t);
+    }
+  }
+  /** A picture of the tower as it stands now. Call it right after drawing. */
+  photo() {
+    const c = this.film ||= document.createElement('canvas'), src = this.gl.domElement, a = Math.min(src.width / src.height, 0.62), w = src.height * a; c.width = 208; c.height = Math.round(208 / a);
+    c.getContext('2d').drawImage(src, (src.width - w) / 2, 0, w, src.height, 0, 0, c.width, c.height); return c;
+  }
+
   /** Small pictures of every thing and vehicle, for the cards. */
   icons(ids) {
     const out = {}; let gl; const keep = [G.uZ.value, G.uAspect.value, G.uLine.value, G.uBend.value.x, G.uInk.value.clone()];

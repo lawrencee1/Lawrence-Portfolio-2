@@ -10,7 +10,7 @@ import { called, place, say, speak } from './words.js';
 import { showCard } from './card.js';
 
 const $ = (q) => document.querySelector(q), calm = matchMedia('(prefers-reduced-motion: reduce)');
-let jumped = 0, show, ride, S = fresh(), mode = 'load', t = 0, held = false, want = 0, creak = 0, slowed = 1, shown = null, known = false, pics = {}, warned = {}, beat = false, wake = null, count = 0, dead = 0;
+let film = { at: 0, m: 0, pic: '' }, jumped = 0, show, ride, S = fresh(), mode = 'load', t = 0, held = false, want = 0, creak = 0, slowed = 1, shown = null, known = false, pics = {}, warned = {}, beat = false, wake = null, count = 0, dead = 0;
 const finger = { down: false, x: 0, at: 0 }, keys = new Set(), todo = [], later = (s, fn) => todo.push([t + s, fn]);
 
 /** Roll a new road and stand at the start of it. */
@@ -18,7 +18,7 @@ function ready(quick) {
   const pool = poolFor(S.pop), news = pool.slice(S.seen); S.seen = pool.length;
   const road = makeRoad({ pool, fresh: news, piles: S.piles, towns: S.towns }); if (S.best > 120) { road.events.push({ z: S.best, type: 'best' }); road.events.sort((a, b) => a.z - b.z); }
   ride = new Ride(road, { ride: rideFor(S.pop), lesson: S.rides < 1 ? 2 : S.rides < 2 && !S.pop ? 1 : 0 }); if (S.rides < 2) ride.R = { ...ride.R, calm: ride.R.calm * 0.86 };      // the first two rides are a little kinder
-  todo.length = 0; warned = S.rides > 6 ? { cable: 9, branch: 9, thief: 9 } : {}; beat = S.best < 120; want = 0; shown = null; wake = null; count = 0; slowed = 1;
+  todo.length = 0; warned = S.rides > 6 ? { cable: 9, branch: 9, thief: 9 } : {}; beat = S.best < 120; want = 0; film = { at: 0, m: 0, pic: '' }; shown = null; wake = null; count = 0; slowed = 1;
   show.start(ride, road, { towns: S.towns, best: S.best }); show.stage = 'title'; mode = 'title'; $('#card').hidden = true; $('#pick').classList.remove('on'); $('#shout').className = '';
   $('#title').classList.toggle('off', !!quick); $('#hud').classList.remove('on'); const p = S.piles[0]; $('#wait').innerHTML = p ? `${`${say('yours')} ${p.ids.length} ${say('waiting')} ${say('at')} ${p.z} m`.trim()}` : ''; sound.size(0); hud();
   if (quick) go();
@@ -86,10 +86,15 @@ function tell(e) {
   else if (e.type === 'land') { show.world.stopRoad(ride.z + 29); $('#hud').classList.remove('on'); play('place'); ride.folkThen = ride.folk; ride.tallThen = ride.height; }
   else if (e.type === 'stopped') { mode = 'village'; show.unload(ride); }
 }
+/** While the tower stands tall and quiet, take its picture. The best one ever is the PR photo on the card. */
+function snap() {
+  const m = ride.height; if (mode !== 'ride' || ride.phase !== 'ride' || ride.teeter || ride.strain > 0.32 || ride.y > 0.1 || m < 5 || t - film.at < 0.8 || m < film.m * 1.03 + 0.4 || show.tower.some((o) => o.fly < 1)) return;
+  film.at = t; film.m = m; film.pic = show.photo().toDataURL('image/jpeg', 0.74);
+}
 /** The ride is over, one way or the other. */
 function finish({ crash = null } = {}) {
-  const r = { z: ride.z, crash, settled: ride.settled, folk: ride.folkThen || ride.folk, tall: ride.best }, before = S;
-  S = after(S, r); const w = S.won; store(); S.won = w; platform.score(S.pop); mode = 'card'; $('#hud').classList.remove('on');
+  const r = { z: ride.z, crash, settled: ride.settled, folk: ride.folkThen || ride.folk, tall: ride.best, pic: film.pic }, before = S;
+  S = after(S, r); r.record = S.tall > before.tall; if (r.record && film.pic) S.pic = film.pic; const w = S.won; store(); S.won = w; platform.score(S.pop); mode = 'card'; $('#hud').classList.remove('on'); $('#shout').className = '';
   showCard({ r, before, s: S, pics, tick: () => play('count'), unlock: () => play('open') });
 }
 async function store() { if (!known) { const text = await platform.load(); if (text === null) return; const o = read(text, Object.keys(STUFF)); if (o.pop > S.pop) S = { ...o, won: S.won }; known = true; } platform.save(write(S)); }
@@ -126,7 +131,7 @@ function frame(now) {
   requestAnimationFrame(frame); if (held) { before = now; return; }
   const raw = Math.min(0.25, (now - before) / 1000 || 0.016); before = now; sound.tick();
   slow += raw; if (++seen === 80) { if (slow / seen > 0.027) show.lower(); slow = seen = 0; }
-  tick(Math.min(raw, 0.05)); show.render();
+  tick(Math.min(raw, 0.05)); show.render(); snap();
 }
 (async () => {
   addEventListener('error', () => platform.error()); addEventListener('unhandledrejection', () => platform.error());
@@ -139,5 +144,5 @@ function frame(now) {
   sound.enable(platform.audioOn()); platform.onAudio((v) => sound.enable(v)); platform.onPause(() => { held = true; finger.down = false; keys.clear(); sound.hold(true); }); platform.onResume(() => { held = false; sound.hold(false); });
   ready(); tick(0.016); show.render();
   requestAnimationFrame((n) => { before = n; frame(n); $('#load').classList.add('off'); setTimeout(() => { $('#load').remove(); platform.ready(); }, 260); setTimeout(() => { pics = show.icons([...Object.keys(STUFF), ...Object.keys(RIDES)]); }, 500); });
-  if (!platform.inside && new URLSearchParams(location.search).has('dev')) globalThis.tms = { show, go, tick, ready, finish, UNLOCKS, opened, get pics() { return pics; }, get ride() { return ride; }, get mode() { return mode; }, get S() { return S; }, set S(v) { S = { ...S, ...v }; }, set want(v) { want = v; }, set held(v) { held = v; } };
+  if (!platform.inside && new URLSearchParams(location.search).has('dev')) globalThis.tms = { show, go, tick, ready, finish, snap, UNLOCKS, opened, get pics() { return pics; }, get ride() { return ride; }, get mode() { return mode; }, get S() { return S; }, set S(v) { S = { ...S, ...v }; }, set want(v) { want = v; }, set held(v) { held = v; } };
 })();

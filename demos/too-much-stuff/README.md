@@ -39,3 +39,9 @@ node demos/too-much-stuff/tests/driver.mjs
 ```
 
 `?dev` puts `tms` on the window, `?lang=id` changes the language. Old saves must keep working (`read` in `js/save.js`).
+
+## For YouTube
+
+`node tools/pack.mjs` writes `upload/too-much-stuff-youtube.zip` and checks YouTube's rules. `upload/LISTING.md` has the steps and the text to paste.
+From about 20 metres up the sky turns into space (`heaven` in `js/view/show.js`, `uUp` in `js/view/world.js`): only a picture, the rules do not know
+about it. The game photographs the tower while it stands (`snap`, `photo`); the best one is the PR photo on the card.

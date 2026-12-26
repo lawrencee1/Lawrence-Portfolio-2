@@ -35,10 +35,15 @@ export class World {
   }
 
   makeSky() {
-    const g = new THREE.Group(), m = this.skyMat = new THREE.ShaderMaterial({ depthWrite: false, depthTest: false, uniforms: { uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uT: { value: 0 }, uAsp: G.uAspect },
+    const g = new THREE.Group(), m = this.skyMat = new THREE.ShaderMaterial({ depthWrite: false, depthTest: false, uniforms: { uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uT: { value: 0 }, uUp: this.uUp = { value: 0 }, uAsp: G.uAspect },
       vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 1., 1.); }',
       // painted in broad strokes, like the sky on a truck
-      fragmentShader: `varying vec2 vP; uniform vec3 uA, uB; uniform float uT, uAsp; void main(){ float y = vP.y * .5 + .5 + .012 * sin(vP.x * uAsp * 5. + vP.y * 9.); y = clamp((y - .42) / .58, 0., 1.); float s = floor(y * 7. + .5) / 7.; gl_FragColor = vec4(mix(uB, uA, mix(y, s, .75)), 1.);\n#include <colorspace_fragment>\n}` });
+      fragmentShader: `varying vec2 vP; uniform vec3 uA, uB; uniform float uT, uUp, uAsp; float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } void main(){ float y = vP.y * .5 + .5 + .012 * sin(vP.x * uAsp * 5. + vP.y * 9.); y = clamp((y - .42) / .58, 0., 1.); float s = floor(y * 7. + .5) / 7.; vec3 c = mix(uB, uA, mix(y, s, .75));
+        // the higher the tower, the further down space comes: blue, violet, then black with stars
+        float h = vP.y * .5 + .5 + .01 * sin(vP.x * uAsp * 6.), top = mix(1.5, .5, uUp), k = clamp((h - top + .3) / .42, 0., 1.); k = mix(k, floor(k * 6. + .5) / 6., .7);
+        c = mix(c, vec3(.16, .11, .5), smoothstep(0., .5, k) * .92); c = mix(c, vec3(.012, .01, .06), smoothstep(.42, 1., k));
+        vec2 g = vec2(vP.x * uAsp, vP.y) * 17., id = floor(g), f = fract(g) - .5; float r = hash(id); if (r > .8) { vec2 o = (vec2(hash(id + 3.), hash(id + 7.)) - .5) * .7; float d = length(f - o), z = .035 + .07 * hash(id + 11.); c += vec3(1., .95, .8) * smoothstep(z, z * .35, d) * smoothstep(.55, .95, k) * (.65 + .35 * sin(uT * 2.5 + r * 90.)); }
+        gl_FragColor = vec4(c, 1.);\n#include <colorspace_fragment>\n}` });
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; q.renderOrder = -20; g.add(q);
     const back = this.back = new THREE.Group(); g.add(back);
     const flat = (color) => new THREE.MeshBasicMaterial({ color, depthWrite: false });
@@ -157,6 +162,7 @@ export class World {
     const L = this.now ||= { c: Array.from({ length: 6 }, () => new THREE.Color()), v: [] }, C1 = this.c1 ||= new THREE.Color(), first = !this.look; this.look = true;
     [0, 1, 2, 4, 5, 7].forEach((q, i) => L.c[i].set(A0[q]).lerp(C1.set(B0[q]), k)); const num = (q) => A0[q] + (B0[q] - A0[q]) * k;
     this.skyMat.uniforms.uA.value.copy(L.c[0]); this.skyMat.uniforms.uB.value.copy(L.c[1]); G.uFog.value.copy(L.c[1]); this.sun.color.copy(L.c[2]); this.sun.intensity = num(3); this.hemi.groundColor.copy(L.c[3]); G.uInk.value.copy(L.c[4]);
+    this.skyMat.uniforms.uT.value = t; { const go = ride.phase === 'ride' ? Math.max(0, Math.min(1, (ride.height - 20) / 22)) : 0; this.uUp.value += (go - this.uUp.value) * Math.min(1, dt * 1.2); }      // from 20 metres up the sky turns into space
     this.night = num(6); this.hemi.intensity = 1.85 - this.night * 0.15; G.uFar.value.set(num(9) * 0.36, num(9)); this.rain = Math.max(0, Math.min(1, (nameOf(n) === 'rain' ? 1 - k : nameOf(n + 1) === 'rain' ? k : 0))); this.uWet.value = this.rain;
     const A = L.c[0], B = L.c[1]; this.hillMats[0].color.copy(B).lerp(A, 0.55).lerp(C1.set('#3c5fb8'), 0.3); this.hillMats[1].color.copy(B).lerp(C1.set(this.night > 0.6 ? '#2c2a7c' : '#2f9a6a'), 0.5); this.cloudMat.color.set('#ffffff').lerp(B, 0.35 + this.night * 0.4);
     const h = num(8) - 6; this.disc.position.y = first ? h : this.disc.position.y + (h - this.disc.position.y) * Math.min(1, dt * 1.2); this.disc.material.color.copy(L.c[5]);

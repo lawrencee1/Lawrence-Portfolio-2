@@ -30,6 +30,8 @@ export function showCard({ r, before, s, pics, tick, unlock }) {
   el.className = r.settled ? 'good' : 'bad';
   el.querySelector('h2').textContent = r.settled ? say(before.towns[r.settled % 6] ? 'grew' : 'village') : say('tipped');
   el.querySelector('.what').innerHTML = r.settled ? `<b class="big">+<span>0</span></b> <i>${r.folk} ${say('people')} × ${r.settled}</i>` : mine ? `<span class="heap">${mine.ids.slice(-6).map((id) => img(pics, id)).join('')}</span><i>${`${say('yours')} ${mine.ids.length} ${say('waiting')} ${say('at')} ${mine.z} m`.trim()}</i>` : `<i>${say('lost')}</i>`;
+  // your tallest tower ever, as a photo beside the map
+  const pic = s.pic || r.pic, now = r.record || !s.pic, fig = el.querySelector('figure'); fig.hidden = !pic; fig.className = r.record ? 'new' : ''; if (pic) fig.innerHTML = `<img src="${pic}" alt=""><figcaption>${r.record ? `<b>${say('newpr')}</b> ` : now ? '' : `${say('pr')} `}${(now ? r.tall : s.tall).toFixed(1)} m</figcaption>`;
   el.querySelector('.map').innerHTML = island(s, r.settled ? r.settled % 6 : null); marks(s);
   const bar = el.querySelector('.bar'), nxt = UNLOCKS.find(([n]) => n > s.pop), i = nxt ? UNLOCKS.indexOf(nxt) : UNLOCKS.length, low = i ? UNLOCKS[i - 1][0] : 0, fill = el.querySelector('.bar u'), was = nxt ? Math.max(0, (before.pop - low) / (nxt[0] - low)) : 1;
   bar.querySelector('.pic').innerHTML = nxt ? img(pics, nxt[1], 'dark') : ''; bar.querySelector('span').textContent = nxt ? `${say('next')}: ${nxt[0] - s.pop} ${say('more')}` : say('all'); fill.style.transition = 'none'; fill.style.transform = `scaleX(${new_.length ? 0 : was})`; void fill.offsetWidth; fill.style.transition = ''; setTimeout(() => { fill.style.transform = `scaleX(${nxt ? (s.pop - low) / (nxt[0] - low) : 1})`; }, 350);

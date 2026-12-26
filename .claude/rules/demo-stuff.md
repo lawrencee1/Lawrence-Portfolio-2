@@ -29,7 +29,9 @@ Served at `/demos/too-much-stuff/` (short link `/stuff`), **redeploys on every p
 - **Balancing must be playable, not only watched.** Riding under a leaning tower has to save it. An earlier version punished exactly that and nobody
   noticed, because the test drivers never tried it. The tests now compare hands that help with hands that hold still: helping must win clearly.
 - Tips should come about every ten seconds, take more than a second to fall, and about four in five should be saved by the test drivers.
-- It is a test of the loop until the owner says it is fun. Do not build the YouTube upload before that.
+- On 26 December 2026 the owner said yes to adding only the PR photo and the sky up to space to the third version, and asked for the YouTube
+  upload. The package is in `upload/` (`node tools/pack.mjs` after every change). Only the owner can upload it: Playables is by invitation, and
+  the portal needs their sign-in, their email address for the age rating, and their answers.
 - `README.md` is the guide. After changing rules or the road run the tests and `tests/driver.mjs`: a normal first ride should last about a
   minute, skill must matter, and never steering must do worse than steering.
 - The look is hand-painted food stall banners (spanduk) and truck art: white cloth, fat outlined letters, loud colours, dark outlines.
