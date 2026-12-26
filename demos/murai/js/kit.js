@@ -22,19 +22,15 @@ export function dice(seed) {
   }
 }
 
+/** Mixes two #rrggbb colours. */
+export function mix(a, b, t) {
+  const n = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), [x, y] = [n(a), n(b)]
+  return '#' + x.map((v, i) => Math.round(lerp(v, y[i], t)).toString(16).padStart(2, '0')).join('')
+}
+
 export const INK = '#1a1830'
 export const C = {
-  sky: '#f4b9a7', sun: '#f9d2c4', cloud: '#f7c8b9', hill: '#e79a8b', hill2: '#d98579', ground: '#30234a',
-  bark: '#30234a', cut: '#e79a8b', bark2: '#46345f',
-  sleep: ['#cf7d78', '#c7716f', '#d68a82'], blob: '#e2998c', ivy: ['#5b4774', '#664f7e', '#523f6b'],
-  gold: '#ffc933', goldDeep: '#c98a00', white: '#fff8f3', berry: '#d5203f',
-  teal: '#0f7c86', blue: '#2a47b8', violet: '#5b2f97',
-}
-/** Awake leaves take the colours in a magpie's wing. Neighbouring limbs differ. */
-export const TONES = {
-  video: ['#0d6d7a', '#12808c'], web: ['#2a47b8', '#3a5acb'], ai: ['#5b2f97', '#6e3fae'], selling: ['#0b7a5b', '#148c6b'],
-  design: ['#3f3aa8', '#5049bd'], sound: ['#0b7a5b', '#148c6b'], words: ['#2a47b8', '#3a5acb'], stage: ['#5b2f97', '#6e3fae'],
-  tech: ['#0d6d7a', '#12808c'], science: ['#3f3aa8', '#5049bd'], making: ['#0b7a5b', '#148c6b'], building: ['#2a47b8', '#3a5acb'],
-  travelwork: ['#5b2f97', '#6e3fae'], care: ['#3f3aa8', '#5049bd'], home: ['#0b7a5b', '#148c6b'], body: ['#0d6d7a', '#12808c'],
-  public: ['#5b2f97', '#6e3fae'], own: ['#0d6d7a', '#12808c'], trunk: ['#2fb39a', '#5cc7b2'],
+  sky: '#f4b9a7', sun: '#f9d2c4', cloud: '#f7c8b9', hill: '#e79a8b', hill2: '#d98579', bark: '#30234a', bark2: '#46345f',
+  sleep: ['#cf7d78', '#c7716f', '#d68a82'], blob: '#e2998c', gold: '#ffc933', goldDeep: '#c98a00', white: '#fff8f3', berry: '#d5203f',
+  teal: '#0f7c86', blue: '#2a47b8', violet: '#5b2f97', green: '#148c6b',
 }
