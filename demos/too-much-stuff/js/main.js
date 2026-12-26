@@ -87,7 +87,7 @@ function tell(e) {
 /** It tipped. Count the metres, keep the picture if it is a record, show the card. */
 function finish(crash) {
   const before = S, r = { z: ride.z, crash, tall: ride.best, pic: film.pic }; S = after(S, r); r.best = S.tall > before.tall; if (r.best && film.pic) S.pic = film.pic;
-  const won = S.won; store(); S.won = won; platform.score(Math.round(S.tall)); mode = 'card'; dead = t; $('#hud').classList.remove('on');
+  const won = S.won; store(); S.won = won; platform.score(Math.round(S.tall)); mode = 'card'; dead = t; $('#hud').classList.remove('on'); $('#shout').className = '';
   showCard({ r, before, s: S, pics, metres, unlock: () => play('open') }); if (r.best) play('great', 3);
 }
 async function store() { if (!known) { const text = await platform.load(); if (text === null) return; const o = read(text, Object.keys(STUFF)); if (o.pop > S.pop) S = { ...o, won: S.won }; known = true; } platform.save(write(S)); }
