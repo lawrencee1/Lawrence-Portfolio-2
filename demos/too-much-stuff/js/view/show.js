@@ -1,6 +1,6 @@
 // Puts the ride on the screen: the camera that backs away as you grow, the leaning tower, people, falling things, the first village.
 import { G, THREE, ball, bent, cone, glow, mesh, part, tube } from './kit.js';
-import { MAKE, bird, lights, party, person, scooter, villa } from './models.js';
+import { MAKE, VEHICLE, bird, flag, lights, party, person, villa } from './models.js';
 import { World } from './world.js';
 import { STUFF } from '../stuff.js';
 
@@ -13,7 +13,7 @@ export class Show {
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; this.quality = 2;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(38, 1, 0.5, 260);
     this.world = new World(this.scene);
-    this.bike = scooter(); this.scene.add(this.bike.root);
+    this.garage = {}; this.bike = this.vehicle('scooter');
     this.tower = []; this.loose = []; this.bits(); this.shake = 0; this.calm = false; this.H = 2.4; this.beam = this.makeBeam(); this.look = V(); this.birds = ['#ffffff', '#ffd21f', '#35b8f0', '#ff2e7e'].map((c) => { const b = bird(c); b.visible = false; b.scale.setScalar(1.7); this.scene.add(b); return b; }); this.resize();
   }
   resize() {
@@ -23,11 +23,13 @@ export class Show {
   }
   lower() { if (!this.quality) return; this.quality--; if (!this.quality) { this.gl.shadowMap.enabled = false; this.world.sun.castShadow = false; this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); } this.resize(); }
 
-  start(ride, route) {
+  vehicle(kind) { for (const g of Object.values(this.garage)) g.root.visible = false; if (!this.garage[kind]) { this.garage[kind] = VEHICLE[kind](); this.scene.add(this.garage[kind].root); } this.garage[kind].root.visible = true; return this.garage[kind]; }
+  start(ride, route, opts) {
     for (const o of [...this.tower, ...this.loose]) this.scene.remove(o.root);
     if (this.town) this.scene.remove(this.town);
-    this.tower = []; this.loose = []; this.guests = []; this.H = 2.6; this.build = null; this.stage = 'ride'; this.close = 1;
-    this.world.reset(route); this.sync(ride, true); this.look.set(0, 1.4, 0); this.bike.root.visible = true;
+    this.tower = []; this.loose = []; this.guests = []; this.H = ride.height + 0.6; this.build = null; this.over = null; this.source = null; this.stage = 'ride'; this.close = 1; this.town = null;
+    this.bike = this.vehicle(ride.kind);
+    this.world.reset(route, opts); this.sync(ride, true); this.look.set(0, 1.4, 0);
   }
 
   bits() {
@@ -49,6 +51,12 @@ export class Show {
   ahead(e) {
     if (e.type === 'stop') this.world.show(e, (root, o) => { const a = this.holder(e.left, -1, e.n), b = this.holder(e.right, 1, e.n + 3); root.add(a.g, b.g); o.tick = (t) => { for (const h of [a, b]) { const j = Math.abs(Math.sin(t * 6 + h.side)) * (e.done ? 0.35 : 0.14); h.g.position.y = j; h.p.tick(t); h.it.tick?.(t, 0, { above: 1, lift: 0 }); if (e.took && (e.took === 'left') === (h.side < 0)) h.it.root.visible = false; } }; });
     else if (e.type === 'toss') this.world.show(e, (root, o) => { const h = this.holder(e.id, e.side, e.n * 2 + 1); root.add(h.g); o.tick = (t) => { h.g.position.y = Math.abs(Math.sin(t * 6)) * 0.16; h.p.tick(t); if (e.took2) h.it.root.visible = false; }; });
+    else if (e.type === 'pile') this.world.show(e, (root, o) => {
+      // what you lost here last time, still waiting
+      const heap = new THREE.Group(); heap.position.x = e.x; root.add(heap); const list = e.ids.slice(-12).map((id, k) => { const m = MAKE[id](k), a = k * 2.4, r = 0.35 + (k % 4) * 0.33; m.root.position.set(Math.sin(a) * r, Math.floor(k / 5) * 0.55, Math.cos(a) * r * 0.8); m.root.rotation.set((k % 3 - 1) * 0.35, a, (k % 2 ? 1 : -1) * 0.4); m.root.scale.setScalar(0.92); heap.add(m.root); return m; });
+      o.tick = (t) => { heap.visible = !e.got; heap.scale.setScalar(1 + Math.sin(t * 6) * 0.04); if (e.z - (this.zNow || 0) < 60) list.forEach((m) => m.tick?.(t, 0, { above: 1, lift: 0, flap: 0, honk: 0, grab: 0 })); };
+    });
+    else if (e.type === 'best') this.world.show(e, (root) => { const f = flag('#ffd21f'); f.position.x = 4.3; f.scale.setScalar(1.2); root.add(f); });
     else if (!['bend', 'wind'].includes(e.type)) this.world.show(e);
   }
 
@@ -59,7 +67,7 @@ export class Show {
     this.tower = this.tower.filter((o) => want.has(o.uid));
     ride.items.forEach((i, k) => {
       let o = this.tower.find((q) => q.uid === i.uid);
-      if (!o) { const m = MAKE[i.id](i.uid); o = { uid: i.uid, id: i.id, h: i.h, ...m, fly: now ? 1 : 0, land: 1, info: { above: 0, lift: 0, flap: 0, honk: 0, grab: 0 } }; const side = ride.x < 0 ? -1 : 1; o.from = V().set(side * 4.2, 2.6, -ride.z); this.scene.add(o.root); }
+      if (!o) { const m = MAKE[i.id](i.uid); o = { uid: i.uid, id: i.id, h: i.h, ...m, fly: now ? 1 : 0, land: 1, info: { above: 0, lift: 0, flap: 0, honk: 0, grab: 0 } }; const side = ride.x < 0 ? -1 : 1; o.from = this.source ? V().set(this.source.x + (Math.random() - 0.5) * 2, 0.6, -this.source.z) : V().set(side * 4.2, 2.6, -ride.z); if (this.source) o.quick = true; this.scene.add(o.root); }
       o.k = k; this.tower[k] = o;
     });
   }
@@ -67,11 +75,13 @@ export class Show {
     for (const i of list) {
       const n = this.tower.findIndex((q) => q.uid === i.uid), o = n >= 0 ? this.tower.splice(n, 1)[0] : null; if (!o) continue;
       const dir = Math.sign(i.at.a) || 1;
-      o.p = V().set(i.at.x, i.at.y, -ride.z); o.v = V().set(dir * (2.2 + Math.random() * 2.2), 2 + Math.random() * 2.5, -ride.speed * (0.62 + Math.random() * 0.2)); o.w = V().set((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 4, -dir * (2 + Math.random() * 4)); o.life = 3.4; o.fly = 1;
+      o.p = V().set(i.at.x, i.at.y, -ride.z); const end = ride.phase === 'over'; o.v = V().set(dir * (end ? 0.4 + Math.random() * 2 : 2.2 + Math.random() * 2.2), 2 + Math.random() * 2.5, -ride.speed * (end ? 0.5 + Math.random() * 0.35 : 0.62 + Math.random() * 0.2)); o.end = end; o.w = V().set((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 4, -dir * (2 + Math.random() * 4)); o.life = ride.phase === 'over' ? 60 : 3.4; o.fly = 1;
       if (STUFF[i.id].folk) { const c = mesh([part(ball(1.15, 16, 8), '#ff2e7e', { size: [1, 0.55, 1], fn: (x, y, z) => (Math.floor((Math.atan2(x, z) / Math.PI) * 5 + 10) % 2 ? '#fff6e0' : null) }), part(tube(0.012, 0.012, 1.3, 4), '#fff6e0', { at: [-0.5, -0.6, 0], rot: [0, 0, -0.5] }), part(tube(0.012, 0.012, 1.3, 4), '#fff6e0', { at: [0.5, -0.6, 0], rot: [0, 0, 0.5] })]); c.position.y = i.h + 1.5; o.root.add(c); o.chute = true; o.w.multiplyScalar(0.05); }
       this.loose.push(o);
     }
   }
+  /** A thief pulls the top thing up into the tree. */
+  stolen(uid, e, ride) { const n = this.tower.findIndex((q) => q.uid === uid); if (n < 0) return; const o = this.tower.splice(n, 1)[0]; o.p = o.root.position.clone(); o.v = V().set(e.side * 2.5, 9, -ride.speed * 0.25); o.w = V().set(0, 6, 0); o.life = 1.3; o.fly = 1; o.up = true; this.loose.push(o); }
   tell(what) { for (const o of this.tower) { if (what === 'flap' && o.id === 'hens') o.info.flap = 1; if (what === 'honk' && o.id === 'horn') o.info.honk = 0.8; if (what === 'caught' && o.id === 'monkey') o.info.grab = 0.8; if (what === 'lifted' && o.id === 'pole') o.info.liftGoal = 1.8; } }
   seat(ride, n) {
     // guests sit on the edge of things, left and right in turn
@@ -81,14 +91,14 @@ export class Show {
   }
 
   frame(dt, t, ride) {
-    this.speed = ride.speed; const z = -ride.z, B = this.bike;
+    this.speed = ride.speed; this.zNow = ride.z; const z = -ride.z, B = this.bike; if (this.over) this.over.t += dt;
     B.root.position.set(ride.x, ride.y, z); B.tilt.rotation.z = -ride.vx * 0.035; B.root.rotation.y = -ride.vx * 0.06; B.tilt.position.y = Math.abs(Math.sin(t * 21)) * 0.025 * Math.min(1, ride.speed / 6); B.tilt.rotation.x = ride.air > 0 ? 0.12 : 0;
-    B.head.rotation.z = ride.vx * 0.05; for (const w of B.wheels) w.rotation.x -= ride.speed * dt * 3;
+    B.head.rotation.z = this.over ? Math.sin(t * 5) * 0.35 : ride.vx * 0.05; for (const w of B.wheels) w.rotation.x -= ride.speed * dt * 3;
     const spots = ride.tower(); let whole = 0; for (const o of ride.items) whole += o.h;
     this.tower.forEach((o, k) => {
       const s = spots[k]; if (!s) return; whole -= o.h;
       const bx = s.x - Math.sin(s.a) * o.h * 0.5, by = s.y - Math.cos(s.a) * o.h * 0.5;
-      if (o.fly < 1) { o.fly = Math.min(1, o.fly + dt * 3.1); const e = o.fly; o.root.position.set(o.from.x + (bx - o.from.x) * e, o.from.y + (by - o.from.y) * e + Math.sin(e * Math.PI) * 2.4, o.from.z + (z + 0.32 - o.from.z) * e); o.root.rotation.set(0, (1 - e) * 5, 0); if (o.fly >= 1) { o.land = 0; this.landed?.(o, bx, by, z); } }
+      if (o.fly < 1) { o.fly = Math.min(1, o.fly + dt * (o.quick ? 4.4 : 3.1)); const e = o.fly; o.root.position.set(o.from.x + (bx - o.from.x) * e, o.from.y + (by - o.from.y) * e + Math.sin(e * Math.PI) * 2.4, o.from.z + (z + 0.32 - o.from.z) * e); o.root.rotation.set(0, (1 - e) * 5, 0); if (o.fly >= 1) { o.land = 0; this.landed?.(o, bx, by, z); } }
       else { o.root.position.set(bx, by, z + 0.32); o.root.rotation.set(0, 0, -s.a); }
       // new things land with a squash that runs down the tower
       o.land = Math.min(1, o.land + dt * 3.2); const q = Math.sin(o.land * Math.PI * 3) * (1 - o.land) * 0.3; o.root.scale.set(1 + q, 1 - q, 1 + q);
@@ -100,25 +110,27 @@ export class Show {
     const lampK = this.tower.findIndex((o) => o.id === 'lamp'); this.beam.visible = lampK >= 0 && this.world.night > 0.15 && this.tower[lampK].fly >= 1 && this.stage === 'ride';
     if (this.beam.visible) { const o = this.tower[lampK].root; this.beam.position.set(o.position.x, o.position.y + 1.85, o.position.z); this.beam.rotation.y = Math.sin(t * 0.9) * 0.12; this.beam.material.opacity = 0.24 * this.world.night; }
     for (const o of this.loose) {
-      o.life -= dt; if (o.chute) { o.v.y = Math.max(-1.5, o.v.y - 9 * dt); o.v.multiplyScalar(1 - dt * 0.9); } else o.v.y -= 20 * dt;
+      o.life -= dt; if (o.chute) { o.v.y = Math.max(-1.5, o.v.y - 9 * dt); o.v.multiplyScalar(1 - dt * 0.9); } else o.v.y -= (o.up ? 4 : 20) * dt;
       o.p.addScaledVector(o.v, dt); const low = 0.02;
       if (o.p.y < low) { o.p.y = low; if (o.v.y < -2.5 && !o.chute) this.puff(o.p.x, 0.2, o.p.z, 5, ['#ffe6b8', '#ffffff'], { v: 2 }); o.v.y *= -0.42; o.v.x *= 0.7; o.v.z *= 0.6; o.w.multiplyScalar(0.55); if (o.chute) o.v.set(0, 0, 0); }
-      o.root.position.copy(o.p); o.root.rotation.x += o.w.x * dt; o.root.rotation.y += o.w.y * dt; o.root.rotation.z += o.w.z * dt; if (o.life <= 0) this.scene.remove(o.root);
+      o.root.position.copy(o.p); o.root.rotation.x += o.w.x * dt; o.root.rotation.y += o.w.y * dt; o.root.rotation.z += o.w.z * dt; if (!o.end && o.p.z > z + 5.5) o.life = 0;          // never between you and the road
+      if (o.life <= 0) this.scene.remove(o.root);
     }
     this.loose = this.loose.filter((o) => o.life > 0);
     const m = new THREE.Matrix4(); this.dot.forEach((d, i) => { if (d.life <= 0) { if (d.s) { d.s = 0; this.dots.setMatrixAt(i, m.makeScale(0, 0, 0)); } return; } d.life -= dt; d.v.y -= d.g * dt; d.p.addScaledVector(d.v, dt); const s = d.s * Math.min(1, (d.life / d.max) * 2.5); this.dots.setMatrixAt(i, m.makeScale(s, s, s).setPosition(d.p)); }); this.dots.instanceMatrix.needsUpdate = true;
     if (ride.speed > 4 && ride.y <= 0 && Math.random() < dt * 14) this.puff(ride.x + (Math.random() - 0.5) * 0.4, 0.1, z + 0.7, 1, ['#ffffff', '#ffe6b8'], { v: 0.5, s: 0.1, g: -1, life: 0.6 });
-    const top = spots[spots.length - 1]; this.birds.forEach((b, k) => { b.visible = this.stage === 'ride' && !!top && this.H > 11.5 + k * 1.1 && !this.build; if (!b.visible) return; const a = t * (0.9 + k * 0.13) + k * 1.7, r = 1.7 + (k % 2) * 0.7; b.position.set(top.topX + Math.cos(a) * r, top.topY + 0.9 + Math.sin(t * 2 + k) * 0.3 + k * 0.25, z + Math.sin(a) * r); b.rotation.y = -a; b.userData.w.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * Math.sin(t * 13 + k) * 0.8; }); });
+    const top = spots[spots.length - 1]; this.birds.forEach((b, k) => { b.visible = this.stage === 'ride' && !!top && this.H > 11.5 + k * 2.5 && !this.build && !this.over; if (!b.visible) return; const a = t * (0.9 + k * 0.13) + k * 1.7, r = 1.7 + (k % 2) * 0.7; b.position.set(top.topX + Math.cos(a) * r, top.topY + 0.9 + Math.sin(t * 2 + k) * 0.3 + k * 0.25, z + Math.sin(a) * r); b.rotation.y = -a; b.userData.w.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * Math.sin(t * 13 + k) * 0.8; }); });
     this.camera(dt, t, ride); this.world.frame(dt, t, ride, this.cam.position);
     if (this.build) this.village(dt, t, ride);
   }
 
   camera(dt, t, ride) {
-    const goal = Math.max(3.0, ride.height + 0.6); this.H += (goal - this.H) * Math.min(1, dt * 1.5); this.close += ((this.stage === 'title' ? 1 : 0) - this.close) * Math.min(1, dt * 1.7);
+    const goal = this.over ? 3 : Math.max(3.0, ride.height + 0.6); this.H += (goal - this.H) * Math.min(1, dt * (goal > this.H + 6 ? 3 : 1.7)); this.close += ((this.stage === 'title' ? 1 : 0) - this.close) * Math.min(1, dt * 1.7);
     const tall = 2 * Math.tan((this.cam.fov * Math.PI) / 360), H = this.H, asp = this.cam.aspect;
-    let D = Math.max((H * 1.12 + 4.2) / tall, 9.0 / (tall * asp)), yaw = -0.23, pitch = 0.32, midY = H * 0.5 + 0.95, ahead = 2.2;
-    if (asp > 1) { D = (H * 1.15 + 4.4) / tall; yaw = -0.4; }
+    let D = Math.max((H * 1.12 + 6.4) / tall, 9.0 / (tall * asp)), yaw = -0.23, pitch = 0.32, midY = H * 0.5 + 0.95 - D * tall * 0.075, ahead = 2.2;
+    if (asp > 1) { D = (H * 1.15 + 5.4) / tall; yaw = -0.4; midY = H * 0.5 + 0.3; }
     if (this.close > 0.01) { const k = ease(clamp(this.close, 0, 1)); D += (Math.max(6.4 / tall, 5.4 / (tall * asp)) - D) * k; yaw += (-0.62 - yaw) * k; pitch += (0.2 - pitch) * k; midY += (1.55 - midY) * k; ahead *= 1 - k; }
+    if (this.over) { const k = ease(clamp(this.over.t / 1.1, 0, 1)), W = Math.max(8.5 / tall, 9.4 / (tall * asp)); D += (W - D) * k; yaw += (-0.55 + this.over.t * 0.05 - yaw) * k; pitch += (0.42 - pitch) * k; midY += (0.2 - midY) * k; ahead += (1.5 - ahead) * k; }
     if (this.build) { const k = ease(clamp(this.build.t / 3, 0, 1)), W = Math.max(13.5 / tall, 13.8 / (tall * asp)); D += (W - D) * k; yaw += (-0.42 + Math.min(this.build.t, 16) * 0.045 - yaw) * k; pitch += (0.36 - pitch) * k; midY += ((asp > 1 ? 1.6 : 0.4) - midY) * k; ahead += (2.2 - ahead) * k; }
     const x = ride.x * 0.5;
     this.look.x += (x - this.look.x) * Math.min(1, dt * 5); this.look.y += (midY - this.look.y) * Math.min(1, dt * 3);
@@ -155,6 +167,16 @@ export class Show {
     b.folk.forEach((p, k) => { p.tick(t, 0, k); p.root.scale.setScalar(1.35 * Math.min(1, (t - p.born) * 4)); p.root.position.y = 0.06 + Math.abs(Math.sin(t * 5.9 + (k % 2) * 1.5)) * 0.3; });
     if (b.t > 4.4 && (b.rocket -= dt) < 0) { b.rocket = 0.55 + Math.random() * 0.5; const c = ['#ff2e7e', '#ffd21f', '#35b8f0', '#7dff8e', '#ff8a1f', '#ffffff']; this.speed = 0; const x = (Math.random() - 0.5) * 13; this.puff(x, 9 + Math.random() * 4, this.town.position.z - 9, 26, [c[(Math.random() * 6) | 0], c[(Math.random() * 6) | 0]], { v: 6.5, s: 0.24, g: 2.4, up: 0.4, life: 1.5 }); this.boom?.(); }
     if (!b.over && b.t > Math.max(5.6, 0.6 + b.left.length * each + 1.6)) { b.over = true; this.finished?.(); }
+  }
+  /** Small pictures of every thing and vehicle, for the cards. */
+  icons(ids) {
+    const out = {}; let gl; const keep = [G.uZ.value, G.uAspect.value, G.uLine.value, G.uBend.value.x, G.uInk.value.clone()];
+    try {
+      const c = document.createElement('canvas'); gl = new THREE.WebGLRenderer({ canvas: c, alpha: true, antialias: true, preserveDrawingBuffer: true }); gl.setPixelRatio(1); gl.setSize(150, 150, false);
+      const sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 40), sun = new THREE.DirectionalLight('#fff', 2.6); sun.position.set(-3, 6, 6); sc.add(sun, new THREE.HemisphereLight('#fff', '#d8c0e0', 1.8)); G.uZ.value = -1e4; G.uAspect.value = 1; G.uLine.value = 0.02; G.uBend.value.x = 0; G.uInk.value.set('#1b2f9e');
+      for (const id of ids) { const o = VEHICLE[id] ? VEHICLE[id]() : MAKE[id](0); o.tick?.(0.3, 0, { above: 0.3, lift: 0, flap: 0, honk: 0, grab: 0 }); o.root.rotation.y = VEHICLE[id] ? 2.5 : -0.35; sc.add(o.root); o.root.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o.root), m = b.getCenter(V()), z = b.getSize(V()), r = Math.max(z.x, z.y) * 0.57; cam.left = cam.bottom = -r; cam.right = cam.top = r; cam.position.set(m.x, m.y + 3.2, m.z + 12); cam.lookAt(m); cam.updateProjectionMatrix(); gl.render(sc, cam); out[id] = c.toDataURL('image/png'); sc.remove(o.root); }
+    } catch { /* the cards work without pictures */ } finally { [G.uZ.value, G.uAspect.value, G.uLine.value, G.uBend.value.x] = keep; G.uInk.value.copy(keep[4]); gl?.dispose(); gl?.forceContextLoss?.(); }
+    return out;
   }
   render() { this.gl.render(this.scene, this.cam); }
 }
