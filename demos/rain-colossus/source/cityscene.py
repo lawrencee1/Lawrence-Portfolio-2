@@ -13,7 +13,7 @@ def fmat(i,gain=1.0):
 def qmesh(n,d,m):
     v,f=d[n+'_v'],d[n+'_f'];o=mkmesh('c_'+n,v,f,m,smooth=False,attrs={'mask':d[n+'_a']});u=o.data.uv_layers.new(name='UVMap');u.data.foreach_set('uv',d[n+'_uv'][f.ravel()].ravel());return o
 def city():
-    d=np.load(f'{HERE}/mesh/city.npz')
+    d=np.load(os.environ.get('CITY',f'{HERE}/mesh/city.npz'))
     for i in range(12):o=qmesh(f'f{i}',d,fmat(i));o.lightgroup='city'
     # wet roofs and streets
     x,t,b=mat('wetroof');g=t.n.new('ShaderNodeNewGeometry');n=t.noise(.10,6,.6,vec=g.outputs['Position']);n2=t.noise(.6,5,.6,vec=g.outputs['Position'])
