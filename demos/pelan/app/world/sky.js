@@ -27,8 +27,7 @@ export class Sky {
         void main(){ vec3 n=normalize(d); float h=n.y; vec3 c=mix(low,mid,smoothstep(.0,.2,h)); c=mix(c,top,smoothstep(.1,.6,h));
           float s=max(0.,dot(n,sunDir)); float disc=smoothstep(mix(.9988,.9993,night),mix(.999,.9995,night),s);
           c+=sunCol*(pow(s,9.)*.16+pow(s,70.)*.28)*(1.-night*.6)*smoothstep(0.,.14,h); c=mix(c,mix(vec3(1.,.97,.86),vec3(.98,.97,.88),night),disc);
-          c=mix(c,low,haze*(1.-disc*.4)); gl_FragColor=vec4(c,1.);
-          #include <tonemapping_fragment> 
+          c=mix(c,low,haze*(1.-disc*.4)); gl_FragColor=vec4(c,1.); // no tone mapping: the mist on the ground is added after it, and both must match at the horizon 
           #include <colorspace_fragment>
         }` }));
     this.dome.renderOrder = -10; this.dome.frustumCulled = false;
