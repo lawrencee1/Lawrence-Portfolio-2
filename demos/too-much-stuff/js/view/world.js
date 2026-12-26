@@ -1,6 +1,6 @@
 // The road and everything beside it, built in short pieces ahead of the scooter. Also the sky, which turns from dawn to dusk.
-import { G, THREE, ball, bent, bake, cone, crowd, box, glow, mesh, paint, part, soft, tube } from './kit.js';
-import { SCENE, arch, cow, duck, flag, holeShape, log, person, pillar, scooter, thief, truck, villa } from './models.js';
+import { G, THREE, ball, bent, cone, crowd, box, mesh, paint, part, soft, tube } from './kit.js';
+import { SCENE, arch, cow, duck, flag, holeShape, log, pillar, scooter, thief, truck, villa } from './models.js';
 import { CLEAR, HALF, LEG, PLACES, nameOf, placeAt } from '../route.js';
 import { Ride } from '../rules.js';
 
@@ -21,7 +21,7 @@ export class World {
     const m = new THREE.MeshToonMaterial({ color: '#ffffff' });
     m.userData = { key: 'road', uniforms: { uEnd: this.uEnd = { value: 1e6 }, uWet: this.uWet = { value: 0 } }, vHead: 'varying vec2 vRoad;', vTail: '\n vRoad = vec2((modelMatrix * vec4(transformed, 1.)).x, (modelMatrix * vec4(transformed, 1.)).z);', fHead: 'varying vec2 vRoad; uniform float uEnd, uWet;',
       fColor: `if (-vRoad.y > uEnd) discard; float rx = abs(vRoad.x); vec3 tar = mix(vec3(.235, .22, .37), vec3(.07, .08, .26), uWet); float shine = uWet * smoothstep(.62, .9, fract(sin(floor(vRoad.y * 1.4) * 7.1 + floor(vRoad.x * 1.2) * 3.3) * 91.7)); tar += shine * vec3(.035, .045, .13); float patch_ = step(.55, fract(sin(floor(vRoad.y / 7.) * 12.98) * 437.5)); tar *= 1. + .07 * patch_;
-        diffuseColor.rgb = rx > 3.5 ? (fract(vRoad.y / 2.4) < .5 ? vec3(.92, .12, .13) : vec3(1., .93, .8)) : (rx < .075 && fract(vRoad.y / 5.) < .5 ? vec3(1., .82, .2) : tar);` };
+        diffuseColor.rgb = rx > 3.5 ? (fract(vRoad.y / 2.4) < .5 ? vec3(.86, .38, .36) : vec3(.97, .91, .82)) : (rx < .075 && fract(vRoad.y / 5.) < .5 ? vec3(1., .82, .2) : tar);` };
     this.roadMesh = new THREE.Mesh(road, bent(m)); this.roadMesh.receiveShadow = true; this.roadMesh.frustumCulled = false; scene.add(this.roadMesh);
     this.ground = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide }); this.ground.userData = { key: 'ground' }; bent(this.ground);
     this.pools = {};
@@ -35,10 +35,15 @@ export class World {
   }
 
   makeSky() {
-    const g = new THREE.Group(), m = this.skyMat = new THREE.ShaderMaterial({ depthWrite: false, depthTest: false, uniforms: { uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uT: { value: 0 }, uAsp: G.uAspect },
+    const g = new THREE.Group(), m = this.skyMat = new THREE.ShaderMaterial({ depthWrite: false, depthTest: false, uniforms: { uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uT: { value: 0 }, uUp: this.uUp = { value: 0 }, uAsp: G.uAspect },
       vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 1., 1.); }',
       // painted in broad strokes, like the sky on a truck
-      fragmentShader: `varying vec2 vP; uniform vec3 uA, uB; uniform float uT, uAsp; void main(){ float y = vP.y * .5 + .5 + .012 * sin(vP.x * uAsp * 5. + vP.y * 9.); y = clamp((y - .42) / .58, 0., 1.); float s = floor(y * 7. + .5) / 7.; gl_FragColor = vec4(mix(uB, uA, mix(y, s, .75)), 1.);\n#include <colorspace_fragment>\n}` });
+      fragmentShader: `varying vec2 vP; uniform vec3 uA, uB; uniform float uT, uUp, uAsp; float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } void main(){ float y = vP.y * .5 + .5 + .012 * sin(vP.x * uAsp * 5. + vP.y * 9.); y = clamp((y - .42) / .58, 0., 1.); float s = floor(y * 7. + .5) / 7.; vec3 c = mix(uB, uA, mix(y, s, .75));
+        // the higher the tower, the further down space comes: blue, violet, then black with stars
+        float h = vP.y * .5 + .5 + .01 * sin(vP.x * uAsp * 6.), top = mix(1.5, .5, uUp), k = clamp((h - top + .3) / .42, 0., 1.); k = mix(k, floor(k * 6. + .5) / 6., .7);
+        c = mix(c, vec3(.16, .11, .5), smoothstep(0., .5, k) * .92); c = mix(c, vec3(.012, .01, .06), smoothstep(.42, 1., k));
+        vec2 g = vec2(vP.x * uAsp, vP.y) * 17., id = floor(g), f = fract(g) - .5; float r = hash(id); if (r > .8) { vec2 o = (vec2(hash(id + 3.), hash(id + 7.)) - .5) * .7; float d = length(f - o), z = .035 + .07 * hash(id + 11.); c += vec3(1., .95, .8) * smoothstep(z, z * .35, d) * smoothstep(.55, .95, k) * (.65 + .35 * sin(uT * 2.5 + r * 90.)); }
+        gl_FragColor = vec4(c, 1.);\n#include <colorspace_fragment>\n}` });
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; q.renderOrder = -20; g.add(q);
     const back = this.back = new THREE.Group(); g.add(back);
     const flat = (color) => new THREE.MeshBasicMaterial({ color, depthWrite: false });
@@ -59,8 +64,6 @@ export class World {
     for (let i = -1; i < PIECES - 1; i++) this.piece(i);
     this.made = PIECES - 2;
   }
-  /** The road stops here: a village will stand on it. */
-  stopRoad(z) { this.uEnd.value = Math.ceil(z); }
   rand(i, k) { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); }
 
   /** One 20 metre piece of land with what grows on it. */
@@ -87,7 +90,7 @@ export class World {
     const m = new THREE.Mesh(g, this.ground); m.receiveShadow = true; m.frustumCulled = false; this.root.add(m);
     const piece = { i, m, used: [] }, R = (k) => this.rand(i, k);
     const plant = (kind, x, z, y = 0, ry = 0, s = 1) => { const p = this.pools[kind], n = p.free.pop(); if (n === undefined) return; const d = this.dummy; d.position.set(x, y, -z); d.rotation.set(0, ry, 0); d.scale.setScalar(s); d.updateMatrix(); p.set(n, d.matrix); piece.used.push([kind, n]); };
-    const quiet = (z) => this.route.events.some((e) => (['stop', 'toss', 'cable', 'branch', 'gate', 'thief', 'fork'].includes(e.type) && Math.abs(e.z - z) < 5) || (e.type === 'river' && z > e.z - 4 && z < e.z + e.len + 4));
+    const quiet = (z) => this.route.events.some((e) => (['stop', 'toss', 'cable', 'branch', 'gate', 'thief', 'arch'].includes(e.type) && Math.abs(e.z - z) < 5) || (e.type === 'river' && z > e.z - 4 && z < e.z + e.len + 4));
     if (open) {
       // your own village, if you built one here
       const folk = this.towns[n % PLACES.length] || 0, at = Math.round((z0 - n * LEG) / LONG);
@@ -119,9 +122,9 @@ export class World {
     if (e.type === 'cable') this.cable(e, root, o);
     if (e.blown) root.visible = false;
     if (e.type === 'branch') {
-      const s = e.side, y = e.low + 0.15, parts = [part(tube(0.3, 0.45, y + 1.2, 9), '#8a5a3a', { at: [s * 5.2, (y + 1.2) / 2, 0] }), part(tube(0.14, 0.24, 5.4, 8), '#8a5a3a', { at: [s * 2.7, y + 0.12, 0], rot: [0, 0, Math.PI / 2 + s * 0.05] })];
+      const s = e.side, y = e.low + 0.15, parts = [part(tube(0.3, 0.45, y + 9.2, 9), '#8a5a3a', { at: [s * 5.2, (y + 1.2) / 2 - 4, 0] }), part(tube(0.14, 0.24, 5.4, 8), '#8a5a3a', { at: [s * 2.7, y + 0.12, 0], rot: [0, 0, Math.PI / 2 + s * 0.05] })];
       for (let k = 0; k < 7; k++) parts.push(part(ball(0.75, 9, 7), k % 2 ? '#2fae3f' : '#128a3c', { at: [s * (0.5 + k * 0.8), y + 0.35 + (k % 3) * 0.35, ((k * 3) % 3 - 1) * 0.5], size: [1.1, 0.75, 1] }));
-      parts.push(part(ball(1.5, 10, 8), '#128a3c', { at: [s * 5.3, y + 1.7, 0], size: [1.2, 0.9, 1.1] })); root.add(mesh(parts));
+      parts.push(part(ball(1.5, 10, 8), '#128a3c', { at: [s * 5.3, y + 1.7, 0], size: [1.2, 0.9, 1.1] })); root.add(mesh(parts)); o.tick = () => { root.position.y = e.low - e.low0; };
     }
     if (e.type === 'river') {
       const w = new THREE.Mesh(new THREE.PlaneGeometry(60, e.len, 20, 6).rotateX(-Math.PI / 2), bent(Object.assign(new THREE.MeshToonMaterial({ color: '#35b8e8' }), { userData: { key: 'water' } }))); w.position.set(0, 0.035, -e.len / 2); w.receiveShadow = true; root.add(w);
@@ -132,7 +135,7 @@ export class World {
     if (e.type === 'bike') { const col = [['#ff8a1f', '#17a84a'], ['#17a84a', '#ffd21f'], ['#a06be8', '#ea2a2a'], ['#ffd21f', '#2456e0']][e.n % 4], b = scooter(...col); b.root.rotation.y = Math.PI; root.add(b.root); o.tick = (t) => { root.position.z = -e.z; b.root.position.set(e.x, Math.abs(Math.sin(t * 15)) * 0.03, 0); b.root.rotation.z = Math.sin(t * 5) * 0.05; }; }
     if (e.type === 'log') { const l = log(); root.add(l); o.tick = (t, dt) => { root.position.z = -e.z; l.position.set(e.x, 0.66 + Math.abs(Math.sin(t * 7)) * 0.14, 0); l.rotation.x += dt * 9; }; }
     if (e.type === 'thief') { const m = thief(e.side); root.add(m); o.tick = (t) => { const k = m.userData.m; k.rotation.z = Math.sin(t * 2.6) * 0.3; k.position.y = 5.15 + (e.took ? 1.5 : Math.sin(t * 3) * 0.12); }; }
-    if (e.type === 'fork') { root.add(arch()); }
+    if (e.type === 'arch') { root.add(arch()); }
     if (e.type === 'pile') { const f = flag('#ff2e7e'); f.position.set(-1.1, 0, 0.2); root.add(f); }
     if (extra) extra(root, o);
     this.scene.add(root); this.things.set(e.n, o); return o;
@@ -143,8 +146,8 @@ export class World {
     const g = new THREE.TubeGeometry(cv, 24, 0.05, 5); const parts = [part(g, '#fff6e0')];
     for (let k = 1; k < 24; k++) { const p = cv.getPoint(k / 24); parts.push(part(cone(0.27, 0.48, 3), Math.abs(p.x) < 1.75 ? (k % 2 ? '#ea2a2a' : '#ff6a3a') : k % 2 ? '#17a84a' : '#8be04a', { at: [p.x, p.y - 0.24, 0], rot: [Math.PI, 0, 0], size: [1, 1, 0.12] })); }
     const line = mesh(parts); root.add(line);
-    for (const s of [-1, 1]) root.add(mesh([part(tube(0.12, 0.17, top + 0.4, 8), '#fff6e0', { at: [s * 5.4, (top + 0.4) / 2, 0], fn: (x, y) => (Math.floor((y + 40) / 0.7) % 2 ? '#ea2a2a' : null) }), part(ball(0.2, 8, 6), '#ffd21f', { at: [s * 5.4, top + 0.5, 0] })]));
-    o.tick = (t) => { line.position.y += ((o.lift || 0) - line.position.y) * 0.2; line.rotation.x = o.hit ? Math.sin(t * 14) * 0.3 * Math.max(0, 1 - (t - o.hit)) : Math.sin(t * 2) * 0.04; };
+    for (const s of [-1, 1]) root.add(mesh([part(tube(0.12, 0.17, top + 12.4, 8), '#fff6e0', { at: [s * 5.4, (top + 0.4) / 2 - 6, 0], fn: (x, y) => (Math.floor((y + 40) / 0.7) % 2 ? '#ea2a2a' : null) }), part(ball(0.2, 8, 6), '#ffd21f', { at: [s * 5.4, top + 0.5, 0] })]));
+    o.tick = (t) => { root.position.y = e.low - e.low0; line.position.y += ((o.lift || 0) - line.position.y) * 0.2; line.rotation.x = o.hit ? Math.sin(t * 14) * 0.3 * Math.max(0, 1 - (t - o.hit)) : Math.sin(t * 2) * 0.04; };
   }
 
   frame(dt, t, ride, eye) {
@@ -157,6 +160,7 @@ export class World {
     const L = this.now ||= { c: Array.from({ length: 6 }, () => new THREE.Color()), v: [] }, C1 = this.c1 ||= new THREE.Color(), first = !this.look; this.look = true;
     [0, 1, 2, 4, 5, 7].forEach((q, i) => L.c[i].set(A0[q]).lerp(C1.set(B0[q]), k)); const num = (q) => A0[q] + (B0[q] - A0[q]) * k;
     this.skyMat.uniforms.uA.value.copy(L.c[0]); this.skyMat.uniforms.uB.value.copy(L.c[1]); G.uFog.value.copy(L.c[1]); this.sun.color.copy(L.c[2]); this.sun.intensity = num(3); this.hemi.groundColor.copy(L.c[3]); G.uInk.value.copy(L.c[4]);
+    this.skyMat.uniforms.uT.value = t; { const go = Math.max(0, Math.min(1, (ride.height - 32) / 95)); this.uUp.value += (go - this.uUp.value) * Math.min(1, dt * 1.2); }
     this.night = num(6); this.hemi.intensity = 1.85 - this.night * 0.15; G.uFar.value.set(num(9) * 0.36, num(9)); this.rain = Math.max(0, Math.min(1, (nameOf(n) === 'rain' ? 1 - k : nameOf(n + 1) === 'rain' ? k : 0))); this.uWet.value = this.rain;
     const A = L.c[0], B = L.c[1]; this.hillMats[0].color.copy(B).lerp(A, 0.55).lerp(C1.set('#3c5fb8'), 0.3); this.hillMats[1].color.copy(B).lerp(C1.set(this.night > 0.6 ? '#2c2a7c' : '#2f9a6a'), 0.5); this.cloudMat.color.set('#ffffff').lerp(B, 0.35 + this.night * 0.4);
     const h = num(8) - 6; this.disc.position.y = first ? h : this.disc.position.y + (h - this.disc.position.y) * Math.min(1, dt * 1.2); this.disc.material.color.copy(L.c[5]);

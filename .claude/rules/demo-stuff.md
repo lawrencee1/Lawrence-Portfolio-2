@@ -15,6 +15,11 @@ Served at `/demos/too-much-stuff/` (short link `/stuff`), **redeploys on every p
 - What the owner said about the second version (26 December 2026): balancing is the fun part; it was unclear where to be to collect things and one
   side of the road left the picture; tall towers could not clear the water; bright colours painted on the road distract; more and crazier power-up
   objects that keep tall towers standing. So: only quiet white paint on the road, both sides always in view, and every big thing has a clear job.
+- What the owner said about the third version (26 December 2026, on their own phone, with a tower of about 45 things): swinging and balancing is the
+  core, improve on that. You should have to go to the far left or right to get things. Remove anything on the screen about what to pick, it is
+  confusing while balancing. Show the PR, like their screenshot of the whole tower. Make it possible to go up into space. "Improve and remove as
+  you'd like to keep it addicting." So: no choice cards, no lane paint, no build-or-ride-on fork, no stopping. Height is the only number.
+  Before adding anything to the screen, ask whether somebody who is balancing could still ignore it.
 - **Balancing must be playable, not only watched.** Riding under a leaning tower has to save it. An earlier version punished exactly that and nobody
   noticed, because the test drivers never tried it. The tests now compare hands that help with hands that hold still: helping must win clearly.
 - Tips should come about every ten seconds, take more than a second to fall, and about four in five should be saved by the test drivers.
