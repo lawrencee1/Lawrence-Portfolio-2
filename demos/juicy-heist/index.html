@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="https://www.youtube.com/game_api/v1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Juicy Heist</title>
+<meta name="description" content="Sneak across tiny fruit planets, pull the picks, then smash the fruit to bits. One finger is all you need.">
+<meta property="og:title" content="Juicy Heist">
+<meta property="og:description" content="Sneak across tiny fruit planets, then smash them. One finger is all you need.">
+<meta property="og:image" content="og.jpg">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffb59e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="vendor/fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Juicy Heist, a one finger sneaking game"></canvas>
+<div id="touch"></div>
+
+<div id="splat" aria-hidden="true"><svg viewBox="0 0 400 400"><path d="M196 52c34-8 41 27 68 25 26-2 47-24 66-5 18 18-9 42 1 66 9 21 46 20 49 47 3 26-32 27-41 49-10 25 17 50-1 69-19 21-44-4-68 6-22 9-20 46-47 49-28 3-29-32-53-41-24-8-49 19-69 0-19-18 5-42-4-65-9-24-49-22-51-49-2-28 35-29 46-51 11-24-14-51 5-69 19-19 44 9 66-1 19-8 14-25 33-30z"/><circle cx="66" cy="70" r="17"/><circle cx="352" cy="334" r="21"/><circle cx="60" cy="338" r="13"/><circle cx="342" cy="52" r="12"/></svg><b></b></div>
+
+<div id="stick" aria-hidden="true"><i></i></div>
+
+<header id="hud">
+  <p id="pips"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1c4 4 6 7 6 11a6 6 0 0 1-12 0C4 8 6 5 10 1z"/></svg><b>0</b></p>
+  <p id="picks" role="img"></p>
+  <button id="pause" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h4v14H5zM11 3h4v14h-4z"/></svg></button>
+</header>
+<p id="clock" aria-hidden="true"></p>
+<p id="shout" role="status"></p>
+<p id="tip" role="status"></p>
+<div id="meter" aria-hidden="true"><i></i></div>
+
+<section id="home">
+  <h1><span>Juicy</span><span>Heist</span></h1>
+  <p id="where"></p>
+  <p id="hint"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M23 33V13a4.5 4.5 0 0 1 9 0v14l12 3c4 1 6 4 5 8l-3 12c-1 3-3 5-6 5H29c-3 0-5-1-7-4l-9-13c-3-5 3-9 7-5z"/></svg><b></b></p>
+  <nav>
+    <button id="toBook" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13a3 3 0 0 1 3 3v15H7a3 3 0 0 1-3-3zm3 13a2 2 0 0 0 0 3h11v-3z"/></svg><b></b></button>
+    <button id="toKitchen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 15 8l2 2L7 22zM16 7l3-5c4 3 4 8 0 11z"/></svg><b></b></button>
+  </nav>
+  <ul id="shop"></ul>
+</section>
+
+<section id="result" role="dialog" aria-modal="true" hidden>
+  <div class="sticker"></div>
+  <h2></h2>
+  <p class="stars" role="img"></p>
+  <p class="won"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1c4 4 6 7 6 11a6 6 0 0 1-12 0C4 8 6 5 10 1z"/></svg><b></b></p>
+  <p class="news"></p>
+  <button id="next" class="go" type="button"></button>
+</section>
+
+<section id="book" class="sheet" role="dialog" aria-modal="true" hidden>
+  <header><h2></h2><button class="close" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 2 6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z"/></svg></button></header>
+  <p class="count"></p>
+  <ol></ol>
+</section>
+
+<section id="stop" class="sheet small" role="dialog" aria-modal="true" hidden>
+  <h2></h2>
+  <button id="goOn" class="go" type="button"></button>
+  <button id="redo" type="button"></button>
+  <button id="toHome" type="button"></button>
+</section>
+
+<section id="kitchen" hidden>
+  <header><button class="close" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3 5 10l7 7 2-2-5-5 5-5z"/></svg><b></b></button><p><button class="prev" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3 5 10l7 7 2-2-5-5 5-5z"/></svg></button><b></b><button class="nextp" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 3 7 7-7 7-2-2 5-5-5-5z"/></svg></button></p></header>
+  <footer><button id="regrow" type="button"></button><div id="tools" role="radiogroup"></div></footer>
+</section>
+
+<div id="load"><p>Juicy Heist</p><i></i></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
