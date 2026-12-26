@@ -231,6 +231,13 @@ export function arch() {
     part(box(0.75, 0.42, 0.1), C.cream, { at: [-1.87, 4.3, 0.08] }), part(tube(0.05, 0.62, 0.36, 4), C.cream, { at: [-1.87, 4.68, 0.08], rot: [0, Math.PI / 4, 0], size: [1, 1, 0.2] }), part(cone(0.36, 0.5, 3), C.cream, { at: [1.87, 4.55, 0.08], size: [1, 1, 0.2] }), part(box(0.2, 0.36, 0.1), C.cream, { at: [1.87, 4.2, 0.08] })]);
   return g;
 }
+/** Paint on the road: a lane with arrows that shows where you have to be. x0 to x1 across, len along, arrows point ahead. */
+export function lane(x0, x1, len, color) {
+  const parts = [], w = x1 - x0, mid = (x0 + x1) / 2, n = Math.round(len / 1.5);
+  for (let i = 0; i < n; i++) parts.push(part(box(w, 0.012, len / n + 0.01), color, { at: [mid, 0.028, -((i + 0.5) * len) / n] }));
+  for (let i = 0; i < Math.floor(len / 3); i++) { const z = -(i * 3 + 1.8); for (const s of [-1, 1]) parts.push(part(box(0.34, 0.014, 1.25), '#fffdf2', { at: [mid + s * 0.4, 0.045, z], rot: [0, s * 0.75, 0] })); }
+  return bake(parts);
+}
 export const flag = (c = C.yel) => mesh([part(tube(0.06, 0.08, 4.2, 6), C.cream, { at: [0, 2.1, 0] }), part(slab([[0, 4.1], [1.5, 3.65], [0, 3.2]], 0.06), c)]);
 export const pineShape = () => bake([part(tube(0.14, 0.2, 1.4, 7), C.bark, { at: [0, 0.7, 0] }), part(cone(1.3, 1.7, 9), '#1f7a5a', { at: [0, 1.9, 0] }), part(cone(1.05, 1.5, 9), '#26906a', { at: [0, 2.8, 0] }), part(cone(0.75, 1.3, 9), '#2fa67c', { at: [0, 3.7, 0] })]);
 

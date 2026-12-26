@@ -1,6 +1,7 @@
 // Puts the ride on the screen: the camera that backs away as you grow, the leaning tower, people, falling things, the first village.
 import { G, THREE, ball, bent, cone, glow, mesh, part, tube } from './kit.js';
-import { MAKE, VEHICLE, bird, flag, lights, party, person, villa } from './models.js';
+import { MAKE, VEHICLE, bird, flag, lane, lights, party, person, villa } from './models.js';
+import { HALF } from '../route.js';
 import { World } from './world.js';
 import { STUFF } from '../stuff.js';
 
@@ -42,20 +43,28 @@ export class Show {
   }
   makeBeam() { const m = new THREE.Mesh(new THREE.ConeGeometry(4.2, 34, 24, 1, true).translate(0, -17, 0).rotateX(Math.PI / 2 - 0.2), new THREE.MeshBasicMaterial({ color: '#fff2a0', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide })); m.visible = false; this.scene.add(m); return m; }
 
+  // ---------------------------------------------- where you have to be, painted on the road
+  /** Anywhere on this half is enough. The lane lights up while you are on it. */
+  paintLane(root, side, len, color) {
+    const m = this.lanes ||= { on: bent(Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true }), { userData: { key: 'laneon' } })), off: bent(Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false }), { userData: { key: 'laneoff' } })) };
+    const x0 = side < 0 ? -HALF : 0.06, x1 = side < 0 ? -0.06 : HALF, l = new THREE.Mesh(lane(x0, x1, len, color), m.off); l.position.z = len; l.renderOrder = 1; l.frustumCulled = false; root.add(l);
+    return (x, near) => { l.material = near && side * x > 0 ? m.on : m.off; };
+  }
   // ---------------------------------------------- people at the roadside
   holder(id, side, k) {
     const g = new THREE.Group(), p = person({ shirt: SHIRTS[k % 6], cloth: CLOTHS[k % 4], skin: k, hat: HATS[k % 5], arms: 'up' }), it = MAKE[id](k);
-    p.root.scale.setScalar(1.5); it.root.position.y = 1.95; g.add(p.root, it.root); g.position.x = side * 4.25; g.rotation.y = side * -0.35;
+    p.root.scale.setScalar(1.5); it.root.position.y = 1.95; g.add(p.root, it.root); g.position.x = side * 3.95; g.rotation.y = side * -0.35;
     return { g, p, it, side };
   }
   ahead(e) {
-    if (e.type === 'stop') this.world.show(e, (root, o) => { const a = this.holder(e.left, -1, e.n), b = this.holder(e.right, 1, e.n + 3); root.add(a.g, b.g); o.tick = (t) => { for (const h of [a, b]) { const j = Math.abs(Math.sin(t * 6 + h.side)) * (e.done ? 0.35 : 0.14); h.g.position.y = j; h.p.tick(t); h.it.tick?.(t, 0, { above: 1, lift: 0 }); if (e.took && (e.took === 'left') === (h.side < 0)) h.it.root.visible = false; } }; });
-    else if (e.type === 'toss') this.world.show(e, (root, o) => { const h = this.holder(e.id, e.side, e.n * 2 + 1); root.add(h.g); o.tick = (t) => { h.g.position.y = Math.abs(Math.sin(t * 6)) * 0.16; h.p.tick(t); if (e.took2) h.it.root.visible = false; }; });
+    if (e.type === 'stop') this.world.show(e, (root, o) => { const a = this.holder(e.left, -1, e.n), b = this.holder(e.right, 1, e.n + 3), la = this.paintLane(root, -1, 26, '#ff5a5f'), lb = this.paintLane(root, 1, 26, '#19c463'); root.add(a.g, b.g); o.tick = (t) => { const near = e.z - this.zNow < 60 && !e.done; la(this.xNow, near); lb(this.xNow, near); for (const h of [a, b]) { const j = Math.abs(Math.sin(t * 6 + h.side)) * (e.done ? 0.35 : 0.14); h.g.position.y = j; h.p.tick(t); h.it.tick?.(t, 0, { above: 1, lift: 0 }); if (e.took && (e.took === 'left') === (h.side < 0)) h.it.root.visible = false; } }; });
+    else if (e.type === 'toss') this.world.show(e, (root, o) => { const h = this.holder(e.id, e.side, e.n * 2 + 1), l = this.paintLane(root, e.side, 13, '#ffc21f'); root.add(h.g); o.tick = (t) => { l(this.xNow, e.z - this.zNow < 40 && !e.done); h.g.position.y = Math.abs(Math.sin(t * 6)) * 0.16; h.p.tick(t); if (e.took2) h.it.root.visible = false; }; });
     else if (e.type === 'pile') this.world.show(e, (root, o) => {
       // what you lost here last time, still waiting
       const heap = new THREE.Group(); heap.position.x = e.x; root.add(heap); const list = e.ids.slice(-12).map((id, k) => { const m = MAKE[id](k), a = k * 2.4, r = 0.35 + (k % 4) * 0.33; m.root.position.set(Math.sin(a) * r, Math.floor(k / 5) * 0.55, Math.cos(a) * r * 0.8); m.root.rotation.set((k % 3 - 1) * 0.35, a, (k % 2 ? 1 : -1) * 0.4); m.root.scale.setScalar(0.92); heap.add(m.root); return m; });
       o.tick = (t) => { heap.visible = !e.got; heap.scale.setScalar(1 + Math.sin(t * 6) * 0.04); if (e.z - (this.zNow || 0) < 60) list.forEach((m) => m.tick?.(t, 0, { above: 1, lift: 0, flap: 0, honk: 0, grab: 0 })); };
     });
+    else if (e.type === 'fork') this.world.show(e, (root, o) => { const la = this.paintLane(root, -1, 34, '#19c463'), lb = this.paintLane(root, 1, 34, '#ff5a5f'); o.tick = () => { const near = !e.done; la(this.xNow, near); lb(this.xNow, near); }; });
     else if (e.type === 'best') this.world.show(e, (root) => { const f = flag('#ffd21f'); f.position.x = 4.3; f.scale.setScalar(1.2); root.add(f); });
     else if (!['bend', 'wind'].includes(e.type)) this.world.show(e);
   }
@@ -91,7 +100,7 @@ export class Show {
   }
 
   frame(dt, t, ride) {
-    this.speed = ride.speed; this.zNow = ride.z; const z = -ride.z, B = this.bike; if (this.over) this.over.t += dt;
+    this.speed = ride.speed; this.zNow = ride.z; this.xNow = ride.x; const z = -ride.z, B = this.bike; if (this.over) this.over.t += dt;
     B.root.position.set(ride.x, ride.y, z); B.tilt.rotation.z = -ride.vx * 0.035; B.root.rotation.y = -ride.vx * 0.06; B.tilt.position.y = Math.abs(Math.sin(t * 21)) * 0.025 * Math.min(1, ride.speed / 6); B.tilt.rotation.x = ride.air > 0 ? 0.12 : 0;
     B.head.rotation.z = this.over ? Math.sin(t * 5) * 0.35 : ride.vx * 0.05; for (const w of B.wheels) w.rotation.x -= ride.speed * dt * 3;
     const spots = ride.tower(); let whole = 0; for (const o of ride.items) whole += o.h;
@@ -127,12 +136,12 @@ export class Show {
   camera(dt, t, ride) {
     const goal = this.over ? 3 : Math.max(3.0, ride.height + 0.6); this.H += (goal - this.H) * Math.min(1, dt * (goal > this.H + 6 ? 3 : 1.7)); this.close += ((this.stage === 'title' ? 1 : 0) - this.close) * Math.min(1, dt * 1.7);
     const tall = 2 * Math.tan((this.cam.fov * Math.PI) / 360), H = this.H, asp = this.cam.aspect;
-    let D = Math.max((H * 1.12 + 6.4) / tall, 9.0 / (tall * asp)), yaw = -0.23, pitch = 0.32, midY = H * 0.5 + 0.95 - D * tall * 0.075, ahead = 2.2;
+    let D = Math.max((H * 1.12 + 6.4) / tall, 9.8 / (tall * asp)), yaw = -0.15, pitch = 0.32, midY = H * 0.5 + 0.95 - D * tall * 0.075, ahead = 2.2;
     if (asp > 1) { D = (H * 1.15 + 5.4) / tall; yaw = -0.4; midY = H * 0.5 + 0.3; }
     if (this.close > 0.01) { const k = ease(clamp(this.close, 0, 1)); D += (Math.max(6.4 / tall, 5.4 / (tall * asp)) - D) * k; yaw += (-0.62 - yaw) * k; pitch += (0.2 - pitch) * k; midY += (1.55 - midY) * k; ahead *= 1 - k; }
     if (this.over) { const k = ease(clamp(this.over.t / 1.1, 0, 1)), W = Math.max(8.5 / tall, 9.4 / (tall * asp)); D += (W - D) * k; yaw += (-0.55 + this.over.t * 0.05 - yaw) * k; pitch += (0.42 - pitch) * k; midY += (0.2 - midY) * k; ahead += (1.5 - ahead) * k; }
     if (this.build) { const k = ease(clamp(this.build.t / 3, 0, 1)), W = Math.max(13.5 / tall, 13.8 / (tall * asp)); D += (W - D) * k; yaw += (-0.42 + Math.min(this.build.t, 16) * 0.045 - yaw) * k; pitch += (0.36 - pitch) * k; midY += ((asp > 1 ? 1.6 : 0.4) - midY) * k; ahead += (2.2 - ahead) * k; }
-    const x = ride.x * 0.5;
+    const x = ride.x * 0.12;                                     // the camera hardly follows, so both sides of the road stay in view
     this.look.x += (x - this.look.x) * Math.min(1, dt * 5); this.look.y += (midY - this.look.y) * Math.min(1, dt * 3);
     const z = -ride.z - ahead, s = this.calm ? 0 : this.shake; this.shake *= Math.exp(-dt * 6);
     this.cam.position.set(this.look.x + Math.sin(yaw) * Math.cos(pitch) * D + Math.sin(t * 77) * s, this.look.y + Math.sin(pitch) * D + Math.cos(t * 91) * s, z + Math.cos(yaw) * Math.cos(pitch) * D);
