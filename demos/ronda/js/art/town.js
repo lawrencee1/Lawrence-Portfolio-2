@@ -44,13 +44,14 @@ ${r} .fg{pointer-events:none}
 ${r} .h{--g:${C.ink}}${paletteCss(`${r} .h`)}
 ${r} .pane{fill:${C.ink}}${r} .h[data-lit="1"] .pane{fill:${C.lamp}}
 ${r} .h[data-lit="1"] .mull,${r} .h[data-s="asleep"] .mull,${r} .rays,${r} .kid,${r} .sit,${r} .curt,${r} .cres,${r} .tok{display:none}
-${r} [data-s="waiting"] .kid,${r} [data-s="coming"] .kid,${r} [data-s="woken"] .kid,${r} [data-s="woken"] .rays,${r} [data-s="up"] .sit,${r} [data-s="there"] .curt,${r} [data-s="twist"] .curt,${r} [data-s="asleep"] .cres{display:block}
+${r} [data-s="waiting"] .kid,${r} [data-s="coming"] .kid,${r} [data-s="woken"] .kid,${r} [data-s="woken"] .rays,${r} [data-s="up"] .sit,${r} [data-s="there"] .curt,${r} [data-s="twist"] .curt,${r} [data-s="busy"] .curt,${r} [data-s="ready"] .curt,${r} [data-s="asleep"] .cres{display:block}
 ${r} [data-s="woken"]{--g:${C.lamp}!important}
 ${r} .h[data-act="1"]{cursor:pointer}
 ${r} .m{cursor:pointer;pointer-events:all;outline:none}${r} .m[data-s=""]{display:none}
-${r} .m .mat,${r} .m .eyes,${r} .m .feet,${r} .m .ask,${r} .m .stone,${r} .route{display:none}
-${r} .m[data-s="waiting"] .eyes,${r} .m[data-s="coming"] .feet,${r} .m[data-s="coming"] .stone,${r} .m[data-s="twist"] .ask{display:block}
-${r} .m[data-s="coming"] :is(.paper,.copy){display:none}${r} .m[data-s="coming"]{cursor:default;pointer-events:none}
+${r} .m .mat,${r} .m .eyes,${r} .m .feet,${r} .m .ask,${r} .m .mth,${r} .m .stone,${r} .route{display:none}
+${r} .m[data-s="waiting"] .eyes,${r} .m[data-s="coming"] .feet,${r} .m[data-s="coming"] .stone,${r} .m[data-s="twist"] .ask,${r} .m[data-s="busy"] .stone,${r} .m[data-s="busy"] .mth,${r} .m[data-s="ready"] .mth{display:block}
+${r} .m:is([data-s="coming"],[data-s="busy"]) :is(.paper,.copy){display:none}${r} .m:is([data-s="coming"],[data-s="busy"]){cursor:default;pointer-events:none}
+${r}.mv .m[data-s="ready"] .mth{animation:${u}ju .3s steps(2) infinite alternate}${r} .m[data-s="ready"] .mat{display:block;fill:${C.lamp}}
 ${r} .m[data-p="1"] .mat,${r} .m:focus-visible .mat{display:block}${r} .m[data-p="1"] .mat{fill:${C.lamp}}
 ${r} .m:focus-visible .mat{fill:${C.moon}}${r} .m[data-p="1"] .shk{transform:scale(1.1)}${r} .m:hover .pop{transform:rotate(-3deg) scale(1.05)}
 ${r} .route{fill:none;stroke:${C.lamp};stroke-width:5;stroke-dasharray:1 13;stroke-linecap:square}${r} .route.on{display:block}
@@ -165,7 +166,7 @@ export function createTown(host, { houses, reduced = false, onPick = () => {} })
       m.raw(`<circle r="${n1(q)}" fill="none" stroke="${C.rose}" stroke-width="${n1(B * 0.2)}"/><circle class="ring" r="${n1(q)}" fill="none" stroke="${C.roof}" stroke-width="${n1(B * 0.2)}" transform="rotate(-90)" stroke-dasharray="0 999"/>`);
       m.raw(`<g transform="scale(${n1(e * 10) / 10})"><g class="eyes"><path fill="${C.moon}" d="${m.db(-8.5, 0, 7.4, 9)}${m.db(8.5, 0, 7.4, 9)}"/><path fill="${C.ink}" d="${m.db(-7, 1.4, 4, 5.2)}${m.db(7.4, 1.4, 4, 5.2)}"/><g class="lids" style="transform:scaleY(0);transform-origin:0 -10px"><path fill="${C.rose}" d="M-17 -10L17 -10L17 9L-17 9Z"/></g></g>`);
       m.raw(`<g class="feet"><path fill="${C.ink}" d="${m.db(-7, 6, 5, 8.4)}${m.db(-11, -5, 2)}${m.db(-7, -6.4, 2)}${m.db(-3, -5, 2)}"/><path fill="${C.ink}" d="${m.db(8, -1, 5, 8.4)}${m.db(4, -12, 2)}${m.db(8, -13.4, 2)}${m.db(12, -12, 2)}"/></g>`);
-      m.raw(`<g class="ask"><path fill="${C.ink}" d="M-10 -6Q-10 -18 1 -18Q12 -18 11 -8Q10 -1 4 2L4 7L-4 7L-4 -2Q3 -4 3 -9Q2 -12 -1 -11Q-4 -10 -3 -5ZM-4 10L4 10L4 17L-4 17Z"/></g></g></g></g></g>`);
+      m.raw(`<g class="ask"><path fill="${C.ink}" d="M-10 -6Q-10 -18 1 -18Q12 -18 11 -8Q10 -1 4 2L4 7L-4 7L-4 -2Q3 -4 3 -9Q2 -12 -1 -11Q-4 -10 -3 -5M-4 10L4 10L4 17L-4 17Z"/></g><g class="mth"><path fill="${C.ink}" d="M-1 -4C-8 -17 -21 -15 -21 -6C-21 1 -11 4 -1 3ZM1 -4C8 -17 21 -15 21 -6C21 1 11 4 1 3Z"/><path fill="${C.night}" d="M-1 2C-9 2 -15 8 -11 13C-8 16 -2 10 -1 5ZM1 2C9 2 15 8 11 13C8 16 2 10 1 5Z"/><path fill="${C.roof}" d="M-2 -10L2 -10L3 9L0 13L-3 9Z"/></g></g></g></g></g>`);
     });
 
     m.raw('<g class="walk"></g>'); // on top, so the watch is never lost behind a slip; taps go through it
@@ -208,11 +209,11 @@ export function createTown(host, { houses, reduced = false, onPick = () => {} })
   }
 
   // ---- houses
-  const LIT = { waiting: 1, coming: 1, there: 1, twist: 1, up: 1, woken: 1 };
+  const LIT = { busy: 1, ready: 1, waiting: 1, coming: 1, there: 1, twist: 1, up: 1, woken: 1 };
   function paintHouse(id, s, force) {
     const h = R.h[id]; const m = R.m[id]; if (!h?.g || !m) return;
-    const act = s.act ?? (s.state === 'waiting' || s.state === 'twist'); const state = s.state === 'there' && act ? 'twist' : s.state;
-    const show = state === 'waiting' || state === 'coming' || state === 'twist' ? state : '';
+    const act = s.act ?? (s.state === 'waiting' || s.state === 'twist' || s.state === 'ready'); const state = s.state === 'there' && act ? 'twist' : s.state;
+    const show = ['waiting', 'coming', 'twist', 'busy', 'ready'].includes(state) ? state : '';
     if (force || h.s !== state) { h.s = state; h.g.dataset.s = state; h.g.dataset.lit = LIT[state] || 0; }
     if (force || m.s !== show) { m.s = show; m.g.dataset.s = show; }
     if (force || m.act !== act) {

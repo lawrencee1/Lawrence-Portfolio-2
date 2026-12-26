@@ -1,34 +1,31 @@
-// Ronda: how a fright is worked out, and how one night runs. Pure and repeatable from a seed.
+// Ronda: what a team can do, and how one night runs. Pure and repeatable from a seed.
 import { MONSTERS, PAIRS, HOUSES, NIGHTS, LONG_NIGHT, CALLS, RESULT, FEARS } from './content.js';
 
 export const IDS = FEARS.map((f) => f.id);
 
 // Every number worth arguing about
 export const TUNE = {
-  bands: { 1: [27, 50], 2: [42, 66], 3: [62, 88] }, // just enough, by nerve
-  spread: 11,       // a fresh monster lands this far either side of where you aimed
-  spreadBurnt: 7,   // more for each candle already burnt (averaged over a pair)
-  spreadStep: -4,   // a pair in step
-  spreadBicker: 6,  // a pair that bickers
-  half: 0.5,        // Payung half open
-  soft: 8,          // Bantal catches a wail this far over the band
-  candles: 3,
-  relight: 18,      // seconds on the bench for one candle
-  white: 1.3,       // Kipas out: waiting kids wait this much longer
-  reopen: 0.6,      // patience left after a giggle
-  look: 1.4,        // seconds in the room before the result
-  after: 1.2,       // and after it
-  twist: 12,        // a good answer moves the fright this far towards the middle, a bad one away from it
-  odds: { likely: 0.85, even: 0.55, unlikely: 0.2 },
-  short: 0.7,       // Akar, sent from the road, starts at most this far along the new lane
-  moons: [0.4, 0.65, 0.85],
+  finger: 10,              // a team never counts for more than this against one fear
+  cap: 8,                  // a skill can be trained up to this
+  busy: [5, 6.5, 8],       // seconds in the room, by how many fit
+  twistAt: 0.45,           // a twist comes up this far through the job
+  rest: 9,                 // seconds on the bench after a job
+  soft: 0.5,               // Bantal was there: rest this much of it
+  calm: 25,                // seconds on the bench until a shaken monster is itself again
+  hide: 45,                // seconds under the bench for one that is shaken twice
+  white: 1.3,              // Kipas out: waiting kids wait this much longer
+  short: 0.7,              // Akar, sent from the road, starts at most this far along the new lane
+  xp: (level) => level + 1, // kids asleep for the next level: 2, 3, 4 and so on
+  moons: [0.35, 0.6, 0.8],
   longMoons: [10, 18, 28], // Long Night: kids asleep
 };
-export const NERVES = { 1: 'jumpy', 2: 'steady', 3: 'fearless' };
 
 const byId = Object.fromEntries(MONSTERS.map((m) => [m.id, m]));
 const houseById = Object.fromEntries(HOUSES.map((h) => [h.id, h]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const no = (why) => ({ ok: false, why });
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const main = (kase) => IDS.reduce((a, b) => ((kase.need[b] || 0) > (kase.need[a] || 0) ? b : a)); // the fear that matters most
 
 // ---- seeded chance -------------------------------------------------------------------------
 function hash(...parts) {
@@ -48,95 +45,47 @@ function rng(seed) {
   };
 }
 
-// ---- one fright ----------------------------------------------------------------------------
-export function pairOf(ids) {
-  if (!ids || ids.length !== 2) return null;
-  return PAIRS.find((p) => (p.a === ids[0] && p.b === ids[1]) || (p.a === ids[1] && p.b === ids[0])) || null;
+// ---- what a team can do --------------------------------------------------------------------
+export function pairsOf(ids) {
+  return PAIRS.filter((p) => ids.includes(p.a) && ids.includes(p.b));
 }
+export const pairOf = (ids) => pairsOf(ids || [])[0] || null;
 
-// Skills as they count on this job: Payung halved, Laci copying its partner
-function onTheJob(weights, team, half) {
-  const s = team.map((m) => IDS.map((_, i) => (m.skills[i] || 0) * (half && m.id === 'payung' ? TUNE.half : 1)));
+// The team's shadow: one finger per fear, in FEARS order, 0 to 10.
+// `pair` is the first pair in it, `pairs` is all of them (three monsters can hold up to three).
+export function shadow(team = []) {
+  const now = (m) => IDS.map((_, i) => Math.max(0, (m.skills[i] || 0) - (m.shaken ? 1 : 0)));
+  const rows = team.map(now);
   const l = team.findIndex((m) => m.id === 'laci');
-  if (l >= 0 && team.length > 1) {
-    let best = -1, fear = -1, skill = 0;
-    s.forEach((row, k) => {
-      if (k === l) return;
-      row.forEach((v, i) => { if (v * weights[i] > best) { best = v * weights[i]; fear = i; skill = v; } });
-    });
-    if (best > 0) s[l][fear] = Math.max(s[l][fear], skill);
+  if (l >= 0 && team.length > 1) { // Laci copies the best skill it can find on a partner
+    let fear = 0, best = 0;
+    rows.forEach((row, k) => { if (k !== l) row.forEach((v, i) => { if (v > best) { best = v; fear = i; } }); });
+    rows[l][fear] = Math.max(rows[l][fear], best - (team[l].shaken ? 1 : 0));
   }
-  return IDS.map((_, i) => {
-    const v = s.map((row) => row[i]).sort((a, b) => b - a);
-    return Math.min(5, v[0] + v.slice(1).reduce((sum, x) => sum + x / 2, 0));
-  });
-}
-const toWeights = (fears) => IDS.map((id) => fears[id] || 0);
-function aim(weights, team, half) {
-  if (!team.length) return 0;
-  const skill = onTheJob(weights, team, half);
-  return clamp((weights.reduce((sum, w, i) => sum + w * skill[i], 0) / 3) * 20, 0, 100);
-}
-function spreadOf(team) {
-  if (!team.length) return 0;
-  const pair = pairOf(team.map((m) => m.id));
-  const burnt = team.reduce((sum, m) => sum + (m.burnt || 0), 0) / team.length;
-  return TUNE.spread + TUNE.spreadBurnt * burnt
-    + (pair ? (pair.kind === 'step' ? TUNE.spreadStep : TUNE.spreadBicker) : 0);
-}
-function chances(mid, spread, band, soft) {
-  const lo = mid - spread, width = spread * 2, top = band[1] + soft;
-  const giggle = clamp((band[0] - lo) / width, 0, 1);
-  const wail = clamp((mid + spread - top) / width, 0, 1);
-  return { giggle, sleep: Math.max(0, 1 - giggle - wail), wail };
-}
-function judge(fright, band, soft) {
-  return fright < band[0] ? 'giggle' : fright > band[1] + soft ? 'wail' : 'sleep';
+  const pairs = pairsOf(team.map((m) => m.id));
+  const mood = sum(pairs.map((p) => (p.kind === 'step' ? 1 : -1)));
+  const fingers = IDS.map((_, i) => { const v = sum(rows.map((r) => r[i])); return v ? clamp(v + mood, 0, TUNE.finger) : 0; });
+  return { fingers, pair: pairs[0] || null, pairs };
 }
 
-// Every way to share `left` weight between the fears the player has not seen
-function guesses(weights, hidden, left) {
-  if (!left) return [weights];
-  const out = [];
-  const fill = (w, from, n) => {
-    if (!n) { out.push(w); return; }
-    for (let k = from; k < hidden.length; k++) {
-      const next = w.slice(); next[hidden[k]] += 1; fill(next, k, n - 1);
-    }
-  };
-  fill(weights, 0, left);
-  return out;
-}
-
-// What the player can fairly expect. Takes a live call or a plain case. Hidden fears are never read, only that
-// something is missing: weights add up to 3, so whatever is not shown is a gap of that size.
-export function forecast({ call, team = [], half = false, seen }) {
-  const kase = call.case || call;
-  const shown = new Set([...(call.case ? [...(call.known || []), ...(call.seen || [])] : []), ...(seen || [])]);
-  if (!call.case && !seen) Object.keys(kase.fears).forEach((f) => shown.add(f)); // a bare case with nothing said: all shown
-  const known = IDS.map((id) => (shown.has(id) ? kase.fears[id] || 0 : 0));
-  const unknown = 3 - known.reduce((a, b) => a + b, 0);
-  const hidden = IDS.map((id, i) => i).filter((i) => !shown.has(IDS[i]));
-  const band = TUNE.bands[kase.nerve].slice();
-  const soft = team.some((m) => m.id === 'bantal') ? TUNE.soft : 0;
-  const pair = pairOf(team.map((m) => m.id));
-  if (!team.length) return { lo: 0, hi: 0, mid: 0, band, chance: { giggle: 1, sleep: 0, wail: 0 }, unknown, soft, pair };
-  const spread = spreadOf(team);
-  const all = guesses(known, hidden, unknown).map((w) => aim(w, team, half));
-  const chance = { giggle: 0, sleep: 0, wail: 0 };
-  for (const m of all) {
-    const c = chances(m, spread, band, soft);
-    for (const k in chance) chance[k] += c[k] / all.length;
-  }
-  chance.giggle = Math.min(1, chance.giggle); chance.wail = Math.min(1 - chance.giggle, chance.wail);
-  chance.sleep = 1 - chance.giggle - chance.wail;
-  return {
-    lo: clamp(Math.min(...all) - spread, 0, 100), hi: clamp(Math.max(...all) + spread, 0, 100),
-    mid: clamp(all.reduce((a, b) => a + b, 0) / all.length, Math.min(...all), Math.max(...all)), band, chance, unknown, soft, pair,
-  };
+const toNeed = (need) => (Array.isArray(need) ? need : IDS.map((id) => need[id] || 0));
+export function coverage(need, fingers) {
+  const n = toNeed(need), all = sum(n);
+  return all ? sum(n.map((v, i) => Math.min(v, fingers[i] || 0))) / all : 0;
 }
 
 export function moonsFor(share) { return TUNE.moons.filter((m) => share >= m).length; }
+
+// One point, one step better, at once. Works on a member of the night's crew and on a member in the save.
+export function teach(m, fearId) {
+  const name = byId[m?.id]?.name, i = IDS.indexOf(fearId);
+  if (!m || !name) return no('Nobody by that name on the watch.');
+  if (i < 0) return no('That cannot be practised.');
+  if (!(m.points >= 1)) return no(`${name} has nothing new to learn yet.`);
+  if (m.skills[i] >= TUNE.cap) return no(`${name} cannot get any better at that.`);
+  m.points -= 1; m.skills[i] += 1;
+  return { ok: true, why: '' };
+}
 
 // ---- one night -----------------------------------------------------------------------------
 // `met`: ids of kids from earlier nights. They stay away while there is anybody new.
@@ -147,18 +96,19 @@ export function createNight({ n = 1, crew, seed = 1, met = [] }) {
     n, title: plan.title, tip: plan.tip, endless, t: 0, length: plan.length, over: false,
     lives: endless ? plan.lives : null, calls: [], crew: [],
   };
-  const jobs = {};      // callId -> what the player should not see: aim, spread, timers
+  const jobs = {}; // callId -> {trips, fingers, timer}
   const used = new Set(), houses = new Set(), seenBefore = new Set(met);
   const draw = rng(hash(seed, n, 'night'));
-  let made = 0, nextAt = 1.5, stopped = false;
+  let made = 0, nextAt = 1.5;
 
-  night.crew = (crew || plan.crew.map((id) => byId[id])).map((m) => {
-    const max = m.candles || TUNE.candles;
-    return { id: m.id, name: byId[m.id].name, skills: m.skills.slice(), candles: max, max, burnt: 0, relight01: 0, places: [], free: true };
-  });
+  night.crew = (crew || plan.crew.map((id) => byId[id])).map((m) => ({
+    id: m.id, name: byId[m.id].name, skills: m.skills.slice(), level: m.level || 1, xp: m.xp || 0, xpNext: TUNE.xp(m.level || 1), points: m.points || 0,
+    state: 'ready', rest01: 1, shaken: false, places: [], free: true,
+  }));
+  const own = Object.fromEntries(night.crew.map((m) => [m.id, { rest: 0, of: 1, calm: 0, hide: false, half: false }])); // timers
   const mate = (id) => night.crew.find((m) => m.id === id);
   const callOf = (id) => night.calls.find((c) => c.id === id);
-  const waiting = (houseId) => night.calls.some((c) => c.houseId === houseId && c.status !== 'done');
+  const lit = (houseId) => night.calls.some((c) => c.houseId === houseId && c.status !== 'done');
   const kidLine = (list, call, salt) => list[hash(seed, call.id, salt) % list.length].replaceAll('{kid}', call.case.kid.name);
 
   // -- who calls, when and from where --
@@ -166,7 +116,7 @@ export function createNight({ n = 1, crew, seed = 1, met = [] }) {
     const left = pool.filter((c) => !used.has(c.id)), out = [];
     while (out.length < count && left.length) {
       const w = left.map((c) => (seenBefore.has(c.id) ? 0.01 : 1) / (1 + (Math.min(n, 7) - c.min)) ** (endless ? 0 : 1.2)); // newer kids first
-      let r = draw() * w.reduce((a, b) => a + b, 0), i = 0;
+      let r = draw() * sum(w), i = 0;
       while (i < left.length - 1 && (r -= w[i]) > 0) i++;
       const [c] = left.splice(i, 1);
       used.add(c.id); out.push(c);
@@ -177,240 +127,209 @@ export function createNight({ n = 1, crew, seed = 1, met = [] }) {
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(draw() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
-  const open = CALLS.filter((c) => c.min <= n);
+  const pool = CALLS.filter((c) => c.min <= n);
   const schedule = [];
   if (!endless) {
-    const twisty = take(open.filter((c) => c.twist), plan.twists);
-    const twos = take(open.filter((c) => c.slots === 2 && !c.twist), Math.max(0, plan.twos - twisty.filter((c) => c.slots === 2).length));
-    const ones = take(open.filter((c) => c.slots === 1 && !c.twist), plan.calls - twisty.length - twos.length);
-    const kids = [...shuffle([...twisty, ...twos, ...ones])];
+    const twists = take(pool.filter((c) => c.twist && c.slots === 3), Math.min(1, plan.twists));
+    twists.push(...take(pool.filter((c) => c.twist && c.slots < 3), plan.twists - twists.length));
+    const more = (slots, want) => take(pool.filter((c) => c.slots === slots && !c.twist), Math.max(0, want - twists.filter((c) => c.slots === slots).length));
+    const big = [...more(3, plan.threes), ...more(2, plan.twos)];
+    const kids = shuffle([...twists, ...big, ...take(pool.filter((c) => c.slots === 1 && !c.twist), plan.calls - twists.length - big.length)]);
     const easy = kids.findIndex((c) => c.slots === 1 && !c.twist); // the first knock is a plain one
     if (easy > 0) kids.unshift(...kids.splice(easy, 1));
     const doors = [];
     while (doors.length < kids.length) doors.push(...shuffle(HOUSES.filter((h) => h.travel <= (plan.reach || 99)).map((h) => h.id)));
-    const gap = (plan.length - 24) / (kids.length - 1);
-    kids.forEach((kase, i) => schedule.push({
-      at: i ? 1.5 + gap * (i + (i < kids.length - 1 ? (draw() - 0.5) * 0.7 : 0)) : 1.5,
-      kase, houseId: doors[i], gap: i > 0 && draw() < plan.hidden,
-    }));
+    // they come in waves, and two in a wave often want the same monster
+    const waves = [];
+    for (let left = kids.length; left > 0;) { const size = waves.length ? Math.min(left, plan.wave[0] + Math.floor(draw() * (plan.wave[1] - plan.wave[0] + 1))) : 1; waves.push(size); left -= size; }
+    const span = (plan.length - 26) / Math.max(1, waves.length - 1);
+    let k = 0;
+    waves.forEach((size, w) => {
+      for (let i = 0; i < size; i++, k++) {
+        if (i && draw() < plan.clash) {
+          const twin = kids.findIndex((x, j) => j >= k && main(x) === main(kids[k - 1]));
+          if (twin > k) [kids[k], kids[twin]] = [kids[twin], kids[k]];
+        }
+        schedule.push({ at: 1.5 + span * w + i * (2.5 + draw() * 2.5), kase: kids[k], houseId: doors[k] });
+      }
+    });
+    schedule.sort((a, b) => a.at - b.at);
   }
-
   function freeHouse(want) {
-    // the planned door, or if somebody there is already up, another one
-    if (want && !waiting(want)) return want;
-    const near = HOUSES.filter((h) => h.travel <= (plan.reach || 99) && !waiting(h.id));
+    if (want && !lit(want)) return want; // the planned door, or if somebody there is already up, another one
+    const near = HOUSES.filter((h) => h.travel <= (plan.reach || 99) && !lit(h.id));
     const fresh = near.filter((h) => !houses.has(h.id));
     const from = fresh.length ? fresh : near;
     return from.length ? from[hash(seed, made, 'door') % from.length].id : null;
   }
-  function addCall(kase, houseId, { hide = false, scale = 1, woken = false } = {}) {
-    const id = 'c' + (++made), luck = rng(hash(seed, id, kase.id)); // its own dice, so a wail elsewhere changes nothing here
+  function addCall(kase, houseId, scale = 1) {
+    const id = 'c' + (++made), luck = rng(hash(seed, id, kase.id)); // its own dice, so nothing the player does changes who waits how long
     houses.add(houseId);
-    const fears = IDS.filter((f) => kase.fears[f]);
-    let known = fears;
-    if (hide) {
-      // early on the small print is what goes missing, later it can be any of it
-      const sorted = fears.slice().sort((a, b) => kase.fears[a] - kase.fears[b]);
-      const gone = n < 5 ? sorted[0] : sorted[Math.floor(luck() * sorted.length)];
-      known = fears.filter((f) => f !== gone);
-    }
-    const [a, b] = plan.patience;
-    const patience = (a + luck() * (b - a)) * scale;
-    const call = {
-      id, houseId, case: kase, known, seen: known.slice(), band: TUNE.bands[kase.nerve].slice(), slots: kase.slots,
-      status: 'waiting', left01: 1, left: patience, patience, team: [], half: false, arrived: false,
-      reopened: false, woken, twist: n >= 5 ? kase.twist || null : null, outcome: null,
-    };
-    night.calls.push(call);
-    return call;
+    const [a, b] = plan.patience, patience = (a + luck() * (b - a)) * scale;
+    night.calls.push({
+      id, houseId, case: kase, slots: kase.slots, status: 'waiting', left01: 1, left: patience, patience, busy01: 0,
+      team: [], read: false, outcome: null, twist: kase.twist || null, chosen: null,
+    });
+    return { type: 'call', callId: id, houseId };
   }
-  function spareKid() {
-    const pick = (list) => take(list, 1)[0];
-    const plain = open.filter((c) => c.slots === 1 && !c.twist);
-    let kase = pick(plain) || pick(open.filter((c) => !c.twist)) || pick(open);
-    if (!kase) { // a very long night: kids from earlier may call again
+  function anybody(slots) { // the Long Night: when everyone has called, kids from earlier may call again
+    const pick = () => take(pool.filter((c) => c.slots === slots), 1)[0];
+    let kase = pick();
+    if (!kase) {
       const live = new Set(night.calls.filter((c) => c.status !== 'done').map((c) => c.case.id));
-      open.forEach((c) => { if (!live.has(c.id)) used.delete(c.id); });
-      kase = pick(open);
+      pool.forEach((c) => { if (c.slots === slots && !live.has(c.id)) used.delete(c.id); });
+      kase = pick();
     }
     return kase;
   }
 
-  // -- sending --
-  const travelFor = (m, houseId) => {
-    const far = houseById[houseId].travel;
-    let from = 0;
-    if (m.id === 'akar' && m.places.length) {
-      const p = m.places[0];
-      from = Math.min(TUNE.short, (p.t01 * houseById[p.houseId].travel) / far);
+  // -- who can go --
+  const onRoad = (m) => m.id === 'akar' && m.places.length > 0 && m.places.every((p) => p.phase === 'back');
+  const canGo = (m) => !own[m.id].rest && !own[m.id].hide && (m.places.length === 0 || onRoad(m) || (m.id === 'remah' && m.places.length < 2));
+  function refresh() {
+    for (const m of night.crew) {
+      const o = own[m.id], p = m.places.at(-1);
+      m.free = canGo(m);
+      m.rest01 = o.rest ? clamp(1 - o.rest / o.of, 0, 1) : 1;
+      m.state = o.rest ? (o.hide ? 'hiding' : 'resting') : p ? { out: 'out', there: 'busy', back: 'back' }[p.phase] : 'ready';
+      m.xpNext = TUNE.xp(m.level);
     }
-    return { from, time: ((1 - from) * far) / byId[m.id].pace };
-  };
-  const rate = () => (night.crew.some((m) => m.id === 'kipas' && m.places.length) ? 1 / TUNE.white : 1);
-  const canGo = (m) => {
-    if (m.places.length === 0) return true;
-    if (m.id === 'remah') return m.places.length < 2;
-    if (m.id === 'akar') return m.places.every((p) => p.phase === 'back');
-    return false;
-  };
-  // Akar on the road is still burning the candle it left with
-  const onTheRoad = (m) => m.id === 'akar' && m.places.length > 0;
-  // a 4th candle is a spare: burning it does not make anyone less sure
-  const refresh = () => night.crew.forEach((m) => {
-    m.free = (m.candles > 0 || onTheRoad(m)) && canGo(m);
-    // Remah's second half is as fresh as the first was, so the candle still out there is not counted yet
-    m.burnt = Math.max(0, TUNE.candles - m.candles - (m.id === 'remah' ? m.places.length : 0));
-  });
-  const no = (why) => ({ ok: false, why });
+  }
+  function sit(m, seconds, hide = false) {
+    const o = own[m.id];
+    o.rest = o.of = seconds; o.hide = hide;
+  }
 
   night.canSend = (callId, ids) => {
     const call = callOf(callId);
     if (night.over) return no('The night is over.');
     if (!call) return no('Nobody is calling from there.');
     if (call.status === 'done') return no(call.outcome === 'sleep' ? `${call.case.kid.name} is asleep.` : `${call.case.kid.name} is up for good.`);
-    if (call.status !== 'waiting') return no('Someone is already on the way.');
+    if (call.status !== 'waiting') return no('Someone is already on it.');
     if (!Array.isArray(ids) || !ids.length) return no('Pick who goes.');
     if (new Set(ids).size !== ids.length) return no('The same one twice does not help.');
-    if (ids.length > call.slots) return no(call.slots === 1 ? 'Only one fits in that room.' : 'Only two fit in that room.');
+    if (ids.length > call.slots) return no(['Only one fits in that room.', 'Only two fit in that room.', 'Only three fit in that room.'][call.slots - 1]);
     for (const id of ids) {
       const m = mate(id);
       if (!m) return no(byId[id] ? `${byId[id].name} is not on the watch tonight.` : 'Nobody by that name on the watch.');
-      if (!canGo(m)) return no(m.id === 'remah' ? 'Remah is already in two places.' : `${m.name} is still out.`);
-      if (m.candles < 1 && !onTheRoad(m)) return no(`${m.name} has no candles left. Let it sit for a while.`);
+      if (canGo(m)) continue;
+      if (own[id].hide) return no(own[id].rest ? `${m.name} is under the bench and will not come out yet.` : `${m.name} has had enough for now.`);
+      if (own[id].rest) return no(`${m.name} is still catching its breath.`);
+      return no(id === 'remah' ? 'Remah is already in two places.' : `${m.name} is still out.`);
     }
     return { ok: true, why: '' };
   };
 
-  night.send = (callId, ids, { half = false } = {}) => {
+  night.send = (callId, ids) => {
     if (!night.canSend(callId, ids).ok) return [];
-    const call = callOf(callId);
-    const team = ids.map((id) => { const m = mate(id); return { id, skills: m.skills.slice(), burnt: m.burnt }; });
-    call.half = !!half && ids.includes('payung');
-    call.team = ids.slice(); call.status = 'coming'; call.arrived = false;
-    const w = toWeights(call.case.fears);
-    jobs[callId] = {
-      try: (jobs[callId]?.try || 0) + 1, mid: aim(w, team, call.half), spread: spreadOf(team), skill: onTheJob(w, team, call.half),
-      soft: ids.includes('bantal') ? TUNE.soft : 0, timer: 0,
-    };
-    const trips = jobs[callId].trips = [];
-    for (const id of ids) {
-      const m = mate(id), { from } = travelFor(m, call.houseId);
-      if (onTheRoad(m)) m.places.length = 0; else m.candles -= 1;
-      const place = { callId, houseId: call.houseId, phase: 'out', t01: from, half: call.half && id === 'payung' };
-      m.places.push(place); trips.push(place);
-    }
+    const call = callOf(callId), team = ids.map(mate);
+    Object.assign(call, { team: ids.slice(), status: 'coming', busy01: 0 });
+    const pace = ids.includes('payung') ? Math.max(...ids.map((id) => byId[id].pace)) : 0; // Payung takes the wind with it
+    const trips = team.map((m) => {
+      let t01 = 0;
+      if (onRoad(m)) { // Akar turns round where it is
+        const p = m.places[0];
+        t01 = Math.min(TUNE.short, (p.t01 * houseById[p.houseId].travel) / houseById[call.houseId].travel);
+        m.places.length = 0;
+      }
+      const place = { callId, houseId: call.houseId, phase: 'out', t01, pace: pace || byId[m.id].pace };
+      m.places.push(place);
+      return place;
+    });
+    jobs[callId] = { trips, fingers: shadow(team).fingers, timer: 0 };
+    call.fingers = jobs[callId].fingers.slice(); // what they left with, for the page to show
     refresh();
     return [{ type: 'left', callId, houseId: call.houseId, team: ids.slice() }];
   };
 
-  // -- Potret reads a slip --
+  // -- Potret reads a kid from the bench --
   night.canRead = (callId) => {
     const call = callOf(callId), m = mate('potret');
     if (night.over) return no('The night is over.');
     if (!m) return no('Potret is not on the watch tonight.');
-    if (!call || call.status === 'done') return no('Nobody to read there.');
-    if (call.seen.length === Object.keys(call.case.fears).length) return no('There are no gaps on this slip.');
-    if (m.places.length) return no('Potret can only read from the bench.');
-    if (m.candles < 1) return no('Potret has no candles left. Let it sit for a while.');
+    if (!call || call.status !== 'waiting') return no('Nobody to read there.');
+    if (call.read) return no('Potret has read this one.');
+    if (!canGo(m)) return no(own.potret.rest || own.potret.hide ? 'Potret has to rest its eyes first.' : 'Potret can only read from the bench.');
     return { ok: true, why: '' };
   };
   night.read = (callId) => {
     if (!night.canRead(callId).ok) return [];
     const call = callOf(callId);
-    mate('potret').candles -= 1;
-    call.seen = Object.keys(call.case.fears);
+    call.read = true;
+    sit(mate('potret'), TUNE.rest);
     refresh();
     return [{ type: 'read', callId, houseId: call.houseId, team: ['potret'] }];
   };
 
-  // -- twists --
-  const oddsOf = (call, i) => {
-    const o = call?.twist?.options[i], job = call && jobs[call.id];
-    if (!o || !job) return 'unlikely';
-    const d = job.skill[IDS.indexOf(o.fear)] - o.need;
-    return d >= 0 ? 'likely' : d >= -1 ? 'even' : 'unlikely';
-  };
-  night.optionOdds = (callId, i) => oddsOf(callOf(callId), i);
+  // -- a twist: whatever is picked is the only thing that counts --
   night.choose = (callId, i) => {
     const call = callOf(callId);
-    if (!call || call.status !== 'twist' || !call.twist.options[i]) return [];
-    const ok = rng(hash(seed, callId, jobs[callId].try, 'twist'))() < TUNE.odds[oddsOf(call, i)];
-    return settle(call, { index: i, label: call.twist.options[i].label, ok });
+    if (!call || call.status !== 'twist' || !call.twist.options[i]) return no('Nothing to decide there.');
+    call.chosen = i; call.status = 'busy';
+    return { ok: true, why: '' };
   };
 
-  // -- the fright itself --
-  function settle(call, twist) {
-    const job = jobs[call.id], team = call.team.slice(), events = [];
-    let fright = job.mid + (rng(hash(seed, call.id, job.try, 'fright'))() * 2 - 1) * job.spread;
-    if (twist) {
-      const d = (call.band[0] + call.band[1]) / 2 - fright;
-      fright += twist.ok ? Math.sign(d) * Math.min(Math.abs(d), TUNE.twist) : (d > 0 ? -1 : 1) * TUNE.twist;
-    }
-    fright = clamp(fright, 0, 100);
-    const outcome = judge(fright, call.band, job.soft);
-    const soft = outcome === 'sleep' && fright > call.band[1];
-    const muffled = outcome === 'wail' && team.includes('gorden');
-    const own = team.map((id) => RESULT.by[id]?.[outcome]).filter(Boolean).flat();
-    const list = soft ? RESULT.soft : muffled ? RESULT.muffled
-      : own.length && hash(seed, call.id, job.try, 'own') % 2 ? own : RESULT[outcome];
-    const again = outcome === 'giggle' && !call.reopened;
-    events.push({
-      type: 'result', callId: call.id, houseId: call.houseId, team, outcome, fright, band: call.band.slice(),
-      line: kidLine(list, call, 'line' + job.try), reopened: again, muffled, soft, twist: twist || null,
-    });
-    call.seen = Object.keys(call.case.fears); // whoever went in tells the rest
-    job.timer = 0;
-    leaving.push(job);
-    if (again) {
-      jobs[call.id] = { try: job.try };
-      Object.assign(call, { reopened: true, status: 'waiting', team: [], half: false, arrived: false });
-      call.left = call.patience * TUNE.reopen; call.left01 = TUNE.reopen;
-    } else {
-      call.status = 'done'; call.outcome = outcome === 'sleep' ? 'sleep' : 'up';
-      if (outcome === 'wail') {
-        call.wailed = true;
-        if (!muffled) events.push(...wake(call));
+  // -- opening a finished job: the need, the team's shadow over it, and where the moth lands --
+  night.open = (callId) => {
+    const call = callOf(callId);
+    if (!call || call.status !== 'ready') return null;
+    const job = jobs[callId], fingers = job.fingers.slice(), need = toNeed(call.case.need).slice();
+    const option = call.chosen === null ? null : call.twist.options[call.chosen];
+    const only = option ? IDS.indexOf(option.fear) : null;
+    if (option) need[only] = option.need;
+    const test = option ? need.map((v, i) => (i === only ? v : 0)) : need;
+    let u = rng(hash(seed, callId, call.case.id, 'moth'))() * sum(test), finger = 0;
+    while (finger < 4 && u >= test[finger]) { u -= test[finger]; finger++; }
+    const outcome = u <= fingers[finger] ? 'sleep' : 'up', slept = outcome === 'sleep';
+    call.status = 'done'; call.outcome = outcome;
+
+    const team = call.team.map(mate), shaken = [], hiding = [], xp = [];
+    if (slept) {
+      for (const m of team) {
+        m.xp += 1;
+        const up = m.xp >= TUNE.xp(m.level);
+        if (up) { m.xp -= TUNE.xp(m.level); m.level += 1; m.points += 1; }
+        xp.push({ id: m.id, gained: 1, level: m.level, up });
+      }
+    } else if (!call.team.includes('gorden')) {
+      for (const m of team) {
+        if (m.shaken) { own[m.id].hide = 'soon'; hiding.push(m.id); } else { m.shaken = true; shaken.push(m.id); }
+        own[m.id].calm = 0;
       }
     }
-    return events;
-  }
-  function wake(from) {
-    const near = houseById[from.houseId].next.filter((h) => !waiting(h));
-    if (!near.length) return []; // next door is up already
-    const fresh = near.filter((h) => !houses.has(h));
-    const pick = (fresh.length ? fresh : near)[hash(seed, from.id, 'wake') % (fresh.length || near.length)];
-    const call = addCall(spareKid(), pick, { hide: hash(seed, from.id, 'gap') % 100 < plan.hidden * 100, scale: 0.9, woken: true });
-    return [{ type: 'woken', callId: call.id, houseId: pick, from: from.houseId, line: kidLine(RESULT.woken, call, 'woken') }];
-  }
-  const leaving = []; // teams that have had their result and are about to walk back
+    if (call.team.includes('bantal')) team.forEach((m) => { own[m.id].half = true; });
+    job.trips.forEach((p) => { p.phase = 'back'; });
+    const key = slept ? 'sleep' : 'fail', mine = call.team.flatMap((id) => RESULT.by[id]?.[key] || []);
+    const list = mine.length && hash(seed, callId, 'own') % 2 ? mine : RESULT[key];
+    const chance = coverage(test, fingers);
+    lives(); refresh(); // the night itself only ends in step(), so the page can show this first
+    return { outcome, need, fingers, chance, land: { finger, at: u }, only, line: kidLine(list, call, 'line'), shaken, hiding, xp };
+  };
+
+  night.train = (id, fearId) => { const r = teach(mate(id), fearId); refresh(); return r; };
 
   // -- the clock --
+  function lives() { if (endless) night.lives = Math.max(0, plan.lives - night.calls.filter((c) => c.outcome === 'up').length); }
   function tick(s, events) {
     night.t += s;
     if (endless) {
-      while (!stopped && night.t >= nextAt) {
-        const houseId = freeHouse();
-        if (houseId) {
-          const two = draw() < 0.35, pool = open.filter((c) => (c.slots === 2) === two);
-          const call = addCall(take(pool, 1)[0] || spareKid(), houseId, { hide: night.t > 5 && draw() < plan.hidden, scale: Math.max(0.7, 1 - night.t / 1200) });
-          events.push({ type: 'call', callId: call.id, houseId });
-        }
-        nextAt += Math.max(5.5, 13 - night.t / 36) * (0.75 + draw() * 0.5);
+      while (night.t >= nextAt) {
+        const houseId = freeHouse(), r = draw(), slots = r < 0.55 || night.t < 20 ? 1 : r < 0.87 ? 2 : 3;
+        if (houseId) events.push(addCall(anybody(slots) || anybody(1), houseId, Math.max(0.75, 1 - night.t / 1400)));
+        nextAt += Math.max(7, 15 - night.t / 40) * (0.75 + draw() * 0.5);
       }
     } else {
       while (schedule.length && night.t >= schedule[0].at) {
         const houseId = freeHouse(schedule[0].houseId);
         if (!houseId) break;
-        const { kase, gap } = schedule.shift();
-        const call = addCall(kase, houseId, { hide: gap });
-        events.push({ type: 'call', callId: call.id, houseId });
+        events.push(addCall(schedule.shift().kase, houseId));
       }
     }
 
-    const r = rate();
+    const slow = night.crew.some((m) => m.id === 'kipas' && m.places.length) ? 1 / TUNE.white : 1;
     for (const call of night.calls) {
       if (call.status !== 'waiting') continue;
-      call.left -= s * r;
+      call.left -= s * slow;
       call.left01 = clamp(call.left / call.patience, 0, 1);
       if (call.left <= 0) {
         call.status = 'done'; call.outcome = 'up'; call.left = 0;
@@ -419,9 +338,18 @@ export function createNight({ n = 1, crew, seed = 1, met = [] }) {
     }
 
     for (const m of night.crew) {
-      const pace = byId[m.id].pace;
+      const o = own[m.id];
+      if (o.rest) {
+        o.rest = Math.max(0, o.rest - s);
+        if (o.rest < 1e-6) {
+          o.rest = 0;
+          if (o.hide === true) { o.hide = false; m.shaken = false; o.calm = 0; }
+          events.push({ type: 'rested', team: [m.id] });
+        }
+      }
+      if (m.shaken && !m.places.length && (o.calm += s) >= TUNE.calm) { m.shaken = false; o.calm = 0; }
       for (const p of m.places.slice()) {
-        const move = (s * pace) / houseById[p.houseId].travel;
+        const move = (s * p.pace) / houseById[p.houseId].travel;
         if (p.phase === 'out') {
           p.t01 = Math.min(1, p.t01 + move);
           if (p.t01 >= 1) p.phase = 'there';
@@ -429,46 +357,37 @@ export function createNight({ n = 1, crew, seed = 1, met = [] }) {
           p.t01 = Math.max(0, p.t01 - move);
           if (p.t01 <= 0) {
             m.places.splice(m.places.indexOf(p), 1);
+            if (o.hide !== true) sit(m, o.hide ? TUNE.hide : TUNE.rest * (o.half ? TUNE.soft : 1), !!o.hide); // Remah may come home to find itself hiding
+            o.half = false;
             events.push({ type: 'back', callId: p.callId, houseId: p.houseId, team: [m.id] });
           }
         }
       }
-      if (!m.places.length && m.candles < m.max) {
-        m.relight01 += s / TUNE.relight;
-        if (m.relight01 >= 1) { m.candles += 1; m.relight01 = 0; events.push({ type: 'relight', team: [m.id] }); }
-      }
     }
 
-    for (const call of night.calls.slice()) {
-      if (call.status !== 'coming') continue;
-      const job = jobs[call.id];
-      if (!call.arrived) {
+    for (const call of night.calls) {
+      const job = jobs[call.id], about = { callId: call.id, houseId: call.houseId, team: call.team.slice() };
+      if (call.status === 'coming') {
         if (!job.trips.every((p) => p.phase === 'there')) continue; // the quick one waits at the door
-        call.arrived = true;
-        events.push({ type: 'arrive', callId: call.id, houseId: call.houseId, team: call.team.slice() });
-        if (call.twist && !call.reopened) {
-          call.status = 'twist';
-          events.push({ type: 'twist', callId: call.id, houseId: call.houseId, team: call.team.slice() });
-        }
-      } else {
+        call.status = 'busy';
+        events.push({ type: 'arrive', ...about });
+      } else if (call.status === 'busy') {
         job.timer += s;
-        if (job.timer >= TUNE.look) events.push(...settle(call));
+        call.busy01 = clamp(job.timer / TUNE.busy[call.slots - 1], 0, 1);
+        if (call.twist && call.chosen === null && call.busy01 >= TUNE.twistAt) {
+          call.status = 'twist';
+          events.push({ type: 'twist', ...about });
+        } else if (call.busy01 >= 1) {
+          call.status = 'ready';
+          events.push({ type: 'ready', ...about });
+        }
       }
     }
-    for (const job of leaving.slice()) {
-      job.timer += s;
-      if (job.timer < TUNE.after) continue;
-      leaving.splice(leaving.indexOf(job), 1);
-      job.trips.forEach((p) => { p.phase = 'back'; });
+    lives(); refresh();
+    if (endless ? !night.lives : night.t >= night.length && !schedule.length && night.calls.every((c) => c.status === 'done')) {
+      night.over = true;
+      events.push({ type: 'over' });
     }
-    refresh();
-
-    if (endless) {
-      const up = night.calls.filter((c) => c.outcome === 'up').length;
-      night.lives = Math.max(0, plan.lives - up);
-      if (!night.lives) { stopped = true; night.over = true; }
-    } else if (night.t >= night.length && !schedule.length && night.calls.every((c) => c.status === 'done')) night.over = true;
-    if (night.over) events.push({ type: 'over' });
   }
   night.step = (dt) => {
     const events = [];
@@ -480,11 +399,10 @@ export function createNight({ n = 1, crew, seed = 1, met = [] }) {
   night.score = () => {
     // in the Long Night, kids still calling when it ends are not counted against you
     const kids = night.calls.filter((c) => !(endless && night.over && c.status !== 'done'));
-    const asleep = kids.filter((c) => c.outcome === 'sleep').length;
-    const share = kids.length ? asleep / kids.length : 0;
+    const asleep = kids.filter((c) => c.outcome === 'sleep').length, share = kids.length ? asleep / kids.length : 0;
     return {
-      asleep, up: kids.filter((c) => c.outcome === 'up').length, wails: kids.filter((c) => c.wailed).length, seen: kids.length, share,
-      moons: endless ? TUNE.longMoons.filter((m) => asleep >= m).length : moonsFor(share), practice: asleep,
+      asleep, up: kids.filter((c) => c.outcome === 'up').length, seen: kids.length, share,
+      moons: endless ? TUNE.longMoons.filter((m) => asleep >= m).length : moonsFor(share),
     };
   };
   return night;

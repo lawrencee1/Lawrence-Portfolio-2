@@ -5,12 +5,12 @@
 <script>if(/\/ronda$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)/* the files are relative, so the address needs its last slash */</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ronda | A night watch dispatch game</title>
-<meta name="description" content="Past bedtime, some kids are still up. Read the clue, work out the fear and send the night watch monster whose fright is just enough. A free browser game.">
+<meta name="description" content="Past bedtime, some kids are still up. Read the clue, work out the fear and send the night watch monsters who can cover it. A free browser game.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141a4f">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ronda: a night watch dispatch game">
-<meta property="og:description" content="Past bedtime, some kids are still up. Send the monster whose fright is just enough.">
+<meta property="og:description" content="Past bedtime, some kids are still up. Send the monsters who can cover it.">
 <meta property="og:url" content="https://lawrencenathan.vercel.app/demos/ronda/">
 <meta property="og:image" content="https://lawrencenathan.vercel.app/demos/ronda/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -34,6 +34,7 @@ function lost(){if(!tryAgain())say('Ronda could not load. Check your connection,
 <link rel="modulepreload" href="js/art/monsters.js">
 <link rel="modulepreload" href="js/art/town.js">
 <link rel="modulepreload" href="js/art/room.js">
+<link rel="modulepreload" href="js/art/shadow.js">
 </head>
 <body>
 <div id="veil"><p>Waking the watch</p></div>
@@ -49,7 +50,6 @@ function lost(){if(!tryAgain())say('Ronda could not load. Check your connection,
     </nav>
   </header>
   <div id="town"></div>
-  <div id="rooms" aria-hidden="true"></div>
   <section id="slip" aria-labelledby="slip-h" hidden></section>
   <section id="bench" aria-label="The bench"></section>
 </main>
