@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <script>if(/\/pelan$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)/* the files are relative, so the address needs its last slash */</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>Pelan | A habit game at snail speed</title>
-<meta name="description" content="Do a small thing in real life and a small snail climbs a mountain. Miss a day and it takes a nap. A free habit and focus game that saves on your device.">
+<title>Pelan | One small habit a day</title>
+<meta name="description" content="Pick one small habit. Open Pelan, tap once, and something grows in the garden. No streaks, no points, no account.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#93d3f3">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Pelan: a habit game at snail speed">
-<meta property="og:description" content="Do a small thing in real life and a small snail climbs a mountain. Miss a day and it takes a nap.">
+<meta property="og:title" content="Pelan: one small habit a day">
+<meta property="og:description" content="Open it, tap once, and something grows. No streaks, no points, no account.">
 <meta property="og:url" content="https://lawrencenathan.vercel.app/demos/pelan/">
 <meta property="og:image" content="https://lawrencenathan.vercel.app/demos/pelan/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A pink snail with a blue shell on a path between orange and blue mushrooms">
+<meta property="og:image:alt" content="A pink snail with a blue shell in a small round garden">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -26,24 +26,20 @@
 function tryAgain(){var k='pelan.tries',n;try{n=+sessionStorage.getItem(k)||0;if(n>3)return false;sessionStorage.setItem(k,n+1)}catch(e){return false}
 setTimeout(function(){location.reload()},[400,1200,3000,6000][n]);say('Some files did not arrive. Trying again.');return true}
 function say(t){var v=document.querySelector('#veil p');if(v)v.textContent=t}
-function lost(){if(!tryAgain())say('Pelan could not load. Check your connection, then open the page again. Your climb is safe.')}</script>
+function lost(){if(!tryAgain())say('Pelan could not load. Check your connection, then open the page again. Your garden is safe.')}</script>
 <link rel="stylesheet" href="style.css" onerror="lost()">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="modulepreload" href="vendor/three.core.min.js">
-<link rel="modulepreload" href="js/world/index.js">
-<link rel="modulepreload" href="js/world/world.js">
-<link rel="modulepreload" href="js/world/finds.js">
+<link rel="modulepreload" href="js/world/scene.js">
+<link rel="modulepreload" href="js/world/plants.js">
 <link rel="modulepreload" href="js/world/snail.js">
-<link rel="modulepreload" href="js/world/kit.js">
-<link rel="modulepreload" href="js/world/mountain.js">
-<link rel="modulepreload" href="js/world/props.js">
 <link rel="modulepreload" href="js/world/sky.js">
+<link rel="modulepreload" href="js/world/kit.js">
 </head>
 <body>
 <canvas id="view" aria-hidden="true"></canvas>
-<div id="veil"><p>Waking the snail</p></div>
-<div id="pins"></div>
+<div id="veil"><p></p></div>
 <div id="app"></div>
 <div id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
 <noscript><p class="nojs">Pelan needs JavaScript. Please switch it on and reload the page.</p></noscript>

@@ -1,33 +1,16 @@
 // The snail. The body is one tube, reshaped every frame, so it can stretch, look around and tuck in.
 import * as THREE from 'three';
-import { TAU, clamp, lerp, smooth, damp, seeded, build, ball, stick, cone, lathe, blade, col } from './kit.js';
-import { SHELLS } from '../shells.js';
+import { TAU, clamp, lerp, smooth, damp, seeded, ball, col } from './kit.js';
 
 const RINGS = 34, SIDES = 18;
 const SKIN = col('#ffa995'), BELLY = col('#ffd9c2');
 
-export const shellColors = id => SHELLS[id] || SHELLS.cobalt;
-export const TRAILS = { silver: ['#ffffff', '#a9cdf0'], mint: ['#d8fff0', '#46d6a4'], rose: ['#ffe3ee', '#ff7fae'], gold: ['#fff5c4', '#f7b731'], rainbow: ['#ffffff', '#ffffff'] };
-
-// Shell patterns are painted: along the canvas is around the spiral, down the canvas is around the tube.
-export function paintShell(id, w = 1536, h = 256) {
-  const [a, b, kind] = shellColors(id), cv = document.createElement('canvas'), g = cv.getContext('2d'), rnd = seeded(7);
-  cv.width = w; cv.height = h; g.fillStyle = a; g.fillRect(0, 0, w, h);
-  const wrap = (x, y, f) => { for (const dy of [-h, 0, h]) { g.save(); g.translate(x, y + dy); f(); g.restore(); } };
-  if (kind === 'band') { g.fillStyle = b; g.globalAlpha = 0.9; g.fillRect(0, h * 0.17, w, h * 0.13); g.fillRect(0, h * 0.70, w, h * 0.13); g.globalAlpha = 0.5; g.fillRect(0, h * 0.46, w, h * 0.05); }
-  if (kind === 'spots') { g.fillStyle = b; for (let i = 0; i < 22; i++) for (let k = 0; k < 4; k++) wrap((i + (k % 2) / 2) * w / 22, (k + 0.5) * h / 4, () => { g.beginPath(); g.ellipse(0, 0, w / 130, h / 17, 0, 0, TAU); g.fill(); }); }
-  if (kind === 'stripe') { g.fillStyle = b; for (let i = -4; i < 34; i++) { g.beginPath(); g.moveTo(i * 48, 0); g.lineTo(i * 48 + 24, 0); g.lineTo(i * 48 + 72, h); g.lineTo(i * 48 + 48, h); g.fill(); } }
-  if (kind === 'melon') { g.strokeStyle = b; g.lineWidth = 11; for (let k = 0; k < 5; k++) { g.beginPath(); for (let x = -10; x <= w + 10; x += 12) g.lineTo(x, (k + 0.5) * h / 5 + 9 * Math.sin(x * 0.06 + k * 2) + 5 * Math.sin(x * 0.17 + k)); g.stroke(); } }
-  if (kind === 'petal') for (let i = 0; i < 24; i++) for (let k = 0; k < 4; k++) wrap((i + 0.5) * w / 24, (k + 0.5) * h / 4, () => {
-    g.fillStyle = b; for (let j = 0; j < 4; j++) { g.save(); g.rotate(j * Math.PI / 2 + Math.PI / 4); g.beginPath(); g.ellipse(17, 0, 14, 8, 0, 0, TAU); g.fill(); g.restore(); }
-    g.beginPath(); g.arc(0, 0, 3.5, 0, TAU); g.fill();
-  });
-  if (kind === 'terrazzo') for (let i = 0; i < 230; i++) wrap(rnd() * w, rnd() * h, () => { g.fillStyle = [b, '#f2784b', '#f3c04b', '#38406b'][i % 4]; g.rotate(rnd() * 9); g.beginPath(); const n = 3 + (i % 3), s = 6 + (i * 37 % 11); for (let j = 0; j < n; j++) g.lineTo(Math.cos(j / n * TAU) * s, Math.sin(j / n * TAU) * s * 0.7); g.fill(); });
-  if (kind === 'night') { for (let i = 0; i < 260; i++) { g.fillStyle = i % 7 ? '#dfe6ff' : b; g.globalAlpha = 0.4 + rnd() * 0.6; g.beginPath(); g.arc(rnd() * w, rnd() * h, i % 7 ? 1.6 : 4, 0, TAU); g.fill(); } g.globalAlpha = 0.28; g.fillStyle = '#7f7bff'; for (let i = 0; i < 40; i++) { g.beginPath(); g.ellipse(i * 40, h * (0.5 + 0.12 * Math.sin(i * 0.5)), 44, 22, 0, 0, TAU); g.fill(); } }
-  if (kind === 'sunrise') { const l = g.createLinearGradient(0, 0, 0, h); [['#3b2a78', 0], ['#d94b7a', 0.22], ['#ff8a4c', 0.4], ['#ffe08a', 0.5], ['#ff8a4c', 0.6], ['#d94b7a', 0.78], ['#3b2a78', 1]].forEach(([c, t]) => l.addColorStop(t, c)); g.fillStyle = l; g.fillRect(0, 0, w, h); }
+// The shell is painted: along the canvas is around the spiral, down the canvas is around the tube.
+function paintShell(w = 1536, h = 256) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), rnd = seeded(7); cv.width = w; cv.height = h;
+  g.fillStyle = '#2d4be0'; g.fillRect(0, 0, w, h); g.fillStyle = '#8fb4ff'; g.globalAlpha = 0.9; g.fillRect(0, h * 0.17, w, h * 0.13); g.fillRect(0, h * 0.70, w, h * 0.13); g.globalAlpha = 0.5; g.fillRect(0, h * 0.46, w, h * 0.05);
   g.globalAlpha = 0.1; g.strokeStyle = '#000'; g.lineWidth = 3; // growth lines
   for (let i = 0; i < 60; i++) { const x = i * w / 60 + rnd() * 8; g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 10, h / 2, x, h); g.stroke(); }
-  g.globalAlpha = 1;
   return cv;
 }
 
@@ -50,19 +33,6 @@ function shellGeometry() {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx); g.computeVertexNormals();
   return g;
-}
-
-function hats() {
-  const leaf = blade(0.34, 0.35, 8), petals = [];
-  for (let i = 0; i < 6; i++) petals.push([ball(10, 8), '#fff6e8', [Math.cos(i / 6 * TAU) * 0.085, 0.11, Math.sin(i / 6 * TAU) * 0.085], [0.062, 0.022, 0.062]]);
-  return {
-    leaf: [[stick(0.8, 1, 6), '#5fae3c', [0, -0.03, 0], [0.013, 0.17, 0.013]], ...[-1, 1].map(k => [leaf, (x, y) => (Math.abs(x) < 0.03 ? '#e2f59a' : k > 0 ? '#6cc044' : '#58a83a'), [0, 0.12, 0], [0.26, 0.3, 0.26], [0.75, k * Math.PI / 2, 0]])],
-    flower: [[stick(1, 1, 5), '#5fae3c', [0, 0, 0], [0.012, 0.1, 0.012]], ...petals, [ball(10, 8), '#ffb52e', [0, 0.12, 0], [0.05, 0.035, 0.05]]],
-    cap: [[lathe([[0, 0.2], [0.09, 0.185], [0.17, 0.12], [0.2, 0.04], [0.19, 0.01], [0.08, 0.0], [0, 0]], 24), (x, y, z) => (['#ff9f45', '#7a3b8f', '#ffd08a'][Math.floor(Math.hypot(x, z) * 17) % 3])], [stick(1, 1.1, 10), '#fff1d6', [0, -0.03, 0], [0.07, 0.06, 0.07]]],
-    caping: [[lathe([[0, 0.17], [0.03, 0.16], [0.27, 0.0], [0.265, -0.012], [0, 0.13]], 24), (x, y, z) => (Math.floor(Math.hypot(x, z) * 34) % 2 ? '#e8c478' : '#d9ad5a')]],
-    party: [[cone(16), (x, y) => (Math.floor(y * 5.99) % 2 ? '#ffd23f' : '#2d4be0'), [0, 0, 0], [0.11, 0.27, 0.11]], [ball(10, 8), '#ff5d8f', [0, 0.28, 0], 0.036]],
-    lantern: [[stick(1, 1, 6), '#5b3a28', [0, -0.06, -0.12], [0.012, 0.4, 0.012], [0.25, 0, 0]], [ball(14, 10), '#ffcf5c', [0, 0.3, 0.04], [0.085, 0.1, 0.085]], [stick(1, 1, 10), '#c4392b', [0, 0.385, 0.04], [0.045, 0.02, 0.045]], [stick(1, 1, 10), '#c4392b', [0, 0.195, 0.04], [0.045, 0.02, 0.045]]],
-  };
 }
 
 export class Snail {
@@ -117,28 +87,11 @@ export class Snail {
       const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.05, 4, 8), skin); f.position.set(x * 0.078, -0.088, 0.142); f.rotation.set(1.1, 0, x * -0.5); this.head.add(f);
     }
     this.head.add(smile);
-    this.hatSpot = new THREE.Group(); this.hatSpot.position.set(0, 0.135, -0.03); this.head.add(this.hatSpot);
-    this.hats = {};
-    const hatMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    for (const [id, parts] of Object.entries(hats())) { const m = new THREE.Mesh(build(parts), hatMat); m.castShadow = true; m.visible = false; this.hats[id] = m; this.hatSpot.add(m); }
-    this.lamp = new THREE.Mesh(ball(14, 10), new THREE.MeshBasicMaterial({ color: '#ffdf94' })); this.lamp.scale.set(0.088, 0.103, 0.088); this.lamp.position.set(0, 0.3, 0.04); this.hats.lantern.add(this.lamp);
-    for (const [id, k] of [['leaf', 1.1], ['flower', 1.7], ['party', 1.35], ['lantern', 1.15]]) { this.hats[id].scale.setScalar(k); this.hats[id].position.z = -0.02; }
-    for (const id of ['leaf', 'flower']) { this.hats[id].position.set(0, 0.29, 0.0); this.back.add(this.hats[id]); } // these two grow out of the shell
-    this.glow = new THREE.PointLight('#ffb347', 0, 5, 1.6); this.glow.position.set(0, 0.35, 0.1); this.hatSpot.add(this.glow);
     this.inner.add(this.body, this.back, this.head);
-    this.dress({ shell: 'cobalt', hat: 'none' });
+    const paint = new THREE.CanvasTexture(paintShell()); paint.colorSpace = THREE.SRGBColorSpace; paint.wrapT = THREE.RepeatWrapping; paint.anisotropy = 4; this.shellMat.map = paint;
     this.update(0);
   }
 
-  dress({ shell, hat }) {
-    if (shell && shell !== this.shellId) {
-      this.shellId = shell; this.shellMat.map?.dispose();
-      const t = new THREE.CanvasTexture(paintShell(shell)); t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
-      this.shellMat.map = t; this.shellMat.needsUpdate = true;
-      this.shellMat.emissiveMap = shell === 'night' ? t : null; this.shellMat.emissive.set(shell === 'night' ? '#6a6aa0' : '#000000');
-    }
-    if (hat !== undefined) { for (const id in this.hats) this.hats[id].visible = id === hat; this.glow.intensity = hat === 'lantern' ? 2.2 : 0; }
-  }
   cheer() { this.hop = 1; }
   sleep(on, now = false) { this.wantTuck = on ? 1 : 0; if (now) this.tuck = this.wantTuck; }
 
