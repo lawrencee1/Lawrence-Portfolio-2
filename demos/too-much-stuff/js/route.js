@@ -3,7 +3,7 @@ import { SMALL } from './stuff.js';
 
 export const HALF = 3.5;                              // half the width of the road
 export const PLACES = ['village', 'rice', 'town', 'coast', 'mount', 'rain'];
-export const LEG = 340, CLEAR = 60;                   // a place is this long; the first CLEAR metres of the next one are an open field with your village
+export const LEG = 340, CLEAR = 60;                   // a place is this long; the first CLEAR metres of the next one are the open field where you can settle
 export const placeAt = (z) => Math.max(0, Math.floor(z / LEG));
 export const nameOf = (n) => PLACES[n % PLACES.length];
 
@@ -37,27 +37,29 @@ const MENU = {
 
 /** Roll a road. pool: big things people may hold out. fresh: something new that must show up at the first stop. piles: what you lost before.
  *  towns: people living in each place already; they throw you extra things when you pass. */
-export function makeRoad({ roll = Math.random, pool, fresh = [], piles = [], towns = [], legs = 40 } = {}) {
+export function makeRoad({ roll = Math.random, pool, fresh = [], piles = [], towns = [], legs = 24 } = {}) {
   const ev = [], small = () => pick(roll, SMALL), bag = [], near = (z, d) => piles.some((p) => Math.abs(p.z - z) < d);
   const big = () => { if (!bag.length) { bag.push(...pool); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(roll() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } } return bag.pop(); };
-  /** People in a line at the edge, each with something. The longer you stay out there, the more you get and the more it leans. */
-  const line = (z, s, n, gap) => { for (let k = 0; k < n; k++) if (!near(z + k * gap, 10)) ev.push({ z: z + k * gap, type: 'toss', side: s, id: small() }); return n * gap; };
   const stop = (z, first) => { let a = first || big(), b = big(); if (a === b) b = big() || pool[0]; if (a === b) b = pool.find((x) => x !== a); ev.push(roll() < 0.5 ? { z, type: 'stop', left: a, right: b } : { z, type: 'stop', left: b, right: a }); };
-  // The start is always quick: two lines and something big within ninety metres.
-  let turn = side(roll); line(22, turn, 3, 8); line(60, -turn, 3, 8);
-  stop(98, fresh[0]);
+  // The start is always quick: five things in six seconds.
+  [20, 31, 42, 53, 64].forEach((z, i) => ev.push({ z, type: 'toss', side: i % 2 ? -1 : 1, id: small() }));
+  stop(88, fresh[0]);
   for (let n = 0; n < legs; n++) {
     const from = n * LEG, d = Math.min(1.3, 0.1 + n * 0.3), menu = MENU[nameOf(n)];
-    let z = from + (n ? 12 : 124), next = n ? 60 : 110, last = '', nth = n ? 0 : 1;
-    // whoever lives here comes out to help: the open field at the start of a place
-    if (n) { ev.push({ z: from, type: 'arch', place: n }); const more = Math.min(3, Math.ceil((towns[n % PLACES.length] || 0) / 8)); turn = side(roll); z += line(z, turn, 2 + more, 8) + 6; }
-    while (z < from + LEG - 30) {
+    if (n) {
+      ev.push({ z: from, type: 'fork', place: n });
+      // whoever lives here throws you something
+      const helpers = Math.min(5, Math.ceil((towns[n % PLACES.length] || 0) / 8)); for (let k = 0; k < helpers; k++) ev.push({ z: from + 12 + k * 9, type: 'toss', side: k % 2 ? -1 : 1, id: small(), local: true });
+    }
+    let z = from + (n ? CLEAR + 12 : 116), next = n ? 34 : 92, last = '', gift = 0, nth = n ? 0 : 1;
+    while (z < from + LEG - 62) {
       if (near(z, 24)) { z += 26; continue; }
-      if (z - from > next) { stop(z + 14, fresh[nth]); nth += fresh[nth] ? 1 : 0; z += 34; next += 84; continue; }
+      if (z - from > next) { stop(z + 12, fresh[nth]); nth += fresh[nth] ? 1 : 0; z += 38; next += 88; continue; }
       let k; do k = pick(roll, menu); while (k === last); last = k;
-      const [list, room] = D[k](z, roll, d); if (z + room > from + LEG - 14) break;
-      ev.push(...list); z += room * (1 - 0.12 * Math.min(1, d));
-      turn = roll() < 0.7 ? -turn : turn; const many = 3 + Math.floor(roll() * 2.6); if (z + many * 8 > from + LEG - 8) break; z += line(z, turn, many, 8 + n * 0.5) + Math.max(4, 9 - d * 4);
+      const [list, room] = D[k](z, roll, d); if (z + room > from + LEG - 40) break;
+      ev.push(...list); z += room * (1 - 0.18 * Math.min(1, d));
+      if (++gift % 3) ev.push({ z: z + 1, type: 'toss', side: side(roll), id: small() });      // thrown right between two dangers
+      z += Math.max(5, 11 - d * 6);
     }
   }
   for (const p of piles) ev.push({ z: p.z, type: 'pile', x: p.x, ids: p.ids });

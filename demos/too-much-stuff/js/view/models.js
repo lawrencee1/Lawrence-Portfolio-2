@@ -23,8 +23,7 @@ export function person({ shirt = C.pink, cloth = C.blu, skin = 1, hat = '', hair
   const L = arm(-1), R = arm(1);
   if (arms === 'up') { L.rotation.z = 2.85; R.rotation.z = -2.85; } else if (arms === 'lap') { L.rotation.set(-0.9, 0, 0.2); R.rotation.set(-0.9, 0, -0.2); } else { L.rotation.z = -0.3; R.rotation.z = -2.6; }
   root.scale.setScalar(small);
-  const home = [L.rotation.clone(), R.rotation.clone()];
-  return { root, head: h, L, R, tick(t, lean = 0, k = 0) { h.rotation.z = -lean * 1.4 + Math.sin(t * 2 + k) * 0.05; if (sit) { const u = mood.up; L.rotation.set(home[0].x * (1 - u), 0, home[0].z + (2.75 + Math.sin(t * 24 + k) * 0.25 - home[0].z) * u); R.rotation.set(home[1].x * (1 - u), 0, home[1].z + (-2.75 + Math.sin(t * 24 + k + 2) * 0.25 - home[1].z) * u); if (u > 0.3) { h.rotation.x = -0.25 * u; return; } h.rotation.x = 0; } if (arms === 'wave') R.rotation.z = -2.6 + Math.sin(t * 9 + k) * 0.35; if (arms === 'up') h.rotation.x = -0.2; } };
+  return { root, head: h, L, R, tick(t, lean = 0, k = 0) { h.rotation.z = -lean * 1.4 + Math.sin(t * 2 + k) * 0.05; if (arms === 'wave') R.rotation.z = -2.6 + Math.sin(t * 9 + k) * 0.35; if (arms === 'up') h.rotation.x = -0.2; } };
 }
 
 export function scooter(paint1 = C.sky, shirt = C.pink) {
@@ -295,10 +294,17 @@ export function thief(side) {
 }
 /** Two ways to go: build here, or ride on. */
 export function arch() {
-  // a cheerful gate where a new place begins, with little flags across the road
-  const post = (x, c) => [part(tube(0.16, 0.2, 6.2, 8), C.cream, { at: [x, 3.1, 0] }), part(ball(0.32, 10, 8), c, { at: [x, 6.35, 0] })], flags = [];
-  for (let i = 0; i < 15; i++) { const x = -4.2 + i * 0.6; flags.push(part(cone(0.25, 0.5, 3), [C.red, C.yel, C.sky, C.pink, C.grn][i % 5], { at: [x, 5.75 - (1 - (x / 4.4) ** 2) * 0.7, 0], rot: [Math.PI, 0, 0], size: [1, 1, 0.14] })); }
-  return mesh([...post(-4.5, C.pink), ...post(4.5, C.yel), ...flags]);
+  const post = (x, c) => [part(tube(0.16, 0.2, 5.2, 8), C.cream, { at: [x, 2.6, 0] }), part(ball(0.28, 10, 8), c, { at: [x, 5.35, 0] })];
+  const g = mesh([...post(-3.75, C.red), ...post(0, C.yel), ...post(3.75, C.grn), part(box(3.5, 1.15, 0.12), C.red, { at: [-1.87, 4.45, 0] }), part(box(3.5, 1.15, 0.12), C.grn, { at: [1.87, 4.45, 0] }), part(box(3.2, 0.12, 0.16), C.cream, { at: [-1.87, 4.95, 0] }), part(box(3.2, 0.12, 0.16), C.cream, { at: [-1.87, 3.95, 0] }), part(box(3.2, 0.12, 0.16), C.cream, { at: [1.87, 4.95, 0] }), part(box(3.2, 0.12, 0.16), C.cream, { at: [1.87, 3.95, 0] }),
+    part(box(0.75, 0.42, 0.1), C.cream, { at: [-1.87, 4.3, 0.08] }), part(tube(0.05, 0.62, 0.36, 4), C.cream, { at: [-1.87, 4.68, 0.08], rot: [0, Math.PI / 4, 0], size: [1, 1, 0.2] }), part(cone(0.36, 0.5, 3), C.cream, { at: [1.87, 4.55, 0.08], size: [1, 1, 0.2] }), part(box(0.2, 0.36, 0.1), C.cream, { at: [1.87, 4.2, 0.08] })]);
+  return g;
+}
+/** Quiet paint on the road: a soft lane and small arrows that show which half is meant. */
+export function lane(x0, x1, len) {
+  const w = x1 - x0, mid = (x0 + x1) / 2, n = Math.round(len / 1.5), base = [], arrows = [];
+  for (let i = 0; i < n; i++) base.push(part(box(w, 0.01, len / n), '#ffffff', { at: [mid, 0.026, -((i + 0.5) * len) / n] }));
+  for (let i = 0; i < Math.floor(len / 4.2); i++) { const z = -(i * 4.2 + 2.4); for (const s of [-1, 1]) arrows.push(part(box(0.2, 0.012, 0.8), '#ffffff', { at: [mid + s * 0.27, 0.04, z], rot: [0, s * 0.75, 0] })); }
+  return [bake(base), bake(arrows)];
 }
 export const ufo = () => { const g = new THREE.Group(); g.add(mesh([part(ball(1.0, 18, 10), C.steel, { size: [1.3, 0.3, 1.3] }), part(ball(0.55, 14, 10), '#9ff5ff', { at: [0, 0.24, 0], size: [1, 0.85, 1] }), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => part(ball(0.11, 7, 5), i % 2 ? C.pink : C.yel, { at: [Math.sin(i * 0.785) * 1.08, -0.08, Math.cos(i * 0.785) * 1.08] }))])); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 1.7, 5, 20, 1, true).translate(0, -2.6, 0), new THREE.MeshBasicMaterial({ color: '#9dffb0', transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide })); g.add(b); g.userData.beam = b; return g; };
 /** One bead of the giant snake, and its head. */
@@ -306,17 +312,6 @@ export const bead = () => bake([part(ball(0.21, 10, 7), '#5ed14a'), part(ball(0.
 export const snakeHead = () => mesh([part(ball(0.33, 12, 9), '#5ed14a', { size: [1.05, 0.75, 1.2] }), part(ball(0.12, 8, 6), '#ffffff', { at: [-0.17, 0.2, 0.18] }), part(ball(0.12, 8, 6), '#ffffff', { at: [0.17, 0.2, 0.18] }), part(ball(0.06, 6, 5), C.ink, { at: [-0.17, 0.22, 0.28] }), part(ball(0.06, 6, 5), C.ink, { at: [0.17, 0.22, 0.28] }), part(box(0.04, 0.02, 0.35), C.red, { at: [0, -0.06, 0.52] }), part(box(0.12, 0.02, 0.04), C.red, { at: [0, -0.06, 0.7] })]);
 /** Which way to steer to get under a tipping tower. */
 export const arrow = () => mesh([part(box(1.1, 0.1, 0.5), '#fffdf2', { at: [0.35, 0, 0] }), part(box(0.95, 0.1, 0.42), '#fffdf2', { at: [0.98, 0, 0.27], rot: [0, 0.78, 0] }), part(box(0.95, 0.1, 0.42), '#fffdf2', { at: [0.98, 0, -0.27], rot: [0, -0.78, 0] })]);
-/** How everybody on the tower feels: 1 is screaming or cheering, arms in the air. */
-export const mood = { up: 0 };
-// ---------------------------------------------- what flies up there
-export const plane = () => { const g = new THREE.Group(), pr = mesh([part(box(0.12, 1.5, 0.05), C.ink), part(ball(0.13, 8, 6), C.yel)]); g.add(mesh([part(pill(0.42, 2.1), C.red, { rot: [P2, 0, 0] }), part(box(4.2, 0.12, 0.8), C.cream, { at: [0, 0.12, 0.25] }), part(box(1.6, 0.1, 0.5), C.cream, { at: [0, 0.1, -1.25] }), part(box(0.1, 0.8, 0.5), C.red, { at: [0, 0.45, -1.3] }), part(ball(0.27, 10, 8), C.sky, { at: [0, 0.42, 0.35] })])); pr.position.z = 1.55; g.add(pr); g.userData.tick = (t) => { pr.rotation.z = t * 30; }; return g; };
-export const balloon = () => { const g = new THREE.Group(); g.add(mesh([part(ball(1.5, 18, 14), C.org, { at: [0, 2.4, 0], size: [1, 1.15, 1], fn: (x, y, z) => (Math.floor((Math.atan2(x, z) / Math.PI) * 5 + 10) % 2 ? C.cream : null) }), part(soft(0.7, 0.5, 0.7, 0.08), '#c9873f', { at: [0, 0, 0] }), ...[[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]].map(([x, z]) => part(tube(0.02, 0.02, 1.1, 4), C.ink, { at: [x, 0.75, z] }))])); return g; };
-export const sat = () => { const g = new THREE.Group(); g.add(mesh([part(soft(0.7, 0.7, 1.1, 0.08), C.yel), part(box(2.0, 0.06, 0.85), C.blu, { at: [-1.5, 0, 0] }), part(box(2.0, 0.06, 0.85), C.blu, { at: [1.5, 0, 0] }), part(cone(0.42, 0.35, 14), C.steel, { at: [0, 0.55, 0.2], rot: [Math.PI, 0, 0] }), ...[-2.1, -1.5, -0.9, 0.9, 1.5, 2.1].map((x) => part(box(0.05, 0.08, 0.86), C.cream, { at: [x, 0.01, 0] }))])); return g; };
-export const astro = () => { const g = new THREE.Group(), a = new THREE.Group(); g.add(mesh([part(pill(0.36, 0.4), '#ffffff'), part(ball(0.44, 14, 10), '#ffffff', { at: [0, 0.72, 0] }), part(ball(0.33, 12, 9), C.ink, { at: [0, 0.72, 0.17] }), part(ball(0.09, 6, 5), '#ffffff', { at: [-0.12, 0.84, 0.46] }), part(soft(0.62, 0.7, 0.3, 0.08), C.steel, { at: [0, 0.12, -0.36] }), part(pill(0.15, 0.36), '#ffffff', { at: [-0.2, -0.6, 0.1], rot: [0.5, 0, -0.15] }), part(pill(0.15, 0.36), '#ffffff', { at: [0.2, -0.62, 0], rot: [-0.2, 0, 0.15] }), part(pill(0.13, 0.36), '#ffffff', { at: [-0.5, 0.05, 0.1], rot: [0, 0, -0.9] }), part(box(0.22, 0.13, 0.04), C.red, { at: [0.1, 0.2, 0.35] })])); a.position.set(0.32, 0.28, 0); a.add(mesh([part(pill(0.13, 0.4), '#ffffff', { at: [0.12, 0.3, 0], rot: [0, 0, -0.35] })])); g.add(a); g.userData.tick = (t) => { a.rotation.z = Math.sin(t * 6) * 0.5; }; return g; };
-export const moonball = () => mesh([part(ball(3, 28, 20), '#fff3c4'), ...[[-1.1, 1.3, 2.4, 0.5], [1.4, 0.4, 2.55, 0.38], [0.3, -1.6, 2.45, 0.6], [-1.7, -0.7, 2.3, 0.34], [1.0, 1.9, 2.0, 0.3]].map(([x, y, z, r]) => part(ball(r, 10, 8), '#e6cf8d', { at: [x, y, z], size: [1, 1, 0.4] }))]);
-export const ringed = () => mesh([part(ball(2.1, 24, 18), C.lil, { fn: (x, y) => (Math.floor((y + 9) * 1.6) % 2 ? '#c79bff' : null) }), part(ring(3.2, 0.2, 40), C.yel, { rot: [1.25, 0.25, 0], size: [1, 1, 0.3] }), part(ring(3.7, 0.12, 40), C.org, { rot: [1.25, 0.25, 0], size: [1, 1, 0.3] })]);
-export const shuttle = () => { const g = new THREE.Group(), f = mesh([part(cone(0.3, 1.2, 10), '#ff8a2a', { at: [0, -1.6, 0], rot: [Math.PI, 0, 0] })], { mat: glow(), ink: false, shade: false }); g.add(mesh([part(pill(0.5, 1.4), C.cream), part(cone(0.42, 0.8, 14), C.red, { at: [0, 1.35, 0] }), part(ball(0.22, 10, 8), C.sky, { at: [0, 0.4, 0.42] }), ...[0, 2.1, 4.2].map((r) => part(box(0.1, 0.8, 0.6), C.red, { at: [Math.sin(r) * 0.55, -0.85, Math.cos(r) * 0.55], rot: [0, r, 0] }))]), f); g.userData.tick = (t) => { f.scale.y = 1 + Math.sin(t * 40) * 0.3; }; return g; };
-export const puffs = () => mesh([part(ball(1.3, 14, 10), '#ffffff'), part(ball(0.95, 12, 9), '#ffffff', { at: [1.35, -0.2, 0] }), part(ball(0.9, 12, 9), '#ffffff', { at: [-1.3, -0.25, 0.1] }), part(ball(0.7, 10, 8), '#ffffff', { at: [2.2, -0.4, 0] })], { ink: false });
 export const flag = (c = C.yel) => mesh([part(tube(0.06, 0.08, 4.2, 6), C.cream, { at: [0, 2.1, 0] }), part(slab([[0, 4.1], [1.5, 3.65], [0, 3.2]], 0.06), c)]);
 export const pineShape = () => bake([part(tube(0.14, 0.2, 1.4, 7), C.bark, { at: [0, 0.7, 0] }), part(cone(1.3, 1.7, 9), '#1f7a5a', { at: [0, 1.9, 0] }), part(cone(1.05, 1.5, 9), '#26906a', { at: [0, 2.8, 0] }), part(cone(0.75, 1.3, 9), '#2fa67c', { at: [0, 3.7, 0] })]);
 

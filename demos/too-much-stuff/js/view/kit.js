@@ -87,7 +87,7 @@ export function bake(parts) {
 export function mesh(parts, { shade = true, ink = true, mat } = {}) {
   const g = Array.isArray(parts) ? bake(parts) : parts, m = new THREE.Mesh(g, mat || paint());
   m.castShadow = shade;
-  if (ink) { const l = new THREE.Mesh(g, line()); l.userData.ink = true; m.add(l); }
+  if (ink) { const l = new THREE.Mesh(g, line()); m.add(l); }
   return m;
 }
 /** Many copies of one shape, outline included. */

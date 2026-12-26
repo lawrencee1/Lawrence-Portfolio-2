@@ -46,11 +46,9 @@ export const RIDES = {
   cart: { start: ['rice', 'mattress', 'case', 'box', 'pot'], calm: 0.86, wide: 0.12, quick: 0.94 },
   pickup: { start: ['rice', 'mattress', 'case', 'box', 'melon', 'pot', 'basket', 'box'], calm: 0.76, wide: 0.25, quick: 0.86 },
 };
-/** What the first players know, then what opens as more visitors come. Every metre you ever build brings one. */
+/** What the first players know, then what opens as more people live on the island. */
 export const FIRST = ['hens', 'bath', 'granny', 'balloons', 'stall', 'snake', 'sumo'];
-export const UNLOCKS = [[10, 'ufo'], [25, 'tramp'], [48, 'pole'], [80, 'octo'], [125, 'spring'], [180, 'cart'], [250, 'house'], [340, 'clock'], [450, 'horn'], [580, 'wreck'], [740, 'monkey'], [930, 'jet'], [1150, 'seal'], [1420, 'boat'], [1740, 'pickup'], [2120, 'giraffe'], [2560, 'copy'], [3080, 'rocket'], [3700, 'cement'], [4450, 'lamp'], [5300, 'disco'], [6300, 'mill'], [7500, 'walker'], [9000, 'magnet'], [10800, 'ferris'], [13000, 'void'], [16000, 'elephant']];
-/** What the same things cost before visitors counted by the metre. Only for reading old saves. */
-export const OLD = [4, 9, 15, 22, 30, 39, 49, 60, 72, 86, 101, 118, 137, 158, 180, 205, 235, 270, 310, 355, 405, 460, 520, 590, 670, 760, 880];
+export const UNLOCKS = [[4, 'ufo'], [9, 'tramp'], [15, 'pole'], [22, 'octo'], [30, 'spring'], [39, 'cart'], [49, 'house'], [60, 'clock'], [72, 'horn'], [86, 'wreck'], [101, 'monkey'], [118, 'jet'], [137, 'seal'], [158, 'boat'], [180, 'pickup'], [205, 'giraffe'], [235, 'copy'], [270, 'rocket'], [310, 'cement'], [355, 'lamp'], [405, 'disco'], [460, 'mill'], [520, 'walker'], [590, 'magnet'], [670, 'ferris'], [760, 'void'], [880, 'elephant']];
 export const opened = (pop) => UNLOCKS.filter(([n]) => pop >= n).map(([, id]) => id);
 export const poolFor = (pop) => [...FIRST, ...opened(pop).filter((id) => STUFF[id])];
 export const rideFor = (pop) => opened(pop).filter((id) => RIDES[id]).pop() || 'scooter';

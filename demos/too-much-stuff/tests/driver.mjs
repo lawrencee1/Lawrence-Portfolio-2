@@ -1,13 +1,12 @@
 // A test driver. `lag` is how late it reacts (seconds), `shake` how messy its finger is, `care` how gently it steers.
-import { REACH, Ride, TUNE } from '../js/rules.js';
-import { HALF, makeRoad } from '../js/route.js';
+import { Ride, TUNE, pace } from '../js/rules.js';
+import { HALF, LEG, makeRoad } from '../js/route.js';
 import { FIRST, opened, poolFor, rideFor } from '../js/stuff.js';
-import { after, fresh } from '../js/save.js';
 
 export const PLAYERS = { careful: { lag: 0.16, shake: 0.12 }, normal: { lag: 0.24, shake: 0.35 }, clumsy: { lag: 0.36, shake: 0.9, care: 0.75 } };
 export const dice = (seed) => { let s = (seed * 7919) % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
-export function drive({ lag = 0.25, shake = 0.25, seed = 1, care = 1, greed = 1, pop = 0, piles = [], fresh = [], towns = [], steer = null, save = true, lesson = 0, limit = 500 } = {}) {
+export function drive({ lag = 0.25, shake = 0.25, seed = 1, care = 1, settle = () => false, pop = 0, piles = [], fresh = [], towns = [], steer = null, save = true, lesson = 0, limit = 500 } = {}) {
   const roll = dice(seed), route = makeRoad({ roll, pool: poolFor(pop), piles, fresh, towns }), R = new Ride(route, { roll, ride: rideFor(pop), lesson }), dt = 1 / 60, plan = [], count = {}, heights = [];
   let want = 0, wob = 0, last = '';
   while (R.phase !== 'done' && R.t < limit) {
@@ -23,12 +22,13 @@ export function drive({ lag = 0.25, shake = 0.25, seed = 1, care = 1, greed = 1,
         if (e.type === 'log' && Math.abs(e.x - x) < 2.1) c += 9 * u;
         if (e.type === 'ducks' && Math.abs((e.x ?? -2.2 * e.dir) + e.dir * when(e) - x) < 1.4) c += 5 * u;
         if (e.type === 'gate') c += Math.max(0, Math.abs(x - e.x) - 0.35) * 9 * u;
-        if (e.type === 'cable' && !R.has('pole') && Ride.cableAt(e, x) < R.tall + 0.35) c += 6 * u;
+        if (e.type === 'cable' && !R.has('pole') && Ride.cableAt(e, x) < R.height + 0.35) c += 6 * u;
         if (e.type === 'branch' && !R.has('pole') && e.side * x > -1.1) c += 6 * u;
         if (e.type === 'thief' && !R.has('lamp') && !R.has('monkey') && e.side * x > -1.2) c += 5 * u;
-        if (e.type === 'toss') c += e.side * x < REACH + 0.25 ? 3 * greed : 0;
+        if (e.type === 'toss') c += e.side * x < 0.2 ? 3 : 0;
         if (e.type === 'pile') c += Math.abs(x - e.x) > 1.2 ? 14 * u : 0;
-        if (e.type === 'stop') c += Math.abs(x) < REACH + 0.25 ? 8 * greed : 0;
+        if (e.type === 'stop') c += (e.n % 2 ? x > -0.8 : x < 0.8) ? 8 : 0;
+        if (e.type === 'fork') c += (settle(R, e) ? x > -0.9 : x < 0.9) ? 20 : 0;
       }
       if (c < best) { best = c; goal = x; }
     }
@@ -38,7 +38,7 @@ export function drive({ lag = 0.25, shake = 0.25, seed = 1, care = 1, greed = 1,
     R.step(dt, want);
     for (const e of R.drain()) { count[e.type] = (count[e.type] || 0) + 1; if (['bump', 'gate', 'snag', 'hole', 'down', 'wind', 'stolen'].includes(e.type)) last = `${e.type}${e.what ? ':' + e.what : ''}@${Math.round(R.z)}`; if (e.type === 'over') count.last = last; if (e.type === 'add') heights.push([Math.round(R.t), +R.height.toFixed(1)]); if (e.type === 'over') count.why = e.why; }
   }
-  return { time: R.t, z: R.z, things: R.items.length, height: R.height, tall: R.tall, best: R.best, lost: R.lost, saves: R.saves, folk: R.folk, crash: R.crash, count, heights };
+  return { time: R.t, z: R.z, things: R.items.length, height: R.height, best: R.best, lost: R.lost, saves: R.saves, folk: R.folk, settled: R.settled, crash: R.crash, count, heights };
 }
 const median = (l) => l.slice().sort((a, b) => a - b)[Math.floor(l.length / 2)];
 if (process.argv[1]?.endsWith('driver.mjs')) {
@@ -49,14 +49,18 @@ if (process.argv[1]?.endsWith('driver.mjs')) {
     const q = (f) => median(all.map(f));
     console.log(name.padEnd(8), 'ends at', Math.round(q((r) => r.z)), 'm after', Math.round(q((r) => r.time)), 's (', Math.round(Math.min(...all.map((r) => r.time))), 'to', Math.round(Math.max(...all.map((r) => r.time))), ') tallest', q((r) => r.best).toFixed(1), 'phew', q((r) => r.saves), 'people', q((r) => r.folk), 'at 10 s', q((r) => r.heights.filter(([s]) => s <= 10).pop()?.[1] ?? 0), 'm', JSON.stringify(why));
   }
-  console.log('\nTHIRTY RIDES IN A ROW: metres of each ride, * won the pile back, ! new record, + something new opened');
-  for (const [name, o] of Object.entries(PLAYERS)) {
-    let S = fresh(), known = 0, got = 0; const line = [];
-    for (let i = 0; i < 30; i++) {
-      const pool = poolFor(S.pop), news = pool.slice(FIRST.length + known); known = pool.length - FIRST.length;
-      const r = drive({ ...o, seed: 100 + i * 7, pop: S.pop, piles: S.piles, fresh: news, towns: S.towns, limit: 200 }), was = S; S = after(S, { z: r.z, crash: r.crash, tall: r.best }); got += r.count.pile ? 1 : 0;
-      line.push(`${r.best.toFixed(0)}${r.count.pile ? '*' : ''}${S.tall > was.tall ? '!' : ''}${opened(S.pop).length > opened(was.pop).length ? '+' : ''}`);
+  for (const [plan, settle] of [['STOPS EARLY', (R, e) => e.place >= 1 && R.folk >= 4], ['GREEDY', (R, e) => e.place >= 3]]) {
+    console.log(`\n${plan}: twelve rides in a row`);
+    for (const [name, o] of Object.entries(PLAYERS)) {
+      let pop = 0, piles = [], towns = [], known = 0, built = 0, got = 0; const line = [], when = [];
+      for (let i = 0; i < 12; i++) {
+        const pool = poolFor(pop), fresh = pool.slice(FIRST.length + known); known = pool.length - FIRST.length;
+        const r = drive({ ...o, seed: 100 + i * 7, pop, piles, fresh, towns, settle });
+        const hit = r.count.pile || 0; got += hit; piles = piles.filter((p) => p.z > r.z); if (r.crash && r.crash.ids.length > 2) piles = [...piles, r.crash].slice(-3);
+        const won = r.settled ? r.folk * r.settled : 0; const before = opened(pop).length; pop += won; built += won ? 1 : 0; if (opened(pop).length > before) when.push(i + 1); if (won) towns[r.settled] = (towns[r.settled] || 0) + won;
+        line.push(`${r.settled ? '+' + won : 'x'}${hit ? '*' : ''} ${Math.round(r.z)}m ${r.best.toFixed(0)}up`);
+      }
+      console.log(' ', name.padEnd(8), 'people', String(pop).padStart(3), 'villages', built, 'piles won back', got, 'new things after rides', when.join(','), '|', line.join(', '));
     }
-    console.log(' ', name.padEnd(8), 'visitors', String(S.pop).padStart(5), 'open', opened(S.pop).length, 'piles', got, '|', line.join(' '));
   }
 }
