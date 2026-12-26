@@ -1,17 +1,17 @@
 // Lets Pelan open without a connection. Asks the network first, so updates arrive at once, but does not wait long for it.
 const CACHE = 'pelan-2', SLOW = 3000; let skip = 0;
-const FILES = ['./', 'style.css', 'app.webmanifest', 'favicon.svg', 'icon-192.png', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'vendor/fonts/bagel-fat-one.woff2', 'vendor/fonts/atkinson-next.woff2',
-  'js/audio.js',
-  'js/content.js',
-  'js/main.js',
-  'js/state.js',
-  'js/ui/dom.js',
-  'js/ui/why.js',
-  'js/world/kit.js',
-  'js/world/plants.js',
-  'js/world/scene.js',
-  'js/world/sky.js',
-  'js/world/snail.js',
+const FILES = ['./', 'app.css', 'app.webmanifest', 'favicon.svg', 'icon-192.png', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'vendor/fonts/bagel-fat-one.woff2', 'vendor/fonts/atkinson-next.woff2',
+  'app/audio.js',
+  'app/content.js',
+  'app/main.js',
+  'app/state.js',
+  'app/ui/dom.js',
+  'app/ui/why.js',
+  'app/world/kit.js',
+  'app/world/plants.js',
+  'app/world/scene.js',
+  'app/world/sky.js',
+  'app/world/snail.js',
 ];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('pelan-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

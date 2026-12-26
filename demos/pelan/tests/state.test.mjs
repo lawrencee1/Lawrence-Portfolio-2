@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import * as G from '../js/state.js';
-import { HABITS, VISITORS, MOST } from '../js/content.js';
+import * as G from '../app/state.js';
+import { HABITS, VISITORS, MOST } from '../app/content.js';
 
 const at = (d, h = 10) => new Date(2026, 0, d, h).getTime(), key = d => G.dayKey(at(d));
 const fresh = (n = 1) => { const s = G.newSave(at(1)); for (let i = 0; i < n; i++) G.addHabit(s, { title: 'Habit ' + i, after: 'I wake up', tiny: 'small' }, at(1)); return s; };
@@ -28,6 +28,7 @@ test('missing days takes nothing away, and coming back gives a little extra, onc
   G.untick(s, 'h1', key(6)); assert.equal(JSON.stringify(G.garden(s)), before);
   G.tick(s, 'h1', 'full', key(6)); assert.equal(G.garden(s).filter(x => x.kind === 'gift').length, 1); assert.equal(G.tick(s, 'h1', 'full', key(7)).gift, false);
 });
+test('filling in the past brings no second welcome gift', () => { const s = fresh(); G.tick(s, 'h1', 'full', key(1)); G.tick(s, 'h1', 'full', key(9)); assert.equal(G.tick(s, 'h1', 'full', key(8)).gift, false); });
 test('yesterday can be filled in, and nothing already growing moves', () => {
   const s = fresh(); G.tick(s, 'h1', 'full', key(1)); G.tick(s, 'h1', 'full', key(3)); const old = G.garden(s).map(x => x.at);
   G.tick(s, 'h1', 'full', key(2)); const now = G.garden(s).map(x => x.at); assert.ok(old.every(x => now.includes(x))); assert.equal(G.count(s, 'h1'), 3);
@@ -68,5 +69,5 @@ test('the suggestions fit their fields', () => { for (const h of HABITS) { asser
 test('the offline list names every file the app needs', () => {
   const root = new URL('../', import.meta.url), list = eval(readFileSync(new URL('sw.js', root), 'utf8').match(/const FILES = (\[[\s\S]*?\]);/)[1]);
   for (const f of list) assert.ok(existsSync(new URL(f, root)), f);
-  for (const f of readdirSync(new URL('js/', root), { recursive: true })) if (f.endsWith('.js')) assert.ok(list.includes('js/' + f.replaceAll('\\', '/')), f);
+  for (const f of readdirSync(new URL('app/', root), { recursive: true })) if (f.endsWith('.js')) assert.ok(list.includes('app/' + f.replaceAll('\\', '/')), f);
 });

@@ -36,9 +36,9 @@ export function ask(build, { cls = '', dismiss = true, outside = dismiss } = {})
     const title = d.querySelector('h2'); if (title) { title.tabIndex = -1; if (!d.querySelector('[autofocus]')) title.setAttribute('autofocus', ''); title.id = 'dlg' + Math.random().toString(36).slice(2, 7); d.setAttribute('aria-labelledby', title.id); }
     const text = d.querySelector(':scope > p'); if (text) { text.id = 'txt' + Math.random().toString(36).slice(2, 7); d.setAttribute('aria-describedby', text.id); }
     d.addEventListener('cancel', e => { e.preventDefault(); if (dismiss) close(); });
-    d.addEventListener('click', e => { if (outside && e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } });
+    d.addEventListener('click', e => { if (outside && e.target === d && performance.now() - opened > 400) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } });
     d.addEventListener('close', () => { d.remove(); if (back?.isConnected) back.focus({ preventScroll: true }); done(value); document.dispatchEvent(new Event('windowclosed')); });
-    document.body.append(d); d.showModal();
+    const opened = performance.now(); document.body.append(d); d.showModal();
   });
 }
 // A short message. With a window open it goes into that window, because everything behind it is hidden.

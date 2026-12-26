@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Pelan garden check</title><style>html,body{margin:0;height:100%;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module">
-import { Scene } from './js/world/scene.js'; import { VISITORS } from './js/content.js';
+import { Scene } from './app/world/scene.js'; import { VISITORS } from './app/content.js';
 const w = window.world = await Scene.open(document.getElementById('c'), {}); w.hold = true;
 window.shot = o => { const n = o.days ?? 10, k = o.habits ?? 1, items = []; let at = 0; for (let d = 0; d < n; d++) { items.push({ kind: 'grass', at: at++ }); for (let i = 0; i < k; i++) items.push({ kind: 'plant', at: at++, family: i }); if (d % 17 === 9) items.push({ kind: 'gift', at: at++ }); }
   w.ready = false; w.hour = o.hour ?? 10; w.plant(items, VISITORS.filter(v => v.at <= n * k)); w.wake(!o.sleep, true); w.setInsets({ top: 0, bottom: 0, ...o.insets }); Object.assign(w.cover, w.insets); w.green.value = w.want; w.cam = null; w.spin = o.spin ?? 0; for (let i = 0; i < 4; i++) { w.drawn = 0; w.touch(); w.last = 0; w.frame(performance.now()); } };

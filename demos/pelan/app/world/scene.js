@@ -121,9 +121,10 @@ export class Scene {
     for (const k in this.cover) this.cover[k] = this.calm ? this.insets[k] : damp(this.cover[k], this.insets[k], 6, dt);
     const clear = Math.max(140, this.h - this.cover.top - this.cover.bottom), fit = this.h / clear, wide = clamp((this.w - this.cover.right) / clear, 0.45, 2.2), size = this.green.value;
     const far = (3.35 + 1.1 * Math.min(3.2, size - 1.3)) * fit * Math.max(1, 1.08 / wide), up = 0.13 + 0.042 * Math.min(6, size - 1.3) + this.tilt * 0.6, sh = this.show, a = (sh ? sh.a : FRONT) - this.spin; if (sh && (sh.t += dt) > 3) this.show = null;
+    // While something grows the view turns to it. Plants far out pull the view further.
     const c = (this.cam ??= { d: far, up, a }), k = this.calm ? 1 : 1 - Math.exp(-(this.held ? 14 : 2.6) * dt); c.d = lerp(c.d, far, k); c.up = lerp(c.up, clamp(up, 0.05, 1.1), k); c.a = lerp(c.a, a, k);
     if (!this.held) { this.spin += this.spinV; this.spinV *= Math.exp(-4 * dt); this.spin = damp(this.spin, 0, 0.5, dt); this.tilt = damp(this.tilt, 0, 0.5, dt); }
-    const y = 0.42; const L = this.look0, lk = sh ? 0.34 : 0; L.x = lerp(L.x, sh ? sh.x * lk : 0, k); L.z = lerp(L.z, sh ? sh.z * lk : 0, k); this.camera.position.set(L.x + Math.cos(c.a) * Math.cos(c.up) * c.d, y + Math.sin(c.up) * c.d, L.z + Math.sin(c.a) * Math.cos(c.up) * c.d); this.camera.lookAt(L.x, y, L.z);
+    const y = 0.42; const L = this.look0, lk = sh ? clamp(0.34 + (Math.hypot(sh.x, sh.z) - 5) * 0.07, 0.34, 0.66) : 0; L.x = lerp(L.x, sh ? sh.x * lk : 0, k); L.z = lerp(L.z, sh ? sh.z * lk : 0, k); this.camera.position.set(L.x + Math.cos(c.a) * Math.cos(c.up) * c.d, y + Math.sin(c.up) * c.d, L.z + Math.sin(c.a) * Math.cos(c.up) * c.d); this.camera.lookAt(L.x, y, L.z);
     this.camera.setViewOffset(this.w, this.h, this.cover.right / 2, (this.cover.bottom - this.cover.top) / 2, this.w, this.h);
     const d = new Date(), hour = this.hour ?? d.getHours() + d.getMinutes() / 60; this.sky.setHour(hour, c.a, c.a); this.scene.fog.near = c.d * 0.95 + size * 0.5; this.scene.fog.far = c.d + size * 1.2 + 9;
     this.flyU.on.value = this.sky.night; this.flies.visible = this.sky.night > 0.05; this.flyU.px.value = this.ratio;

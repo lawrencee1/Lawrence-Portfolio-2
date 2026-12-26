@@ -58,7 +58,7 @@ export function latest(s, day) { const d = Object.entries(s.days[day]?.done || {
 // Returns what grew: { at, gift, visitor }.
 export function tick(s, id, how, day) {
   const h = s.habits.find(h => h.id === id && !h.gone); if (!h || isDone(s, id, day)) return null;
-  const back = wasAway(s, day) && !Object.keys(s.days[day]?.done || {}).length, d = entry(s, day), before = total(s);
+  const some = k => Object.keys(s.days[k]?.done || {}).length > 0, back = wasAway(s, day) && !some(day) && !Object.keys(s.days).some(k => k > day && some(k)), d = entry(s, day), before = total(s);
   d.done[id] = { how: how === 'tiny' ? 'tiny' : 'full', at: s.next++ };
   const out = { at: d.done[id].at, gift: false, visitor: VISITORS.find(v => v.at === before + 1) || null };
   if (back && d.gift === null) { d.gift = s.next++; out.gift = true; } // a little extra for coming back
