@@ -7,7 +7,11 @@ Play: https://lawrencenathan.vercel.app/stuff
 
 ## How it plays
 
-- Drag to steer. Steering makes the tower sway; steering into the lean saves it. Close calls make somebody jump on.
+- Drag to steer. The whole tower leans like a broom on your hand (`B` in `js/rules.js`). Inside the tipping point it comes back by itself.
+  Past it, it goes over slowly, time slows down and an arrow shows the way: **ride under it and you save it.** The later the save, the more
+  people jump on (1, 2 or 5). Every caught thing shoves the tower, so there is always something to balance.
+- On the very first ride the tower hangs and waits until you have found out how to save it (`lesson`).
+- The water: hold still while you fly and a tower of any height lands safely. Land while leaning and the lean gets a shove.
 - A crash knocks things off the top and shakes the rest. **If the tower tips over, the ride is over.**
 - **What you lost lies where you fell.** Reach it on your next ride and it all jumps back on. Up to three piles wait on the road.
 - After every 340 metres a new place begins, with a choice. Left: build a village here, people aboard times the number of the place.
@@ -20,7 +24,7 @@ Play: https://lawrencenathan.vercel.app/stuff
 
 | File | What it does |
 | --- | --- |
-| `js/rules.js` | The ride without a screen: steering, sway, crashes, piles, forks, what each thing does. `TUNE` and `pace` hold the feel |
+| `js/rules.js` | The ride without a screen: steering, the lean, crashes, piles, forks, what each thing does. `TUNE` and `pace` hold the feel |
 | `js/route.js` | Rolls a new road for every ride. `D` lists the dangers, `MENU` which place has which |
 | `js/stuff.js`, `js/words.js` | The things, vehicles and unlocks; the words (English and Indonesian) |
 | `js/save.js`, `js/card.js` | What stays between rides; the card with the island map |
@@ -35,3 +39,9 @@ node demos/too-much-stuff/tests/driver.mjs
 ```
 
 `?dev` puts `tms` on the window, `?lang=id` changes the language. Old saves must keep working (`read` in `js/save.js`).
+
+## For YouTube
+
+`node tools/pack.mjs` writes `upload/too-much-stuff-youtube.zip` and checks YouTube's rules. `upload/LISTING.md` has the steps and the text to paste.
+From about 20 metres up the sky turns into space (`heaven` in `js/view/show.js`, `uUp` in `js/view/world.js`): only a picture, the rules do not know
+about it. The game photographs the tower while it stands (`snap`, `photo`); the best one is the PR photo on the card.

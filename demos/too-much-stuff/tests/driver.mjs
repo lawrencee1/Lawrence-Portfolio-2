@@ -1,19 +1,20 @@
 // A test driver. `lag` is how late it reacts (seconds), `shake` how messy its finger is, `care` how gently it steers.
 import { Ride, TUNE, pace } from '../js/rules.js';
 import { HALF, LEG, makeRoad } from '../js/route.js';
-import { opened, poolFor, rideFor } from '../js/stuff.js';
+import { FIRST, opened, poolFor, rideFor } from '../js/stuff.js';
 
-export const PLAYERS = { careful: { lag: 0.16, shake: 0.12, care: 1.25 }, normal: { lag: 0.24, shake: 0.35 }, clumsy: { lag: 0.36, shake: 0.9, care: 0.75 } };
+export const PLAYERS = { careful: { lag: 0.16, shake: 0.12 }, normal: { lag: 0.24, shake: 0.35 }, clumsy: { lag: 0.36, shake: 0.9, care: 0.75 } };
 export const dice = (seed) => { let s = (seed * 7919) % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
-export function drive({ lag = 0.25, shake = 0.25, seed = 1, care = 1, settle = () => false, pop = 0, piles = [], fresh = [], towns = [], steer = null, limit = 500 } = {}) {
-  const roll = dice(seed), route = makeRoad({ roll, pool: poolFor(pop), piles, fresh, towns }), R = new Ride(route, { roll, ride: rideFor(pop) }), dt = 1 / 60, plan = [], count = {}, heights = [];
+export function drive({ lag = 0.25, shake = 0.25, seed = 1, care = 1, settle = () => false, pop = 0, piles = [], fresh = [], towns = [], steer = null, save = true, lesson = 0, limit = 500 } = {}) {
+  const roll = dice(seed), route = makeRoad({ roll, pool: poolFor(pop), piles, fresh, towns }), R = new Ride(route, { roll, ride: rideFor(pop), lesson }), dt = 1 / 60, plan = [], count = {}, heights = [];
   let want = 0, wob = 0, last = '';
   while (R.phase !== 'done' && R.t < limit) {
-    let goal = 0, best = 9e9; const see = 2.1 * R.speed;
+    const lean = (R.B + R.Bv * 0.22) / R.crit; let goal = 0, best = 9e9; const see = 2.1 * R.speed;
     const near = R.live.filter((e) => e.z - R.z > -1 && e.z - R.z < see + 8 && !e.done), when = (e) => (e.z - R.z) / Math.max(4, R.speed - (e.v || 0));
     if (steer) goal = steer(R); else for (let x = -HALF + 0.6; x <= HALF - 0.6; x += 0.2) {
       let c = Math.abs(x - R.x) * 0.35 + Math.abs(x) * 0.12;
+      if (save && Math.abs(lean) > 0.55) c += Math.max(0, Math.min(1.9, Math.abs(lean) * 1.3) - (x - R.x) * Math.sign(lean)) * (Math.abs(lean) > 0.95 ? 26 : 5);        // get under it
       for (const e of near) {
         const u = 1 + 3 * Math.max(0, 1 - when(e) / 2.1);
         if (e.type === 'holes') for (const h of e.xs) c += Math.abs(h - x) < 0.95 ? 6 * u : 0;
@@ -53,7 +54,7 @@ if (process.argv[1]?.endsWith('driver.mjs')) {
     for (const [name, o] of Object.entries(PLAYERS)) {
       let pop = 0, piles = [], towns = [], known = 0, built = 0, got = 0; const line = [], when = [];
       for (let i = 0; i < 12; i++) {
-        const pool = poolFor(pop), fresh = pool.slice(5 + known); known = pool.length - 5;
+        const pool = poolFor(pop), fresh = pool.slice(FIRST.length + known); known = pool.length - FIRST.length;
         const r = drive({ ...o, seed: 100 + i * 7, pop, piles, fresh, towns, settle });
         const hit = r.count.pile || 0; got += hit; piles = piles.filter((p) => p.z > r.z); if (r.crash && r.crash.ids.length > 2) piles = [...piles, r.crash].slice(-3);
         const won = r.settled ? r.folk * r.settled : 0; const before = opened(pop).length; pop += won; built += won ? 1 : 0; if (opened(pop).length > before) when.push(i + 1); if (won) towns[r.settled] = (towns[r.settled] || 0) + won;

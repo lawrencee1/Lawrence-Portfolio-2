@@ -19,6 +19,23 @@ export const STUFF = {
   magnet: { h: 1.2, m: 1.1, big: true },           // catches everything people throw, and takes both things at a stop
   ferris: { h: 2.9, m: 1.6, folk: 5, big: true },  // five people having the time of their lives
   elephant: { h: 2.1, m: 4, folk: 1, big: true },  // so heavy that nothing below it moves
+  // the crazy ones: most of them keep giant towers standing
+  snake: { h: 0.6, m: 0.8, big: true },            // winds round the whole tower and holds it tight
+  sumo: { h: 1.45, m: 3, folk: 1, big: true },     // stomps every few seconds and shakes the tower straight
+  ufo: { h: 0.55, m: 0.3, big: true },             // catches the top in its beam when it is about to go
+  octo: { h: 1.05, m: 0.9, big: true },            // eight arms hold everything around it
+  tramp: { h: 0.6, m: 0.6, big: true },            // what gets knocked off bounces back on
+  spring: { h: 0.75, m: 0.5, big: true },          // hops over whatever is in the way
+  clock: { h: 1.3, m: 0.8, big: true },            // time nearly stops when it gets close
+  wreck: { h: 1.7, m: 1.6, big: true },            // smashes trucks, scooters, logs and gates
+  jet: { h: 1.0, m: 0.6, big: true },              // flies the whole tower over everything for a while
+  seal: { h: 1.25, m: 1, big: true },              // born to balance: always finds the middle
+  giraffe: { h: 2.8, m: 1.4, big: true },          // its neck leans the other way
+  copy: { h: 0.95, m: 1, big: true },              // everything you catch comes twice
+  cement: { h: 1.2, m: 2, big: true },             // everything below it turns solid
+  disco: { h: 1.1, m: 0.6, big: true },            // every close call brings three people
+  walker: { h: 1.6, m: 0.6, folk: 1, big: true },  // a rope walker with a long pole: everything tips slower
+  void: { h: 0.95, m: 0.1, big: true },            // a small black hole: holds it all together, but eats small things
   basket: { h: 0.55, m: 0.4 }, box: { h: 0.65, m: 0.5 }, melon: { h: 0.6, m: 0.6 }, pot: { h: 0.7, m: 0.5 }, case: { h: 0.55, m: 0.5 },
 };
 export const SMALL = ['basket', 'box', 'melon', 'pot', 'case'];
@@ -30,8 +47,8 @@ export const RIDES = {
   pickup: { start: ['rice', 'mattress', 'case', 'box', 'melon', 'pot', 'basket', 'box'], calm: 0.76, wide: 0.25, quick: 0.86 },
 };
 /** What the first players know, then what opens as more people live on the island. */
-export const FIRST = ['hens', 'bath', 'granny', 'balloons', 'stall'];
-export const UNLOCKS = [[6, 'pole'], [14, 'horn'], [24, 'house'], [36, 'cart'], [50, 'monkey'], [68, 'boat'], [90, 'rocket'], [115, 'lamp'], [145, 'mill'], [185, 'pickup'], [235, 'magnet'], [300, 'ferris'], [380, 'elephant']];
+export const FIRST = ['hens', 'bath', 'granny', 'balloons', 'stall', 'snake', 'sumo'];
+export const UNLOCKS = [[4, 'ufo'], [9, 'tramp'], [15, 'pole'], [22, 'octo'], [30, 'spring'], [39, 'cart'], [49, 'house'], [60, 'clock'], [72, 'horn'], [86, 'wreck'], [101, 'monkey'], [118, 'jet'], [137, 'seal'], [158, 'boat'], [180, 'pickup'], [205, 'giraffe'], [235, 'copy'], [270, 'rocket'], [310, 'cement'], [355, 'lamp'], [405, 'disco'], [460, 'mill'], [520, 'walker'], [590, 'magnet'], [670, 'ferris'], [760, 'void'], [880, 'elephant']];
 export const opened = (pop) => UNLOCKS.filter(([n]) => pop >= n).map(([, id]) => id);
 export const poolFor = (pop) => [...FIRST, ...opened(pop).filter((id) => STUFF[id])];
 export const rideFor = (pop) => opened(pop).filter((id) => RIDES[id]).pop() || 'scooter';

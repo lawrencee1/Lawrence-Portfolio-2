@@ -42,7 +42,7 @@ export function makeRoad({ roll = Math.random, pool, fresh = [], piles = [], tow
   const big = () => { if (!bag.length) { bag.push(...pool); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(roll() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } } return bag.pop(); };
   const stop = (z, first) => { let a = first || big(), b = big(); if (a === b) b = big() || pool[0]; if (a === b) b = pool.find((x) => x !== a); ev.push(roll() < 0.5 ? { z, type: 'stop', left: a, right: b } : { z, type: 'stop', left: b, right: a }); };
   // The start is always quick: five things in six seconds.
-  [20, 33, 46, 59].forEach((z, i) => ev.push({ z, type: 'toss', side: i % 2 ? -1 : 1, id: small() }));
+  [20, 31, 42, 53, 64].forEach((z, i) => ev.push({ z, type: 'toss', side: i % 2 ? -1 : 1, id: small() }));
   stop(88, fresh[0]);
   for (let n = 0; n < legs; n++) {
     const from = n * LEG, d = Math.min(1.3, 0.1 + n * 0.3), menu = MENU[nameOf(n)];
@@ -51,10 +51,10 @@ export function makeRoad({ roll = Math.random, pool, fresh = [], piles = [], tow
       // whoever lives here throws you something
       const helpers = Math.min(5, Math.ceil((towns[n % PLACES.length] || 0) / 8)); for (let k = 0; k < helpers; k++) ev.push({ z: from + 12 + k * 9, type: 'toss', side: k % 2 ? -1 : 1, id: small(), local: true });
     }
-    let z = from + (n ? CLEAR + 12 : 116), next = n ? 40 : 100, last = '', gift = 0, nth = n ? 0 : 1;
+    let z = from + (n ? CLEAR + 12 : 116), next = n ? 34 : 92, last = '', gift = 0, nth = n ? 0 : 1;
     while (z < from + LEG - 62) {
       if (near(z, 24)) { z += 26; continue; }
-      if (z - from > next) { stop(z + 12, fresh[nth]); nth += fresh[nth] ? 1 : 0; z += 38; next += 135; continue; }
+      if (z - from > next) { stop(z + 12, fresh[nth]); nth += fresh[nth] ? 1 : 0; z += 38; next += 88; continue; }
       let k; do k = pick(roll, menu); while (k === last); last = k;
       const [list, room] = D[k](z, roll, d); if (z + room > from + LEG - 40) break;
       ev.push(...list); z += room * (1 - 0.18 * Math.min(1, d));
