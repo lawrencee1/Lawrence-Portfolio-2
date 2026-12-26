@@ -22,6 +22,8 @@ Served at `/demos/too-much-stuff/` (short link `/stuff`), **redeploys on every p
   **rejected**: too easy, and the names of the things were gone. "I still like the previous version better." So the third version is back
   (`fd349d0`, plus a save file that reads both). **Keep the cards with names and what each thing does. Do not make saving easier:** the fourth
   version had a stronger rescue (`save` 3.4 instead of 2.6), slower falls and slower swings for tall towers, and that is what made it easy.
+- Two agents played the third version from pictures (26 December 2026, small sample, no ride ended in a fall): saving was understood from "Get
+  under it!" and the arrow, the names helped, and the start (up to about 9 m) felt too easy. The start was not changed: ask the owner first.
 - Change one thing at a time on top of what the owner likes, and say what changed. The PR photo and the sky up to space can be taken from
   `240a670` (`photo`, `record`, `heaven` in `js/view/show.js`, the sky shader in `js/view/world.js`) without touching the rules.
 - Test drivers do not feel difficulty: they crashed sooner in the version the owner found too easy. Before a big change goes live, let somebody

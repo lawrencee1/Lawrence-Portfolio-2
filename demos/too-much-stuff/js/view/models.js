@@ -295,7 +295,7 @@ export function thief(side) {
 /** Two ways to go: build here, or ride on. */
 export function arch() {
   const post = (x, c) => [part(tube(0.16, 0.2, 5.2, 8), C.cream, { at: [x, 2.6, 0] }), part(ball(0.28, 10, 8), c, { at: [x, 5.35, 0] })];
-  const g = mesh([...post(-3.75, C.red), ...post(0, C.yel), ...post(3.75, C.grn), part(box(3.5, 1.15, 0.12), C.red, { at: [-1.87, 4.45, 0] }), part(box(3.5, 1.15, 0.12), C.grn, { at: [1.87, 4.45, 0] }), part(box(3.2, 0.12, 0.16), C.cream, { at: [-1.87, 4.95, 0] }), part(box(3.2, 0.12, 0.16), C.cream, { at: [-1.87, 3.95, 0] }), part(box(3.2, 0.12, 0.16), C.cream, { at: [1.87, 4.95, 0] }), part(box(3.2, 0.12, 0.16), C.cream, { at: [1.87, 3.95, 0] }),
+  const g = mesh([...post(-3.75, C.grn), ...post(0, C.yel), ...post(3.75, C.red), part(box(3.5, 1.15, 0.12), C.grn, { at: [-1.87, 4.45, 0] }), part(box(3.5, 1.15, 0.12), C.red, { at: [1.87, 4.45, 0] }), part(box(3.2, 0.12, 0.16), C.cream, { at: [-1.87, 4.95, 0] }), part(box(3.2, 0.12, 0.16), C.cream, { at: [-1.87, 3.95, 0] }), part(box(3.2, 0.12, 0.16), C.cream, { at: [1.87, 4.95, 0] }), part(box(3.2, 0.12, 0.16), C.cream, { at: [1.87, 3.95, 0] }),
     part(box(0.75, 0.42, 0.1), C.cream, { at: [-1.87, 4.3, 0.08] }), part(tube(0.05, 0.62, 0.36, 4), C.cream, { at: [-1.87, 4.68, 0.08], rot: [0, Math.PI / 4, 0], size: [1, 1, 0.2] }), part(cone(0.36, 0.5, 3), C.cream, { at: [1.87, 4.55, 0.08], size: [1, 1, 0.2] }), part(box(0.2, 0.36, 0.1), C.cream, { at: [1.87, 4.2, 0.08] })]);
   return g;
 }
