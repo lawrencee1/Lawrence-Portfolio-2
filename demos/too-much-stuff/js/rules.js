@@ -19,8 +19,8 @@ export const TUNE = {
   flick: 6,           // how fast you can move before more speed stops mattering
   save: 4.3,          // how much more driving under it counts while it tips
   over: 1.4, fast: 0.38,   // how it goes over: slowly enough for a person to answer
-  throw: 0.9,       // what a caught thing does to the tower
-  jolt: 0.5, side: 0.05, wild: 2, far: 1000, top: 7, thin: 0.12, calm: 6,
+  throw: 1.2,       // what a caught thing does to the tower
+  jolt: 0.7, side: 0.05, wild: 1.7, far: 1000, top: 7, thin: 0.12, calm: 6, knock: 0.9,
 };
 /** The further from home, the rougher the ride: the power-ups are what keeps a giant standing out there. */
 export const rough = (z) => 1 + TUNE.wild * Math.max(0, z - 250) / TUNE.far;
@@ -146,6 +146,7 @@ export class Ride {
     if (this.has('elephant')) s *= 0.8;
     const dir = Math.sign(this.B + this.Bv * 0.3) || (this.roll() < 0.5 ? -1 : 1);
     this.Bv += dir * s * TUNE.jolt * (this.z < LEG ? 0.75 : 1) * Math.min(1.6, rough(this.z)) * (0.85 + this.roll() * 0.3);
+    if (s > 1.5) this.B += dir * this.crit * TUNE.knock * Math.min(1.2, s / 2.9);      // a real crash throws it halfway over at once
     this.items.forEach((i, k) => { i.v += dir * s * (0.2 + this.roll() * 0.4) * Math.min(1, 10 / this.items.length); });
   }
 
@@ -163,7 +164,7 @@ export class Ride {
     if (Math.abs(u) < 1) f -= TUNE.back * this.B * (1 - u * u * 0.85); else f += s * Math.min(1, (Math.abs(this.B) - crit) * 5 + 0.25) * TUNE.over * slow;
     f -= (this.push + this.curve + (this.has('mill') ? 0.45 : 1) * this.wind * (this.has('balloons') ? 1.35 : 1)) * TUNE.side * tall * Math.min(1.5, wild);
     if (this.has('snake') && !this.teeter) f += Math.sin(this.t * 2.05) * 0.42 * this.R.calm;      // the snake dances, and the tower dances along
-    f -= this.Bv * (TUNE.damp + (this.has('bath') ? 0.8 : 0) + Math.min(24, this.guests) * 0.012);
+    f -= this.Bv * (TUNE.damp + (this.has('bath') ? 0.38 : 0) + Math.min(24, this.guests) * 0.012);
     if (this.beam > 0) f -= this.B * 30 + this.Bv * 7;
     if (this.B * this.Bv < 0 && Math.abs(u) < 0.55) f -= this.Bv * TUNE.calm;          // on its way back it loses its swing: chasing every lean never rocks it over
     if (this.pull) { if (this.teeter) this.pull = 0; else f += this.pull * 5; }
@@ -183,8 +184,8 @@ export class Ride {
       this.teeter = false; this.Bv *= 0.35; this.saves++; if (this.lesson > 0) this.lesson--; const grade = this.peak > 0.72 ? 3 : this.peak > 0.34 ? 2 : 1, more = [0, 1, 2, 5][grade] * (this.has('disco') ? 3 : 1); if (this.has('seal')) this.more.push({ at: this.t + 0.3, id: LIGHT[Math.floor(this.roll() * LIGHT.length)] }); if (grade > 1) this.great = (this.great || 0) + 1;
       this.guests = Math.min(40, this.guests + more); this.say('phew', { n: this.guests, more, grade }); return;
     }
-    if (p > 0.55 && this.t > this.slideAt && this.items.length > 9 && !this.awake('monkey')) { this.slideAt = this.t + 0.4; this.Bv -= s * 0.16; this.drop(this.items.length - 1, 'slide'); }      // it comes apart from the top first
-    if (p >= 1) this.drop(1, 'lean');
+    if (p > 0.55 && !(this.lesson > 0) && this.t > this.slideAt && this.items.length > 9 && !this.awake('monkey')) { this.slideAt = this.t + 0.4; this.Bv -= s * 0.16; this.drop(this.items.length - 1, 'slide'); }      // it comes apart from the top first
+    if (p >= 1 && !(this.lesson > 0)) this.drop(1, 'lean');
   }
 
   /** The small wobble between the things. It is only for the eye. */
@@ -259,7 +260,7 @@ export class Ride {
         e.walk = (e.walk ?? 0) + dt * (e.moved ? 3.4 : 1.0); e.x = e.dir * (-2.2 + e.walk); this.bump(e, 1.0, 0.5, 'ducks');
       }
       if (e.done || d > 0) continue;
-      if (e.type === 'holes') { e.done = true; if (this.y < 0.15) for (const x of e.xs) if (Math.abs(x - this.x) < 0.72) { if (this.float()) this.say('float', { x }); else if (this.dodge(e, 'hole')) break; else { this.drop(this.cost(this.z > LEG ? 2 : 1), 'hole'); this.jolt(this.has('elephant') ? 3.2 : 1.9); this.say('hole', { x }); } } }
+      if (e.type === 'holes') { e.done = true; if (this.y < 0.15) for (const x of e.xs) if (Math.abs(x - this.x) < 0.74 + this.R.wide * 0.4) { if (this.float()) this.say('float', { x }); else if (this.dodge(e, 'hole')) break; else { this.drop(this.cost(this.z > LEG ? 2 : 1), 'hole'); this.jolt(this.has('elephant') ? 3.2 : 1.9); this.say('hole', { x }); } } }
       else if (e.type === 'toss') { if (e.side * this.x > (this.has('magnet') ? 0.2 : REACH)) { e.done = e.took2 = true; this.add(e.id, false, e.side); if (this.has('snake')) this.more.push({ at: this.t + 0.3, id: e.id }); } else { e.done = true; this.say('missed', { id: e.id }); } }
       else if (e.type === 'stop') {      // the edge you ride at decides, the middle takes nothing, the octopus takes both
         e.done = true; const near = this.x < -REACH ? 'left' : this.x > REACH ? 'right' : ''; if (!near) { this.say('missed', { big: true }); continue; }

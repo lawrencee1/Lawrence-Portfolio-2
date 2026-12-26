@@ -43,8 +43,8 @@ export const SMALL = ['basket', 'box', 'melon', 'pot', 'case'];
 /** What you ride. start = things already on it, calm = how much less it sways, wide = how much room it needs. */
 export const RIDES = {
   scooter: { start: ['rice', 'mattress'], calm: 1, wide: 0, quick: 1 },
-  cart: { start: ['rice', 'mattress', 'case', 'box', 'pot'], calm: 0.78, wide: 0.06, quick: 0.95 },
-  pickup: { start: ['rice', 'mattress', 'case', 'box', 'melon', 'pot', 'basket', 'box'], calm: 0.6, wide: 0.12, quick: 0.9 },
+  cart: { start: ['rice', 'mattress', 'case', 'box', 'pot'], calm: 0.92, wide: 0.06, quick: 0.95 },
+  pickup: { start: ['rice', 'mattress', 'case', 'box', 'melon', 'pot', 'basket', 'box'], calm: 0.87, wide: 0.12, quick: 0.9 },
 };
 /** What the first players know, then what opens as more people live on the island. */
 /** What makes you bigger or wilder. Everything else helps you stay up. At a stop one of each stands on either side. */

@@ -26,6 +26,11 @@ Served at `/demos/too-much-stuff/` (short link `/stuff`), **redeploys on every p
   the other trials; many power-ups do the same (snake, octopus, UFO all just keep the tower up); it should still make you go left and right.
   So: every object has one job of its own, helpers against the road rest after each use, dangers wait where you are, things are handed out at the
   edges. **Before adding an object, name the job nobody else has.** A test makes sure that ignoring the road costs you, even with everything open.
+- An agent played this version from pictures while the game kept its own log: going to the edges was fun and the cards were always readable; the
+  bathtub made the tower stand still, resting helpers were not noticed (the Z came after that), potholes could hide behind the tower. All three
+  were changed after that ride. The branch in a pothole is what people really do in Indonesia.
+- **Measure every vehicle, not only the scooter.** In the third version the first scare came after 8 seconds on the scooter but after 75 to 90 on the
+  truck, which is what the owner was riding. That is why it felt too easy. A test now checks the first scare on all of them.
 - Two agents played the third version from pictures (26 December 2026, small sample, no ride ended in a fall): saving was understood from "Get
   under it!" and the arrow, the names helped, and the start (up to about 9 m) felt too easy. The start was not changed: ask the owner first.
 - Change one thing at a time on top of what the owner likes, and say what changed. The PR photo and the sky up to space can be taken from

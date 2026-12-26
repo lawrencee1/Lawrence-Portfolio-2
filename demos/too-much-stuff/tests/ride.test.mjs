@@ -74,6 +74,9 @@ test('ignoring the road costs you, also with everything unlocked', () => {
   const avg = (o) => Array.from({ length: 40 }, (_, i) => drive({ ...PLAYERS.normal, ...o, seed: i + 1, limit: 200 }).time).reduce((a, b) => a + b, 0) / 40;
   for (const pop of [60, 900]) { const care = avg({ pop }), blind = avg({ pop, blind: true }); assert.ok(blind < care * 0.82, `${pop} people: ${blind} s against ${care} s`); }
 });
+test('every vehicle gives you something to balance soon, not only the scooter', () => {
+  const say = Ride.prototype.say; for (const pop of [0, 60, 190, 900]) { const first = []; for (let i = 1; i <= 24; i++) { let t = 99; Ride.prototype.say = function (k, m) { if (k === 'teeter' && t === 99) t = this.t; say.call(this, k, m); }; drive({ ...PLAYERS.normal, seed: i, pop, limit: 60 }); first.push(t); } Ride.prototype.say = say; const mid = first.sort((a, b) => a - b)[12]; assert.ok(mid <= 20, `${rideFor(pop)}: first scare after ${mid} s`); }
+});
 test('you go to the edge to grab things, the middle takes nothing', () => {
   const toss = [{ z: 60, type: 'toss', side: 1, id: 'box' }], stop = [{ z: 60, type: 'stop', left: 'hens', right: 'bath' }], n = (x) => go(toss, TALL, x, 6).had('add');
   assert.equal(n(REACH + 0.3), 1); assert.equal(n(0.8), 0); assert.equal(n(-2.5), 0); const m = go(stop, TALL, 0, 8).R; assert.ok(!m.has('hens') && !m.has('bath')); assert.ok(go(stop, TALL, -2.2, 8).had('add') === 1);

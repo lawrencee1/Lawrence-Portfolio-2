@@ -50,7 +50,7 @@ export function makeRoad({ roll = Math.random, pool, fresh = [], piles = [], tow
     return at - z;
   };
   // The start is always quick: one edge, the other edge, then something big.
-  let turn = side(roll); line(20, turn, 3, 8); line(56, -turn, 2, 8);
+  let turn = side(roll); line(20, turn, 3, 8); line(54, -turn, 3, 8);
   stop(88, fresh[0]);
   for (let n = 0; n < legs; n++) {
     const start = n * LEG, d = Math.min(1.3, 0.1 + n * 0.3), menu = MENU[nameOf(n)];
@@ -66,7 +66,7 @@ export function makeRoad({ roll = Math.random, pool, fresh = [], piles = [], tow
       let k; do k = pick(roll, menu); while (k === last); last = k;
       const [list, room] = D[k](z, roll, d, turn); if (z + room > start + LEG - 40) break;
       ev.push(...list); z += room * (1 - 0.18 * Math.min(1, d));
-      turn = roll() < 0.75 ? -turn : turn; if (++gift % 4) z += line(z, turn, 3 + (roll() < 0.4 ? 1 : 0), 8, 0.35 + d * 0.3) - 4;      // out to one edge, then to the other, with a danger in between
+      turn = roll() < 0.75 ? -turn : turn; if (++gift % 4) z += line(z, turn, 3 + (roll() < 0.6 ? 1 : 0), 7.5, 0.35 + d * 0.3) - 4;      // out to one edge, then to the other, with a danger in between
       z += Math.max(5, 11 - d * 6);
     }
   }

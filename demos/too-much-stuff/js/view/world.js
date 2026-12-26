@@ -1,6 +1,6 @@
 // The road and everything beside it, built in short pieces ahead of the scooter. Also the sky, which turns from dawn to dusk.
 import { G, THREE, ball, bent, bake, cone, crowd, box, glow, mesh, paint, part, soft, tube } from './kit.js';
-import { SCENE, arch, cow, duck, flag, holeShape, log, person, pillar, scooter, thief, truck, villa } from './models.js';
+import { SCENE, arch, cow, duck, flag, holeShape, log, person, pillar, scooter, thief, truck, villa, warning } from './models.js';
 import { CLEAR, HALF, LEG, PLACES, nameOf, placeAt } from '../route.js';
 import { Ride } from '../rules.js';
 
@@ -116,7 +116,8 @@ export class World {
   /** Something comes into view on the road. */
   show(e, extra) {
     const root = new THREE.Group(), o = { e, root, tick: null }; root.position.z = -e.z;
-    if (e.type === 'holes') for (const x of e.xs) { const h = new THREE.Mesh(this.holeGeo, paint()); h.position.set(x, 0.02, 0); h.receiveShadow = true; root.add(h); }
+    if (e.type === 'holes') for (const x of e.xs) { const h = new THREE.Mesh(this.holeGeo, paint()); h.position.set(x, 0.02, 0); h.receiveShadow = true; root.add(h); const w = warning(e.n + Math.round(x)); w.position.set(x, 0, -0.05); root.add(w); (o.signs ||= []).push(w); }
+    if (o.signs) o.tick = (t) => o.signs.forEach((w, i) => { w.rotation.z = Math.sin(t * 2.4 + i) * 0.05; });
     if (e.type === 'cow') { const c = cow(); c.rotation.y = e.x > 0 ? 2.2 : -2.0; root.add(c); o.tick = (t) => { c.position.x = e.x; c.rotation.z = Math.sin(t * 2) * 0.02; root.position.z = -e.z; }; }
     if (e.type === 'ducks') { const all = [0, 1, 2, 3, 4].map((k) => { const d = duck(); d.scale.setScalar(k ? 0.75 : 1.25); d.rotation.y = e.dir * Math.PI / 2; root.add(d); return d; }); o.tick = (t) => all.forEach((d, k) => { const hop = e.done || e.moved ? 0.5 : 0.08; d.position.set((e.x ?? -2.2 * e.dir) - e.dir * k * 0.62, Math.abs(Math.sin(t * 9 + k)) * hop, Math.sin(k * 2) * 0.12); d.rotation.z = Math.sin(t * 9 + k) * 0.12; }); }
     if (e.type === 'truck') { const c = truck(e.n); root.add(c); o.tick = (t) => { root.position.z = -e.z; c.position.set(e.x, Math.abs(Math.sin(t * 12)) * 0.03, 0); }; }

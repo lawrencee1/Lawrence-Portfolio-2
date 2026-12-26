@@ -310,6 +310,8 @@ export const ufo = () => { const g = new THREE.Group(); g.add(mesh([part(ball(1.
 /** One bead of the giant snake, and its head. */
 export const bead = () => bake([part(ball(0.21, 10, 7), '#5ed14a'), part(ball(0.13, 7, 5), '#ffe14a', { at: [0, 0, 0.13], size: [1, 1, 0.6] })]);
 export const snakeHead = () => mesh([part(ball(0.33, 12, 9), '#5ed14a', { size: [1.05, 0.75, 1.2] }), part(ball(0.12, 8, 6), '#ffffff', { at: [-0.17, 0.2, 0.18] }), part(ball(0.12, 8, 6), '#ffffff', { at: [0.17, 0.2, 0.18] }), part(ball(0.06, 6, 5), C.ink, { at: [-0.17, 0.22, 0.28] }), part(ball(0.06, 6, 5), C.ink, { at: [0.17, 0.22, 0.28] }), part(box(0.04, 0.02, 0.35), C.red, { at: [0, -0.06, 0.52] }), part(box(0.12, 0.02, 0.04), C.red, { at: [0, -0.06, 0.7] })]);
+/** What people really do with a pothole: stick a branch in it, so that everybody sees it from far away. */
+export const warning = (k = 0) => mesh([part(tube(0.035, 0.05, 1.5, 6), '#8a5a3a', { at: [0, 0.7, 0], rot: [0, 0, k % 2 ? 0.12 : -0.12] }), ...[[0.22, 1.25, 0.5], [-0.24, 1.1, -0.5], [0.16, 0.85, 0.7], [-0.05, 1.55, 0]].map(([x, y, r], i) => part(ball(0.24, 8, 6), i % 2 ? '#2fae3f' : '#45c24e', { at: [x, y, 0], size: [1.25, 0.6, 0.5], rot: [0, 0, r] })), part(box(0.34, 0.24, 0.03), '#ea2a2a', { at: [0.2, 0.52, 0.03], rot: [0, 0, -0.1] })]);
 /** Floats over a helper that is resting. */
 export const zed = () => mesh([part(box(0.62, 0.15, 0.12), '#ffffff', { at: [0, 0.29, 0] }), part(box(0.62, 0.15, 0.12), '#ffffff', { at: [0, -0.29, 0] }), part(box(0.74, 0.15, 0.12), '#ffffff', { rot: [0, 0, 0.76] })]);
 /** Which way to steer to get under a tipping tower. */
