@@ -10,6 +10,13 @@ Play: https://lawrencenathan.vercel.app/stuff
 - Drag to steer. The whole tower leans like a broom on your hand (`B` in `js/rules.js`). Inside the tipping point it comes back by itself.
   Past it, it goes over slowly, time slows down and an arrow shows the way: **ride under it and you save it.** The later the save, the more
   people jump on (1, 2 or 5). Every caught thing shoves the tower, so there is always something to balance.
+- **You grab things at the edge of the road** (`REACH`), on either side. People stand there in lines, often with a pothole between them, so greed
+  means swerving. Most dangers wait on the side you have just gone out to (`here` in `js/route.js`).
+- **At every stop you choose between help and something bigger or wilder** (`WILD` in `js/stuff.js`). The cards name both and say what they do. In
+  the middle of the road both stay grey and you get nothing.
+- **Each thing has its own job.** Only Granny, the bathtub, the hens, the UFO, the monkey, the black hole and the elephant keep the tower up.
+- **Who helps against the road works once and then rests** (`REST` in `js/rules.js`): it slumps and a Z floats over it. Balloons float over three
+  holes and are gone. So potholes, walls and traffic stay dangerous. A real crash costs about one thing in seven, and at least two or three.
 - On the very first ride the tower hangs and waits until you have found out how to save it (`lesson`).
 - The water: hold still while you fly and a tower of any height lands safely. Land while leaning and the lean gets a shove.
 - A crash knocks things off the top and shakes the rest. **If the tower tips over, the ride is over.**

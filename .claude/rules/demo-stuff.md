@@ -22,6 +22,10 @@ Served at `/demos/too-much-stuff/` (short link `/stuff`), **redeploys on every p
   **rejected**: too easy, and the names of the things were gone. "I still like the previous version better." So the third version is back
   (`fd349d0`, plus a save file that reads both). **Keep the cards with names and what each thing does. Do not make saving easier:** the fourth
   version had a stronger rescue (`save` 3.4 instead of 2.6), slower falls and slower swings for tall towers, and that is what made it easy.
+- What the owner said about the third version with the PR photo and the space sky (26 December 2026): the power-ups let you ignore potholes, walls and
+  the other trials; many power-ups do the same (snake, octopus, UFO all just keep the tower up); it should still make you go left and right.
+  So: every object has one job of its own, helpers against the road rest after each use, dangers wait where you are, things are handed out at the
+  edges. **Before adding an object, name the job nobody else has.** A test makes sure that ignoring the road costs you, even with everything open.
 - Two agents played the third version from pictures (26 December 2026, small sample, no ride ended in a fall): saving was understood from "Get
   under it!" and the arrow, the names helped, and the start (up to about 9 m) felt too easy. The start was not changed: ask the owner first.
 - Change one thing at a time on top of what the owner likes, and say what changed. The PR photo and the sky up to space can be taken from

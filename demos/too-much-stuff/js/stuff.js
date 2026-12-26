@@ -18,23 +18,23 @@ export const STUFF = {
   mill: { h: 2.0, m: 1.0, folk: 1, big: true },    // wind cannot push you
   magnet: { h: 1.2, m: 1.1, big: true },           // catches everything people throw, and takes both things at a stop
   ferris: { h: 2.9, m: 1.6, folk: 5, big: true },  // five people having the time of their lives
-  elephant: { h: 2.1, m: 4, folk: 1, big: true },  // so heavy that nothing below it moves
+  elephant: { h: 2.1, m: 4, folk: 1, big: true },  // rock solid, but a pothole hits twice as hard
   // the crazy ones: most of them keep giant towers standing
-  snake: { h: 0.6, m: 0.8, big: true },            // winds round the whole tower and holds it tight
-  sumo: { h: 1.45, m: 3, folk: 1, big: true },     // stomps every few seconds and shakes the tower straight
+  snake: { h: 0.6, m: 0.8, big: true },            // dances, and the tower with it; small things come twice
+  sumo: { h: 1.45, m: 3, folk: 1, big: true },     // throws his weight after every move, for good or bad
   ufo: { h: 0.55, m: 0.3, big: true },             // catches the top in its beam when it is about to go
-  octo: { h: 1.05, m: 0.9, big: true },            // eight arms hold everything around it
-  tramp: { h: 0.6, m: 0.6, big: true },            // what gets knocked off bounces back on
-  spring: { h: 0.75, m: 0.5, big: true },          // hops over whatever is in the way
+  octo: { h: 1.05, m: 0.9, big: true },            // grabs the thing on the other side too
+  tramp: { h: 0.6, m: 0.6, big: true },            // what gets knocked off bounces back on, once in a while
+  spring: { h: 0.75, m: 0.5, big: true },          // hops over one thing, then rests
   clock: { h: 1.3, m: 0.8, big: true },            // time nearly stops when it gets close
-  wreck: { h: 1.7, m: 1.6, big: true },            // smashes trucks, scooters, logs and gates
-  jet: { h: 1.0, m: 0.6, big: true },              // flies the whole tower over everything for a while
-  seal: { h: 1.25, m: 1, big: true },              // born to balance: always finds the middle
-  giraffe: { h: 2.8, m: 1.4, big: true },          // its neck leans the other way
-  copy: { h: 0.95, m: 1, big: true },              // everything you catch comes twice
-  cement: { h: 1.2, m: 2, big: true },             // everything below it turns solid
+  wreck: { h: 1.7, m: 1.6, big: true },            // smashes one hard thing, then rests
+  jet: { h: 1.0, m: 0.6, big: true },              // takes off for a few seconds now and then
+  seal: { h: 1.25, m: 1, big: true },              // every save adds a thing
+  giraffe: { h: 2.8, m: 1.4, big: true },          // simply very tall
+  copy: { h: 0.95, m: 1, big: true },              // big things come twice
+  cement: { h: 1.2, m: 2, big: true },             // slows the ride down: more time for everything
   disco: { h: 1.1, m: 0.6, big: true },            // every close call brings three people
-  walker: { h: 1.6, m: 0.6, folk: 1, big: true },  // a rope walker with a long pole: everything tips slower
+  walker: { h: 1.6, m: 0.6, folk: 1, big: true },  // while you ride the edge, people jump on
   void: { h: 0.95, m: 0.1, big: true },            // a small black hole: holds it all together, but eats small things
   basket: { h: 0.55, m: 0.4 }, box: { h: 0.65, m: 0.5 }, melon: { h: 0.6, m: 0.6 }, pot: { h: 0.7, m: 0.5 }, case: { h: 0.55, m: 0.5 },
 };
@@ -43,10 +43,12 @@ export const SMALL = ['basket', 'box', 'melon', 'pot', 'case'];
 /** What you ride. start = things already on it, calm = how much less it sways, wide = how much room it needs. */
 export const RIDES = {
   scooter: { start: ['rice', 'mattress'], calm: 1, wide: 0, quick: 1 },
-  cart: { start: ['rice', 'mattress', 'case', 'box', 'pot'], calm: 0.86, wide: 0.12, quick: 0.94 },
-  pickup: { start: ['rice', 'mattress', 'case', 'box', 'melon', 'pot', 'basket', 'box'], calm: 0.76, wide: 0.25, quick: 0.86 },
+  cart: { start: ['rice', 'mattress', 'case', 'box', 'pot'], calm: 0.78, wide: 0.06, quick: 0.95 },
+  pickup: { start: ['rice', 'mattress', 'case', 'box', 'melon', 'pot', 'basket', 'box'], calm: 0.6, wide: 0.12, quick: 0.9 },
 };
 /** What the first players know, then what opens as more people live on the island. */
+/** What makes you bigger or wilder. Everything else helps you stay up. At a stop one of each stands on either side. */
+export const WILD = new Set(['stall', 'snake', 'sumo', 'octo', 'house', 'seal', 'giraffe', 'copy', 'disco', 'walker', 'magnet', 'ferris']);
 export const FIRST = ['hens', 'bath', 'granny', 'balloons', 'stall', 'snake', 'sumo'];
 export const UNLOCKS = [[4, 'ufo'], [9, 'tramp'], [15, 'pole'], [22, 'octo'], [30, 'spring'], [39, 'cart'], [49, 'house'], [60, 'clock'], [72, 'horn'], [86, 'wreck'], [101, 'monkey'], [118, 'jet'], [137, 'seal'], [158, 'boat'], [180, 'pickup'], [205, 'giraffe'], [235, 'copy'], [270, 'rocket'], [310, 'cement'], [355, 'lamp'], [405, 'disco'], [460, 'mill'], [520, 'walker'], [590, 'magnet'], [670, 'ferris'], [760, 'void'], [880, 'elephant']];
 export const opened = (pop) => UNLOCKS.filter(([n]) => pop >= n).map(([, id]) => id);

@@ -93,7 +93,7 @@ export const MAKE = {
     const r = new THREE.Group(); r.add(mesh([part(soft(1.0, 0.45, 0.8, 0.05), C.wood, { at: [0, 0.23, 0] }), part(soft(1.03, 0.12, 0.83, 0.03), '#e8b878', { at: [0, 0.23, 0] })]));
     const all = [], col = [C.red, C.yel, C.pink, C.sky, C.grn, C.org, C.lil, C.red];
     col.forEach((c, k) => { const s = k % 2 ? 1 : -1, j = new THREE.Group(); j.position.set(s * 0.45, 0.4, 0); const x = s * (0.55 + (k >> 1) * 0.23), y = 1.5 + ((k * 7) % 4) * 0.36; const b = put(mesh([part(ball(0.3, 14, 10), c, { size: [0.9, 1.1, 0.9] }), part(cone(0.06, 0.08, 6), c, { at: [0, -0.35, 0] })]), x, y, ((k * 5) % 3 - 1) * 0.3); const l = Math.hypot(x, y); j.add(b, mesh([part(tube(0.012, 0.012, l - 0.3, 4), C.cream, { at: [x * 0.44, y * 0.42, 0], rot: [0, 0, -Math.atan2(x, y)] })], { ink: false, shade: false })); all.push(j); r.add(j); });
-    return { root: r, tick(t, l) { all.forEach((j, k) => { j.rotation.z = -l * 0.8 + Math.sin(t * 1.6 + k) * 0.06; }); } };
+    return { root: r, tick(t, l, i) { const left = Math.ceil(((i?.left ?? 3) / 3) * 8); all.forEach((j, k) => { j.visible = k < left; j.rotation.z = -l * 0.8 + Math.sin(t * 1.6 + k) * 0.06; }); } };
   },
   pole: () => {
     const r = new THREE.Group(), b = person({ shirt: C.org, cloth: C.grn, skin: 0, hat: 'cap', sit: true, arms: 'wave' });
@@ -310,6 +310,8 @@ export const ufo = () => { const g = new THREE.Group(); g.add(mesh([part(ball(1.
 /** One bead of the giant snake, and its head. */
 export const bead = () => bake([part(ball(0.21, 10, 7), '#5ed14a'), part(ball(0.13, 7, 5), '#ffe14a', { at: [0, 0, 0.13], size: [1, 1, 0.6] })]);
 export const snakeHead = () => mesh([part(ball(0.33, 12, 9), '#5ed14a', { size: [1.05, 0.75, 1.2] }), part(ball(0.12, 8, 6), '#ffffff', { at: [-0.17, 0.2, 0.18] }), part(ball(0.12, 8, 6), '#ffffff', { at: [0.17, 0.2, 0.18] }), part(ball(0.06, 6, 5), C.ink, { at: [-0.17, 0.22, 0.28] }), part(ball(0.06, 6, 5), C.ink, { at: [0.17, 0.22, 0.28] }), part(box(0.04, 0.02, 0.35), C.red, { at: [0, -0.06, 0.52] }), part(box(0.12, 0.02, 0.04), C.red, { at: [0, -0.06, 0.7] })]);
+/** Floats over a helper that is resting. */
+export const zed = () => mesh([part(box(0.62, 0.15, 0.12), '#ffffff', { at: [0, 0.29, 0] }), part(box(0.62, 0.15, 0.12), '#ffffff', { at: [0, -0.29, 0] }), part(box(0.74, 0.15, 0.12), '#ffffff', { rot: [0, 0, 0.76] })]);
 /** Which way to steer to get under a tipping tower. */
 export const arrow = () => mesh([part(box(1.1, 0.1, 0.5), '#fffdf2', { at: [0.35, 0, 0] }), part(box(0.95, 0.1, 0.42), '#fffdf2', { at: [0.98, 0, 0.27], rot: [0, 0.78, 0] }), part(box(0.95, 0.1, 0.42), '#fffdf2', { at: [0.98, 0, -0.27], rot: [0, -0.78, 0] })]);
 // ---------------------------------------------- what flies up there

@@ -1,6 +1,6 @@
 // Puts it together: loading, your finger, what is said and heard, and what happens between two rides.
 import { platform } from './platform.js';
-import { Ride } from './rules.js';
+import { REACH, Ride } from './rules.js';
 import { HALF, LEG, makeRoad, placeAt } from './route.js';
 import { RIDES, STUFF, UNLOCKS, opened, poolFor, rideFor } from './stuff.js';
 import { after, fresh, read, write } from './save.js';
@@ -38,12 +38,12 @@ function banners() {
   if (!e) { if (shown) { box.classList.remove('on'); shown = null; } return; }
   if (shown !== e) { shown = e; box.className = e.type; if (e.type === 'stop') for (const s of ['left', 'right']) { const [a, b] = called(e[s]); $(`#pick .${s}`).innerHTML = `${pics[e[s]] ? `<img src="${pics[e[s]]}" alt="">` : ''}<b>${a}</b><span>${b}</span>`; } void box.offsetWidth; box.classList.add('on'); }
   if (e.type === 'fork') { const a = `<b>${say('build')}</b><span>${ride.folk} × ${e.place} = <em>${ride.folk * e.place}</em> ${say('people')}</span>`, b = `<b>${say('onward')}</b><span>${place(e.place + 1)}: × ${e.place + 1}</span>`; if ($('#pick .left').innerHTML !== a) { $('#pick .left').innerHTML = a; $('#pick .right').innerHTML = b; } }
-  box.dataset.side = ride.x < 0 ? 'left' : 'right';
+  const need = e.type === 'stop' ? REACH : 0; box.dataset.side = ride.x < -need ? 'left' : ride.x > need ? 'right' : '';      // in the middle you take nothing
 }
 /** Say what to do about a danger, the first few times only. */
 function warn() {
-  const w = ride.live.find((q) => q.type === 'river' && !q.done && !q.said && q.z - ride.z < 40); if (w && !ride.has('boat')) { w.said = true; warned.river = (warned.river || 0) + 1; if (warned.river < 4) { shout(say('still'), 'warn'); return; } }
-  const e = ride.live.find((q) => ['cable', 'branch', 'thief'].includes(q.type) && !q.done && !q.said && q.z - ride.z < 46 && q.z - ride.z > 15); if (!e || (e.type !== 'thief' && ride.has('pole')) || (e.type === 'thief' && (ride.has('lamp') || ride.has('monkey')))) return;
+  const w = ride.live.find((q) => q.type === 'river' && !q.done && !q.said && q.z - ride.z < 40); if (w && !ride.awake('boat')) { w.said = true; warned.river = (warned.river || 0) + 1; if (warned.river < 4) { shout(say('still'), 'warn'); return; } }
+  const e = ride.live.find((q) => ['cable', 'branch', 'thief'].includes(q.type) && !q.done && !q.said && q.z - ride.z < 46 && q.z - ride.z > 15); if (!e || (e.type !== 'thief' && ride.awake('pole')) || (e.type === 'thief' && (ride.awake('lamp') || ride.has('monkey')))) return;
   if (e.type === 'cable' ? Math.abs(ride.x) > 1.7 : e.side * ride.x < -1.1) return; e.said = true; warned[e.type] = (warned[e.type] || 0) + 1; if (warned[e.type] > 2) return;
   shout(say(e.type === 'cable' ? 'side' : e.type === 'branch' ? (e.side > 0 ? 'left' : 'right') : e.side > 0 ? 'tl' : 'tr'), 'warn');
 }
@@ -72,7 +72,8 @@ function tell(e) {
   else if (e.type === 'pilemiss') shout(say('pilemiss'), 'bad');
   else if (e.type === 'jump') { play('jump'); jumped = ride.height; }
   else if (e.type === 'beam') { play('beam'); shout(say('beam'), 'good'); }
-  else if (e.type === 'stomp') { show.tell('stomp'); play('stomp'); show.shake = 0.35; shout(say('stomp'), 'good'); show.puff(ride.x, 0.2, -ride.z, 10, ['#ffffff', '#ffe6b8'], { v: 4 }); }
+  else if (e.type === 'both') { show.tell('both'); shout(say('both'), 'good'); }
+  else if (e.type === 'rested') { show.wake(e.id); play('count'); }
   else if (e.type === 'smash') { show.tell('smash'); play('blast'); shout(say('smash'), 'good'); show.shake = 0.4; const o = show.world.things.get(e.e.n); if (o) o.root.visible = false; show.puff(e.e.x, 1.2, -e.e.z, 34, ['#ffd21f', '#ff8a1f', '#aeb6c6', '#ffffff', '#ea2a2a'], { v: 8, s: 0.3, g: 9, life: 1.1 }); }
   else if (e.type === 'bounce') { show.fall(e.list, ride); for (const o of show.loose) if (e.list.some((i) => i.uid === o.uid)) o.life = 0.55; show.tell('bounce'); play('spring'); shout(say('bounce'), 'good'); }
   else if (e.type === 'hop') { show.tell('hop'); play('spring'); }
