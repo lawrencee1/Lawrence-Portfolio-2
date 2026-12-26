@@ -1,6 +1,6 @@
 // The rules. Pure functions on a plain object: no page, no 3D, no clock of its own.
 // A visit grows a tuft of grass. A habit done grows a plant. Nothing is ever taken away. That is all.
-import { VISITORS, MOST } from './content.js';
+import { VISITORS, MOST, WHEN } from './content.js';
 
 export const VERSION = 2;
 const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -15,8 +15,13 @@ export const cleanText = (t, max) => String(t ?? '').replace(/\s+/g, ' ').trim()
 export const newSave = now => ({ v: VERSION, created: now, sound: true, calm: false, habits: [], days: {}, next: 0, seen: {} });
 
 // ---- habits ----
-const makeHabit = (h, id, from) => ({ id, title: cleanText(h.title, 48), after: cleanText(h.after, 40).replace(/^after\s+/i, ''), tiny: cleanText(h.tiny, 48), from, gone: isDay(h.gone) ? h.gone : null });
+const makeHabit = (h, id, from) => ({ id, title: cleanText(h.title, 48), after: cleanText(h.after, 40).replace(/[.!,;\s]+$/, ''), tiny: cleanText(h.tiny, 48), from, gone: isDay(h.gone) ? h.gone : null });
 export const active = s => s.habits.filter(h => !h.gone);
+// The part of the day a habit belongs to. Without a hint it can come at any time.
+export const when = h => WHEN.find(w => w[0].test(h.after)) || [null, 4, '09:00'];
+export const byDay = list => list.map((h, i) => [h, i]).sort((a, b) => when(a[0])[1] - when(b[0])[1] || a[1] - b[1]).map(x => x[0]);
+const hourOf = now => { const d = new Date(now); return d.getHours() < 4 ? d.getHours() + 24 : d.getHours(); };
+export const isTime = (h, now) => hourOf(now) >= when(h)[1];
 export function addHabit(s, h, now) {
   if (active(s).length >= MOST) return null;
   const top = Math.max(0, ...s.habits.map(x => Number(x.id.slice(1)))), habit = makeHabit({ ...h, gone: null }, 'h' + (top + 1), dayKey(now));
@@ -48,6 +53,8 @@ export function wasAway(s, today) {
   const last = Object.keys(s.days).filter(k => k < today && Object.keys(s.days[k].done).length).sort().at(-1);
   return !!last && diffDays(last, today) > 1;
 }
+// The last thing ticked for a day, so undo takes back the right one.
+export function latest(s, day) { const d = Object.entries(s.days[day]?.done || {}).filter(([id]) => s.habits.some(h => h.id === id && !h.gone)).sort((a, b) => b[1].at - a[1].at)[0]; return d ? d[0] : null; }
 // Returns what grew: { at, gift, visitor }.
 export function tick(s, id, how, day) {
   const h = s.habits.find(h => h.id === id && !h.gone); if (!h || isDone(s, id, day)) return null;

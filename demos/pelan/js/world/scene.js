@@ -22,7 +22,7 @@ export class Scene {
     this.sky = new Sky(this.scene, Math.min(innerWidth, innerHeight) < 700 ? 1024 : 2048);
     this.snail = snail; this.snail.sleep(true, true); this.scene.add(this.snail.group); this.asleep = true;
     this.green = { value: 1.3 }; this.want = 1.3; this.makeGround(); this.makeKinds(); this.makeDrops(); this.makeFlies(); this.makeNap(); this.guests = {};
-    this.items = []; this.sprouts = []; this.spin = this.spinV = this.tilt = 0; this.insets = { top: 0, bottom: 0 }; this.cover = { top: 0, bottom: 0 }; this.ratio = Math.min(2, devicePixelRatio || 1); this.running = true;
+    this.items = []; this.sprouts = []; this.spin = this.spinV = this.tilt = 0; this.insets = { top: 0, bottom: 0, right: 0 }; this.cover = { top: 0, bottom: 0, right: 0 }; this.look0 = new THREE.Vector3(0, 0.42, 0); this.ratio = Math.min(2, devicePixelRatio || 1); this.running = true;
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; }); canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.touch(); });
     this.drag(canvas); this.resize(); addEventListener('resize', () => this.resize());
   }
@@ -63,6 +63,7 @@ export class Scene {
     this.touch();
     for (const v of visitors) if (!this.guests[v.id]) this.invite(v.id, this.ready);
     for (const id in this.guests) if (!visitors.some(v => v.id === id)) { this.scene.remove(this.guests[id]); this.guests[id].geometry.dispose(); delete this.guests[id]; }
+    if (items.some(x => x.at === fresh[0] && x.kind !== 'grass')) { const p = spot(fresh[0]), a = Math.atan2(p[1], p[0]), near = [a + 0.5, a - 0.5].map(x => FRONT + Math.atan2(Math.sin(x - FRONT), Math.cos(x - FRONT))).sort((x, y) => Math.abs(x - FRONT) - Math.abs(y - FRONT))[0]; this.show = { a: near, x: p[0], z: p[1], t: 0 }; }
     this.items = items; const last = items.at(-1); this.want = 1.45 + (last ? spot(items.reduce((m, x) => Math.max(m, x.at), 0))[2] - 0.35 : 0);
     if (!this.ready) this.green.value = this.want;
     for (const s of this.sprouts) this.scene.remove(s.mesh); this.sprouts = [];
@@ -107,7 +108,7 @@ export class Scene {
   frame(now) {
     if (!this.running || this.lost) return;
     this.adapt(Math.min(0.25, (now - (this.tick || now)) / 1000)); this.tick = now;
-    const busy = performance.now() < (this.busyTill || 0) || this.held || !this.cam || this.drops.visible || this.sprouts.length > 0 || Math.abs(this.want - this.green.value) > 0.01;
+    const busy = performance.now() < (this.busyTill || 0) || this.held || !this.cam || this.drops.visible || this.sprouts.length > 0 || !!this.show || Math.abs(this.want - this.green.value) > 0.01;
     if (!busy && (this.calm || now - (this.drawn || 0) < 31)) return; // idle: half speed, or a still picture with less motion
     this.drawn = now; const dt = Math.min(0.1, (now - (this.last || now)) / 1000); this.last = now;
     const t = (this.time.value += this.calm ? 0 : dt), s = this.snail; s.still = this.calm; s.update(dt); s.group.rotation.y = Math.PI / 2 - FRONT - 0.62;
@@ -118,12 +119,12 @@ export class Scene {
     for (const id in this.guests) { const g = this.guests[id], u = g.userData; u.t += dt; if (u.t < 1.5) g.scale.setScalar(Math.max(0.001, u.size * smooth(0, 0.7, u.t))); const fly = id === 'awan' || id === 'lampu'; g.position.y = groundY(g.position.x, g.position.z) + (fly ? 0.12 + 0.07 * Math.sin(t * 1.7) : 0.025 * Math.max(0, Math.sin(t * 0.9 + g.position.x * 3) - 0.7)); g.scale.y = g.scale.x * (1 + 0.02 * Math.sin(t * 2 + g.position.z)); }
 
     for (const k in this.cover) this.cover[k] = this.calm ? this.insets[k] : damp(this.cover[k], this.insets[k], 6, dt);
-    const clear = Math.max(140, this.h - this.cover.top - this.cover.bottom), fit = this.h / clear, wide = clamp(this.w / clear, 0.45, 2.2), size = this.green.value;
-    const far = (3.35 + 1.35 * Math.min(6.5, size - 1.3)) * fit * Math.max(1, 1.08 / wide), up = 0.13 + 0.042 * Math.min(6, size - 1.3) + this.tilt * 0.6, a = FRONT - this.spin;
+    const clear = Math.max(140, this.h - this.cover.top - this.cover.bottom), fit = this.h / clear, wide = clamp((this.w - this.cover.right) / clear, 0.45, 2.2), size = this.green.value;
+    const far = (3.35 + 1.35 * Math.min(6.5, size - 1.3)) * fit * Math.max(1, 1.08 / wide), up = 0.13 + 0.042 * Math.min(6, size - 1.3) + this.tilt * 0.6, sh = this.show, a = (sh ? sh.a : FRONT) - this.spin; if (sh && (sh.t += dt) > 3) this.show = null;
     const c = (this.cam ??= { d: far, up, a }), k = this.calm ? 1 : 1 - Math.exp(-(this.held ? 14 : 2.6) * dt); c.d = lerp(c.d, far, k); c.up = lerp(c.up, clamp(up, 0.05, 1.1), k); c.a = lerp(c.a, a, k);
     if (!this.held) { this.spin += this.spinV; this.spinV *= Math.exp(-4 * dt); this.spin = damp(this.spin, 0, 0.5, dt); this.tilt = damp(this.tilt, 0, 0.5, dt); }
-    const y = 0.42; this.camera.position.set(Math.cos(c.a) * Math.cos(c.up) * c.d, y + Math.sin(c.up) * c.d, Math.sin(c.a) * Math.cos(c.up) * c.d); this.camera.lookAt(0, y, 0);
-    this.camera.setViewOffset(this.w, this.h, 0, (this.cover.bottom - this.cover.top) / 2, this.w, this.h);
+    const y = 0.42; const L = this.look0, lk = sh ? 0.34 : 0; L.x = lerp(L.x, sh ? sh.x * lk : 0, k); L.z = lerp(L.z, sh ? sh.z * lk : 0, k); this.camera.position.set(L.x + Math.cos(c.a) * Math.cos(c.up) * c.d, y + Math.sin(c.up) * c.d, L.z + Math.sin(c.a) * Math.cos(c.up) * c.d); this.camera.lookAt(L.x, y, L.z);
+    this.camera.setViewOffset(this.w, this.h, this.cover.right / 2, (this.cover.bottom - this.cover.top) / 2, this.w, this.h);
     const d = new Date(), hour = this.hour ?? d.getHours() + d.getMinutes() / 60; this.sky.setHour(hour, c.a, c.a); this.scene.fog.near = c.d * 0.95 + size * 0.5; this.scene.fog.far = c.d + size * 1.2 + 9;
     this.flyU.on.value = this.sky.night; this.flies.visible = this.sky.night > 0.05; this.flyU.px.value = this.ratio;
     if (this.drops.visible) { const o = this._o; let live = false; this.dropAt.forEach((d, i) => { d.t += dt; d.v.y -= 6.5 * dt; d.p.addScaledVector(d.v, dt); if (d.t < 1.25) live = true; o.position.copy(d.p); o.rotation.set(0, 0, 0); o.scale.setScalar(Math.max(1e-4, d.s * smooth(1.25, 0.7, d.t))); o.updateMatrix(); this.drops.setMatrixAt(i, o.matrix); }); this.drops.instanceMatrix.needsUpdate = true; this.drops.visible = live; }

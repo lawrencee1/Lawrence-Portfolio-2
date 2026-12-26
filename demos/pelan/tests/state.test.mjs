@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import * as G from '../js/state.js';
-import { HABITS, CUES, VISITORS, MOST } from '../js/content.js';
+import { HABITS, VISITORS, MOST } from '../js/content.js';
 
 const at = (d, h = 10) => new Date(2026, 0, d, h).getTime(), key = d => G.dayKey(at(d));
 const fresh = (n = 1) => { const s = G.newSave(at(1)); for (let i = 0; i < n; i++) G.addHabit(s, { title: 'Habit ' + i, after: 'I wake up', tiny: 'small' }, at(1)); return s; };
@@ -58,7 +58,13 @@ test('saves survive a round trip, and damaged ones are repaired or refused', () 
   const harm = [s => { s.days[key(1)] = null; }, s => { s.days.x = {}; }, s => { s.days[key(2)] = {}; }, s => { s.days[key(1)].done = 5; }, s => { s.days[key(1)].done.h1 = 1; }, s => { s.days[key(1)].done.h1.at = 'a'; }, s => { s.days[key(4)].done.h2.at = 0; }, s => { s.habits.push(null, s.habits[0]); }, s => { s.habits[0].from = 4; }, s => { s.next = -3; }, s => { s.next = 1e300; }, s => { s.seen = 4; }, s => { s.sound = 'x'; }, s => { s.created = 'x'; }];
   harm.forEach((h, i) => { const s = good(); h(s); const r = G.readSave(JSON.stringify(s), at(5)); assert.ok(r, 'case ' + i); assert.deepEqual(G.readSave(JSON.stringify(r), at(5)), r, 'case ' + i); G.visit(r, at(6)); G.tick(r, 'h1', 'full', key(6)); const p = G.garden(r).map(x => x.at); assert.ok(p.every(Number.isInteger)); assert.equal(new Set(p).size, p.length, 'case ' + i); });
 });
-test('the suggestions fit their fields', () => { for (const h of HABITS) { assert.ok(h.title.length <= 48 && h.tiny.length <= 48); assert.ok(CUES.includes(h.after), h.after); } });
+test('habits line up with the day, and evening ones wait for the evening', () => {
+  const s = G.newSave(at(1)); for (const after of ['I get into bed', 'I pour my coffee', 'I finish lunch']) G.addHabit(s, { title: after, after }, at(1));
+  assert.deepEqual(G.byDay(G.active(s)).map(h => h.id), ['h2', 'h3', 'h1']); const [bed, coffee] = s.habits;
+  assert.ok(!G.isTime(bed, at(1, 9))); assert.ok(G.isTime(bed, at(1, 21))); assert.ok(G.isTime(bed, at(2, 1))); assert.ok(G.isTime(coffee, at(1, 9))); assert.ok(G.isTime({ after: 'I water the plants' }, at(1, 5))); assert.equal(G.when({ after: 'I get out of bed' })[1], 4);
+});
+test('undo finds the last tick of the day', () => { const s = fresh(3); G.tick(s, 'h2', 'full', key(1)); G.tick(s, 'h1', 'full', key(1)); assert.equal(G.latest(s, key(1)), 'h1'); assert.equal(G.latest(s, key(2)), null); });
+test('the suggestions fit their fields', () => { for (const h of HABITS) { assert.ok(h.title.length <= 48 && h.tiny.length <= 48); assert.ok(G.when(h)[0], h.after); } });
 test('the offline list names every file the app needs', () => {
   const root = new URL('../', import.meta.url), list = eval(readFileSync(new URL('sw.js', root), 'utf8').match(/const FILES = (\[[\s\S]*?\]);/)[1]);
   for (const f of list) assert.ok(existsSync(new URL(f, root)), f);

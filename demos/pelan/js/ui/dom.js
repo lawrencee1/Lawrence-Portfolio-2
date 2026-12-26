@@ -32,7 +32,7 @@ export function ask(build, { cls = '', dismiss = true, outside = dismiss } = {})
   return new Promise(done => {
     const back = document.activeElement, d = h('dialog', { class: 'card ' + cls }); let value;
     const close = v => { if (d.classList.contains('out')) return false; value = v; d.classList.add('out'); setTimeout(() => d.close(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160); return true; };
-    add(d, [build(close)].flat());
+    add(d, [build(close)].flat()); d.append(h('div', { class: 'inbox', role: 'status' }));
     const title = d.querySelector('h2'); if (title) { title.tabIndex = -1; if (!d.querySelector('[autofocus]')) title.setAttribute('autofocus', ''); title.id = 'dlg' + Math.random().toString(36).slice(2, 7); d.setAttribute('aria-labelledby', title.id); }
     d.addEventListener('cancel', e => { e.preventDefault(); if (dismiss) close(); });
     d.addEventListener('click', e => { if (outside && e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } });
@@ -40,8 +40,8 @@ export function ask(build, { cls = '', dismiss = true, outside = dismiss } = {})
     document.body.append(d); d.showModal();
   });
 }
-export function toast(text, { kind = '', art = null, ms = 3200 } = {}) {
-  const box = document.getElementById('toasts'), t = h('div', { class: 'toast ' + kind }, art, h('span', null, text));
-  box.append(t); while (box.children.length > 3) box.firstChild.remove();
-  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, ms);
+// A short message. With a window open it goes into that window, because everything behind it is hidden.
+export function toast(text, { ms = 3400 } = {}) {
+  const d = [...document.querySelectorAll('dialog[open]:not(.out)')].at(-1), box = d?.querySelector('.inbox') || document.getElementById('toasts'), t = h('div', { class: 'toast' }, text);
+  box.replaceChildren(t); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, ms);
 }

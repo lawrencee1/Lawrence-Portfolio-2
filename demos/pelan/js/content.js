@@ -3,13 +3,14 @@ export const HABITS = [
   { title: 'Walk outside', tiny: 'Step out of the door', after: 'I finish lunch' },
   { title: 'Read 10 pages', tiny: 'Read one page', after: 'I get into bed' },
   { title: 'Stretch', tiny: 'Reach up once', after: 'I get out of bed' },
-  { title: 'Drink a glass of water', tiny: 'Take one sip', after: 'I brush my teeth' },
-  { title: 'Work out', tiny: 'Do 5 squats', after: 'I get home' },
-  { title: 'Write three lines', tiny: 'Write one word', after: 'I pour my coffee' },
-  { title: 'Sit quietly', tiny: 'Take 3 slow breaths', after: 'I pour my coffee' },
-  { title: 'Tidy one spot', tiny: 'Put away one thing', after: 'I finish dinner' },
+  { title: 'Drink water', tiny: 'Take one sip', after: 'I brush my teeth' },
 ];
-export const CUES = ['I pour my coffee', 'I brush my teeth', 'I get out of bed', 'I finish lunch', 'I get home', 'I finish dinner', 'I get into bed'];
+export const CUES = ['I get out of bed', 'I pour my coffee', 'I finish lunch', 'I get home', 'I get into bed'];
+// Roughly when a cue comes: [words in it, the hour it starts to make sense, the time for a calendar nudge].
+export const WHEN = [
+  [/out of bed|wake|brush|teeth|coffee|\btea\b|breakfast|morning|shower/i, 4, '08:00'], [/lunch|noon|midday/i, 11, '12:30'], [/work|home|school|office/i, 15, '18:00'],
+  [/dinner|supper/i, 17, '19:30'], [/\bbed\b|sleep|night|evening/i, 19, '22:00'],
+];
 export const MOST = 3; // habits at once
 
 // Now and then somebody moves into the garden. Not announced before, nothing to collect.
