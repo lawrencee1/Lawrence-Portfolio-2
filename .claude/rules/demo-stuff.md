@@ -12,6 +12,12 @@ Served at `/demos/too-much-stuff/` (short link `/stuff`), **redeploys on every p
 - What the owner said about the first version (26 December 2026): the wobble was fun but took too long to get there, the road was too easy, and
   there was no reason to play again because one ride showed everything. The second version answers that. Keep it that way: tall within ten
   seconds, a tower that tips ends the ride, lost things wait on the road, something always almost unlocked, not everything shown at once.
+- What the owner said about the second version (26 December 2026): balancing is the fun part; it was unclear where to be to collect things and one
+  side of the road left the picture; tall towers could not clear the water; bright colours painted on the road distract; more and crazier power-up
+  objects that keep tall towers standing. So: only quiet white paint on the road, both sides always in view, and every big thing has a clear job.
+- **Balancing must be playable, not only watched.** Riding under a leaning tower has to save it. An earlier version punished exactly that and nobody
+  noticed, because the test drivers never tried it. The tests now compare hands that help with hands that hold still: helping must win clearly.
+- Tips should come about every ten seconds, take more than a second to fall, and about four in five should be saved by the test drivers.
 - It is a test of the loop until the owner says it is fun. Do not build the YouTube upload before that.
 - `README.md` is the guide. After changing rules or the road run the tests and `tests/driver.mjs`: a normal first ride should last about a
   minute, skill must matter, and never steering must do worse than steering.

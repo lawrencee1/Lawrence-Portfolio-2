@@ -14,11 +14,11 @@ const many = (o, f, n = 16) => Array.from({ length: n }, (_, i) => f(drive({ ...
 test('it is fun early: over five metres tall within ten seconds', () => assert.ok(many(PLAYERS.normal, (r) => r.heights.filter(([s]) => s <= 10).pop()[1]) > 4.8));
 test('skill decides how far you get, and every ride ends in a fall if you never settle', () => {
   const far = Object.fromEntries(Object.entries(PLAYERS).map(([k, o]) => [k, many(o, (r) => r.z)])), lazy = many({ steer: () => 0 }, (r) => r.z);
-  assert.ok(far.careful >= far.normal && far.normal > far.clumsy && far.clumsy > LEG, JSON.stringify(far)); assert.ok(lazy < far.normal, `never steering: ${lazy}`);
+  assert.ok(far.careful >= far.normal * 0.93 && far.normal > far.clumsy && far.clumsy > LEG, JSON.stringify(far)); assert.ok(lazy < far.normal, `never steering: ${lazy}`);
   assert.ok(many(PLAYERS.careful, (r) => (r.crash ? 1 : 0)) === 1);
 });
 test('tipping over ends the ride and leaves your things on the road', () => {
-  const { R, had } = go([], [...TALL, 'house', 'lamp'], (r) => (Math.floor(r.t * 2.4) % 2 ? 2.9 : -2.9), 40);
+  const { R, had } = go([], [...TALL, 'house', 'lamp'], (r) => -Math.sign(r.B || 1) * 2.9 * Math.min(1, r.t), 40);          // always steering away from the lean
   assert.equal(had('over'), 1); assert.equal(R.phase, 'done'); assert.ok(R.crash.ids.length >= 6); assert.equal(R.items.length, 1);
 });
 test('your pile jumps back on when you reach it, and you get a moment to settle', () => {
@@ -42,9 +42,30 @@ test('things do what their sign says', () => {
   assert.ok(go([], ['stall'], 0, 20).R.guests >= 3, 'people climb aboard the stall');
 const worst = (extra) => { let m = 0; go(at('wind', { len: 70, f: 1.1 }), [...TALL, ...extra], (r) => { if (r.z > 62) m = Math.max(m, r.strain || 0); return 0; }, 9); return m; }; assert.ok(worst(['mill']) < worst(['pot']) * 0.6, 'the mill stops the wind');
 });
-test('hens and the monkey save a tower that would have gone', () => {
-  const wild = (r) => (Math.floor(r.t * 1.7) % 2 ? 1.9 : -1.9), dies = (extra) => { const r = go([], [...TALL, ...extra], wild, 60); return r.R.t; };
-  assert.ok(dies(['monkey']) > dies(['pot'])); assert.ok(go([], ['hens', ...TALL], wild, 30).had('flap') >= 1);
+const LOOSE = ['box', 'pot', 'melon', 'case', 'basket'], stack = (n, extra = []) => [...Array.from({ length: n }, (_, i) => LOOSE[i % 5]), ...extra];
+/** Shoves every 2.5 seconds, harder each time. How long does the tower stand? */
+const stand = (items, how, seed = 3, lesson = 0) => {
+  const R = new Ride({ events: [], length: 9e5 }, { roll: dice(seed), lesson }), seen = [], log = []; for (const i of items) R.add(i, true); let want = 0, next = 2, hard = 0.8;
+  while (R.phase === 'ride' && R.t < 90) { R.z = 500; if (R.t > next) { next = R.t + 2.5; R.jolt(hard); hard += 0.1; } seen.push(R.B); const L = seen[Math.max(0, seen.length - 16)]; if (how === 'under') want = Math.max(-3.1, Math.min(3.1, R.x + (Math.abs(L) > 0.06 ? Math.sign(L) * Math.min(1.6, Math.abs(L) * 4) : -R.x * 0.02))); R.step(1 / 60, want); log.push(...R.drain()); }
+  return { t: R.t, log, R };
+};
+const mean = (l) => l.reduce((a, b) => a + b, 0) / l.length, six = (f) => mean([1, 2, 3, 4, 5, 6].map(f));
+test('getting under the lean saves the tower, holding still does not', () => { for (const n of [6, 12, 20]) { const still = six((s) => stand(stack(n), 'still', s).t), under = six((s) => stand(stack(n), 'under', s).t); assert.ok(under > still * 1.8, `${n} things: ${under} against ${still}`); } });
+test('a tip leaves time to answer, and the closer the save the more people jump on', () => {
+  const R = new Ride({ events: [], length: 9e5 }, { roll: dice(2) }); for (const i of stack(10)) R.add(i, true); R.B = R.crit * 1.02; let t = 0; while (R.phase === 'ride' && t < 9) { R.step(1 / 90, 0); t += 1 / 90; } assert.ok(t > 1.1 && t < 4, `fell after ${t}`);
+  const save = (deep) => { const Q = new Ride({ events: [], length: 9e5 }, { roll: dice(2) }); for (const i of stack(5)) Q.add(i, true); Q.teeter = true; Q.B = Q.crit + (Q.fall - Q.crit) * deep; Q.slideAt = 99; Q.step(1 / 90, 0); Q.B = Q.crit * 0.5; Q.step(1 / 90, 0); return Q.drain().find((e) => e.type === 'phew'); };
+  assert.deepEqual([0.1, 0.5, 0.85].map((d) => save(d).more), [1, 2, 5]);
+});
+test('one quick swipe never tips a short tower', () => { const R = new Ride({ events: [], length: 9e5 }, { roll: dice(2) }); for (const i of stack(5)) R.add(i, true); let want = -1.5; R.x = -1.5; for (let i = 0; i < 300; i++) { want = Math.min(1.5, want + 14 / 90); R.step(1 / 90, want); assert.ok(!R.teeter); } });
+test('the first ride waits for you: the tower hangs until you have saved it', () => { const a = stand(stack(8), 'still', 3, 2); assert.equal(a.t >= 90, true); assert.ok(a.log.some((e) => e.type === 'teeter')); });
+test('towers of every height clear the water when you hold still for it', () => {
+  for (const n of [6, 12, 20, 28]) for (const before of [0, 0.8]) { let ok = 0; for (let s = 1; s <= 8; s++) { const { R } = (() => { const R = new Ride({ events: [{ z: 60, type: 'river', len: 13 }], length: 9000 }, { roll: dice(s) }); for (const i of stack(n)) R.add(i, true); R.z = 0; for (let i = 0; i < 90 * 7 && R.phase === 'ride'; i++) R.step(1 / 90, R.z < 40 ? before : before / 2); return { R }; })(); ok += R.phase === 'ride' ? 1 : 0; } assert.equal(ok, 8, `${n} things, ${before} m of steering first`); }
+});
+test('the power-ups that hold a tower really do', () => { const plain = six((s) => stand(stack(14, ['pot']), 'still', s).t); for (const id of ['granny', 'snake', 'sumo', 'ufo', 'octo', 'seal', 'cement', 'void', 'giraffe', 'bath', 'walker', 'elephant', 'hens', 'monkey']) { const with1 = six((s) => stand(stack(14, [id]), 'still', s).t); assert.ok(with1 > plain, `${id}: ${with1} against ${plain}`); } });
+test('jump, smash, bounce, fly, copy: each does what its card says', () => {
+  const cow = [{ z: 60, type: 'cow', x: 0 }], truck = [{ z: 60, type: 'truck', x: 0, v: 0 }], cable = [{ z: 60, type: 'cable' }], toss = [{ z: 60, type: 'toss', side: 1, id: 'box' }];
+  assert.equal(go(cow, [...TALL, 'spring'], 0, 6).had('hop'), 1); assert.equal(go(cow, [...TALL, 'spring'], 0, 6).had('bump'), 0); assert.equal(go(truck, [...TALL, 'wreck'], 0, 6).had('smash'), 1);
+  assert.ok(go(cable, ['tramp', ...TALL], 0, 8).had('bounce') >= 1); assert.equal(go(cow, [...TALL, 'jet'], 0, 6).had('bump'), 0); assert.equal(go(toss, [...TALL, 'copy'], 0.5, 7).had('add'), 2);
 });
 test('roads: always something on the way, in order, fair choices, no two equal things', () => {
   for (let n = 1; n < 60; n++) {

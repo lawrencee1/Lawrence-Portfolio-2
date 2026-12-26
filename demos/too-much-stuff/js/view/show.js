@@ -1,6 +1,6 @@
 // Puts the ride on the screen: the camera that backs away as you grow, the leaning tower, people, falling things, the first village.
-import { G, THREE, ball, bent, cone, glow, mesh, part, tube } from './kit.js';
-import { MAKE, VEHICLE, bird, flag, lane, lights, party, person, villa } from './models.js';
+import { G, THREE, ball, bent, cone, crowd, glow, mesh, part, tube } from './kit.js';
+import { MAKE, VEHICLE, arrow, bead, bird, flag, lane, lights, party, person, snakeHead, ufo, villa } from './models.js';
 import { HALF } from '../route.js';
 import { World } from './world.js';
 import { STUFF } from '../stuff.js';
@@ -15,7 +15,7 @@ export class Show {
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(38, 1, 0.5, 260);
     this.world = new World(this.scene);
     this.garage = {}; this.bike = this.vehicle('scooter');
-    this.tower = []; this.loose = []; this.bits(); this.shake = 0; this.calm = false; this.H = 2.4; this.beam = this.makeBeam(); this.look = V(); this.birds = ['#ffffff', '#ffd21f', '#35b8f0', '#ff2e7e'].map((c) => { const b = bird(c); b.visible = false; b.scale.setScalar(1.7); this.scene.add(b); return b; }); this.resize();
+    this.tower = []; this.loose = []; this.bits(); this.shake = 0; this.calm = false; this.H = 2.4; this.beam = this.makeBeam(); this.look = V(); this.hint = arrow(); this.hint.visible = false; this.scene.add(this.hint); this.coil = crowd(bead(), 150, { shade: true }); this.scene.add(this.coil); this.coilHead = snakeHead(); this.coilHead.visible = false; this.scene.add(this.coilHead); this.saucer = ufo(); this.saucer.visible = false; this.scene.add(this.saucer); this.saucerY = 0; this.birds = ['#ffffff', '#ffd21f', '#35b8f0', '#ff2e7e'].map((c) => { const b = bird(c); b.visible = false; b.scale.setScalar(1.7); this.scene.add(b); return b; }); this.resize();
   }
   resize() {
     const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
@@ -27,6 +27,7 @@ export class Show {
   vehicle(kind) { for (const g of Object.values(this.garage)) g.root.visible = false; if (!this.garage[kind]) { this.garage[kind] = VEHICLE[kind](); this.scene.add(this.garage[kind].root); } this.garage[kind].root.visible = true; return this.garage[kind]; }
   start(ride, route, opts) {
     for (const o of [...this.tower, ...this.loose]) this.scene.remove(o.root);
+    for (const d of this.build?.done || []) this.scene.remove((d.o || d).root);          // nothing of the last village stays on the road
     if (this.town) this.scene.remove(this.town);
     this.tower = []; this.loose = []; this.guests = []; this.H = ride.height + 0.6; this.build = null; this.over = null; this.source = null; this.stage = 'ride'; this.close = 1; this.town = null;
     this.bike = this.vehicle(ride.kind);
@@ -45,10 +46,10 @@ export class Show {
 
   // ---------------------------------------------- where you have to be, painted on the road
   /** Anywhere on this half is enough. The lane lights up while you are on it. */
-  paintLane(root, side, len, color) {
-    const m = this.lanes ||= { on: bent(Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true }), { userData: { key: 'laneon' } })), off: bent(Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false }), { userData: { key: 'laneoff' } })) };
-    const x0 = side < 0 ? -HALF : 0.06, x1 = side < 0 ? -0.06 : HALF, l = new THREE.Mesh(lane(x0, x1, len, color), m.off); l.position.z = len; l.renderOrder = 1; l.frustumCulled = false; root.add(l);
-    return (x, near) => { l.material = near && side * x > 0 ? m.on : m.off; };
+  paintLane(root, side, len) {
+    const make = (key, opacity) => bent(Object.assign(new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity, depthWrite: false }), { userData: { key } })), m = this.lanes ||= [[make('l1', 0.035), make('l2', 0.1)], [make('l3', 0.26), make('l4', 0.8)]];
+    const parts = lane(side < 0 ? -HALF : 0.1, side < 0 ? -0.1 : HALF, len).map((g, i) => { const l = new THREE.Mesh(g, m[i][0]); l.position.z = len; l.renderOrder = 1 + i; l.frustumCulled = false; root.add(l); return l; });
+    return (x, near) => parts.forEach((l, i) => { l.material = m[i][near && side * x > 0 ? 1 : 0]; });
   }
   // ---------------------------------------------- people at the roadside
   holder(id, side, k) {
@@ -57,14 +58,14 @@ export class Show {
     return { g, p, it, side };
   }
   ahead(e) {
-    if (e.type === 'stop') this.world.show(e, (root, o) => { const a = this.holder(e.left, -1, e.n), b = this.holder(e.right, 1, e.n + 3), la = this.paintLane(root, -1, 26, '#ff5a5f'), lb = this.paintLane(root, 1, 26, '#19c463'); root.add(a.g, b.g); o.tick = (t) => { const near = e.z - this.zNow < 60 && !e.done; la(this.xNow, near); lb(this.xNow, near); for (const h of [a, b]) { const j = Math.abs(Math.sin(t * 6 + h.side)) * (e.done ? 0.35 : 0.14); h.g.position.y = j; h.p.tick(t); h.it.tick?.(t, 0, { above: 1, lift: 0 }); if (e.took && (e.took === 'left') === (h.side < 0)) h.it.root.visible = false; } }; });
-    else if (e.type === 'toss') this.world.show(e, (root, o) => { const h = this.holder(e.id, e.side, e.n * 2 + 1), l = this.paintLane(root, e.side, 13, '#ffc21f'); root.add(h.g); o.tick = (t) => { l(this.xNow, e.z - this.zNow < 40 && !e.done); h.g.position.y = Math.abs(Math.sin(t * 6)) * 0.16; h.p.tick(t); if (e.took2) h.it.root.visible = false; }; });
+    if (e.type === 'stop') this.world.show(e, (root, o) => { const a = this.holder(e.left, -1, e.n), b = this.holder(e.right, 1, e.n + 3), la = this.paintLane(root, -1, 26), lb = this.paintLane(root, 1, 26); root.add(a.g, b.g); o.tick = (t) => { const near = e.z - this.zNow < 60 && !e.done; la(this.xNow, near); lb(this.xNow, near); for (const h of [a, b]) { const j = Math.abs(Math.sin(t * 6 + h.side)) * (e.done ? 0.35 : 0.14); h.g.position.y = j; h.p.tick(t); h.it.tick?.(t, 0, { above: 1, lift: 0 }); if (e.took && (e.took === 'left') === (h.side < 0)) h.it.root.visible = false; } }; });
+    else if (e.type === 'toss') this.world.show(e, (root, o) => { const h = this.holder(e.id, e.side, e.n * 2 + 1), l = this.paintLane(root, e.side, 13); root.add(h.g); o.tick = (t) => { l(this.xNow, e.z - this.zNow < 40 && !e.done); h.g.position.y = Math.abs(Math.sin(t * 6)) * 0.16; h.p.tick(t); if (e.took2) h.it.root.visible = false; }; });
     else if (e.type === 'pile') this.world.show(e, (root, o) => {
       // what you lost here last time, still waiting
       const heap = new THREE.Group(); heap.position.x = e.x; root.add(heap); const list = e.ids.slice(-12).map((id, k) => { const m = MAKE[id](k), a = k * 2.4, r = 0.35 + (k % 4) * 0.33; m.root.position.set(Math.sin(a) * r, Math.floor(k / 5) * 0.55, Math.cos(a) * r * 0.8); m.root.rotation.set((k % 3 - 1) * 0.35, a, (k % 2 ? 1 : -1) * 0.4); m.root.scale.setScalar(0.92); heap.add(m.root); return m; });
       o.tick = (t) => { heap.visible = !e.got; heap.scale.setScalar(1 + Math.sin(t * 6) * 0.04); if (e.z - (this.zNow || 0) < 60) list.forEach((m) => m.tick?.(t, 0, { above: 1, lift: 0, flap: 0, honk: 0, grab: 0 })); };
     });
-    else if (e.type === 'fork') this.world.show(e, (root, o) => { const la = this.paintLane(root, -1, 34, '#19c463'), lb = this.paintLane(root, 1, 34, '#ff5a5f'); o.tick = () => { const near = !e.done; la(this.xNow, near); lb(this.xNow, near); }; });
+    else if (e.type === 'fork') this.world.show(e, (root, o) => { const la = this.paintLane(root, -1, 34), lb = this.paintLane(root, 1, 34); o.tick = () => { const near = !e.done; la(this.xNow, near); lb(this.xNow, near); }; });
     else if (e.type === 'best') this.world.show(e, (root) => { const f = flag('#ffd21f'); f.position.x = 4.3; f.scale.setScalar(1.2); root.add(f); });
     else if (!['bend', 'wind'].includes(e.type)) this.world.show(e);
   }
@@ -91,7 +92,7 @@ export class Show {
   }
   /** A thief pulls the top thing up into the tree. */
   stolen(uid, e, ride) { const n = this.tower.findIndex((q) => q.uid === uid); if (n < 0) return; const o = this.tower.splice(n, 1)[0]; o.p = o.root.position.clone(); o.v = V().set(e.side * 2.5, 9, -ride.speed * 0.25); o.w = V().set(0, 6, 0); o.life = 1.3; o.fly = 1; o.up = true; this.loose.push(o); }
-  tell(what) { for (const o of this.tower) { if (what === 'flap' && o.id === 'hens') o.info.flap = 1; if (what === 'honk' && o.id === 'horn') o.info.honk = 0.8; if (what === 'caught' && o.id === 'monkey') o.info.grab = 0.8; if (what === 'lifted' && o.id === 'pole') o.info.liftGoal = 1.8; } }
+  tell(what) { for (const o of this.tower) { if (what === 'flap' && o.id === 'hens') o.info.flap = 1; if (what === 'honk' && o.id === 'horn') o.info.honk = 0.8; if (what === 'caught' && o.id === 'monkey') o.info.grab = 0.8; if (what === 'lifted' && o.id === 'pole') o.info.liftGoal = 1.8; const w = { stomp: ['sumo', 0.5], bounce: ['tramp', 1], hop: ['spring', 0.8], smash: ['wreck', 0.6], jet: ['jet', 5.7], eaten: ['void', 0.8] }[what]; if (w && o.id === w[0]) o.info[what === 'eaten' ? 'eat' : what] = w[1]; } }
   seat(ride, n) {
     // guests sit on the edge of things, left and right in turn
     while (this.guests.length < n) { const k = this.guests.length, p = person({ shirt: SHIRTS[(k * 5) % 6], cloth: CLOTHS[(k * 3) % 4], skin: k, hat: HATS[(k * 2) % 5], sit: true, arms: k % 2 ? 'wave' : 'lap', small: 0.78 }); this.guests.push(p); p.pop = 0; }
@@ -111,11 +112,12 @@ export class Show {
       else { o.root.position.set(bx, by, z + 0.32); o.root.rotation.set(0, 0, -s.a); }
       // new things land with a squash that runs down the tower
       o.land = Math.min(1, o.land + dt * 3.2); const q = Math.sin(o.land * Math.PI * 3) * (1 - o.land) * 0.3; o.root.scale.set(1 + q, 1 - q, 1 + q);
-      const I = o.info; I.above = whole; I.flap = Math.max(0, I.flap - dt); I.honk = Math.max(0, I.honk - dt); I.grab = Math.max(0, I.grab - dt); I.liftGoal = Math.max(0, (I.liftGoal || 0) - dt * 2); I.lift += ((I.liftGoal ? 1.6 : 0) - I.lift) * Math.min(1, dt * 12);
+      const I = o.info; I.above = whole; I.flap = Math.max(0, I.flap - dt); I.honk = Math.max(0, I.honk - dt); I.grab = Math.max(0, I.grab - dt); for (const q of ['stomp', 'bounce', 'hop', 'smash', 'jet', 'eat']) I[q] = Math.max(0, (I[q] || 0) - dt); I.panic = ride.strain > 0.75 ? 1 : 0; I.liftGoal = Math.max(0, (I.liftGoal || 0) - dt * 2); I.lift += ((I.liftGoal ? 1.6 : 0) - I.lift) * Math.min(1, dt * 12);
       o.tick?.(t, s.a, I);
       if (o.steam && Math.random() < dt * 5) this.puff(bx - 0.45, by + 0.95, z + 0.45, 1, ['#ffffff'], { v: 0.5, s: 0.12, g: -2, life: 1 });
     });
     this.guests?.forEach((p, k) => p.tick(t, spots[0] ? spots[Math.min(spots.length - 1, 1)].a : 0, k));
+    this.crazy(dt, t, ride, spots, z);
     const lampK = this.tower.findIndex((o) => o.id === 'lamp'); this.beam.visible = lampK >= 0 && this.world.night > 0.15 && this.tower[lampK].fly >= 1 && this.stage === 'ride';
     if (this.beam.visible) { const o = this.tower[lampK].root; this.beam.position.set(o.position.x, o.position.y + 1.85, o.position.z); this.beam.rotation.y = Math.sin(t * 0.9) * 0.12; this.beam.material.opacity = 0.24 * this.world.night; }
     for (const o of this.loose) {
@@ -129,8 +131,24 @@ export class Show {
     const m = new THREE.Matrix4(); this.dot.forEach((d, i) => { if (d.life <= 0) { if (d.s) { d.s = 0; this.dots.setMatrixAt(i, m.makeScale(0, 0, 0)); } return; } d.life -= dt; d.v.y -= d.g * dt; d.p.addScaledVector(d.v, dt); const s = d.s * Math.min(1, (d.life / d.max) * 2.5); this.dots.setMatrixAt(i, m.makeScale(s, s, s).setPosition(d.p)); }); this.dots.instanceMatrix.needsUpdate = true;
     if (ride.speed > 4 && ride.y <= 0 && Math.random() < dt * 14) this.puff(ride.x + (Math.random() - 0.5) * 0.4, 0.1, z + 0.7, 1, ['#ffffff', '#ffe6b8'], { v: 0.5, s: 0.1, g: -1, life: 0.6 });
     const top = spots[spots.length - 1]; this.birds.forEach((b, k) => { b.visible = this.stage === 'ride' && !!top && this.H > 11.5 + k * 2.5 && !this.build && !this.over; if (!b.visible) return; const a = t * (0.9 + k * 0.13) + k * 1.7, r = 1.7 + (k % 2) * 0.7; b.position.set(top.topX + Math.cos(a) * r, top.topY + 0.9 + Math.sin(t * 2 + k) * 0.3 + k * 0.25, z + Math.sin(a) * r); b.rotation.y = -a; b.userData.w.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * Math.sin(t * 13 + k) * 0.8; }); });
-    this.camera(dt, t, ride); this.world.frame(dt, t, ride, this.cam.position);
+    { const h = this.hint, on = ride.teeter && ride.phase === 'ride' && !this.over, s = Math.sign(ride.B) || 1; h.visible = on; if (on) { const k = 1 + Math.sin(t * 22) * 0.12; h.position.set(ride.x + s * (1.25 + Math.abs(Math.sin(t * 11)) * 0.3), 0.35 + ride.y, z + 0.9); h.rotation.set(0.5, s < 0 ? Math.PI : 0, 0); h.scale.setScalar(k * Math.min(1.7, 0.95 + this.H * 0.035)); } }
+    this.swing = top ? (top.topX - ride.x) * 0.34 : 0; this.camera(dt, t, ride); this.world.frame(dt, t, ride, this.cam.position);
     if (this.build) this.village(dt, t, ride);
+  }
+
+  /** The snake that winds round the tower and the saucer that holds its top. */
+  crazy(dt, t, ride, spots, z) {
+    const on = this.stage === 'ride' && !this.over && !this.build, k0 = on ? this.tower.findIndex((o) => o.id === 'snake' && o.fly >= 1) : -1, d = this.coilDummy ||= new THREE.Object3D(), n = 150;
+    if (k0 >= 0 || this.coiled) {
+      this.long = k0 >= 0 ? Math.min(1, (this.long || 0) + dt * 0.8) : 0; const from = Math.max(0, k0 - 3), to = spots.length - 1, bottom = k0 >= 0 ? spots[from] : null; let used = 0, lastP = null;
+      if (k0 >= 0) { let H = 0; const seg = []; for (let k = from; k <= to; k++) { seg.push([H, ride.items[k], spots[k]]); H += ride.items[k].h; } const beads = Math.min(n, Math.ceil((H / 1.35) * 17)), show = Math.ceil(beads * this.long);
+        for (let i = 0, k = 0; i < show; i++) { const h = (i / beads) * H; while (k < seg.length - 1 && h > seg[k + 1][0]) k++; const [h0, it, s] = seg[k], f = h - h0 - it.h / 2, a = (i / 17) * Math.PI * 2 + t * 0.25, r = 0.98 + Math.sin(t * 3 + i * 0.4) * 0.03, bx = s.x + Math.sin(s.a) * f + Math.cos(s.a) * Math.sin(a) * r, by = s.y + Math.cos(s.a) * f - Math.sin(s.a) * Math.sin(a) * r, bz = z + 0.32 + Math.cos(a) * r * 0.78; d.position.set(bx, by, bz); d.rotation.set(0, a, -s.a); d.scale.setScalar(Math.min(1, (show - i) / 6 + 0.75) * Math.min(1, i / 8 + 0.35)); d.updateMatrix(); this.coil.userData.set(i, d.matrix); used++; lastP = [bx, by, bz, a]; }
+        if (lastP) { this.coilHead.visible = true; this.coilHead.position.set(lastP[0], lastP[1] + 0.25, lastP[2] + 0.1); this.coilHead.rotation.set(0.1, Math.sin(t * 1.3) * 0.6, Math.sin(t * 2) * 0.15); this.coilHead.scale.setScalar(1.25); } }
+      d.scale.setScalar(0); d.updateMatrix(); for (let i = used; i < (this.coiled || 0); i++) this.coil.userData.set(i, d.matrix); this.coiled = used; if (!used) this.coilHead.visible = false;
+    }
+    const has = on && ride.has('ufo'), top = spots[spots.length - 1], u = this.saucer; u.visible = has && !!top; if (!u.visible) return;
+    const act = ride.beam > 0, gy = top.topY + (act ? 2.6 : 4.6); this.saucerY += (gy - this.saucerY) * Math.min(1, dt * (act ? 12 : 3)); if (this.saucerY < 2) this.saucerY = gy; const gx = act ? ride.x + (top.topX - ride.x) * 0.5 : top.topX * 0.4 + Math.sin(t * 1.1) * 1.4;
+    u.position.set(u.position.x + (gx - u.position.x) * Math.min(1, dt * 9), this.saucerY + Math.sin(t * 3) * 0.12, z + 0.2); u.rotation.y = t * 1.5; u.rotation.z = Math.sin(t * 2) * 0.1; u.userData.beam.visible = act; u.userData.beam.material.opacity = 0.28 + Math.sin(t * 30) * 0.08;
   }
 
   camera(dt, t, ride) {
@@ -141,11 +159,11 @@ export class Show {
     if (this.close > 0.01) { const k = ease(clamp(this.close, 0, 1)); D += (Math.max(6.4 / tall, 5.4 / (tall * asp)) - D) * k; yaw += (-0.62 - yaw) * k; pitch += (0.2 - pitch) * k; midY += (1.55 - midY) * k; ahead *= 1 - k; }
     if (this.over) { const k = ease(clamp(this.over.t / 1.1, 0, 1)), W = Math.max(8.5 / tall, 9.4 / (tall * asp)); D += (W - D) * k; yaw += (-0.55 + this.over.t * 0.05 - yaw) * k; pitch += (0.42 - pitch) * k; midY += (0.2 - midY) * k; ahead += (1.5 - ahead) * k; }
     if (this.build) { const k = ease(clamp(this.build.t / 3, 0, 1)), W = Math.max(13.5 / tall, 13.8 / (tall * asp)); D += (W - D) * k; yaw += (-0.42 + Math.min(this.build.t, 16) * 0.045 - yaw) * k; pitch += (0.36 - pitch) * k; midY += ((asp > 1 ? 1.6 : 0.4) - midY) * k; ahead += (2.2 - ahead) * k; }
-    const x = ride.x * 0.12;                                     // the camera hardly follows, so both sides of the road stay in view
+    const x = ride.x * 0.12 + (this.stage === 'ride' && !this.over && !this.build ? this.swing || 0 : 0);                                     // the camera hardly follows, so both sides of the road stay in view
     this.look.x += (x - this.look.x) * Math.min(1, dt * 5); this.look.y += (midY - this.look.y) * Math.min(1, dt * 3);
     const z = -ride.z - ahead, s = this.calm ? 0 : this.shake; this.shake *= Math.exp(-dt * 6);
     this.cam.position.set(this.look.x + Math.sin(yaw) * Math.cos(pitch) * D + Math.sin(t * 77) * s, this.look.y + Math.sin(pitch) * D + Math.cos(t * 91) * s, z + Math.cos(yaw) * Math.cos(pitch) * D);
-    this.cam.lookAt(this.look.x, this.look.y, z);
+    this.cam.lookAt(this.look.x, this.look.y, z); if (!this.calm && ride.phase === 'ride') this.cam.rotateZ(clamp(ride.B, -0.5, 0.5) * 0.1);
   }
 
   // ---------------------------------------------- the end: put it all down, and a village grows around it
