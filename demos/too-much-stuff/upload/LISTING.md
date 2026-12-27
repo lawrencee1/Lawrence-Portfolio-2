@@ -28,7 +28,8 @@ Open the [Playables Developer Portal](https://www.youtube.com/playables_portal) 
 - **Short description:** Everyone adds one more thing to your scooter. Balance the pile, save it when it tips, and see how high you can go.
 - **Long description:** You ride a little scooter across an island, and at every stop somebody hands you one more thing: a sofa with a granny, a
   bathtub, a sumo wrestler, a giant snake that wraps around it all. The pile sways and leans. Ride under it before it tips! Build villages, win
-  back what you dropped, open new things to carry, and stack your tower past the clouds and up to the moon.
+  back what you dropped, and stack your tower past the clouds and up to the moon. The things you carry often earn stars and grow stronger, and good
+  riding earns new skins for your scooter: tiger, batik, lava, dragon, gold and more.
 - **Language:** English. The game itself also speaks Indonesian.
 - **Search words:** balance, stacking, tower, scooter, funny, physics, one finger, island
 
