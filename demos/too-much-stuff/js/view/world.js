@@ -93,6 +93,7 @@ export class World {
     const piece = { i, m, used: [] }, R = (k) => this.rand(i, k);
     const plant = (kind, x, z, y = 0, ry = 0, s = 1) => { const p = this.pools[kind], n = p.free.pop(); if (n === undefined) return; const d = this.dummy; d.position.set(x, y, -z); d.rotation.set(0, ry, 0); d.scale.setScalar(s); d.updateMatrix(); p.set(n, d.matrix); piece.used.push([kind, n]); };
     const quiet = (z) => this.route.events.some((e) => (['stop', 'toss', 'cable', 'branch', 'gate', 'thief', 'fork'].includes(e.type) && Math.abs(e.z - z) < 5) || (e.type === 'river' && z > e.z - 4 && z < e.z + e.len + 4));
+    if (i < 0) return this.keep(piece);          // behind the start stands nothing: that is where the camera is
     if (open) {
       // your own village, if you built one here
       const folk = this.towns[n % PLACES.length] || 0, at = Math.round((z0 - n * LEG) / LONG);

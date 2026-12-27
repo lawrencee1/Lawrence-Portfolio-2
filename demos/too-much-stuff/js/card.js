@@ -1,7 +1,9 @@
 // The card between two rides: what happened, your island, and what opens next.
 import { UNLOCKS, opened } from './stuff.js';
 import { LEG } from './route.js';
-import { called, place, say } from './words.js';
+import { called, goal, place, say, skin } from './words.js';
+import { nearest, progress, risen, starsOf } from './rewards.js';
+import { carOf, stars } from './garage.js';
 
 const $ = (q) => document.querySelector(q);
 // the road across the island, drawn once; six places sit on it
@@ -25,7 +27,7 @@ function marks(s) {
 const img = (pics, id, cls = '') => (pics[id] ? `<img class="${cls}" src="${pics[id]}" alt="">` : '');
 
 /** r: what happened. before and s: the save before and after. */
-export function showCard({ r, before, s, pics, tick, unlock }) {
+export function showCard({ r, before, s, pics, tick, unlock, art }) {
   const el = $('#card'), new_ = opened(s.pop).slice(opened(before.pop).length), pile = s.piles[s.piles.length - 1], mine = r.crash && s.piles.includes(r.crash) ? r.crash : pile;
   el.className = r.settled ? 'good' : 'bad';
   el.querySelector('h2').textContent = r.settled ? say(before.towns[r.settled % 6] ? 'grew' : 'village') : say('tipped');
@@ -34,9 +36,14 @@ export function showCard({ r, before, s, pics, tick, unlock }) {
   const pic = s.pic || r.pic, now = r.record || !s.pic, fig = el.querySelector('figure'); fig.hidden = !pic; fig.className = r.record ? 'new' : ''; if (pic) fig.innerHTML = `<img src="${pic}" alt=""><figcaption>${r.record ? `<b>${say('newpr')}</b> ` : now ? '' : `${say('pr')} `}${(now ? r.tall : s.tall).toFixed(1)} m</figcaption>`;
   el.querySelector('.map').innerHTML = island(s, r.settled ? r.settled % 6 : null); marks(s);
   const bar = el.querySelector('.bar'), nxt = UNLOCKS.find(([n]) => n > s.pop), i = nxt ? UNLOCKS.indexOf(nxt) : UNLOCKS.length, low = i ? UNLOCKS[i - 1][0] : 0, fill = el.querySelector('.bar u'), was = nxt ? Math.max(0, (before.pop - low) / (nxt[0] - low)) : 1;
-  bar.querySelector('.pic').innerHTML = nxt ? img(pics, nxt[1], 'dark') : ''; bar.querySelector('span').textContent = nxt ? `${say('next')}: ${nxt[0] - s.pop} ${say('more')}` : say('all'); fill.style.transition = 'none'; fill.style.transform = `scaleX(${new_.length ? 0 : was})`; void fill.offsetWidth; fill.style.transition = ''; setTimeout(() => { fill.style.transform = `scaleX(${nxt ? (s.pop - low) / (nxt[0] - low) : 1})`; }, 350);
-  const fresh = el.querySelector('.fresh'); fresh.innerHTML = new_.map((id) => { const [a, b] = called(id); return `<div>${img(pics, id)}<p><small>${say('isnew')}</small><b>${a}</b><span>${b}</span></p></div>`; }).join(''); fresh.hidden = !new_.length; fresh.classList.toggle('many', new_.length > 1); el.classList.toggle('news', !!new_.length); if (new_.length) setTimeout(unlock, 750);
-  el.querySelector('.pop').innerHTML = `<b>${s.pop}</b> ${say('island')}`;
+  bar.querySelector('.pic').innerHTML = nxt ? img(pics, nxt[1], 'dark') : ''; bar.querySelector('span').innerHTML = nxt ? `<b>${s.pop}</b> ${say('people')}. ${say('next')}: ${nxt[0] - s.pop} ${say('more')}` : `<b>${s.pop}</b> ${say('people')}. ${say('all')}`; fill.style.transition = 'none'; fill.style.transform = `scaleX(${new_.length ? 0 : was})`; void fill.offsetWidth; fill.style.transition = ''; setTimeout(() => { fill.style.transform = `scaleX(${nxt ? (s.pop - low) / (nxt[0] - low) : 1})`; }, 350);
+  // the skin you are closest to
+  const near = nearest(s), g = el.querySelector('.goal'), skins = s.skins.filter((k) => !before.skins.includes(k)), up = risen(before.care, s.care), car = carOf(s), need = [...skins, near?.id].filter(Boolean).map((k) => `${car} ${k}`); let look = {};
+  g.hidden = !near; if (near) { g.querySelector('span').innerHTML = `<b>${skin(near.id)}</b>: ${goal(near)}`; const u = g.querySelector('u'), p0 = progress(before, near); u.style.transition = 'none'; u.style.transform = `scaleX(${p0})`; void u.offsetWidth; u.style.transition = ''; setTimeout(() => { u.style.transform = `scaleX(${progress(s, near)})`; }, 500); }
+  // everything new, the best first
+  const news = [...skins.map((k) => ({ key: `${car} ${k}`, tag: say('newskin'), a: skin(k), b: say('puton') })), ...new_.map((id) => ({ pic: pics[id], tag: say('isnew'), a: called(id)[0], b: called(id)[1] })), ...up.map((id) => ({ pic: pics[id], tag: stars(starsOf(s.care[id])), a: called(id)[0], b: say('stronger') }))].slice(0, 6);
+  const fresh = el.querySelector('.fresh'); fresh.innerHTML = news.map((q) => `<div>${q.key ? `<img data-key="${q.key}" alt="">` : `<img src="${q.pic || ''}" alt="">`}<p><small>${q.tag}</small><b>${q.a}</b><span>${q.b}</span></p></div>`).join(''); fresh.hidden = !news.length; fresh.classList.toggle('many', news.length > 1); el.classList.toggle('news', !!news.length); if (news.length) setTimeout(unlock, 750);
+  setTimeout(() => { if (el.hidden) return; look = art(need); el.querySelectorAll('.fresh [data-key]').forEach((i) => { i.src = look[i.dataset.key] || ''; }); g.querySelector('.pic').innerHTML = near && look[`${car} ${near.id}`] ? `<img src="${look[`${car} ${near.id}`]}" alt="">` : ''; }, 120);
   $('#again').textContent = s.piles.length ? say('back') : say('ride'); el.hidden = false; el.scrollTop = 0; $('#again').focus({ preventScroll: true });
   if (r.settled) { const n = el.querySelector('.big span'); let v = 0; const go = () => { if (el.hidden) return; v = Math.min(s.won, v + Math.max(1, s.won / 26)); n.textContent = Math.round(v); tick(); if (v < s.won) setTimeout(go, 38); }; setTimeout(go, 300); }
 }

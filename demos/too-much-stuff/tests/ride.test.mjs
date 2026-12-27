@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { REACH, REST, Ride } from '../js/rules.js';
 import { HALF, LEG, PLACES, makeRoad } from '../js/route.js';
 import { FIRST, RIDES, STUFF, UNLOCKS, WILD, opened, poolFor, rideFor } from '../js/stuff.js';
-import { after, fresh, read, write } from '../js/save.js';
+import { after, fresh, read, reward, write } from '../js/save.js';
+import { SKINS, STARS, earned, nearest, risen, starred, starsOf } from '../js/rewards.js';
 import { allWords } from '../js/words.js';
 import { PLAYERS, dice, drive } from './driver.mjs';
 
@@ -117,4 +118,19 @@ test('a save from the short-lived version by the metre keeps everything that was
 test('every language has every word', () => {
   const keys = (o) => Object.keys(o).sort(); for (const w of Object.values(allWords)) { assert.deepEqual(keys(w), keys(allWords.en)); assert.deepEqual(keys(w.n), keys(allWords.en.n)); assert.equal(w.places.length, 6); }
   for (const id of [...FIRST, ...UNLOCKS.map(([, i]) => i)]) assert.ok(allWords.en.n[id === 'house' ? 'hut' : id], id); assert.doesNotMatch(JSON.stringify(allWords), /[\u2013\u2014]/);
+});
+
+const career = (k, n = 40) => { let S = fresh(), wait = 0, worst = 0; const got = { things: 0, stars: 0, skins: 0 }; for (let i = 0; i < n; i++) { let R; const place = [1, 2, 2, 3, 9][(i * 7) % 5], r = drive({ ...PLAYERS[k], seed: 500 + i * 13, pop: S.pop, piles: S.piles, towns: S.towns, stars: starred(S.care), settle: (_, e) => e.place >= place, limit: 200, tap: (x) => { R = x; } }), was = S;
+  S = after(S, { z: r.z, crash: r.crash, settled: r.settled, folk: r.folk, tall: r.best, took: R.took, caught: R.caught, saves: R.saves, backs: R.backs, great: R.great }); const a = opened(S.pop).length - opened(was.pop).length, b = risen(was.care, S.care).length, c = S.skins.length - was.skins.length; got.things += a; got.stars += b; got.skins += c; wait = a + b + c ? 0 : wait + 1; worst = Math.max(worst, wait); } return { S, worst, got }; };
+test('something new keeps coming: never more than four rides without it, and plenty left after forty', () => { for (const k of ['clumsy', 'normal']) { const { worst, got } = career(k); assert.ok(worst <= 4, `${k} waited ${worst} rides`); assert.ok(got.stars >= 12 && got.stars < 65, `${k}: ${got.stars} stars`); assert.ok(got.skins >= 6 && got.skins < SKINS.length, `${k}: ${got.skins} skins`); } });
+test('stars make you taller, but the road stays dangerous', () => {
+  const stars = Object.fromEntries([...FIRST, ...UNLOCKS.map(([, i]) => i)].filter((i) => STUFF[i]).map((i) => [i, 3])), run = (o) => { const r = Array.from({ length: 44 }, (_, i) => drive({ ...PLAYERS.normal, pop: 900, seed: i + 1, limit: 200, ...o })); return ['time', 'best'].map((k) => r.reduce((a, x) => a + x[k], 0) / r.length); };
+  const none = run({}), full = run({ stars }), blind = run({ stars, blind: true }); assert.ok(full[1] > none[1] * 1.1, `${full[1]} m against ${none[1]} m`); assert.ok(full[0] > none[0] * 0.88, `${full[0]} s against ${none[0]} s`); assert.ok(blind[0] < full[0] * 0.86, `${blind[0]} s against ${full[0]} s`);
+});
+test('skins: every goal can be reached, the nearest one is shown, nobody loses what was earned', () => {
+  assert.equal(new Set(SKINS.map((k) => k.id)).size, SKINS.length); const S = { ...fresh(), tall: 23, best: 700 }; assert.deepEqual(earned(S), ['plain', 'banana', 'angkot', 'batik']); const R = reward(S); assert.deepEqual(R.skins, ['plain', 'banana', 'angkot', 'batik']); assert.deepEqual(R.fresh, ['banana', 'angkot', 'batik']); assert.equal(reward(R), R, 'only once');
+  assert.equal(nearest({ ...R, stats: { ...R.stats, saves: 49 } }).id, 'cow'); assert.equal(nearest({ ...R, skins: SKINS.map((k) => k.id) }), null);
+  const back = read(write({ ...R, skin: 'batik', care: { hens: 12, box: 9, nope: 3 }, car: 'cart' }), KNOWN); assert.equal(back.skin, 'batik'); assert.deepEqual(back.skins, R.skins); assert.deepEqual(back.care, { hens: 12 }); assert.equal(back.car, 'cart');
+  const bad = read('{"v":2,"skin":"gold","skins":["gold<script>",7],"care":{"hens":"x"},"stats":{"saves":-4},"car":"tank"}', KNOWN); assert.equal(bad.skin, 'plain'); assert.deepEqual(bad.skins, ['plain']); assert.deepEqual(bad.care, {}); assert.equal(bad.stats.saves, 0); assert.equal(bad.car, '');
+  assert.deepEqual([0, STARS[0] - 1, ...STARS, 99].map(starsOf), [0, 0, 1, 2, 3, 3]); assert.equal(STARS.length, 3); for (const w of Object.values(allWords)) for (const k of SKINS) { assert.ok(w.skin[k.id], k.id); if (k.what) assert.ok(w.goals[k.what].includes('#')); }
 });

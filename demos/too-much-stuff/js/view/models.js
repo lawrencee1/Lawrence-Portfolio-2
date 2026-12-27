@@ -26,39 +26,45 @@ export function person({ shirt = C.pink, cloth = C.blu, skin = 1, hat = '', hair
   return { root, head: h, L, R, tick(t, lean = 0, k = 0) { h.rotation.z = -lean * 1.4 + Math.sin(t * 2 + k) * 0.05; if (arms === 'wave') R.rotation.z = -2.6 + Math.sin(t * 9 + k) * 0.35; if (arms === 'up') h.rotation.x = -0.2; } };
 }
 
-export function scooter(paint1 = C.sky, shirt = C.pink) {
+export function scooter(paint1 = C.sky, shirt = C.pink, look = {}) {
+  paint1 = look.a || paint1; shirt = look.s || shirt; const f = { fn: look.fn, fine: 0.085 };
   const root = new THREE.Group(), tilt = new THREE.Group(); root.add(tilt);
   const wheel = () => mesh([part(ring(0.25, 0.1, 18), C.ink, { rot: [0, P2, 0] }), part(tube(0.17, 0.17, 0.12, 12), C.steel, { rot: [0, 0, P2] })]);
   const back = put(wheel(), 0, 0.33, 0.42), front = put(wheel(), 0, 0.33, -0.92);
   tilt.add(back, front, mesh([
-    part(ball(0.4, 16, 12), paint1, { at: [0, 0.6, 0.34], size: [0.92, 0.72, 1.25] }), part(soft(0.52, 0.12, 0.75, 0.05), paint1, { at: [0, 0.36, -0.35] }),
-    part(soft(0.62, 0.72, 0.14, 0.07), paint1, { at: [0, 0.75, -0.72], rot: [0.2, 0, 0] }), part(soft(0.5, 0.14, 0.7, 0.06), C.bark, { at: [0, 0.88, -0.02] }),
-    part(soft(1.15, 0.08, 0.85, 0.04), C.yel, { at: [0, 0.94, 0.32] }), part(ball(0.09, 10, 8), C.red, { at: [0, 0.66, 0.84] }), part(soft(0.34, 0.2, 0.04, 0.02), C.cream, { at: [0, 0.44, 0.83] }),
+    part(ball(0.4, 16, 12), paint1, { at: [0, 0.6, 0.34], size: [0.92, 0.72, 1.25], ...f }), part(soft(0.52, 0.12, 0.75, 0.05), paint1, { at: [0, 0.36, -0.35], ...f }),
+    part(soft(0.62, 0.72, 0.14, 0.07), paint1, { at: [0, 0.75, -0.72], rot: [0.2, 0, 0], ...f }), part(soft(0.5, 0.14, 0.7, 0.06), C.bark, { at: [0, 0.88, -0.02] }),
+    part(soft(1.15, 0.08, 0.85, 0.04), look.b || C.yel, { at: [0, 0.94, 0.32] }), part(ball(0.09, 10, 8), C.red, { at: [0, 0.66, 0.84] }), part(soft(0.34, 0.2, 0.04, 0.02), C.cream, { at: [0, 0.44, 0.83] }),
     part(tube(0.05, 0.05, 0.8, 8), C.steel, { at: [0, 1.17, -0.75], rot: [0, 0, P2] }), part(tube(0.07, 0.09, 0.55, 8), C.steel, { at: [0.3, 0.3, 0.62], rot: [P2 - 0.15, 0, 0] }),
     part(ball(0.09, 8, 6), C.steel, { at: [-0.4, 1.42, -0.72] }), part(ball(0.09, 8, 6), C.steel, { at: [0.4, 1.42, -0.72] }),
   ]));
   // the rider, seen from behind
   const rider = new THREE.Group(); rider.position.set(0, 0.93, -0.28);
   rider.add(mesh([part(pill(0.21, 0.26), shirt, { at: [0, 0.32, 0], rot: [-0.12, 0, 0] }), part(pill(0.1, 0.3), C.blu, { at: [-0.2, 0.0, -0.16], rot: [P2 - 0.5, 0, 0] }), part(pill(0.1, 0.3), C.blu, { at: [0.2, 0.0, -0.16], rot: [P2 - 0.5, 0, 0] }), part(pill(0.065, 0.36), shirt, { at: [-0.29, 0.36, -0.24], rot: [P2 - 0.35, 0, -0.2] }), part(pill(0.065, 0.36), shirt, { at: [0.29, 0.36, -0.24], rot: [P2 - 0.35, 0, 0.2] })]));
-  const head = put(mesh([part(ball(0.27, 16, 12), C.yel, { fn: (x, y) => (Math.abs(x) < 0.05 ? C.red : null) }), part(ball(0.2), SKIN[1], { at: [0, -0.08, -0.08] })]), 0, 0.82, -0.05);
+  const head = put(mesh([part(ball(0.27, 16, 12), look.h || C.yel, { fn: (x, y) => (Math.abs(x) < 0.05 ? look.hs || C.red : null) }), part(ball(0.2), SKIN[1], { at: [0, -0.08, -0.08] })]), 0, 0.82, -0.05);
+  if (look.top) head.add(look.top()); if (look.back) { const b = look.back('scooter'); b.userData.back = true; tilt.add(b); }
   rider.add(head); tilt.add(rider);
   return { root, tilt, rider, head, wheels: [back, front] };
 }
 
 const tyre = (r = 0.3, w = 0.1) => mesh([part(ring(r - 0.05, w, 18), C.ink, { rot: [0, P2, 0] }), part(tube(r * 0.62, r * 0.62, 0.14, 12), C.steel, { rot: [0, 0, P2] })]);
-const driver = (y, z) => { const s = scooter(); s.rider.position.set(0, y, z); return s; };
+const driver = (y, z, look) => { const s = scooter(undefined, undefined, look); s.rider.position.set(0, y, z); return s; };
 /** Three wheels and a flat bed. */
-export function cart() {
-  const root = new THREE.Group(), tilt = new THREE.Group(), s = driver(0.95, -0.95); root.add(tilt);
+export function cart(look = {}) {
+  const f = { fn: look.fn, fine: 0.11 };
+  const root = new THREE.Group(), tilt = new THREE.Group(), s = driver(0.95, -0.95, look); root.add(tilt);
   const w = [put(tyre(), 0, 0.33, -1.5), put(tyre(), -0.82, 0.33, 0.42), put(tyre(), 0.82, 0.33, 0.42)];
-  tilt.add(...w, s.rider, mesh([part(soft(1.95, 0.2, 1.7, 0.06), C.grn, { at: [0, 0.86, 0.32] }), part(soft(2.05, 0.1, 1.8, 0.04), C.yel, { at: [0, 0.95, 0.32] }), part(soft(0.5, 0.3, 1.0, 0.1), C.grn, { at: [0, 0.72, -0.95] }), part(soft(0.6, 0.75, 0.16, 0.07), C.grn, { at: [0, 0.78, -1.32], rot: [0.2, 0, 0] }), part(tube(0.05, 0.05, 0.9, 8), C.steel, { at: [0, 1.2, -1.35], rot: [0, 0, P2] }), part(soft(1.6, 0.22, 0.04, 0.02), C.cream, { at: [0, 0.78, 1.19] }), part(ball(0.08, 8, 6), C.red, { at: [-0.85, 0.8, 1.2] }), part(ball(0.08, 8, 6), C.red, { at: [0.85, 0.8, 1.2] })]));
+  tilt.add(...w, s.rider, mesh([part(soft(1.95, 0.2, 1.7, 0.06), look.a || C.grn, { at: [0, 0.86, 0.32], ...f }), part(soft(2.05, 0.1, 1.8, 0.04), look.b || C.yel, { at: [0, 0.95, 0.32] }), part(soft(0.5, 0.3, 1.0, 0.1), look.a || C.grn, { at: [0, 0.72, -0.95], ...f }), part(soft(0.6, 0.75, 0.16, 0.07), look.a || C.grn, { at: [0, 0.78, -1.32], rot: [0.2, 0, 0], ...f }), part(tube(0.05, 0.05, 0.9, 8), C.steel, { at: [0, 1.2, -1.35], rot: [0, 0, P2] }), part(soft(1.6, 0.22, 0.04, 0.02), C.cream, { at: [0, 0.78, 1.19] }), part(ball(0.08, 8, 6), C.red, { at: [-0.85, 0.8, 1.2] }), part(ball(0.08, 8, 6), C.red, { at: [0.85, 0.8, 1.2] })]));
+  if (look.back) tilt.add(look.back('cart'));
   return { root, tilt, rider: s.rider, head: s.head, wheels: w };
 }
 /** A little open truck. */
-export function pickup() {
-  const root = new THREE.Group(), tilt = new THREE.Group(), s = driver(0.98, -1.1); root.add(tilt);
+export function pickup(look = {}) {
+  const f = { fn: look.fn, fine: 0.11 };
+  const root = new THREE.Group(), tilt = new THREE.Group(), s = driver(0.98, -1.1, look); root.add(tilt);
   const w = [[-0.88, -1.6], [0.88, -1.6], [-0.88, 0.75], [0.88, 0.75]].map(([x, z]) => put(tyre(0.36, 0.13), x, 0.38, z)); s.rider.scale.setScalar(0.92);
-  tilt.add(...w, s.rider, mesh([part(soft(1.95, 0.5, 4.0, 0.14), C.red, { at: [0, 0.68, -0.4] }), part(soft(1.8, 0.45, 1.0, 0.14), C.red, { at: [0, 1.0, -1.95] }), part(soft(1.7, 0.6, 0.1, 0.04), '#bfeaff', { at: [0, 1.45, -1.55], rot: [0.25, 0, 0] }), part(soft(2.0, 0.12, 2.0, 0.04), C.yel, { at: [0, 0.94, 0.5] }), part(soft(0.12, 0.35, 2.0, 0.04), C.red, { at: [-0.97, 1.05, 0.5] }), part(soft(0.12, 0.35, 2.0, 0.04), C.red, { at: [0.97, 1.05, 0.5] }), part(soft(1.5, 0.3, 0.05, 0.02), C.cream, { at: [0, 0.7, 1.62] }), part(ball(0.1, 8, 6), C.yel, { at: [-0.85, 0.7, 1.6] }), part(ball(0.1, 8, 6), C.yel, { at: [0.85, 0.7, 1.6] })]));
+  tilt.add(...w, s.rider, mesh([part(soft(1.95, 0.5, 4.0, 0.14), look.a || C.red, { at: [0, 0.68, -0.4], ...f }), part(soft(1.8, 0.45, 1.0, 0.14), look.a || C.red, { at: [0, 1.0, -1.95], ...f }), part(soft(1.7, 0.6, 0.1, 0.04), '#bfeaff', { at: [0, 1.45, -1.55], rot: [0.25, 0, 0] }), part(soft(2.0, 0.12, 2.0, 0.04), look.b || C.yel, { at: [0, 0.94, 0.5] }), part(soft(0.12, 0.35, 2.0, 0.04), look.a || C.red, { at: [-0.97, 1.05, 0.5], ...f }), part(soft(0.12, 0.35, 2.0, 0.04), look.a || C.red, { at: [0.97, 1.05, 0.5], ...f }), part(soft(1.5, 0.3, 0.05, 0.02), C.cream, { at: [0, 0.7, 1.62] }), part(ball(0.1, 8, 6), C.yel, { at: [-0.85, 0.7, 1.6] }), part(ball(0.1, 8, 6), C.yel, { at: [0.85, 0.7, 1.6] })]));
+  if (look.back) tilt.add(look.back('pickup'));
   return { root, tilt, rider: s.rider, head: s.head, wheels: w };
 }
 export const VEHICLE = { scooter, cart, pickup };

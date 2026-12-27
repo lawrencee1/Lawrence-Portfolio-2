@@ -6,9 +6,9 @@ import { FIRST, opened, poolFor, rideFor } from '../js/stuff.js';
 export const PLAYERS = { careful: { lag: 0.16, shake: 0.12 }, normal: { lag: 0.24, shake: 0.35 }, clumsy: { lag: 0.36, shake: 0.9, care: 0.75 } };
 export const dice = (seed) => { let s = (seed * 7919) % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
-export function drive({ lag = 0.25, shake = 0.25, seed = 1, care = 1, settle = () => false, pop = 0, piles = [], fresh = [], towns = [], steer = null, save = true, lesson = 0, blind = false, extra = [], limit = 500 } = {}) {
-  const roll = dice(seed), route = makeRoad({ roll, pool: poolFor(pop), piles, fresh, towns }), R = new Ride(route, { roll, ride: rideFor(pop), lesson }), dt = 1 / 60, plan = [], count = {}, heights = [];
-  for (const id of extra) R.add(id, true);
+export function drive({ lag = 0.25, shake = 0.25, seed = 1, care = 1, settle = () => false, pop = 0, piles = [], fresh = [], towns = [], steer = null, save = true, lesson = 0, blind = false, stars = {}, tap = null, extra = [], limit = 500 } = {}) {
+  const roll = dice(seed), route = makeRoad({ roll, pool: poolFor(pop), piles, fresh, towns }), R = new Ride(route, { roll, ride: rideFor(pop), lesson, stars }), dt = 1 / 60, plan = [], count = {}, heights = [];
+  for (const id of extra) R.add(id, true); tap?.(R);
   let want = 0, wob = 0, last = '';
   while (R.phase !== 'done' && R.t < limit) {
     const lean = (R.B + R.Bv * 0.22) / R.crit; let goal = 0, best = 9e9; const see = 2.1 * R.speed;

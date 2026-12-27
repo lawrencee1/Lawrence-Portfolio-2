@@ -51,9 +51,23 @@ export const line = () => (mats.line ||= new THREE.ShaderMaterial({
 }));
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), EU = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
+/** Cut big triangles until no edge is longer than most, so that a painted pattern shows. */
+function finer(g, most) {
+  let P = Array.from(g.attributes.position.array), N = Array.from(g.attributes.normal.array);
+  for (let round = 0; round < 6; round++) {
+    const p2 = [], n2 = []; let cut = false;
+    for (let i = 0; i < P.length; i += 9) {
+      const v = [0, 3, 6].map((k) => [P[i + k], P[i + k + 1], P[i + k + 2], N[i + k], N[i + k + 1], N[i + k + 2]]), len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), e = [len(v[0], v[1]), len(v[1], v[2]), len(v[2], v[0])], k = e.indexOf(Math.max(...e));
+      const put = (...t) => t.forEach((q) => { p2.push(q[0], q[1], q[2]); n2.push(q[3], q[4], q[5]); });
+      if (e[k] <= most) { put(...v); continue; } cut = true; const a = v[k], b = v[(k + 1) % 3], c = v[(k + 2) % 3], m = a.map((x, j) => (x + b[j]) / 2); put(a, m, c); put(m, b, c);
+    }
+    P = p2; N = n2; if (!cut) break;
+  }
+  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return o;
+}
 /** One painted shape: geometry, colour (or a function of the place on it), then where it goes. */
-export function part(geo, color, { at = [0, 0, 0], rot = [0, 0, 0], size = 1, fn } = {}) {
-  const g = geo.index ? geo.toNonIndexed() : geo.clone();
+export function part(geo, color, { at = [0, 0, 0], rot = [0, 0, 0], size = 1, fn, fine } = {}) {
+  let g = geo.index ? geo.toNonIndexed() : geo.clone(); if (fine && fn) g = finer(g, fine);
   const p = g.attributes.position, n = p.count, col = new Float32Array(n * 3), c = new THREE.Color(color);
   for (let i = 0; i < n; i += 3) {
     if (fn) { const m = (k) => (p.array[i * 3 + k] + p.array[i * 3 + 3 + k] + p.array[i * 3 + 6 + k]) / 3; c.set(fn(m(0), m(1), m(2), i) || color); }

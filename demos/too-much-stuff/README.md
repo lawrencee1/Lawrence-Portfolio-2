@@ -17,6 +17,9 @@ Play: https://lawrencenathan.vercel.app/stuff
 - **Each thing has its own job.** Only Granny, the bathtub, the hens, the UFO, the monkey, the black hole and the elephant keep the tower up.
 - **Who helps against the road works once and then rests** (`REST` in `js/rules.js`): it slumps and a Z floats over it. Balloons float over three
   holes and are gone. So potholes, walls and traffic stay dangerous. A real crash costs about one thing in seven, and at least two or three.
+- **Why you come back** (`js/rewards.js`), without any clock. The more you carry a thing, the more stars it gets (3, 9, 22 times): it grows, holds
+  better and rests shorter. Playing well earns skins, each for one clear goal; the newest goes on by itself and the end card always shows the one
+  you are closest to. The garage (`js/garage.js`, paint in `js/view/skins.js`) is where you choose a skin and a vehicle and look at your things.
 - On the very first ride the tower hangs and waits until you have found out how to save it (`lesson`).
 - The water: hold still while you fly and a tower of any height lands safely. Land while leaning and the lean gets a shove.
 - A crash knocks things off the top and shakes the rest. **If the tower tips over, the ride is over.**

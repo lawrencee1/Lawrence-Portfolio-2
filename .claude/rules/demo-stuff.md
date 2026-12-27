@@ -29,6 +29,9 @@ Served at `/demos/too-much-stuff/` (short link `/stuff`), **redeploys on every p
 - An agent played this version from pictures while the game kept its own log: going to the edges was fun and the cards were always readable; the
   bathtub made the tower stand still, resting helpers were not noticed (the Z came after that), potholes could hide behind the tower. All three
   were changed after that ride. The branch in a pothole is what people really do in Indonesia.
+- On 27 December 2026 the owner asked for reasons to come back: upgrades, skins or power, by playing more or playing better. So: stars for playing
+  more, skins for playing better. No streaks, countdowns, boxes or coins. A reward must never make the road harmless (there is a test).
+- **Look at what the browser really shows, not only at screenshots of a part.** The sliding garage hid the whole game on common phone sizes.
 - **Measure every vehicle, not only the scooter.** In the third version the first scare came after 8 seconds on the scooter but after 75 to 90 on the
   truck, which is what the owner was riding. That is why it felt too easy. A test now checks the first scare on all of them.
 - Two agents played the third version from pictures (26 December 2026, small sample, no ride ended in a fall): saving was understood from "Get

@@ -8,6 +8,8 @@ const LIGHT = ['box', 'pot', 'melon', 'case', 'basket'];
 export const REACH = 1.5;
 /** Who helps against the road works once, then rests for so many seconds. The road stays dangerous. */
 export const REST = { horn: 16, pole: 22, wreck: 22, spring: 20, rocket: 30, boat: 45, tramp: 20, lamp: 30, octo: 14, jet: 45, hens: 13, ufo: 18, monkey: 30 };
+/** With these a star shortens the rest a lot, with the ones against the road only a little: the road stays dangerous. */
+const SAVES = new Set(['hens', 'ufo', 'monkey', 'octo', 'jet']);
 const SEAT = 0.98;                                   // where the tower starts, above the road
 /** How fast you go: quicker the further you get. */
 export const pace = (z) => 15 + Math.min(10, z / 185);
@@ -29,7 +31,8 @@ export const rough = (z) => 1 + TUNE.wild * Math.max(0, z - 250) / TUNE.far;
 export const ease = (z) => 0.72 + 0.28 * clamp((z - 60) / 280, 0, 1);
 
 export class Ride {
-  constructor(route, { roll = Math.random, ride = 'scooter', lesson = 0 } = {}) {
+  constructor(route, { roll = Math.random, ride = 'scooter', lesson = 0, stars = {} } = {}) {
+    this.stars = stars; this.took = {}; this.caught = 0; this.backs = 0; this.great = 0;      // stars: how often you have carried a thing makes it bigger and quicker
     this.lesson = lesson;                            // so many tips wait for you until you have found out how to save them
     this.route = route; this.roll = roll; this.kind = ride; this.R = RIDES[ride];
     this.z = 0; this.speed = 0; this.t = 0;
@@ -51,7 +54,9 @@ export class Ride {
   has(id) { return this.items.some((i) => i.id === id); }
   /** Aboard and awake? */
   awake(id) { return !(this.rest[id] > 0) && this.has(id); }
-  tire(id, s = REST[id]) { this.rest[id] = s; }
+  tire(id, s = REST[id]) { this.rest[id] = s * (1 - (SAVES.has(id) ? 0.13 : 0.05) * (this.stars[id] || 0)); }
+  /** How strongly a thing does its job: each star adds a little. */
+  power(id) { return this.has(id) ? 1 + 0.16 * (this.stars[id] || 0) : 0; }
   /** What a real crash knocks off: more of a taller tower. */
   cost(least) { return Math.max(1, this.items.length - Math.max(least, Math.ceil(this.items.length * 0.14))); }
   get height() { return SEAT + this.items.reduce((s, i) => s + i.h, 0); }
@@ -59,7 +64,8 @@ export class Ride {
 
   add(id, quiet, from = 0) {
     const s = STUFF[id];
-    const it = { id, uid: ++this.uid, h: s.h, m: s.m, folk: s.folk || 0, a: 0, v: 0, born: this.t };
+    const star = this.stars[id] || 0; if (from) { this.caught++; if (s.big) this.took[id] = (this.took[id] || 0) + 1; }
+    const it = { id, uid: ++this.uid, star, h: s.h * (1 + 0.1 * star), m: s.m, folk: s.folk || 0, a: 0, v: 0, born: this.t };
     this.items.push(it);
     if (!quiet) { it.v = (this.roll() - 0.5) * 0.5; if (from) this.Bv -= from * TUNE.throw * (0.7 + 0.3 * Math.min(3, it.m)) * Math.min(1, 6 / (this.items.length + 1) + 0.35) * this.R.calm * ease(this.z); this.say('add', { id, uid: it.uid, n: this.items.length }); }
     if (from && this.lesson > 1 && this.items.length > 3 && !this.taught) { this.taught = true; this.pull = -from; }          // the very first scare comes early, on purpose
@@ -134,8 +140,8 @@ export class Ride {
 
   /** The lean at which the tower stops coming back by itself. Tall towers reach it sooner, holding things push it out. */
   get crit() {
-    const hold = (this.has('granny') ? 0.26 : 0) + (this.has('void') ? 0.34 : 0) + (this.has('elephant') ? 0.4 : 0) + this.items.filter((i) => i.id === 'rice').length * 0.03;
-    return clamp(0.31 - this.height * 0.0062, 0.15, 0.31) * (1 + Math.min(0.6, hold)) * (2 - this.R.calm) / (1 + (rough(this.z) - 1) * TUNE.thin);
+    const hold = 0.26 * this.power('granny') + 0.34 * this.power('void') + 0.4 * this.power('elephant') + 0.02 * this.items.reduce((q, i) => q + i.star, 0) + this.items.filter((i) => i.id === 'rice').length * 0.03;
+    return clamp(0.31 - this.height * 0.0062, 0.15, 0.31) * (1 + Math.min(0.8, hold)) * (2 - this.R.calm) / (1 + (rough(this.z) - 1) * TUNE.thin);
   }
   /** The lean at which everything goes. */
   get fall() { return this.crit + clamp(0.46 - this.height * 0.009, 0.26, 0.46); }
@@ -164,7 +170,7 @@ export class Ride {
     if (Math.abs(u) < 1) f -= TUNE.back * this.B * (1 - u * u * 0.85); else f += s * Math.min(1, (Math.abs(this.B) - crit) * 5 + 0.25) * TUNE.over * slow;
     f -= (this.push + this.curve + (this.has('mill') ? 0.45 : 1) * this.wind * (this.has('balloons') ? 1.35 : 1)) * TUNE.side * tall * Math.min(1.5, wild);
     if (this.has('snake') && !this.teeter) f += Math.sin(this.t * 2.05) * 0.42 * this.R.calm;      // the snake dances, and the tower dances along
-    f -= this.Bv * (TUNE.damp + (this.has('bath') ? 0.38 : 0) + Math.min(24, this.guests) * 0.012);
+    f -= this.Bv * (TUNE.damp + 0.38 * this.power('bath') + Math.min(24, this.guests) * 0.012);
     if (this.beam > 0) f -= this.B * 30 + this.Bv * 7;
     if (this.B * this.Bv < 0 && Math.abs(u) < 0.55) f -= this.Bv * TUNE.calm;          // on its way back it loses its swing: chasing every lean never rocks it over
     if (this.pull) { if (this.teeter) this.pull = 0; else f += this.pull * 5; }
@@ -181,7 +187,7 @@ export class Ride {
     if (p > 0.5 && this.awake('hens')) { this.Bv = -s * 0.75; this.tire('hens'); this.say('flap'); }
     else if (p > 0.3 && this.beam <= 0 && this.awake('ufo')) { this.beam = 1.5; this.tire('ufo'); this.say('beam'); }
     if (a < crit * 0.62) {                             // saved: people love a close call, and the closer the better
-      this.teeter = false; this.Bv *= 0.35; this.saves++; if (this.lesson > 0) this.lesson--; const grade = this.peak > 0.72 ? 3 : this.peak > 0.34 ? 2 : 1, more = [0, 1, 2, 5][grade] * (this.has('disco') ? 3 : 1); if (this.has('seal')) this.more.push({ at: this.t + 0.3, id: LIGHT[Math.floor(this.roll() * LIGHT.length)] }); if (grade > 1) this.great = (this.great || 0) + 1;
+      this.teeter = false; this.Bv *= 0.35; this.saves++; if (this.lesson > 0) this.lesson--; const grade = this.peak > 0.72 ? 3 : this.peak > 0.34 ? 2 : 1, more = [0, 1, 2, 5][grade] * (this.has('disco') ? 3 : 1); if (this.has('seal')) this.more.push({ at: this.t + 0.3, id: LIGHT[Math.floor(this.roll() * LIGHT.length)] }); if (grade > 1) this.great++;
       this.guests = Math.min(40, this.guests + more); this.say('phew', { n: this.guests, more, grade }); return;
     }
     if (p > 0.55 && !(this.lesson > 0) && this.t > this.slideAt && this.items.length > 9 && !this.awake('monkey')) { this.slideAt = this.t + 0.4; this.Bv -= s * 0.16; this.drop(this.items.length - 1, 'slide'); }      // it comes apart from the top first
@@ -268,7 +274,7 @@ export class Ride {
         if (id !== 'octo' && this.awake('octo')) { this.tire('octo'); e.both = true; this.more.push({ at: this.t + 0.35, id: e[near === 'left' ? 'right' : 'left'] }); this.say('both'); }
       }
       else if (e.type === 'fork') { e.done = true; const stay = this.x < 0; e.took = stay ? 'left' : 'right'; if (stay) { this.phase = 'land'; this.settled = e.place; this.brake = (this.speed * this.speed) / 52; this.say('land', { place: e.place }); return; } this.say('onward', { place: e.place }); }
-      else if (e.type === 'pile') { e.done = true; if (Math.abs(this.x - e.x) < 1.6) { e.got = true; this.shield = 3.2 + e.ids.length * 0.12; e.ids.forEach((id, k) => this.more.push({ at: this.t + 0.05 + k * 0.11, id, back: true })); this.say('pile', { n: e.ids.length }); } else this.say('pilemiss'); }
+      else if (e.type === 'pile') { e.done = true; if (Math.abs(this.x - e.x) < 1.6) { e.got = true; this.backs++; this.shield = 3.2 + e.ids.length * 0.12; e.ids.forEach((id, k) => this.more.push({ at: this.t + 0.05 + k * 0.11, id, back: true })); this.say('pile', { n: e.ids.length }); } else this.say('pilemiss'); }
       else if (e.type === 'thief') { e.done = true; if (this.jet <= 0 && e.side * this.x > -0.6 && this.items.length > 3 && !this.has('monkey') && !(this.awake('lamp') && (this.tire('lamp'), true))) { const i = this.items[this.items.length - 1]; e.took = i.id; this.items.pop(); this.lost++; this.say('stolen', { id: i.id, uid: i.uid, e }); } }
       else if (e.type === 'gate') { e.done = true; if (this.y < 2 && Math.abs(this.x - e.x) > 1.0 - this.R.wide) { if (this.dodge(e, 'gate') || this.blast()) continue; this.say('gate'); this.drop(this.cost(3), 'gate'); this.jolt(2.8); } }
       else if (e.type === 'cable' || e.type === 'branch') { e.done = true; this.overhead(e); }
@@ -292,7 +298,7 @@ export class Ride {
     return false;
   }
   /** A bunch of balloons floats over three holes, then it is empty. */
-  float() { const b = this.items.find((i) => i.id === 'balloons' && (i.left ?? 3) > 0); if (!b) return false; b.left = (b.left ?? 3) - 1; return true; }
+  float() { const b = this.items.find((i) => i.id === 'balloons' && (i.left ?? 3 + i.star) > 0); if (!b) return false; b.left = (b.left ?? 3 + b.star) - 1; return true; }
   /** Fireworks blow one crash away, then rest. */
   blast() { if (!this.awake('rocket')) return false; this.tire('rocket'); this.say('blast'); return true; }
 
